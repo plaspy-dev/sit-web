@@ -70,7 +70,9 @@
 				                <asp:BoundField DataField="Numero documento" HeaderText="Número documento" >
                                     <ItemStyle HorizontalAlign="Right" />
                                 </asp:BoundField>
-                                <asp:BoundField DataField="ODS reingreso" HeaderText="ODS reingreso" />
+                                <asp:HyperLinkField HeaderText="ODS reingreso" DataTextField="ODS reingreso" 
+                                    DataNavigateUrlFields="ODS reingreso" DataNavigateUrlFormatString="~/ods.aspx?ods={0}" 
+                                    Target="_blank"/>
                                 <asp:BoundField DataField="Fecha reingreso" HeaderText="Fecha reingreso" />
                             </Columns>
                             <PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Center" />

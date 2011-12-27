@@ -11,16 +11,8 @@ using SDG.Componentes;
 public class CConector : Conector
 {
     public CConector()
-        : base(ReadConnectionString())
+        : base(ConfigurationManager.ConnectionStrings["MySQLConnectionString"].ConnectionString)
     {
 
-    }
-
-    private static string ReadConnectionString()
-    {
-        ConnectionStringSettings settings = ConfigurationManager.ConnectionStrings["MySQLConnectionString"];
-        if (settings == null || String.IsNullOrEmpty(settings.ConnectionString))
-            throw new InvalidOperationException("Set MySQLConnectionString in the local Web.config.");
-        return settings.ConnectionString;
     }
 }
