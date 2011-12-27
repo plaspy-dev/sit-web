@@ -1,0 +1,127 @@
+# SIT Web
+[English](#english) · [Español](#español)
+
+
+## English
+
+Legacy ASP.NET site for workshop staff to follow equipment repairs and service orders
+
+> [!WARNING]
+> Status: Legacy
+
+### Overview
+
+SIT Web is the browser application for a technical support team. A service order is the record that follows a piece of equipment from a request for help through the work done on it. This archived edition contains the web pages and source used at that point in the project.
+
+### Features
+
+- Sign in as an operator before using pages that require an account.
+
+### Requirements
+
+The build uses the ASP.NET compiler supplied with .NET Framework 4.8. Run the included PowerShell script on Windows and configure local IIS Express for execution. The archived Connector/NET assembly in the tree is the reference for the database client.
+
+### Build and run
+
+Open PowerShell 7 from the repository and choose a new output directory outside the checkout.
+
+```powershell
+pwsh -NoProfile -File demo/Build.ps1 -Output <output-directory>
+```
+
+### Usage
+
+Build this cut first. Configure the local IIS application with fictional equipment and operator records before exercising a protected page.
+
+### Verification
+
+The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
+
+### Project structure
+
+- Shared server code and page controls · `App_Code/`, `controles/`.
+- Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
+- Local test recipes and project documentation · `demo/`.
+
+The retained site is in the root directory.
+
+### History
+
+This snapshot records the changes retained for 2011-12-27.
+
+### Contributing
+
+Include the Git revision, the page involved and the steps to reproduce the behavior with fictional records.
+
+### Support
+
+Report build or usage problems through the repository issues. Attach the compiler name and the first relevant diagnostic.
+
+### License
+
+Original project code uses the [MIT license](LICENSE). Third-party files retain their notices.
+
+## Español
+
+Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servicio
+
+> [!WARNING]
+> Estado: legado
+
+### Descripción
+
+SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegador. Una orden de servicio es el registro que acompaña un equipo desde que se solicita ayuda hasta que se completa el trabajo. Esta edición conserva las pantallas web y el código de esa etapa del proyecto.
+
+### Funciones
+
+- Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
+
+### Requisitos
+
+La compilación usa el compilador ASP.NET de .NET Framework 4.8. Ejecuta en Windows el script PowerShell incluido y configura IIS Express en local para iniciar el sitio. El ensamblado Connector/NET archivado en este árbol determina el cliente de la base de datos.
+
+### Compilar y ejecutar
+
+Abre PowerShell 7 desde el repositorio y elige una carpeta de salida nueva fuera de la copia de Git.
+
+```powershell
+pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>
+```
+
+### Uso
+
+Compila este corte primero. Configura la aplicación local de IIS con equipos y operadores ficticios antes de abrir una pantalla protegida.
+
+### Verificación
+
+La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
+
+### Estructura del proyecto
+
+- Código de servidor y controles de página compartidos · `App_Code/`, `controles/`.
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
+- Recetas de prueba local y documentación del proyecto · `demo/`.
+
+El sitio conservado está en la carpeta principal.
+
+### Historia
+
+Este corte conserva los cambios registrados el 2011-12-27.
+
+### Contribuir
+
+Incluye el corte de Git, la página afectada y los pasos para reproducir el comportamiento con registros ficticios.
+
+### Soporte
+
+Reporta los problemas de compilación o de uso en los issues del repositorio. Incluye el nombre del compilador y el primer diagnóstico pertinente.
+
+### Licencia
+
+El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos.
+
+## Recovered local build / Compilación local recuperada
+
+The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the original shared library with its own activation optional and uses the sample Web.config in the copy.
+
+El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia con la activación opcional y usa Web.config de ejemplo en la copia.

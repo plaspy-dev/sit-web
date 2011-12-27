@@ -1,0 +1,41 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="MasterPage.master.cs" Inherits="MasterPage" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+<style type="text/css">
+<!--
+body {
+	background-image: url(imagenes/fondo.jpg);
+	background-repeat: no-repeat;
+}
+-->
+</style>
+    <title></title>
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+    <div>
+	<table width="100%" border="0">
+      <tr>
+        <td width="100"><a href="http://org-21.example.test"><img src="imagenes/logo.png" width="158" height="93" border="0" /></a></td>
+        <td valign="bottom">&nbsp;</td>
+      </tr>
+    </table>
+    <table width="100%" border="0">
+  <tr>
+    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td>
+        <asp:ContentPlaceHolder id="ContentPlaceHolder1" runat="server">
+        
+        </asp:ContentPlaceHolder>
+        </td>
+        </tr>
+        </table>
+    </div>
+    </form>
+</body>
+</html>
