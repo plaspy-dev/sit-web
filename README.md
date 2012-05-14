@@ -42,12 +42,13 @@ The local test built this edition and checked sign-in with a fictional operator.
 - Shared server code and page controls · `App_Code/`, `controles/`.
 - Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
 - Local test recipes and project documentation · `demo/`.
+- Browser stylesheets and scripts · `css/`.
 
 The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2011-12-27.
+This snapshot records the changes retained for 2012-05-14.
 
 ### Contributing
 
@@ -101,12 +102,13 @@ La prueba local compiló esta edición y comprobó el ingreso con una cuenta fic
 - Código de servidor y controles de página compartidos · `App_Code/`, `controles/`.
 - Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
+- Hojas de estilo y scripts del navegador · `css/`.
 
 El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2011-12-27.
+Este corte conserva los cambios registrados el 2012-05-14.
 
 ### Contribuir
 

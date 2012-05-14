@@ -1,4 +1,4 @@
-<%@ Page Title="" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="imei.aspx.cs" Inherits="imei" %>
+<%@ Page Title="Consulta por IMEI" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="imei.aspx.cs" Inherits="imei" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <style type="text/css">

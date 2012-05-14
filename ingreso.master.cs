@@ -31,9 +31,9 @@ public partial class ingreso : System.Web.UI.MasterPage
                 return sTitulo;
             }
         }
-        public string id {
+        public string clase {
             get {
-                return HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/" + sURL.Substring(2) ? "current" : sTitulo;
+                return HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/" + sURL.Substring(2) ? "ui-tabs-selected ui-state-active" : "";
             }
         }
     }

@@ -4,6 +4,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
+using SDG.Componentes;
 
 public partial class ods : System.Web.UI.Page
 {
@@ -30,7 +31,7 @@ public partial class ods : System.Web.UI.Page
         TablasH parser = new TablasH();
 
         CConector conector = new CConector();
-        MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero='" + TODS.Text + "'", TODS.Text));
+        MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
         if(reader!=null && reader.Read()) {
 
             LODS.Text= reader["numero"].ToString();
@@ -46,7 +47,7 @@ public partial class ods : System.Web.UI.Page
             return;
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id='" + TODS.Text + "'", TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             CUsuario usuario = CUsuario.GetUsuario();
@@ -64,7 +65,7 @@ public partial class ods : System.Web.UI.Page
             LIMEI.Text = reader["imei"].ToString().Substring(5);
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id='" + TODS.Text + "'", TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LIngreso.Text = reader["ingreso"].ToString();
@@ -75,14 +76,14 @@ public partial class ods : System.Web.UI.Page
             revision= reader["elaboracion"].ToString();
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id='" + TODS.Text + "'", TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LCAC.Text = reader["sucursal"].ToString();
             codigo = reader["codigo"].ToString();
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT GetProblemas(descripcion.problema) AS problema,shared.descripcion AS estado,shared.parametro1 AS repuestos,descripcion.pendiente AS pendiente,estadof.nombre AS estadof,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS argumentos FROM descripcion LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) WHERE descripcion.id='" + TODS.Text + "'", TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT GetProblemas(descripcion.problema) AS problema,shared.descripcion AS estado,shared.parametro1 AS repuestos,descripcion.pendiente AS pendiente,estadof.nombre AS estadof,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS argumentos FROM descripcion LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) WHERE descripcion.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LFallas.Text = reader["problema"].ToString();
@@ -95,7 +96,7 @@ public partial class ods : System.Web.UI.Page
         }
 
         LSintomas.Text = "";
-        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sintoma,shared.descripcion AS descripcion FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods='" + TODS.Text + "'", TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sintoma,shared.descripcion AS descripcion FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null)
         {
             while (reader.Read()) {
@@ -105,7 +106,7 @@ public partial class ods : System.Web.UI.Page
             }
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,ciudad FROM movimiento WHERE id='" + TODS.Text + "'", TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,ciudad FROM movimiento WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LEnvio.Text = CConector.GetDateFormat(reader["envio"].ToString());

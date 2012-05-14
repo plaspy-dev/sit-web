@@ -48,7 +48,8 @@ public partial class imei : System.Web.UI.Page
     {
         CConector conector = new CConector();
         TablasH parser = new TablasH();
-        MySqlDataReader reader = conector.Query("SELECT telefono.numero AS 'MIN',ods.numero AS ODS,DATE_FORMAT(fechas.ingreso,'%d/%m/%Y') AS Ingreso FROM ods LEFT JOIN telefono ON (telefono.id=ods.numero) LEFT JOIN descripcion ON (descripcion.id=ods.numero) LEFT JOIN fechas ON (fechas.id=ods.numero) WHERE telefono.esn='IMEI:" + TIMEI.Text + "' ORDER BY fechas.ingreso ASC");
+        string texto = TIMEI.Text. Replace("'", "").Replace("\"", "");
+        MySqlDataReader reader = conector.Query("SELECT telefono.numero AS 'MIN',ods.numero AS ODS,DATE_FORMAT(fechas.ingreso,'%d/%m/%Y') AS Ingreso FROM ods LEFT JOIN telefono ON (telefono.id=ods.numero) LEFT JOIN descripcion ON (descripcion.id=ods.numero) LEFT JOIN fechas ON (fechas.id=ods.numero) WHERE telefono.esn='IMEI:" + texto + "' ORDER BY fechas.ingreso ASC");
         ArrayList resultado = new ArrayList();
         LMensaje.Text = "";
 

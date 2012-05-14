@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Consulta" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="ods.aspx.cs" Inherits="ods" %>    
+﻿<%@ Page Title="Consulta por ODS" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="ods.aspx.cs" Inherits="ods" %>    
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <style type="text/css">
 <!--

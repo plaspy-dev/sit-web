@@ -5,59 +5,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title></title>
-	<style type="text/css">
-<!--
-body {
-	background-image: url(imagenes/fondo.jpg);
-	background-repeat: no-repeat;
-}
-
-#header {
-  float:left;
-  width:100%;
-  background:url("imagenes/bg.gif") repeat-x bottom;
-  font-size:93%;
-  line-height:normal;
-}
-#header ul {
-  margin:0;
-  padding:10px 10px 0;
-  list-style:none;
-  }
-#header li {
-  float:left;
-  background:url("imagenes/left.gif") no-repeat left top;
-  margin:0;
-  padding:0 0 0 9px;
-  }
-#header a {
-  float:left;
-  display:block;
-  background:url("imagenes/right.gif") no-repeat right top;
-  padding:5px 15px 4px 6px;
-  text-decoration:none;
-  font-weight:bold;
-  color: #FFF;
-  }
-/* Commented Backslash Hack
-   hides rule from IE5-Mac \*/
-#header a {float:none;}
-/* End IE5-Mac hack */
-#header a:hover {
-  color: #FF6600;
-  }
-#header #current {
-  background-image:url("imagenes/left_on.gif");
-  border-width:0;
-  }
-#header #current a {
-  background-image:url("imagenes/right_on.gif");
-  color:#333;
-  padding-bottom:5px;
-  }
--->
-</style>
-<script type="text/javascript">
+    <link href="css/custom-theme/jquery-ui-1.8.20.custom.css" type="text/css" rel="Stylesheet" />
+    <link href="css/estilos.css" type="text/css" rel="Stylesheet" />
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery-1.7.2.min.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery-ui-1.8.20.custom.min.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.ui.datepicker-es.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/main.js"></script>    
+    <script type="text/javascript">
         function renewSession() {
             var img = document.getElementById("renewSession");
             if (img) {
@@ -80,24 +34,32 @@ body {
         <td valign="bottom"><table width="100%" border="0">
           <tr>
             <td align="right">
-                <asp:Label ID="LUsuario" runat="server"></asp:Label>
-                <asp:HyperLink ID="HSalir" runat="server" NavigateUrl="~/Default.aspx?end=1">Salir</asp:HyperLink></td>
+                <asp:Label ID="LUsuario" runat="server" CssClass="usuario"></asp:Label>
+            </td>
           </tr>
           <tr>
-            <td><div id="header">
+            <td width="100%">
+            <div class="ui-tabs tabs">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td width="100%">
                 <asp:Repeater ID="RMenu" runat="server">
                     <HeaderTemplate>
-                     <ul>
+                     <ul class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-corner-all" >
                   </HeaderTemplate>
                   <ItemTemplate>
-                    <li id='<%# DataBinder.Eval(Container.DataItem, "id") %>'>
-                        <asp:HyperLink ID="m" runat="server" NavigateUrl='<%# DataBinder.Eval(Container.DataItem, "url") %>'><%# DataBinder.Eval(Container.DataItem, "titulo") %></asp:HyperLink>
+                    <li class="ui-state-default ui-corner-top <%# DataBinder.Eval(Container.DataItem, "clase") %>" style="margin-right: 1px;" >
+                        <asp:HyperLink ID="m" runat="server" NavigateUrl='<%# DataBinder.Eval(Container.DataItem, "url") %>' ><%# DataBinder.Eval(Container.DataItem, "titulo") %></asp:HyperLink>
                     </li>
                 </ItemTemplate>
                 <FooterTemplate>
                     </ul>
                 </FooterTemplate>
                 </asp:Repeater>
+                        </td>
+                        <td valign="bottom"><asp:HyperLink ID="HSalir" runat="server" NavigateUrl="~/Default.aspx?end=1">Salir</asp:HyperLink></td>
+                    </tr>
+                </table>
         </div></td>
           </tr>
         </table>

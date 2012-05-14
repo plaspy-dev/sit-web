@@ -26,36 +26,7 @@ public partial class txt : System.Web.UI.Page
 
         for (int i = 0; i < tabla.Rows.Count; i++ ) {
             for (int j = 0; j < tabla.Columns.Count; j++) {
-                if(j==6 || j==9)
-                    Response.Write(CConector.GetDateFormat(tabla.Rows[i][j].ToString()));
-                else if(j==2) {
-                    int garantia = 0;
-                    try
-                    {
-                        garantia = Convert.ToInt32(tabla.Rows[i][j]);
-                    }
-                    catch (System.FormatException ex)
-                    {
-                        garantia = 0;
-                    }
-                    String salida = "";
-                    if ((garantia & 1) == 1)
-                    {
-                        salida += "Fuera de garantía";
-                    }
-                    else if ((garantia & 2) == 2)
-                    {
-                        salida += "En periodo de garantía";
-                    }
-                    if ((garantia & 8) == 8)
-                    {
-                        if (salida.Length != 0)
-                            salida += ",";
-                        salida+= "DOA";
-                    }
-                    Response.Write(salida);
-                }
-                else Response.Write(tabla.Rows[i][j]);
+                Response.Write(tabla.Rows[i][j]);
                 Response.Write("\t");
             }
             Response.Write("\r\n");

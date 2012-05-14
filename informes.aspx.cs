@@ -23,9 +23,9 @@ public partial class informes : System.Web.UI.Page
 
             DateTime tiempo = DateTime.Now;
             TimeSpan span = new TimeSpan(30, 0, 0, 0);
-            THasta.Text = String.Format("{0:yyyy-MM-dd}", tiempo);
+            THasta.Text = tiempo.ToShortDateString();
             tiempo= tiempo - span;
-            TDesde.Text = String.Format("{0:yyyy-MM-dd}", tiempo);
+            TDesde.Text = tiempo.ToShortDateString();
             HDescargar.Visible = false;
             HTxt.Visible = false;
         }
@@ -33,21 +33,17 @@ public partial class informes : System.Web.UI.Page
 
     protected void BRealizar_Click(object sender, EventArgs e)
     {
-        DateTime desde= new DateTime(Convert.ToInt32(TDesde.Text.Substring(0, 4)), Convert.ToInt32(TDesde.Text.Substring(5, 2)), Convert.ToInt32(TDesde.Text.Substring(8, 2)));
-        DateTime hasta = new DateTime(Convert.ToInt32(THasta.Text.Substring(0, 4)), Convert.ToInt32(THasta.Text.Substring(5, 2)), Convert.ToInt32(THasta.Text.Substring(8, 2)));
-        DateTime minimo = new DateTime(2011, 1, 1);
+        if (!IsValid)
+            return;
+
+        DateTime desde= Convert.ToDateTime(TDesde.Text);
+        DateTime hasta = Convert.ToDateTime(THasta.Text);
 
         TimeSpan span= hasta - desde;
         if(span.TotalDays>60) {
 
             THasta.Focus();
             LResultados.Text = "Por favor ingrese un rango de fechas menor a 60 días";
-            LResultados.ForeColor = System.Drawing.Color.Red;
-            return;
-        }
-        if(minimo>desde) {
-            TDesde.Focus();
-            LResultados.Text = "Por favor ingrese una fecha valida";
             LResultados.ForeColor = System.Drawing.Color.Red;
             return;
         }
@@ -62,14 +58,14 @@ public partial class informes : System.Web.UI.Page
 
         query["ODS"] = "ods.numero";
         query["Fecha Ingreso"] = "fechas.ingreso";
-        query["Estado de la garantia"] = "ods.datos";
+        query["Estado de la garantia"] = "CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', ''))";
         query["Modelo"] = "telefonomodelo.nombre";
         query["Causal de ingreso"] = "GetProblemas(descripcion.problema)";
         query["MIN"] = "telefono.numero";
-        query["Revision"] = "fechas.elaboracion";
+        query["Fecha de revision"] = "fechas.elaboracion";
         query["Fecha autorizacion reparacion"] = "fechas.autorizacion";
-        query["Reparacion"] = "fechas.reparacion";
-        query["Devolucion"] = "movimiento.llegadaf";
+        query["Fecha reparacion"] = "fechas.reparacion";
+        query["Fecha devolucion"] = "movimiento.llegadaf";
         query["Guia devolucion"] = "movimiento.guiaf";
         query["Entrega"] = "fechas.salidafinal";
         query["IMEI"] = "TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' from telefono.esn))";
@@ -81,6 +77,13 @@ public partial class informes : System.Web.UI.Page
         query["Numero documento"] = "clienteods.documento";
         query["ODS reingreso"] = "(SELECT temptel.id FROM telefono AS temptel LEFT JOIN fechas AS tfec ON (tfec.id=temptel.id) WHERE temptel.id!=ods.numero AND temptel.esn=telefono.esn AND tfec.ingreso>ADDDATE(fechas.ingreso, INTERVAL -30 DAY) ORDER BY tfec.ingreso DESC LIMIT 1)";
         query["Fecha reingreso"] = "(SELECT tfec.ingreso FROM telefono AS temptel LEFT JOIN fechas AS tfec ON (tfec.id=temptel.id) WHERE temptel.id!=ods.numero AND temptel.esn=telefono.esn AND tfec.ingreso>ADDDATE(fechas.ingreso, INTERVAL -30 DAY) ORDER BY tfec.ingreso DESC LIMIT 1)";
+        query["Nombres y apellidos del cliente"] = "clienteods.nombre";
+        query["MIN"] = "telefono.numero";
+        query["E-Mail"] = "clienteods.email";
+        query["Telefono de contacto"] = "clienteods.telefono";
+        query["Fecha de envio"] = "movimiento.envio";
+        query["Destino de envio"] = "ciudad.nombre";
+        query["Modelo de salida"] = "modelon.nombre";
 
         string condicion = "";
         CUsuario usuario= CUsuario.GetUsuario();
@@ -96,18 +99,21 @@ public partial class informes : System.Web.UI.Page
         }
 
         condicion += " ORDER BY fechas.ingreso";
-        string szQuery = query.GetSelect("ods.numero IN (SELECT id FROM fechas WHERE ingreso>='" + TDesde.Text + " 00:00:01' AND ingreso<='" + THasta.Text + " 23:59:59' ) AND empleados.sucursal IS NOT NULL" + condicion, "LEFT JOIN empleados ON (empleados.id=ods.numero) " +
+        string szQuery = query.GetSelect("ods.numero IN (SELECT id FROM fechas WHERE ingreso>='" + CConector.GetMySQLDateFormat(TDesde.Text) + " 00:00:01' AND ingreso<='" + CConector.GetMySQLDateFormat(THasta.Text) + " 23:59:59' ) AND empleados.sucursal IS NOT NULL" + condicion, "LEFT JOIN empleados ON (empleados.id=ods.numero) " +
                         "LEFT JOIN fechas ON (fechas.id=ods.numero)  " +
                         "LEFT JOIN telefono ON (telefono.id=ods.numero)  " +
                         "LEFT JOIN shared AS telefonomodelo ON (telefonomodelo.id=telefono.modelo)  " +
                         "LEFT JOIN movimiento ON (movimiento.id=ods.numero)  " +
                         "LEFT JOIN descripcion ON (descripcion.id=ods.numero)  " +
-                        "LEFT JOIN clienteods ON (clienteods.ods=ods.numero AND clienteods.documento=usuario) " +
+                        "LEFT JOIN clienteods ON (clienteods.ods=ods.numero AND clienteods.documento=ods.usuario) " +
                         "LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)  " +
                         "LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)  " +
                         "LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1)  " +
                         "LEFT JOIN shared AS estadofinal ON (estadofinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))  " +
-                        "LEFT JOIN shared AS EstadoIntermedio ON (EstadoIntermedio.id=descripcion.estado) ");
+                        "LEFT JOIN shared AS EstadoIntermedio ON (EstadoIntermedio.id=descripcion.estado) " +
+                        "LEFT JOIN shared AS ciudad ON (ciudad.id=movimiento.ciudad) " +
+                        "LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) " 
+                        );
 
         if (desde < (new DateTime(2011, 01, 01))) // es anterior a enero.
         {
@@ -121,33 +127,6 @@ public partial class informes : System.Web.UI.Page
         // LResultados.Text = (tabla.GetNumero()-1) + " Resultados";
         HDescargar.Visible = tabla.GetNumero() > 1;
         HTxt.Visible = tabla.GetNumero() > 1;
-    }
-
-    protected void GResultados_RowDataBound(object sender, GridViewRowEventArgs e)
-    {
-        if (e.Row.RowIndex != -1)
-        {
-            int garantia = 0;
-            try {
-                garantia= Convert.ToInt32(e.Row.Cells[2].Text);
-            } catch (System.FormatException ex) {
-                garantia = 0;
-            }
-            e.Row.Cells[2].Text = "";
-            if((garantia&1)==1) {
-                e.Row.Cells[2].Text += "Fuera de garantía";
-            } else if ((garantia & 2) == 2)
-            {
-                e.Row.Cells[2].Text += "En periodo de garantía";
-            }
-            if ((garantia & 8) == 8)
-            {
-                if (e.Row.Cells[2].Text.Length != 0)
-                    e.Row.Cells[2].Text += ",";
-                e.Row.Cells[2].Text += "DOA";
-            }
-            e.Row.Cells[6].Text = CConector.GetDateFormat(e.Row.Cells[6].Text);
-            e.Row.Cells[9].Text = CConector.GetDateFormat(e.Row.Cells[9].Text);
-        }
+        GResultados.EmptyDataText = "No se encontraron resultados";
     }
 }

@@ -91,8 +91,7 @@
         </tr>
     </table>
     <asp:Label ID="m_SMensaje" runat="server"></asp:Label><br />
-    <asp:GridView ID="GridView1" runat="server" AllowPaging="True" 
-        AllowSorting="True" AutoGenerateColumns="False" CellPadding="4" 
+    <asp:GridView ID="GridView1" runat="server" AllowSorting="True" AutoGenerateColumns="False" CellPadding="4" 
         DataSourceID="SqlDataSource1" ForeColor="#333333" 
         OnSelectedIndexChanged="GridView1_SelectedIndexChanged" 
         EmptyDataText="No hay usuarios" OnRowDataBound="GridView1_RowDataBound"
@@ -100,16 +99,16 @@
         <FooterStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" />
         <Columns>
             <asp:CommandField SelectText="Seleccionar" ShowSelectButton="True" ButtonType="Image" SelectImageUrl="~/imagenes/edit.gif"/>
-            <asp:BoundField DataField="nombre" HeaderText="Nombre" />
-            <asp:BoundField DataField="usuario" HeaderText="Usuario" />
-            <asp:BoundField DataField="grupo" HeaderText="Grupo" />
-            <asp:BoundField DataField="marcas" HeaderText="Marcas" />
+            <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" />
+            <asp:BoundField DataField="usuario" HeaderText="Usuario" SortExpression="usuario" />
+            <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" />
+            <asp:BoundField DataField="marcas" HeaderText="Marcas" SortExpression="marcas" />
         </Columns>
-        <RowStyle BackColor="#F7F6F3" ForeColor="#333333" />
+        <RowStyle BackColor="#EDF7FE" ForeColor="#333333" />
         <EditRowStyle BackColor="#999999" />
         <SelectedRowStyle BackColor="#E2DED6" Font-Bold="True" ForeColor="#333333" />
-        <PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Center" />
-        <HeaderStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" />
+        <PagerStyle BackColor="#284775" ForeColor="White" HorizontalAlign="Center" CssClass="ui-widget-header" />
+        <HeaderStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" CssClass="ui-widget-header" />
         <AlternatingRowStyle BackColor="White" ForeColor="#284775" />
     </asp:GridView>
     <asp:SqlDataSource ID="SqlDataSource1" ConnectionString ="<%$ ConnectionStrings:MySQLConnectionString %>" 
