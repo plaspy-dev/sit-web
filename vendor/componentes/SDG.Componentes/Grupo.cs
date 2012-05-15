@@ -12,8 +12,11 @@ public class Grupo
 
 	protected bool m_bInicio = false;
 
+	protected bool m_bNativo = true;
+
 	public Grupo()
 	{
+		m_bNativo = ConfigurationSettings.AppSettings["app"] == null;
 		m_aURLs = new ArrayList();
 		XmlDocument xmlDocument = new XmlDocument();
 		xmlDocument.Load(HttpContext.Current.Server.MapPath("~/directorio.xml"));
@@ -179,9 +182,8 @@ public class Grupo
 					if (treeNode == null)
 					{
 						treeNode = new TreeNode(cURLs.Parent);
-						treeNode.Collapse();
 						treeNode.SelectAction = TreeNodeSelectAction.Expand;
-						if (old == -1)
+						if (old == -1 || m_bNativo)
 						{
 							treeNodeCollection.Add(treeNode);
 						}
@@ -190,6 +192,7 @@ public class Grupo
 							treeNodeCollection.AddAt(old, treeNode);
 						}
 					}
+					treeNode.Collapse();
 				}
 			}
 			string text = cURLs.URL;
@@ -198,7 +201,7 @@ public class Grupo
 				text = CURLs.SwitchApp(text, ConfigurationSettings.AppSettings["app"]);
 			}
 			string text2 = text;
-			if (text.Length > 0)
+			if (text.Length > 0 && text != "~")
 			{
 				text2 += parametros;
 			}
@@ -241,7 +244,7 @@ public class Grupo
 				treeNode3.NavigateUrl = treeNode2.NavigateUrl;
 				treeNode3.SelectAction = treeNode2.SelectAction;
 			}
-			else if (num == -1)
+			else if (num == -1 || m_bNativo)
 			{
 				treeNodeCollection2.Add(treeNode2);
 			}

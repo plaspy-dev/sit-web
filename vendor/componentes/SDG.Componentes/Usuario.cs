@@ -16,6 +16,24 @@ public class Usuario
 
 	protected Grupo m_pGrupo;
 
+	protected string m_szUrl;
+
+	protected ArrayList m_saCampos = new ArrayList();
+
+	protected ArrayList m_saValores = new ArrayList();
+
+	public string this[string campo]
+	{
+		get
+		{
+			return m_saValores[GetCampo(campo)].ToString();
+		}
+		set
+		{
+			m_saValores[GetCampo((campo.Length == 0) ? value : campo)] = value;
+		}
+	}
+
 	public Usuario(string id, string nombre, int grupo, string login)
 	{
 		m_szNombre = nombre;
@@ -23,6 +41,7 @@ public class Usuario
 		m_szID = id;
 		m_szLogin = login;
 		m_pGrupo = new Grupo();
+		m_szUrl = "";
 		HttpContext.Current.Session["Usuario"] = this;
 	}
 
@@ -34,6 +53,22 @@ public class Usuario
 	public void CreateMenu(TreeView tree)
 	{
 		m_pGrupo.CreateMenu(tree, "", this);
+	}
+
+	public string GetForceURL()
+	{
+		return m_szUrl;
+	}
+
+	public void SetForceURL(string url, Conector conector)
+	{
+		m_szUrl = url;
+		conector.QueryMod("UPDATE usuario SET forceurl=" + Query.GetValor(url) + " WHERE id=" + GetID());
+	}
+
+	public void SetForceURL(string url)
+	{
+		m_szUrl = url;
 	}
 
 	public void CreateMenu(TreeView tree, string parametros)
@@ -77,7 +112,7 @@ public class Usuario
 		{
 			return true;
 		}
-		return (m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 1) == 1;
+		return m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) > 0;
 	}
 
 	public bool CanInsert()
@@ -162,5 +197,24 @@ public class Usuario
 			usuario.Redirect();
 		}
 		return usuario;
+	}
+
+	protected int GetCampo(string campo)
+	{
+		int num = -1;
+		for (int i = 0; i < m_saCampos.Count; i++)
+		{
+			if (m_saCampos[i].ToString() == campo)
+			{
+				num = i;
+				break;
+			}
+		}
+		if (num == -1)
+		{
+			num = m_saCampos.Add(campo);
+			m_saValores.Add("");
+		}
+		return num;
 	}
 }

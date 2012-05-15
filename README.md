@@ -35,11 +35,14 @@ Build this cut first. Configure the local IIS application with fictional equipme
 
 ### Verification
 
+The archived 403 and 404 pages refer to the `cph` content placeholder, which is absent from `ingreso.master`. Opening those pages in the local trial returned HTTP 500. The sign-in test is separate from this historical page layout.
+
 The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
 
 ### Project structure
 
 - Shared server code and page controls · `App_Code/`, `controles/`.
+- Error pages, conversations and document or image output · `error/`.
 - Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`.
@@ -48,7 +51,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2012-05-14.
+This snapshot records the changes retained for 2012-05-15.
 
 ### Contributing
 
@@ -95,11 +98,14 @@ Compila este corte primero. Configura la aplicación local de IIS con equipos y 
 
 ### Verificación
 
+Las páginas 403 y 404 archivadas apuntan al contenedor de contenido `cph`, que no existe en `ingreso.master`. Al abrirlas en la prueba local devolvieron HTTP 500. El ingreso se prueba por separado.
+
 La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
 
 ### Estructura del proyecto
 
 - Código de servidor y controles de página compartidos · `App_Code/`, `controles/`.
+- Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
 - Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`.
@@ -108,7 +114,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2012-05-14.
+Este corte conserva los cambios registrados el 2012-05-15.
 
 ### Contribuir
 
