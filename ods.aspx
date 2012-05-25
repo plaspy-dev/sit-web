@@ -188,6 +188,16 @@
                     <asp:Label ID="LGuiaD" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
+            <tr class="c">
+                <td>Destino</td>
+                <td>
+                    <asp:Label ID="LDestino" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Retorno</td>
+                <td>
+                    <asp:Label ID="LRetorno" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
             </asp:Panel>
         </table>
 </asp:Panel>

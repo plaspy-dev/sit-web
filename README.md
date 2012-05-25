@@ -15,7 +15,7 @@ SIT Web is the browser application for a technical support team. A service order
 
 ### Features
 
-The Users list shows a sortable Last sign-in column with the most recent sign-in recorded for each account.
+The service-order page shows the destination and return locations by name. It looks up both names using the locations recorded for that order.
 
 - Sign in as an operator before using pages that require an account.
 
@@ -80,7 +80,7 @@ SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegad
 
 ### Funciones
 
-El listado de Usuarios muestra una columna ordenable Último ingreso con el ingreso más reciente registrado para cada cuenta.
+La pantalla de la orden de servicio muestra los nombres de los lugares de destino y retorno. Consulta ambos nombres con las ubicaciones registradas para esa orden.
 
 - Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
 

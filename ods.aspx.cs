@@ -120,18 +120,21 @@ public partial class ods : System.Web.UI.Page
             }
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,ciudad,llegadaf FROM movimiento WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,llegadaf,destino.nombre AS destino,retorno.nombre AS retorno FROM movimiento LEFT JOIN shared AS destino ON (destino.id=movimiento.ciudad) LEFT JOIN shared AS retorno ON (retorno.id=movimiento.ciudadf) WHERE movimiento.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LEnvio.Text = CConector.GetDateFormat(reader["envio"].ToString());
             LLlegada.Text = CConector.GetDateFormat(reader["enviof"].ToString());
             LGuiaE.Text = reader["guia"].ToString();
+            LDestino.Text = reader["destino"].ToString();
             
             LRecepcion.Text = CConector.GetDateFormat(reader["llegada"].ToString());
             LDevolucion.Text = Conector.GetFromMySQLDate(reader["llegadaf"]);
             LGuiaD.Text = reader["guiaf"].ToString();
+            LRetorno.Text = reader["retorno"].ToString();
         }
 
+        // no tiene envio
         PEnvio.Visible = LEnvio.Text.Length != 0 || LDevolucion.Text.Length != 0 ||
             LLlegada.Text.Length != 0 || LRecepcion.Text.Length != 0 ||
             LGuiaE.Text.Length != 0 || LGuiaD.Text.Length != 0;
