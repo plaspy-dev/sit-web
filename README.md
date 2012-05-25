@@ -15,6 +15,8 @@ SIT Web is the browser application for a technical support team. A service order
 
 ### Features
 
+The Users list shows a sortable Last sign-in column with the most recent sign-in recorded for each account.
+
 - Sign in as an operator before using pages that require an account.
 
 ### Requirements
@@ -51,7 +53,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2012-05-15.
+This snapshot records the changes retained for 2012-05-25.
 
 ### Contributing
 
@@ -77,6 +79,8 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegador. Una orden de servicio es el registro que acompaña un equipo desde que se solicita ayuda hasta que se completa el trabajo. Esta edición conserva las pantallas web y el código de esa etapa del proyecto.
 
 ### Funciones
+
+El listado de Usuarios muestra una columna ordenable Último ingreso con el ingreso más reciente registrado para cada cuenta.
 
 - Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
 
@@ -114,7 +118,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2012-05-15.
+Este corte conserva los cambios registrados el 2012-05-25.
 
 ### Contribuir
 

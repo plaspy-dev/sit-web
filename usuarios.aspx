@@ -99,10 +99,11 @@
         <FooterStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" />
         <Columns>
             <asp:CommandField SelectText="Seleccionar" ShowSelectButton="True" ButtonType="Image" SelectImageUrl="~/imagenes/edit.gif"/>
-            <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" />
-            <asp:BoundField DataField="usuario" HeaderText="Usuario" SortExpression="usuario" />
-            <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" />
-            <asp:BoundField DataField="marcas" HeaderText="Marcas" SortExpression="marcas" />
+            <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
+            <asp:BoundField DataField="usuario" HeaderText="Usuario" SortExpression="usuario" ItemStyle-Wrap="false" />
+            <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" ItemStyle-Wrap="false" />
+            <asp:BoundField DataField="ingreso" HeaderText="Último ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" />
+            <asp:BoundField DataField="marcas" HeaderText="Marcas" SortExpression="marcas" ItemStyle-Wrap="false" />
         </Columns>
         <RowStyle BackColor="#EDF7FE" ForeColor="#333333" />
         <EditRowStyle BackColor="#999999" />

@@ -57,6 +57,7 @@ public partial class _Default : System.Web.UI.Page
             {
                 CConector.SetCookie("usuario", m_EUsuario.Text);
                 CUsuario pUsuario = new CUsuario(id, usuario, grupo, marcas);
+                conector.QueryMod("UPDATE usuariosweb SET ingreso=SYSDATE() WHERE id=" + id);
                 string url = Request.QueryString["from"];
                 if (url == null || url.Length == 0)
                     pUsuario.Redirect();

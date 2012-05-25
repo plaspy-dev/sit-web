@@ -83,9 +83,10 @@ public partial class usuarios : System.Web.UI.Page
         query+= "nombre";
         query+= "usuario";
         query+= "grupo";
+        query += "ingreso";
         query+= "marcas";
 
-        SqlDataSource1.SelectCommand = query.GetSelect("(estado IS NULL OR estado!=-1)");
+        SqlDataSource1.SelectCommand = query.GetSelect("(estado IS NULL OR estado!=-1) ORDER BY usuario");
     }
     protected int ColumnID(string HeaderText)
     {

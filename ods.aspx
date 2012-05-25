@@ -6,11 +6,15 @@
 	color: #383888;
 	font-weight: bold;
 }
-.arriba {
-	background-color: #F7F6F3;
+.arriba,.a {
+	background-color: #EDF7FE;
+	color: #333333;
+	vertical-align: top;
 }
-.centro {
+.centro,.c {
 	color: #284775;
+	background-color: White;
+	vertical-align: top;
 }
 -->
 </style>
@@ -36,130 +40,156 @@
   <tr>
     <td>
         <asp:Panel ID="Panel2" runat="server">
-        <fieldset>
-            <legend class="grupos"><asp:Label ID="LODS" runat="server" Font-Bold="True"></asp:Label></legend>
-        <table width="100%" border="0">
-  <tr>
-    <td>
-           	<fieldset>
-           	  <legend class="grupos">Ingreso</legend>
-                <table border="1">
-                <tr class="arriba">
-                  <td width="150"> Fecha de ingreso</td>
-                  <td width="300"><asp:Label ID="LIngreso" runat="server" Font-Bold="True"></asp:Label></td>
-                </tr>
-                <tr class="centro">
-                  <td width="150"> CAC</td>
-                  <td width="300"><asp:Label ID="LCAC" runat="server" Font-Bold="True"></asp:Label></td>
-                </tr>
-                <tr class="arriba">
-                  <td width="150"> Ciudad</td>
-                  <td width="300"><asp:Label ID="LCiudad" runat="server" Font-Bold="True"></asp:Label></td>
-                </tr>
-                </table>
-            </fieldset></td>
-    <td><fieldset>
-            	<legend class="grupos">Teléfono</legend>
-          <table border="1">
-            <tr class="arriba">
-              <td width="150"> Marca</td>
-              <td width="300"><asp:Label ID="LMarca" runat="server" Font-Bold="True"></asp:Label></td>
+        <br />
+        <table cellspacing="0">
+            <tr>
+                <td colspan="4" class="ui-widget-header" align="center"><asp:Label runat="server" ID="LODS"></asp:Label></td>
             </tr>
-            <tr class="centro">
-              <td width="150"> Modelo</td>
-              <td><asp:Label ID="LModelo" runat="server" Font-Bold="True"></asp:Label></td>
+            <tr class="a">
+                <td>Estado</td>
+                <td>
+                    <asp:Label ID="LEstado" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Fecha reparación</td>
+                <td>
+                    <asp:Label ID="LReparacion" runat="server" Font-Bold="True"></asp:Label>
+                </td>
             </tr>
-            <tr class="arriba">
-              <td width="150"> IMEI</td>
-              <td><asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label></td>
+            <tr class="c">
+                <td>Fecha revisión</td>
+                <td>
+                    <asp:Label ID="LRevision" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Fecha de entrega</td>
+                <td>
+                    <asp:Label ID="LEntrega" runat="server" Font-Bold="True"></asp:Label>
+                </td>
             </tr>
-            </table>
-             </fieldset></td>
-  </tr>
-  <tr>
-    <td><fieldset>
-            	<legend class="grupos">Reparación</legend>
-                <table border="1">
-                <tr class="arriba">
-                  <td width="150"> Fallas presentadas</td>
-                  <td width="300"><asp:Label ID="LFallas" runat="server" Font-Bold="True"></asp:Label></td>
-                </tr>
-                <tr class="centro">
-                  <td width="150"> Sintomas</td>
-                  <td><b>
-                      <asp:Literal ID="LSintomas" runat="server"></asp:Literal></b></td>
-                </tr>
-                <tr class="arriba">
-                  <td width="150">
-                      Estado final</td>
-                  <td>
-                      <b><asp:Literal ID="LEstadoFinal" runat="server"></asp:Literal></b>
-                  </td>
-              </tr>
-                </table>
-             </fieldset></td>
-    <td valign="top">
-	    <fieldset>
-            	<legend class="grupos">Estado</legend>
-                <table border="1">
-                	<tr class="arriba">
-                  <td width="150"> Estado</td>
-                  <td width="300"><asp:Label ID="LEstado" runat="server" Font-Bold="True"></asp:Label></td>
-                </tr>
-                <tr class="centro">
-              		<td width="150"> Fecha reparación</td>
-              		<td><asp:Label ID="LReparacion" runat="server" Font-Bold="True"></asp:Label></td>
-            	</tr>
-                <tr class="arriba">
-                  <td width="150"> Fecha de entrega</td>
-                  <td><asp:Label ID="LEntrega" runat="server" Font-Bold="True"></asp:Label></td>
-                </tr>
-        		</table>
-        </fieldset>
-    </td>
-  </tr>
-  <tr>
-  	<td>
-	    <fieldset>
-            	<legend class="grupos">Envío</legend>
-                <table border="1">
-                	<tr class="arriba">
-                      <td width="150"> Fecha de envio</td>
-                      <td width="300"><asp:Label ID="LEnvio" runat="server" Font-Bold="True"></asp:Label></td>
-                    </tr>
-                    <tr class="centro">
-                      <td width="150"> Fecha de llegada</td>
-                      <td><asp:Label ID="LLlegada" runat="server" Font-Bold="True"></asp:Label></td>
-                    </tr>
-                    <tr class="arriba">
-                      <td width="150"> Guía envio</td>
-                      <td><asp:Label ID="LGuiaE" runat="server" Font-Bold="True"></asp:Label></td>
-                    </tr>
-        		</table>
-        </fieldset>
-    </td>
-    <td>
-    	<fieldset>
-            	<legend class="grupos">Retorno</legend>
-                <table border="1">
-                <tr class="arriba">
-              <td width="150"> Fecha de devolución</td>
-              <td width="300"><asp:Label ID="LDevolucion" runat="server" Font-Bold="True"></asp:Label></td>
+            <tr>
+                <td colspan="2" class="ui-widget-header" width="50%" align="center">Ingreso</td>
+                <td colspan="2" class="ui-widget-header" width="50%" align="center">Teléfono</td>
             </tr>
-            <tr class="centro">
-              <td width="150"> Fecha de regreso</td>
-              <td><asp:Label ID="LRecepcion" runat="server" Font-Bold="True"></asp:Label></td>
+            <tr class="a">
+                <td nowrap=nowrap>Fecha de ingreso</td>
+                <td>
+                    <asp:Label ID="LIngreso" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Marca</td>
+                <td>
+                    <asp:Label ID="LMarca" runat="server" Font-Bold="True"></asp:Label>
+                </td>
             </tr>
-            <tr class="arriba">
-              <td width="150"> Guía devolución</td>
-              <td><asp:Label ID="LGuiaD" runat="server" Font-Bold="True"></asp:Label></td>
+            <tr class="c">
+                <td>CAC</td>
+                <td>
+                    <asp:Label ID="LCAC" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Modelo</td>
+                <td>
+                    <asp:Label ID="LModelo" runat="server" Font-Bold="True"></asp:Label>
+                </td>
             </tr>
-        		</table>
-        </fieldset>
-    </td>
-  </tr>
-</table>
-          </fieldset>
+            <tr class="a">
+                <td>Ciudad</td>
+                <td>
+                    <asp:Label ID="LCiudad" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>IMEI</td>
+                <td>
+                    <asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="ui-widget-header" align="center">Usuario</td>
+                <td colspan="2" class="ui-widget-header" align="center">Reparación</td>
+            </tr>
+            <tr class="a">
+                <td>Nombre</td>
+                <td>
+                    <asp:Label ID="LNombre" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td nowrap=nowrap>Fallas presentadas</td>
+                <td>
+                    <asp:Label ID="LFallas" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            <tr class="c">
+                <td>Dirección</td>
+                <td>
+                    <asp:Label ID="LDireccion" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Sintomas</td>
+                <td><b>
+                    <asp:Literal ID="LSintomas" runat="server"></asp:Literal>
+                    </b></td>
+            </tr>
+            <tr class="a">
+                <td>MIN</td>
+                <td>
+                    <asp:Label ID="LMIN" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Estado final</td>
+                <td><b>
+                    <asp:Literal ID="LEstadoFinal" runat="server"></asp:Literal>
+                    </b></td>
+            </tr>
+            <tr class="c">
+                <td>Teléfono</td>
+                <td>
+                    <asp:Label ID="LTelefono" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Nuevo IMEI</td>
+                <td>
+                    <asp:Label ID="LNIMEI" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            <tr class="a">
+                <td>EMail</td>
+                <td>
+                    <asp:Label ID="LEMail" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Nuevo Modelo</td>
+                <td>
+                    <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            <asp:Panel ID="PEnvio" runat="server">
+            <tr>
+                <td colspan="2" class="ui-widget-header" align="center">Envío</td>
+                <td colspan="2" class="ui-widget-header" align="center">Retorno</td>
+            </tr>
+            <tr class="a">
+                <td>Fecha de envío</td>
+                <td>
+                    <asp:Label ID="LEnvio" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td nowrap=nowrap>Fecha de devolución</td>
+                <td>
+                    <asp:Label ID="LDevolucion" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            <tr class="c">
+                <td nowrap=nowrap>Fecha de llegada</td>
+                <td>
+                    <asp:Label ID="LLlegada" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Fecha de regreso</td>
+                <td>
+                    <asp:Label ID="LRecepcion" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            <tr class="a">
+                <td>Guía envío</td>
+                <td>
+                    <asp:Label ID="LGuiaE" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td>Guía devolución</td>
+                <td>
+                    <asp:Label ID="LGuiaD" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            </asp:Panel>
+        </table>
 </asp:Panel>
       </td>
   </tr>

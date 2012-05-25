@@ -47,7 +47,7 @@ public partial class ods : System.Web.UI.Page
             return;
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             CUsuario usuario = CUsuario.GetUsuario();
@@ -63,6 +63,7 @@ public partial class ods : System.Web.UI.Page
             LModelo.Text = reader["modelo"].ToString();
             LMarca.Text = reader["marca"].ToString();
             LIMEI.Text = reader["imei"].ToString().Substring(5);
+            LMIN.Text = reader["MIN"].ToString();
         }
 
         reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
@@ -71,9 +72,9 @@ public partial class ods : System.Web.UI.Page
             LIngreso.Text = reader["ingreso"].ToString();
             LReparacion.Text = reader["reparacion"].ToString();
             LEntrega.Text = reader["salidafinal"].ToString();
-            LDevolucion.Text = reader["entrega"].ToString();
+            // LDevolucion.Text = reader["entrega"].ToString();
             entrega = reader["entrega"].ToString();
-            revision= reader["elaboracion"].ToString();
+            LRevision.Text = revision = Conector.GetFromMySQLDate(reader["elaboracion"]);
         }
 
         reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
@@ -83,16 +84,29 @@ public partial class ods : System.Web.UI.Page
             codigo = reader["codigo"].ToString();
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT GetProblemas(descripcion.problema) AS problema,shared.descripcion AS estado,shared.parametro1 AS repuestos,descripcion.pendiente AS pendiente,estadof.nombre AS estadof,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS argumentos FROM descripcion LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) WHERE descripcion.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        Query descripcion = new Query("descripcion");
+
+        descripcion["problema"] = "GetProblemas(descripcion.problema)";
+        descripcion["estado"] = "shared.nombre";
+        descripcion["repuestos"] = "shared.parametro1";
+        descripcion["pendiente"] = "descripcion.pendiente";
+        descripcion["estadof"] = "estadof.nombre";
+        descripcion["argumentos"] = "SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1)";
+        descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
+        descripcion["NModelo"] = "modelon.nombre";
+
+        reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
         if (reader != null && reader.Read())
         {
             LFallas.Text = reader["problema"].ToString();
             estadointermedio = reader["estado"].ToString();
-	    if(reader["repuestos"].ToString()=="1")
-		 estadointermedio+= " : " + reader["pendiente"].ToString();
+	        if(reader["repuestos"].ToString()=="1")
+		     estadointermedio+= " : " + reader["pendiente"].ToString();
             LEstadoFinal.Text = reader["estadof"].ToString();
             if (reader["estadof"].ToString() != reader["argumentos"].ToString())
                 LEstadoFinal.Text += "<br/>" + reader["argumentos"].ToString();
+            LNIMEI.Text = reader["NIMEI"].ToString();
+            LNModelo.Text = reader["NModelo"].ToString();
         }
 
         LSintomas.Text = "";
@@ -106,7 +120,7 @@ public partial class ods : System.Web.UI.Page
             }
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,ciudad FROM movimiento WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,ciudad,llegadaf FROM movimiento WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LEnvio.Text = CConector.GetDateFormat(reader["envio"].ToString());
@@ -114,7 +128,21 @@ public partial class ods : System.Web.UI.Page
             LGuiaE.Text = reader["guia"].ToString();
             
             LRecepcion.Text = CConector.GetDateFormat(reader["llegada"].ToString());
+            LDevolucion.Text = Conector.GetFromMySQLDate(reader["llegadaf"]);
             LGuiaD.Text = reader["guiaf"].ToString();
+        }
+
+        PEnvio.Visible = LEnvio.Text.Length != 0 || LDevolucion.Text.Length != 0 ||
+            LLlegada.Text.Length != 0 || LRecepcion.Text.Length != 0 ||
+            LGuiaE.Text.Length != 0 || LGuiaD.Text.Length != 0;
+
+        reader = conector.Query(parser.ParseQuery("SELECT nombre,email,telefono,direccion FROM clienteods WHERE ods=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            LNombre.Text = reader["nombre"].ToString();
+            LEMail.Text = reader["email"].ToString();
+            LTelefono.Text = reader["telefono"].ToString();
+            LDireccion.Text = reader["direccion"].ToString();
         }
 
 
