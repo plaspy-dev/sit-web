@@ -15,8 +15,6 @@ SIT Web is the browser application for a technical support team. A service order
 
 ### Features
 
-The service-order page shows the destination and return locations by name. It looks up both names using the locations recorded for that order.
-
 - Sign in as an operator before using pages that require an account.
 
 ### Requirements
@@ -37,7 +35,7 @@ Build this cut first. Configure the local IIS application with fictional equipme
 
 ### Verification
 
-The archived 403 and 404 pages refer to the `cph` content placeholder, which is absent from `ingreso.master`. Opening those pages in the local trial returned HTTP 500. The sign-in test is separate from this historical page layout.
+The 403 and 404 pages use the content placeholder declared by the updated master page. After fictional sign-in the two pages and the general error page rendered with HTTP 200 when opened directly.
 
 The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
 
@@ -80,8 +78,6 @@ SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegad
 
 ### Funciones
 
-La pantalla de la orden de servicio muestra los nombres de los lugares de destino y retorno. Consulta ambos nombres con las ubicaciones registradas para esa orden.
-
 - Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
 
 ### Requisitos
@@ -102,7 +98,7 @@ Compila este corte primero. Configura la aplicación local de IIS con equipos y 
 
 ### Verificación
 
-Las páginas 403 y 404 archivadas apuntan al contenedor de contenido `cph`, que no existe en `ingreso.master`. Al abrirlas en la prueba local devolvieron HTTP 500. El ingreso se prueba por separado.
+Las páginas 403 y 404 usan el contenedor de contenido declarado por la nueva plantilla. Tras el ingreso ficticio, ambas páginas y la página de error general se mostraron con HTTP 200 al abrirlas directamente.
 
 La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
 

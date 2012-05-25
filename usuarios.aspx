@@ -40,7 +40,6 @@
             <asp:GridView ID="GMarcas" runat="server" AutoGenerateColumns="False" 
                 CellPadding="4" ForeColor="#333333" GridLines="None" ShowHeader="False">
                 <FooterStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" />
-                <RowStyle BackColor="#F7F6F3" ForeColor="#333333" />
                 <Columns>
                     <asp:TemplateField HeaderText=" ">
                         <ItemTemplate>
@@ -53,6 +52,7 @@
                 <SelectedRowStyle BackColor="#E2DED6" Font-Bold="True" ForeColor="#333333" />
                 <HeaderStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" />
                 <EditRowStyle BackColor="#999999" />
+                <RowStyle BackColor="#EDF7FE" ForeColor="#333333" />
                 <AlternatingRowStyle BackColor="White" ForeColor="#284775" />
             </asp:GridView></td>
         <td>
