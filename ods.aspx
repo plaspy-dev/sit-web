@@ -99,6 +99,15 @@
                     <asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
+            <tr class="c">
+                <td nowrap="nowrap">Condición de ingreso</td>
+                <td>
+                    <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+                <td></td>
+                <td>
+                </td>
+            </tr>
             <tr>
                 <td colspan="2" class="ui-widget-header" align="center">Usuario</td>
                 <td colspan="2" class="ui-widget-header" align="center">Reparación</td>
@@ -108,7 +117,7 @@
                 <td>
                     <asp:Label ID="LNombre" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td nowrap=nowrap>Fallas presentadas</td>
+                <td nowrap=nowrap>Falla usuario</td>
                 <td>
                     <asp:Label ID="LFallas" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -118,7 +127,7 @@
                 <td>
                     <asp:Label ID="LDireccion" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>Sintomas</td>
+                <td>Diagnostico técnico</td>
                 <td><b>
                     <asp:Literal ID="LSintomas" runat="server"></asp:Literal>
                     </b></td>

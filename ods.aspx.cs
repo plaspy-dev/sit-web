@@ -28,9 +28,10 @@ public partial class ods : System.Web.UI.Page
         string revision="";
         string estadointermedio = "";
 
-        TablasH parser = new TablasH();
-
         CConector conector = new CConector();
+        TablasH parser = new TablasH(conector);
+
+        
         MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
         if(reader!=null && reader.Read()) {
 

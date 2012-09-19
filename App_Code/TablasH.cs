@@ -13,7 +13,7 @@ public class TablasH
     public ArrayList m_saFinal;
     public ArrayList m_naLimites;
 
-	public TablasH()
+	public TablasH(CConector conector)
 	{
         m_saTablas= new ArrayList();
         m_saFinal = new ArrayList();
@@ -28,7 +28,7 @@ public class TablasH
 	    m_saTablas.Add("digitacion");
 	    m_saTablas.Add("ods");
 	    m_saTablas.Add("clienteods");
-        Add("1", 2900000);
+        Add("1", Convert.ToInt32(conector.QueryString("SELECT nombre FROM shared WHERE nReservado=22;")));
 	}
 
     public void Add(string final, int limite) {

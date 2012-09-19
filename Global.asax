@@ -23,14 +23,14 @@
         
 #if DEBUG
 #else
-        Exception objErr = Server.GetLastError().GetBaseException();
-        string err = DateTime.Now.ToString() +  " Error[app] : " 
-                + Request.Url.ToString() + " - '" 
-                + objErr.Message.ToString()
-                + "'\r\n" + objErr.StackTrace.ToString();
-        string path = System.Configuration.ConfigurationSettings.AppSettings["filelogs"].ToString();
         try
         {
+            Exception objErr = Server.GetLastError().GetBaseException();
+            string err = DateTime.Now.ToString() + " Error[app] : "
+                    + Request.Url.ToString() + " - '"
+                    + objErr.Message.ToString()
+                    + "'\r\n" + objErr.StackTrace.ToString();
+            string path = System.Configuration.ConfigurationSettings.AppSettings["filelogs"].ToString();
             if (!System.IO.File.Exists(path))
             {
                 using (System.IO.StreamWriter sw = System.IO.File.CreateText(path))

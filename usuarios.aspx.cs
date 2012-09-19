@@ -109,8 +109,8 @@ public partial class usuarios : System.Web.UI.Page
             m_BEliminar.Visible = true;
 
             m_HId.Value = GridView1.SelectedDataKey.Value.ToString();
-            m_ENombre.Text = GridView1.SelectedRow.Cells[ColumnID("Nombre")].Text;
-            m_EUsuario.Text = GridView1.SelectedRow.Cells[ColumnID("Usuario")].Text;
+            m_ENombre.Text = HttpUtility.HtmlDecode(GridView1.SelectedRow.Cells[ColumnID("Nombre")].Text);
+            m_EUsuario.Text = HttpUtility.HtmlDecode(GridView1.SelectedRow.Cells[ColumnID("Usuario")].Text);
             CConector.SelectInComboText(m_CBGrupo, GridView1.SelectedRow.Cells[ColumnID("Grupo")].Text);
             RequiredFieldValidator3.Enabled = false;
 

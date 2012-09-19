@@ -4,6 +4,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using MySql.Data.MySqlClient;
 
 public partial class informes : System.Web.UI.Page
 {
@@ -60,7 +61,7 @@ public partial class informes : System.Web.UI.Page
         query["Fecha Ingreso"] = "fechas.ingreso";
         query["Estado de la garantia"] = "CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', ''))";
         query["Modelo"] = "telefonomodelo.nombre";
-        query["Causal de ingreso"] = "GetProblemas(descripcion.problema)";
+        query["Causal de ingreso"] = "(SELECT GROUP_CONCAT(shared.nombre) FROM shared WHERE shared.nReservado=12 AND shared.szReservado!=-1 AND shared.szReservado&descripcion.problema)";
         query["MIN"] = "telefono.numero";
         query["Fecha de revision"] = "fechas.elaboracion";
         query["Fecha autorizacion reparacion"] = "fechas.autorizacion";
@@ -73,6 +74,7 @@ public partial class informes : System.Web.UI.Page
         query["CAC"] = "IF(cac.extra IS NULL, IFNULL((SELECT CONCAT(cps.nombre,' - ',cac.nombre) FROM shared AS cps WHERE cps.parametro1=cac.id AND cps.szReservado IS NULL AND cps.nombre=clienteods.email),cac.nombre), cac.nombre)";
         query["Marca"] = "marca.nombre";
         query["Estado final"] = "estadofinal.nombre";
+        query["Motivo"] = "motivo.nombre";
         query["Estado intermedio"] = "EstadoIntermedio.nombre";
         query["Numero documento"] = "clienteods.documento";
         query["ODS reingreso"] = "(SELECT temptel.id FROM telefono AS temptel LEFT JOIN fechas AS tfec ON (tfec.id=temptel.id) WHERE temptel.id!=ods.numero AND temptel.esn=telefono.esn AND tfec.ingreso>ADDDATE(fechas.ingreso, INTERVAL -30 DAY) ORDER BY tfec.ingreso DESC LIMIT 1)";
@@ -112,13 +114,25 @@ public partial class informes : System.Web.UI.Page
                         "LEFT JOIN shared AS estadofinal ON (estadofinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))  " +
                         "LEFT JOIN shared AS EstadoIntermedio ON (EstadoIntermedio.id=descripcion.estado) " +
                         "LEFT JOIN shared AS ciudad ON (ciudad.id=movimiento.ciudad) " +
-                        "LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) " 
+                        "LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) " +
+                        "LEFT JOIN shared AS motivo ON (motivo.id=descripcion.parametroefinal) "
                         );
 
-        if (desde < (new DateTime(2011, 01, 01))) // es anterior a enero.
-        {
-            TablasH parser = new TablasH();
-            szQuery = parser.BuildFullQuery(szQuery);
+        CConector conector= tabla.GetConector();
+        TablasH parser = new TablasH(conector);
+
+        MySqlDataReader reader= conector.Query("SELECT ingreso FROM fechas WHERE id=" + parser.m_naLimites[0].ToString());
+        if(reader!=null && reader.Read()) {
+
+            DateTime limite = (DateTime)reader[0];
+            if (desde < limite) // esta mezclado
+            {
+                if (hasta < limite)
+                // ambas fechas estan en el historico
+                    szQuery = parser.ParseQuery(szQuery, 1);
+                else 
+                    szQuery = parser.BuildFullQuery(szQuery);
+            }
         }
         tabla.SetQuery(szQuery);
 

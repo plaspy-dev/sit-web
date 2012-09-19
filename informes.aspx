@@ -69,6 +69,7 @@
                                 <asp:BoundField DataField="CAC" HeaderText="CAC" />
                                 <asp:BoundField DataField="Marca" HeaderText="Marca" />
                                 <asp:BoundField DataField="Estado final" HeaderText="Estado final" />
+                                <asp:BoundField DataField="Motivo" HeaderText="Motivo" />
                                 <asp:BoundField DataField="Estado intermedio" HeaderText="Estado intermedio" />
 				                <asp:BoundField DataField="Numero documento" HeaderText="Número documento" >
                                     <ItemStyle HorizontalAlign="Right" />

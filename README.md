@@ -35,8 +35,6 @@ Build this cut first. Configure the local IIS application with fictional equipme
 
 ### Verification
 
-The 403 and 404 pages use the content placeholder declared by the updated master page. After fictional sign-in the two pages and the general error page rendered with HTTP 200 when opened directly.
-
 The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
 
 ### Project structure
@@ -51,7 +49,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2012-05-25.
+This snapshot records the changes retained for 2012-09-19.
 
 ### Contributing
 
@@ -98,8 +96,6 @@ Compila este corte primero. Configura la aplicación local de IIS con equipos y 
 
 ### Verificación
 
-Las páginas 403 y 404 usan el contenedor de contenido declarado por la nueva plantilla. Tras el ingreso ficticio, ambas páginas y la página de error general se mostraron con HTTP 200 al abrirlas directamente.
-
 La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
 
 ### Estructura del proyecto
@@ -114,7 +110,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2012-05-25.
+Este corte conserva los cambios registrados el 2012-09-19.
 
 ### Contribuir
 
