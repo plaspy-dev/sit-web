@@ -31,12 +31,14 @@ public partial class ods : System.Web.UI.Page
         CConector conector = new CConector();
         TablasH parser = new TablasH(conector);
 
-        
-        MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
+
+        MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
         if(reader!=null && reader.Read()) {
 
             LODS.Text= reader["numero"].ToString();
             LCiudad.Text = reader["ciudad"].ToString();
+            LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
+
             Panel2.Visible = true;
         } else {
             if(reader==null) {
