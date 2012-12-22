@@ -17,8 +17,8 @@
   <PropertyGroup />
   <ItemGroup />
   <ItemGroup>
-    <Reference Include="System.Design" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Design" />
     <Reference Include="System.Data" />
     <Reference Include="MySql.Data">
       <HintPath>../references/MySql.Data.dll</HintPath>

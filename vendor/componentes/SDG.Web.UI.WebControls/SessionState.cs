@@ -3,6 +3,7 @@ using System.Collections;
 using System.Data;
 using System.Web;
 using MySql.Data.MySqlClient;
+using SDG.Componentes;
 
 namespace SDG.Web.UI.WebControls;
 
@@ -45,6 +46,11 @@ internal class SessionState
 
 	public static string GetValor(string valor)
 	{
+		string mySQLDateFormat = Conector.GetMySQLDateFormat(valor);
+		if (mySQLDateFormat.Length > 0)
+		{
+			valor = mySQLDateFormat;
+		}
 		if (valor == null || valor.Length == 0)
 		{
 			return "NULL";
@@ -106,9 +112,9 @@ internal class SessionState
 					return false;
 				}
 			}
-			catch (MySqlException innerException)
+			catch (MySqlException innerException2)
 			{
-				throw new InvalidOperationException(querys.query + ": Error en la consulta", innerException);
+				throw new InvalidOperationException(querys.query + ": Error en la consulta", innerException2);
 			}
 		}
 		return true;

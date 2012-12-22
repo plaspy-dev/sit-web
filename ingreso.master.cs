@@ -4,6 +4,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Collections;
+using SDG.Componentes;
 
 public partial class ingreso : System.Web.UI.MasterPage
 {
@@ -40,18 +41,18 @@ public partial class ingreso : System.Web.UI.MasterPage
 
     protected void Page_Load(object sender, EventArgs e)
     {
-        CUsuario usuario = CUsuario.GetUsuario();
+        CUsuario usuario = (CUsuario)Usuario.GetUsuario();
         // de gratis para todos los usuarios
         if (!IsPostBack)
         {
             ArrayList values = new ArrayList();
-            values.Add(new Menu("~/ods.aspx", "ODS"));
-            values.Add(new Menu("~/imei.aspx", "IMEI"));
-            if(usuario.CanAccess("Informes")) 
-                values.Add(new Menu("~/informes.aspx", "Informes"));
-            values.Add(new Menu("~/almacen.aspx", "Almacén"));
-            if(usuario.GetGrupo() == 1)
-                values.Add(new Menu("~/usuarios.aspx", "Usuarios"));
+            values.Add(new Menu("~/busquedas.aspx", "Busquedas"));
+            values.Add(new Menu("~/alarmas.aspx", "Teléfonos sin reparar"));
+            values.Add(new Menu("~/sinreclamar.aspx", "Teléfonos sin reclamar"));
+            values.Add(new Menu("~/estadisticas.aspx", "Estadisticas"));
+            values.Add(new Menu("~/eliminar.aspx", "Eliminar ODS"));
+            /*if(usuario.GetGrupo() == 1)
+                values.Add(new Menu("~/usuarios.aspx", "Usuarios"));*/
             values.Add(new Menu("~/contrasena.aspx", "Contraseña"));
 
             RMenu.DataSource = values;
