@@ -1,7 +1,5 @@
-using System;
 using System.Collections;
 using System.Configuration;
-using System.IO;
 using System.Web;
 using System.Web.UI.WebControls;
 using System.Xml;
@@ -12,7 +10,7 @@ public class Grupo
 {
 	protected ArrayList m_aURLs;
 
-	protected bool m_bInicio;
+	protected bool m_bInicio = false;
 
 	protected bool m_bNativo = true;
 
@@ -21,33 +19,24 @@ public class Grupo
 		m_bNativo = ConfigurationSettings.AppSettings["app"] == null;
 		m_aURLs = new ArrayList();
 		XmlDocument xmlDocument = new XmlDocument();
-		try
+		xmlDocument.Load(HttpContext.Current.Server.MapPath("~/directorio.xml"));
+		XmlNodeList elementsByTagName = xmlDocument.GetElementsByTagName("paginas");
+		XmlNodeList elementsByTagName2 = ((XmlElement)elementsByTagName[0]).GetElementsByTagName("seccion");
+		foreach (XmlElement item in elementsByTagName2)
 		{
-			xmlDocument.Load(HttpContext.Current.Server.MapPath("~/directorio.xml"));
-			XmlNodeList elementsByTagName = xmlDocument.GetElementsByTagName("paginas");
-			XmlNodeList elementsByTagName2 = ((XmlElement)elementsByTagName[0]).GetElementsByTagName("seccion");
-			foreach (XmlElement item in elementsByTagName2)
+			XmlNodeList elementsByTagName3 = item.GetElementsByTagName("titulo");
+			string innerText = elementsByTagName3[0].InnerText;
+			XmlNodeList elementsByTagName4 = item.GetElementsByTagName("pagina");
+			foreach (XmlElement item2 in elementsByTagName4)
 			{
-				XmlNodeList elementsByTagName3 = item.GetElementsByTagName("titulo");
-				string innerText = elementsByTagName3[0].InnerText;
-				XmlNodeList elementsByTagName4 = item.GetElementsByTagName("pagina");
-				foreach (XmlElement item2 in elementsByTagName4)
+				XmlNodeList elementsByTagName5 = item2.GetElementsByTagName("titulo");
+				XmlNodeList elementsByTagName6 = item2.GetElementsByTagName("url");
+				CURLs value = new CURLs(elementsByTagName6[0].InnerText, elementsByTagName5[0].InnerText, innerText)
 				{
-					XmlNodeList elementsByTagName5 = item2.GetElementsByTagName("titulo");
-					XmlNodeList elementsByTagName6 = item2.GetElementsByTagName("url");
-					CURLs value = new CURLs(elementsByTagName6[0].InnerText, elementsByTagName5[0].InnerText, innerText)
-					{
-						m_bNativo = true
-					};
-					m_aURLs.Add(value);
-				}
+					m_bNativo = true
+				};
+				m_aURLs.Add(value);
 			}
-		}
-		catch (FileNotFoundException)
-		{
-		}
-		catch (Exception)
-		{
 		}
 	}
 
@@ -162,7 +151,7 @@ public class Grupo
 		for (int i = 0; i < m_aURLs.Count; i++)
 		{
 			CURLs cURLs = (CURLs)m_aURLs[i];
-			if (cURLs.m_bNativo != nativo || cURLs.Parent == "__no__")
+			if (cURLs.m_bNativo != nativo)
 			{
 				continue;
 			}
@@ -217,6 +206,11 @@ public class Grupo
 				text2 += parametros;
 			}
 			TreeNode treeNode2 = Add(cURLs.Titulo, text2);
+			if (cURLs.FullURL == HttpContext.Current.Request.Url.AbsolutePath)
+			{
+				treeNode2.Selected = true;
+				treeNode.Expand();
+			}
 			TreeNode treeNode3 = null;
 			TreeNodeCollection treeNodeCollection2 = ((treeNode == null) ? treeNodeCollection : treeNode.ChildNodes);
 			int num = -1;
@@ -257,19 +251,6 @@ public class Grupo
 			else
 			{
 				treeNodeCollection2.AddAt(num, treeNode2);
-			}
-			if (!(cURLs.FullURL == HttpContext.Current.Request.Url.AbsolutePath))
-			{
-				continue;
-			}
-			treeNode.Expand();
-			treeNode2.Select();
-			for (int k = 0; k < treeNode.ChildNodes.Count; k++)
-			{
-				if (treeNode.ChildNodes[k].Text == cURLs.Titulo)
-				{
-					treeNode.ChildNodes[k].Select();
-				}
 			}
 		}
 		return result;

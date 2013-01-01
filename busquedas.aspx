@@ -1,6 +1,15 @@
 ﻿<%@ Page Title="Busquedas" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="busquedas.aspx.cs" Inherits="busquedas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<script type="text/javascript">
+    $(function() {
+        $(".ods a").click(function() {
+
+            external.getODS($(this).attr("href"));
+            return false;
+        });
+    });
+</script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
 <table style="border-collapse: collapse;">
@@ -54,12 +63,6 @@
                 onclick="BMIN_Click" /></td>
     </tr>
     <tr class="GridRow">
-        <td>Nombre de usuario</td>
-        <td><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
-        <td><asp:Button runat="server" ID="BNombre" Text="Buscar" ValidationGroup="nombre" 
-                onclick="BNombre_Click" /></td>
-    </tr>
-    <tr class="GridAltRow">
         <td>Buscar repuestos</td>
         <td nowrap="nowrap"><asp:TextBox runat="server" ID="TRepuestos"></asp:TextBox>
         <asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelos" 
@@ -75,7 +78,7 @@
         <td><asp:Button runat="server" ID="BRepuestos" Text="Buscar" 
                 CausesValidation="false" onclick="BRepuestos_Click" /></td>
     </tr>
-    <tr class="GridRow">
+    <tr class="GridAltRow">
         <td>Mostrar todos los repuestos</td>
         <td><asp:DropDownList ID="DMarcas" runat="server" DataSourceID="SMarcas" 
                     DataTextField="nombre" DataValueField="id">
@@ -88,6 +91,14 @@
         <td><asp:Button runat="server" ID="BListar" Text="Buscar" CausesValidation="false" 
                 onclick="BListar_Click" /></td>
     </tr>
+    <asp:Panel runat="server" ID="PNombre">
+    <tr class="GridRow">
+        <td>Nombre de usuario</td>
+        <td><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
+        <td><asp:Button runat="server" ID="BNombre" Text="Buscar" ValidationGroup="nombre" 
+                onclick="BNombre_Click" /></td>
+    </tr>
+    </asp:Panel>
 </table>
 <div class="tabs">&nbsp;</div>
 <div style="text-align: right"><asp:Label runat="server" ID="LResultados"></asp:Label></div>
@@ -99,8 +110,7 @@
     <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-        <asp:BoundField DataField="ods" SortExpression="ods" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
         <asp:BoundField DataField="Propiedades" HeaderText="IMEI Ingreso" SortExpression="Propiedades" />
         <asp:BoundField DataField="efinal" HeaderText="Estado final" SortExpression="efinal" />
@@ -124,7 +134,6 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    
     <asp:GridView ID="GDocumento" runat="server" AutoGenerateColumns="False" DataSourceID="SDocumento" EmptyDataText="No se encontraron resultados" DataKeyNames="ods" Visible="false" AllowSorting="true">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -133,8 +142,7 @@
     <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-        <asp:BoundField DataField="ods" SortExpression="ods" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
         <asp:BoundField DataField="documento" HeaderText="Documento" SortExpression="documento" ItemStyle-HorizontalAlign="Right"/>
         <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" />
     </Columns>
@@ -160,17 +168,47 @@
     <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-        <asp:BoundField DataField="ods" SortExpression="ods" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
         <asp:BoundField DataField="MIN" HeaderText="MIN" SortExpression="MIN" ItemStyle-HorizontalAlign="Right"/>
+        <asp:BoundField DataField="Nombre de usuario" HeaderText="Nombre de usuario" SortExpression="Nombre de usuario" />
+        <asp:BoundField DataField="Marca" HeaderText="Marca" SortExpression="Marca" />
+        <asp:BoundField DataField="Modelo" HeaderText="Modelo" SortExpression="Modelo" />
+        <asp:BoundField DataField="Fecha de compra" HeaderText="Fecha de compra" SortExpression="Fecha de compra" DataFormatString="{0:d}" />
+        <asp:BoundField DataField="IMEI ingreso" HeaderText="IMEI ingreso" SortExpression="IMEI ingreso" />
+        <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
+        <asp:BoundField DataField="falla" HeaderText="Falla (Reportada por usuario)" SortExpression="falla" />
+        <asp:BoundField DataField="Observacionesrs" HeaderText="Observaciones reparación (CENTRO DE PRUEBA SIT)" SortExpression="Observacionesrs" />
+        <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparación (Cliente)" SortExpression="Observacionesrc" />
+        <asp:BoundField DataField="Nuevo IMEI" HeaderText="Nuevo IMEI" SortExpression="Nuevo IMEI" />
+        <asp:BoundField DataField="reparacion" HeaderText="Reparación" SortExpression="reparacion" DataFormatString="{0:d}" />
+        <asp:BoundField DataField="entrega" HeaderText="Entrega" SortExpression="entrega" DataFormatString="{0:d}" />
+        <asp:BoundField DataField="sintomas" HeaderText="Sintomas" SortExpression="sintomas" />
     </Columns>
 </asp:GridView>
     <asp:SqlDataSource ID="SMIN" runat="server" 
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
         SelectCommand="SELECT telefono.id AS ods, telefono.numero AS MIN
+                    ,clienteods.nombre AS 'Nombre de usuario'
+                    ,marca.nombre AS 'Marca'
+                    ,modelo.nombre AS 'Modelo'
+                    ,telefono.compra AS 'Fecha de compra'
+                    ,SUBSTRING_INDEX(telefono.esn,'IMEI:',-1) AS 'IMEI ingreso'
+                    ,fechas.ingreso AS 'ingreso'
+                    ,GetProblemas(descripcion.problema) AS 'falla'
+                    ,ods.observacionFinal AS 'Observacionesrs'
+                    ,ods.observacionUsuario AS 'Observacionesrc'
+                    ,LEFT(TRIM(SUBSTRING_INDEX(IF( LOCATE('IMEI', descripcion.PropiedadesEx)=0, '', descripcion.PropiedadesEx),'IMEI:', -1)), 15) AS 'Nuevo IMEI'
+                    ,fechas.reparacion AS 'reparacion'
+                    ,DATE_FORMAT(fechas.salidafinal, '%d/%m/%Y') AS 'entrega'
+                    ,(SELECT GROUP_CONCAT(DISTINCT shared.descripcion) FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=ods.numero) AS sintomas
                 FROM telefono
-                LEFT JOIN fechas ON (fechas.id=telefono.id)
+                LEFT JOIN ods ON (telefono.id=ods.numero)
+                LEFT JOIN fechas ON (fechas.id=ods.numero)
+                LEFT JOIN clienteods ON (clienteods.ods=ods.numero)
+                LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)
+                LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1)
+                LEFT JOIN descripcion ON (descripcion.id=ods.numero)
                 WHERE telefono.numero LIKE CONCAT('%',@min,'%')
                 ORDER BY fechas.ingreso;">
           <SelectParameters>
@@ -186,8 +224,7 @@
     <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-        <asp:BoundField DataField="ods" SortExpression="ods" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
         <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" />
     </Columns>
 </asp:GridView>
@@ -203,7 +240,7 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true">
+    <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="true" PageSize="50">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -211,7 +248,6 @@
     <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
         <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
         <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion"/>
@@ -235,7 +271,7 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true">
+    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="true" PageSize="50">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -243,7 +279,6 @@
     <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
         <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
         <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion"/>

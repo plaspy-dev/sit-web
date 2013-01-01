@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Alarmas" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="alarmas.aspx.cs" Inherits="alarmas" %>
+﻿<%@ Page Title="Teléfonos sin reparar" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="alarmas.aspx.cs" Inherits="alarmas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript">
@@ -7,6 +7,11 @@
             change: function(event, ui) {
                 ui.newContent.children('div:eq(0)').children(':submit').click();
             }
+        });
+        $(".ods a").click(function() {
+
+            external.getODS($(this).attr("href"));
+            return false;
         });
     });
 </script>
@@ -52,7 +57,7 @@
         <td width="100%"></td>
     </tr>
     <tr>
-        <td colspan="5" class="tabs">&nbsp;</td>
+        <td colspan="5" class="tabs" align="right"><asp:Label runat="server" ID="LResultados"></asp:Label></td>
     </tr>
     <tr>
         <td colspan="5">
@@ -76,8 +81,7 @@
                         <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
-                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-                            <asp:BoundField DataField="numero" SortExpression="numero" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+                            <asp:HyperLinkField HeaderText="ODS" DataTextField="numero" SortExpression="numero" DataNavigateUrlFields="numero" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
                             <asp:BoundField DataField="dias" SortExpression="dias" HeaderText="Días" ItemStyle-HorizontalAlign="Right" />
                             <asp:BoundField DataField="cac" SortExpression="cac" HeaderText="CAC"/>
                             <asp:BoundField DataField="modelo" SortExpression="modelo" HeaderText="Modelo" />
@@ -104,8 +108,8 @@
                                     LEFT JOIN clienteods ON (clienteods.ods=descripcion.id)
                                     WHERE descripcion.PropiedadesEx IS NULL AND descripcion.estado IS NULL
                                     AND fechas.ingreso!='0000-00-00'
-                                    AND (@modelo=0 OR empleados.sucursal=@modelo)
-                                    AND (@cac=0 OR telefono.modelo=@cac)
+                                    AND (@modelo=0 OR telefono.modelo=@modelo)
+                                    AND (@cac=0 OR empleados.sucursal=@cac)
                                     AND (@observaciones=0 OR (@observaciones=1 AND ods.observacionFinal IS NOT NULL) OR (@observaciones=2 AND ods.observacionFinal IS NULL))
                                     ) AS t
                                     WHERE dias=@dias">
@@ -139,13 +143,13 @@
             LEFT JOIN ods ON (ods.numero=descripcion.id)
             WHERE descripcion.PropiedadesEx IS NULL AND descripcion.estado IS NULL
             AND fechas.ingreso!='0000-00-00'
-            AND (@modelo=0 OR empleados.sucursal=@modelo)
-            AND (@cac=0 OR telefono.modelo=@cac)
+            AND (@modelo=0 OR telefono.modelo=@modelo)
+            AND (@cac=0 OR empleados.sucursal=@cac)
             AND (@observaciones=0 OR (@observaciones=1 AND ods.observacionFinal IS NOT NULL) OR (@observaciones=2 AND ods.observacionFinal IS NULL))
             ) AS t
             WHERE dias>2
             GROUP BY dias
-            ORDER BY dias
+            ORDER BY dias DESC
             ;">
     <SelectParameters>
         <asp:ControlParameter ControlID="DModelos" Name="modelo" PropertyName="SelectedValue" />
@@ -167,8 +171,7 @@
             <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
             <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
             <Columns>
-                <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-                <asp:BoundField DataField="numero" SortExpression="numero" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+                <asp:HyperLinkField HeaderText="ODS" DataTextField="numero" SortExpression="numero" DataNavigateUrlFields="numero" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
                 <asp:BoundField DataField="dias" SortExpression="dias" HeaderText="Días" ItemStyle-HorizontalAlign="Right" />
                 <asp:BoundField DataField="cac" SortExpression="cac" HeaderText="CAC"/>
                 <asp:BoundField DataField="modelo" SortExpression="modelo" HeaderText="Modelo" />
@@ -195,11 +198,11 @@
                         LEFT JOIN clienteods ON (clienteods.ods=descripcion.id)
                         WHERE descripcion.PropiedadesEx IS NULL AND descripcion.estado IS NULL
                         AND fechas.ingreso!='0000-00-00'
-                        AND (@modelo=0 OR empleados.sucursal=@modelo)
-                        AND (@cac=0 OR telefono.modelo=@cac)
+                        AND (@modelo=0 OR telefono.modelo=@modelo)
+                        AND (@cac=0 OR empleados.sucursal=@cac)
                         AND (@observaciones=0 OR (@observaciones=1 AND ods.observacionFinal IS NOT NULL) OR (@observaciones=2 AND ods.observacionFinal IS NULL))
                         ) AS t
-                        WHERE dias>2 ORDER BY dias">
+                        WHERE dias>2 ORDER BY dias DESC">
               <SelectParameters>
                 <asp:ControlParameter ControlID="DModelos" Name="modelo" PropertyName="SelectedValue" />
                 <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="estadisticas.aspx.cs" Inherits="estadisticas" %>
+﻿<%@ Page Title="Estadísticas" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="estadisticas.aspx.cs" Inherits="estadisticas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript">
@@ -14,8 +14,10 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
 <table>
     <tr>
-        <td width="1">Desde</td>
-        <td width="1">Hasta</td>
+        <td width="1">Desde<asp:RequiredFieldValidator ControlToValidate="TDesde" ErrorMessage="Por favor ingrese una fecha." ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+<asp:RangeValidator ControlToValidate="TDesde" runat="server" ErrorMessage="Por favor ingrese una fecha valida." MinimumValue="01/01/1930" MaximumValue="01/01/2100" ID="RangeValidator3" Display="Dynamic" Type="Date">*</asp:RangeValidator></td>
+        <td width="1">Hasta<asp:RequiredFieldValidator ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+<asp:RangeValidator ControlToValidate="THasta" runat="server" ErrorMessage="Por favor ingrese una fecha valida." MinimumValue="01/01/1930" MaximumValue="01/01/2100" ID="RangeValidator1" Display="Dynamic" Type="Date">*</asp:RangeValidator></td>
         <td width="1">Concepto</td>
         <td width="1" nowrap="nowrap"><asp:CheckBox runat="server" ID="CAgrupar" Text="Agrupar" Checked="true" /></td>
         <td width="100%"></td>
@@ -181,6 +183,7 @@
                 LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitador)
                 WHERE
                 @concepto=0
+                AND empleados.digitador IS NOT NULL
                 AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
@@ -192,6 +195,7 @@
                 LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitadorf)
                 WHERE
                 @concepto=1
+                AND empleados.digitadorf IS NOT NULL
                 AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
@@ -203,6 +207,7 @@
                 LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitadorEnvio)
                 WHERE
                 @concepto=2
+                AND empleados.digitadorEnvio IS NOT NULL
                 AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
@@ -214,6 +219,7 @@
                 LEFT JOIN shared AS tecnico ON (tecnico.id=empleados.tecnico)
                 WHERE
                 @concepto=3
+                AND empleados.tecnico IS NOT NULL
                 AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
@@ -225,10 +231,11 @@
                 LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
                 WHERE
                 @concepto=4
+                AND empleados.sucursal IS NOT NULL
                 AND fechas.ingreso BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
-            )
+            ) ORDER BY total DESC
             ">
     <SelectParameters>
         <asp:ControlParameter ControlID="TDesde" Name="desde" PropertyName="Text" />
@@ -267,6 +274,7 @@
                                         LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitador)
                                         WHERE
                                         @concepto=0
+                                        AND empleados.digitador IS NOT NULL
                                         AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
@@ -279,6 +287,7 @@
                                         LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitadorf)
                                         WHERE
                                         @concepto=1
+                                        AND empleados.digitadorf IS NOT NULL
                                         AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
@@ -291,6 +300,7 @@
                                         LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitadorEnvio)
                                         WHERE
                                         @concepto=2
+                                        AND empleados.digitadorEnvio IS NOT NULL
                                         AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
@@ -303,6 +313,7 @@
                                         LEFT JOIN shared AS tecnico ON (tecnico.id=empleados.tecnico)
                                         WHERE
                                         @concepto=3
+                                        AND empleados.tecnico IS NOT NULL
                                         AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
@@ -315,6 +326,7 @@
                                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
                                         WHERE
                                         @concepto=4
+                                        AND empleados.sucursal IS NOT NULL
                                         AND fechas.ingreso BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha

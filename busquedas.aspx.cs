@@ -4,21 +4,26 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using SDG.Componentes;
 
 public partial class busquedas : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        if(!IsPostBack) {
+            Usuario usuario= Usuario.GetUsuario();
+            PNombre.Visible = usuario.CanAdmin();
 
+            for (int i = 2; i < GMIN.Columns.Count; i++)
+                GMIN.Columns[i].Visible = usuario.GetGrupo() == 4114 || usuario.CanAdmin();
+        }
     }
     protected void Update(GridView grid) {
 
         GNombres.Visible= GListar.Visible = GRepuestos.Visible = GMIN.Visible = GIMEI.Visible = GDocumento.Visible = false;
         grid.Visible = true;
-        grid.DataBind();
-        LResultados.Text= grid.Rows.Count + " Resultado";
-        if (grid.Rows.Count != 1)
-            LResultados.Text += "s";
+        Utilidades.GetRowsCount(grid, LResultados);
+        ((ingreso)Master).SetExcel(grid);
     }
 
     protected void BBuscar_Click(object sender, EventArgs e)

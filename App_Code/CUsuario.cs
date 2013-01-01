@@ -1,77 +1,78 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Data.SqlClient;
+using System.Data;
 using System.Configuration;
-using SDG.Componentes;
-using System.IO;
-using MySql.Data.MySqlClient;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Web.UI.HtmlControls;
 
-/// <summary>
-/// Descripción breve de CUsuario
-/// </summary>
-public class CUsuario : Usuario
+public class CUsuario
 {
-    public CUsuario() { 
+    protected string m_szNombre;
+    protected int m_nGrupo;
+    protected string m_szID;
+    protected string[] m_saMarcas;
+
+	public CUsuario(string id, string nombre, int grupo, string marcas)
+	{
+        m_szNombre = nombre;
+        m_nGrupo = grupo;
+        m_szID = id;
+        if(marcas.Length>0)
+            m_saMarcas= marcas.Split(',');
+        else m_saMarcas=null;
+        HttpContext.Current.Session["Usuario"] = this;
+	}
+
+    public string[] GetMarcas() {
+
+        return m_saMarcas;
     }
+    public bool CanAccess(string marca) {
 
-    public CUsuario(string id, string nombre, int grupo, string login) : base(id,nombre,grupo, login)
-    {
-    }
-
-    override public bool CanAccess() {
-        return true;
-    }
-
-    override protected Usuario ValidateUser(string usuario, string passwd) {
-
-        if (passwd.Length > 0 && usuario.Length > 0)
-        {
-            CConector conector = new CConector();
-            int grupo = 0;
-            string id = "";
-            string login = usuario;
-
-            conector.QueryMod("USE mysql;");
-            if (System.Configuration.ConfigurationSettings.AppSettings["BaseDeDatos"].ToString()=="sitp")
-                passwd = conector.QueryString("SELECT password FROM user WHERE user=CONCAT('p', LEFT(MD5('" + usuario.ToLower() + "'),15)) AND (password=PASSWORD(" + Query.GetValor(passwd) + ") OR password=" + Query.GetValor(passwd) + ")");
-            else passwd = conector.QueryString("SELECT password FROM user WHERE user=LEFT(MD5('" + usuario.ToLower() + "'),15) AND (password=PASSWORD(" + Query.GetValor(passwd) + ") OR password=" + Query.GetValor(passwd) + ")");
-            if (string.IsNullOrEmpty(passwd))
-                return null;
-
-            conector.QueryMod("USE " + System.Configuration.ConfigurationSettings.AppSettings["BaseDeDatos"].ToString());
-            MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo FROM usuarios WHERE login='" + usuario + "' AND estado=1");
-            if (reader != null && reader.Read())
-            {
-                usuario = reader["nombre"].ToString();
-                id = reader["id"].ToString();
-                grupo = Convert.ToInt32(reader["grupo"].ToString());
-
-                CConector.SetCookie("usuario", login);
-                CConector.SetCookie("password", passwd, DateTime.Now.AddDays(5));
-                CUsuario pUsuario = new CUsuario(id, usuario, grupo, login);
-
-                // agregamos permisos
-                /*if(pUsuario.GetGrupo()==1) {
-                    pUsuario.AddPermiso("", "", "~/usuarios.aspx", 1);
-                }
-                pUsuario.AddPermiso("", "", "~/envio.aspx", 1);
-                pUsuario.AddPermiso("", "", "~/aprobacion.aspx", 1);
-                pUsuario.AddPermiso("", "","~/contrasena.aspx", 1);
-                pUsuario.AddPermiso("", "", "~/informes.aspx", 1);
-                pUsuario.AddPermiso("", "", "~/archivo.aspx", 1);
-
-                pUsuario.AddPermiso("", "", "~/upload/upload.ashx", 1);*/
-
-                return pUsuario;
+        if (m_nGrupo == 1)
+            return true;
+        if(m_saMarcas!=null) {
+            for( int i=0; i<m_saMarcas.Length; i++) {
+                if (m_saMarcas[i] == marca)
+                    return true;
             }
         }
-        return null;
+        return false;
+    }
+    public string GetNombre()
+    {
+        return m_szNombre;
+    }
+    public int GetGrupo()
+    {
+        return m_nGrupo;
+    }
+    public string GetID()
+    {
+        return m_szID;
     }
 
-    override protected Usuario ValidateUser()
+    public void Redirect()
     {
-        return ValidateUser(CConector.GetCookie("usuario"), CConector.GetCookie("password"));
+        HttpContext.Current.Response.Redirect("~/ods.aspx");
+        HttpContext.Current.Response.End();
+    }
+
+    static public CUsuario GetUsuario()
+    {
+        HttpContext.Current.Response.AddHeader("pragma", "no-cache");
+        HttpContext.Current.Response.CacheControl = "Private";
+        HttpContext.Current.Response.Expires = 0;
+        CUsuario usuario = (CUsuario)HttpContext.Current.Session["Usuario"];
+        if(usuario==null) {
+            
+            string url = HttpUtility.UrlEncode(HttpContext.Current.Request.Url.AbsoluteUri);
+            HttpContext.Current.Response.Redirect("~/?from=" + url);
+            HttpContext.Current.Response.End();
+        }
+        return usuario;
     }
 }

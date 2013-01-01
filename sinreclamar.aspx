@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="sinreclamar.aspx.cs" Inherits="sinreclamar" %>
+﻿<%@ Page Title="Teléfonos sin reclamar" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="sinreclamar.aspx.cs" Inherits="sinreclamar" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript">
@@ -7,6 +7,11 @@
             change: function(event, ui) {
                 ui.newContent.children('div:eq(0)').children(':submit').click();
             }
+        });
+        $(".ods a").click(function() {
+
+            external.getODS($(this).attr("href"));
+            return false;
         });
     });
 </script>
@@ -68,8 +73,7 @@
                         <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
-                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-                            <asp:BoundField DataField="numero" SortExpression="numero" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+                            <asp:HyperLinkField HeaderText="ODS" DataTextField="numero" SortExpression="numero" DataNavigateUrlFields="numero" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
                             <asp:BoundField DataField="dias" SortExpression="dias" HeaderText="Días" ItemStyle-HorizontalAlign="Right" />
                             <asp:BoundField DataField="cac" SortExpression="cac" HeaderText="CAC"/>
                             <asp:BoundField DataField="modelo" SortExpression="modelo" HeaderText="Modelo" />
@@ -95,7 +99,7 @@
                                     LEFT JOIN clienteods ON (clienteods.ods=descripcion.id)
                                     WHERE 
                                     fechas.reparacion IS NOT NULL
-                                    AND (@cac=0 OR telefono.modelo=@cac)
+                                    AND (@cac=0 OR empleados.sucursal=@cac)
                                     AND (fechas.salidafinal IS NULL
                                     AND cac.nombre NOT LIKE 'cps%'
                                     AND (cac.szReservado IS NOT NULL OR cac.szReservado NOT LIKE '-1'))
@@ -128,12 +132,12 @@
                 LEFT JOIN shared ON (shared.id=empleados.sucursal)
                 WHERE
                 fechas.reparacion IS NOT NULL
-                AND (@cac=0 OR telefono.modelo=@cac)
+                AND (@cac=0 OR empleados.sucursal=@cac)
                 AND (fechas.salidafinal IS NULL
                 AND cac.nombre NOT LIKE 'cps%'
                 AND (cac.szReservado IS NOT NULL OR cac.szReservado NOT LIKE '-1'))
                 AND (@modelo=0 OR empleados.sucursal=@modelo)
-                GROUP BY dias;">
+                GROUP BY dias ORDER BY dias DESC;">
     <SelectParameters>
         <asp:ControlParameter ControlID="DModelos" Name="modelo" PropertyName="SelectedValue" />
         <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
@@ -153,8 +157,7 @@
             <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
             <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
             <Columns>
-                <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/imgs/edit.gif" />
-                <asp:BoundField DataField="numero" SortExpression="numero" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
+                <asp:HyperLinkField HeaderText="ODS" DataTextField="numero" SortExpression="numero" DataNavigateUrlFields="numero" DataNavigateUrlFormatString="{0}" ItemStyle-HorizontalAlign="Right" ItemStyle-CssClass="ods" />
                 <asp:BoundField DataField="dias" SortExpression="dias" HeaderText="Días" ItemStyle-HorizontalAlign="Right" />
                 <asp:BoundField DataField="cac" SortExpression="cac" HeaderText="CAC"/>
                 <asp:BoundField DataField="modelo" SortExpression="modelo" HeaderText="Modelo" />
@@ -180,12 +183,12 @@
                             LEFT JOIN clienteods ON (clienteods.ods=descripcion.id)
                             WHERE 
                             fechas.reparacion IS NOT NULL
-                            AND (@cac=0 OR telefono.modelo=@cac)
+                            AND (@cac=0 OR empleados.sucursal=@cac)
                             AND (fechas.salidafinal IS NULL
                             AND cac.nombre NOT LIKE 'cps%'
                             AND (cac.szReservado IS NOT NULL OR cac.szReservado NOT LIKE '-1'))
                             AND (@modelo=0 OR empleados.sucursal=@modelo)
-                            ORDER BY dias">
+                            ORDER BY dias DESC">
               <SelectParameters>
                 <asp:ControlParameter ControlID="DModelos" Name="modelo" PropertyName="SelectedValue" />
                 <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />

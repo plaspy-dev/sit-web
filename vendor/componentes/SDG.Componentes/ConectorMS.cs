@@ -1,9 +1,5 @@
 using System;
-using System.Configuration;
 using System.Data.SqlClient;
-using System.Diagnostics;
-using System.IO;
-using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -57,41 +53,42 @@ public class ConectorMS
 		return m_pSQLConector;
 	}
 
+	public static string GetCookie(string cookie)
+	{
+		return GetCookie(cookie, "");
+	}
+
+	public static string GetCookie(string cookie, string defecto)
+	{
+		string result = defecto;
+		if (HttpContext.Current.Request.Cookies[cookie] != null)
+		{
+			result = HttpContext.Current.Request.Cookies[cookie].Value.Replace("%%", " ");
+		}
+		return result;
+	}
+
+	public static int GetCookie(string cookie, int defecto)
+	{
+		return Convert.ToInt32(GetCookie(cookie, defecto.ToString()));
+	}
+
+	public static void SetCookie(string cookie, string valor)
+	{
+		HttpContext.Current.Response.Cookies[cookie].Value = valor.Replace(" ", "%%");
+		HttpContext.Current.Response.Cookies[cookie].Expires = DateTime.Now.AddYears(1);
+	}
+
 	public void ShowError(string error)
 	{
-		string text = DateTime.Now.ToString() + " Error[ConectorMS] : " + HttpContext.Current.Request.Url.ToString() + "\r\n" + m_szLastError + "'\r\n" + m_szQuery + "\r\n";
-		string path = ConfigurationSettings.AppSettings["filelogs"].ToString();
-		try
+		Page page = (Page)HttpContext.Current.Handler;
+		if (page != null && page.Master != null)
 		{
-			EventLog.WriteEntry("ConectorMS", text, EventLogEntryType.Error);
-			if (!File.Exists(path))
+			Label label = (Label)page.Master.FindControl("LMensaje");
+			if (label != null)
 			{
-				using StreamWriter streamWriter = File.CreateText(path);
-				streamWriter.WriteLine(text);
+				label.Text = error;
 			}
-			else
-			{
-				using StreamWriter streamWriter2 = File.AppendText(path);
-				streamWriter2.WriteLine(text);
-			}
-		}
-		catch (Exception)
-		{
-		}
-		try
-		{
-			Page page = (Page)HttpContext.Current.Handler;
-			if (page != null && page.Master != null)
-			{
-				Label label = (Label)page.Master.FindControl("LMensaje");
-				if (label != null)
-				{
-					label.Text = error;
-				}
-			}
-		}
-		catch (Exception)
-		{
 		}
 	}
 
@@ -171,7 +168,7 @@ public class ConectorMS
 		string result = "";
 		if (sqlDataReader != null && sqlDataReader.Read())
 		{
-			result = ((sqlDataReader[0].GetType() != typeof(byte[])) ? sqlDataReader[0].ToString() : Encoding.UTF8.GetString((byte[])sqlDataReader[0]));
+			result = sqlDataReader[0].ToString();
 		}
 		return result;
 	}
@@ -265,7 +262,7 @@ public class ConectorMS
 
 	public bool SelectInDropDown(DropDownList lista, object valor)
 	{
-		return new ConectorMS("").SelectInDropDown(lista, valor, "");
+		return SelectInDropDown(lista, valor, "");
 	}
 
 	public bool SelectInDropDown(DropDownList lista, object valor, string query)

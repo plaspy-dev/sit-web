@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using SDG.Componentes;
 
 public partial class alarmas : System.Web.UI.Page
 {
@@ -11,12 +12,17 @@ public partial class alarmas : System.Web.UI.Page
     {
         if(!IsPostBack) {
             BSinReparar_Click(sender, e);
+            ((ingreso)Master).SetExcel(GOrdenes);
         }
     }
     protected void BSinReparar_Click(object sender, EventArgs e)
     {
         RAlertas.Visible = CAgrupar.Checked;
         GOrdenes.Visible = !CAgrupar.Checked;
+        
+        if(GOrdenes.Visible) {
+            Utilidades.GetRowsCount(GOrdenes, LResultados);
+        }
     }
     protected void BSinReclamar_Click(object sender, EventArgs e)
     {

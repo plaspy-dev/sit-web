@@ -15,6 +15,7 @@ public partial class estadisticas : System.Web.UI.Page
             TDesde.Text = DateTime.Now.AddMonths(-1).ToShortDateString();
 
             BSinReparar_Click(sender, e);
+            ((ingreso)Master).SetExcel(GOrdenes);
         }
     }
     protected void BSinReparar_Click(object sender, EventArgs e)

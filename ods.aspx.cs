@@ -1,0 +1,250 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using MySql.Data.MySqlClient;
+using SDG.Componentes;
+
+public partial class ods : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        Panel2.Visible = false;
+        LMensaje.Text = Request["mensaje"];
+        if(!IsPostBack) {
+            if(Request.QueryString["ods"]!=null && Request.QueryString["ods"].Length!=0) {
+                TODS.Text= Request.QueryString["ods"];
+                Buscar_Click(null, null);
+            }
+        }
+    }
+
+    protected void Buscar_Click(object sender, EventArgs e)
+    {
+        string estado="";
+        string entrega = "";
+        string codigo = "";
+        string revision="";
+        string estadointermedio = "";
+
+        CConector conector = new CConector();
+        TablasH parser = new TablasH(conector);
+
+
+        MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
+        if(reader!=null && reader.Read()) {
+
+            LODS.Text= reader["numero"].ToString();
+            LCiudad.Text = reader["ciudad"].ToString();
+            LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
+
+            Panel2.Visible = true;
+        } else {
+            if(reader==null) {
+                LMensaje.Text= conector.GetLastError();
+            } else {
+                LMensaje.Text = "No se encontro la orden de servicio numero '" + TODS.Text + "'";
+                TODS.Focus();
+            }
+            return;
+        }
+
+        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            CUsuario usuario = CUsuario.GetUsuario();
+            if(!usuario.CanAccess(reader["marca"].ToString())) {
+
+                LODS.Text = "";
+                LCiudad.Text = "";
+                Panel2.Visible = false;
+                LMensaje.Text = "Acceso denegado";
+                TODS.Focus();
+                return;
+            }
+            LModelo.Text = reader["modelo"].ToString();
+            LMarca.Text = reader["marca"].ToString();
+            LIMEI.Text = reader["imei"].ToString().Substring(5);
+            LMIN.Text = reader["MIN"].ToString();
+        }
+
+        reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            LIngreso.Text = reader["ingreso"].ToString();
+            LReparacion.Text = reader["reparacion"].ToString();
+            LEntrega.Text = reader["salidafinal"].ToString();
+            // LDevolucion.Text = reader["entrega"].ToString();
+            entrega = reader["entrega"].ToString();
+            LRevision.Text = revision = Conector.GetFromMySQLDate(reader["elaboracion"]);
+        }
+
+        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            LCAC.Text = reader["sucursal"].ToString();
+            codigo = reader["codigo"].ToString();
+        }
+
+        Query descripcion = new Query("descripcion");
+
+        descripcion["problema"] = "GetProblemas(descripcion.problema)";
+        descripcion["estado"] = "shared.nombre";
+        descripcion["repuestos"] = "shared.parametro1";
+        descripcion["pendiente"] = "descripcion.pendiente";
+        descripcion["estadof"] = "estadof.nombre";
+        descripcion["argumentos"] = "SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1)";
+        descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
+        descripcion["NModelo"] = "modelon.nombre";
+
+        reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            LFallas.Text = reader["problema"].ToString();
+            estadointermedio = reader["estado"].ToString();
+	        if(reader["repuestos"].ToString()=="1")
+		     estadointermedio+= " : " + reader["pendiente"].ToString();
+            LEstadoFinal.Text = reader["estadof"].ToString();
+            if (reader["estadof"].ToString() != reader["argumentos"].ToString())
+                LEstadoFinal.Text += "<br/>" + reader["argumentos"].ToString();
+            LNIMEI.Text = reader["NIMEI"].ToString();
+            LNModelo.Text = reader["NModelo"].ToString();
+        }
+
+        LSintomas.Text = "";
+        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sintoma,shared.descripcion AS descripcion FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null)
+        {
+            while (reader.Read()) {
+                if (LSintomas.Text.Length > 0)
+                    LSintomas.Text += "<br/>";
+                LSintomas.Text += reader["sintoma"].ToString() + " - " +reader["descripcion"].ToString();
+            }
+        }
+
+        reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,llegadaf,destino.nombre AS destino,retorno.nombre AS retorno FROM movimiento LEFT JOIN shared AS destino ON (destino.id=movimiento.ciudad) LEFT JOIN shared AS retorno ON (retorno.id=movimiento.ciudadf) WHERE movimiento.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            LEnvio.Text = CConector.GetDateFormat(reader["envio"].ToString());
+            LLlegada.Text = CConector.GetDateFormat(reader["enviof"].ToString());
+            LGuiaE.Text = reader["guia"].ToString();
+            LDestino.Text = reader["destino"].ToString();
+            
+            LRecepcion.Text = CConector.GetDateFormat(reader["llegada"].ToString());
+            LDevolucion.Text = Conector.GetFromMySQLDate(reader["llegadaf"]);
+            LGuiaD.Text = reader["guiaf"].ToString();
+            LRetorno.Text = reader["retorno"].ToString();
+        }
+
+        // no tiene envio
+        PEnvio.Visible = LEnvio.Text.Length != 0 || LDevolucion.Text.Length != 0 ||
+            LLlegada.Text.Length != 0 || LRecepcion.Text.Length != 0 ||
+            LGuiaE.Text.Length != 0 || LGuiaD.Text.Length != 0;
+
+        reader = conector.Query(parser.ParseQuery("SELECT nombre,email,telefono,direccion FROM clienteods WHERE ods=" + Query.GetValor(TODS.Text), TODS.Text));
+        if (reader != null && reader.Read())
+        {
+            LNombre.Text = reader["nombre"].ToString();
+            LEMail.Text = reader["email"].ToString();
+            LTelefono.Text = reader["telefono"].ToString();
+            LDireccion.Text = reader["direccion"].ToString();
+        }
+
+
+        if (LEntrega.Text.Length != 0)
+        { // este telefono ya fue entregado
+
+            estado = "Teléfono entregado el " + LEntrega.Text;
+        } else {
+            if (entrega == "")
+            {
+                estado = "En revisión";
+            }
+            else
+            {
+                estado = "Procesado, revisado el " + entrega;
+            }
+
+            if (LEnvio.Text.Length > 0)
+            {
+                estado = "En revisión";
+                if (codigo.Length == 0 || LCAC.Text.Substring(0, 3).ToLower() == "cps")
+                { // es una regional o CPS
+                    if (LDevolucion.Text.Length != 0)
+                    {
+                        estado = "Enviado el " + LDevolucion.Text + " con guía No. " + LGuiaD.Text;
+                    }
+                    else if (LLlegada.Text.Length != 0)
+                    { // llego a interno
+                        if (revision.Length != 0 && entrega.Length == 0)
+                        {
+                            estado = estadointermedio;
+                        }
+                        else
+                        {
+                            estado = "En revisión";
+                        }
+                    }
+                }
+                else
+                { // es un CAC
+                    if (LRecepcion.Text.Length != 0)
+                    {
+                        estado = "Procesado, revisado el " + entrega;
+                    }
+                    else if (LDevolucion.Text.Length != 0)
+                    { // se devolvio al CAC
+                        estado = "En tránsito (Revisado)";
+                    }
+                    else if (LLlegada.Text.Length != 0)
+                    {
+                        if (revision.Length != 0 && entrega.Length == 0)
+                        {
+                            estado = estadointermedio;
+                        }
+                        else
+                        {
+                            estado = "En revisión";
+                        }
+                    }
+                    else
+                    { // enviado a
+                        estado = "En transito (Revisión)";
+                    }
+                }
+            }
+            else
+            { //no ha sido movido
+                if (revision.Length != 0 && entrega.Length == 0)
+                {
+                    estado = estadointermedio;
+                }
+                else
+                {
+                    estado = "En revisión";
+                    if (codigo.Length == 0 || LCAC.Text.Substring(0, 3).ToLower() == "cps")
+                    { // es una regional o CPS
+                        if (LDevolucion.Text.Length != 0)
+                        {
+                            estado = "Enviado el " + LDevolucion.Text + " con guía No. " + LGuiaD.Text;
+                        }
+                        else if (LLlegada.Text.Length != 0)
+                        { // llego a interno
+                            if (revision.Length != 0 && entrega.Length == 0)
+                            {
+                                estado = estadointermedio;
+                            }
+                            else
+                            {
+                                estado = "En revisión";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        LEstado.Text = estado;
+    }
+}
+

@@ -28,5 +28,20 @@ dotnet build $project.FullName --configuration Release -m:1
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Copy-Item -LiteralPath (Join-Path $library 'source/bin/Release/net48/SDG.Componentes.dll') -Destination (Join-Path $site 'Bin')
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework/v4.0.30319/aspnet_compiler.exe'
-& $compiler -v / -p $site -f (Join-Path $target 'compiled')
+$editions = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'archived-pages.json') -Raw | ConvertFrom-Json
+foreach ($edition in $editions) {
+    $source = [IO.Path]::GetFullPath((Join-Path $site $edition.path))
+    $archived = [IO.Path]::GetFullPath((Join-Path (Join-Path $target 'excluded-pages') $edition.path))
+    if (!$source.StartsWith($site + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or
+        !$archived.StartsWith((Join-Path $target 'excluded-pages') + [IO.Path]::DirectorySeparatorChar,
+                             [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'The archived page path is outside the temporary build.'
+    }
+    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -notin @($edition.sha256, $edition.sha256_crlf)) {
+        throw "The archived page does not match its recorded edition. $($edition.path)"
+    }
+    New-Item -ItemType Directory -Path (Split-Path -Parent $archived) -Force | Out-Null
+    Move-Item -LiteralPath $source -Destination $archived
+}
+& $compiler -v / -p $site -f -d (Join-Path $target 'compiled')
 exit $LASTEXITCODE

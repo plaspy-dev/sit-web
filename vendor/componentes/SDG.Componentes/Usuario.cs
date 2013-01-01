@@ -1,7 +1,4 @@
-using System;
 using System.Collections;
-using System.Configuration;
-using System.Reflection;
 using System.Web;
 using System.Web.UI.WebControls;
 
@@ -35,16 +32,6 @@ public class Usuario
 		{
 			m_saValores[GetCampo((campo.Length == 0) ? value : campo)] = value;
 		}
-	}
-
-	protected Usuario()
-	{
-		m_szNombre = "";
-		m_nGrupo = 0;
-		m_szID = "";
-		m_szLogin = "";
-		m_pGrupo = new Grupo();
-		m_szUrl = "";
 	}
 
 	public Usuario(string id, string nombre, int grupo, string login)
@@ -119,66 +106,61 @@ public class Usuario
 		return m_szID;
 	}
 
-	public virtual int GetPermisos(string url)
-	{
-		return m_pGrupo.GetPermisos(url);
-	}
-
-	public virtual bool CanRead()
+	public bool CanRead()
 	{
 		if (m_nGrupo == 0)
 		{
 			return true;
 		}
-		return GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) > 0;
+		return m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) > 0;
 	}
 
-	public virtual bool CanInsert()
+	public bool CanInsert()
 	{
 		if (m_nGrupo == 0)
 		{
 			return true;
 		}
-		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 4) == 4;
+		return (m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 4) == 4;
 	}
 
-	public virtual bool CanPrint()
+	public bool CanPrint()
 	{
 		if (m_nGrupo == 0)
 		{
 			return true;
 		}
-		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 2) == 2;
+		return (m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 2) == 2;
 	}
 
-	public virtual bool CanUpdate()
+	public bool CanUpdate()
 	{
 		if (m_nGrupo == 0)
 		{
 			return true;
 		}
-		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 8) == 8;
+		return (m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 8) == 8;
 	}
 
-	public virtual bool CanDelete()
+	public bool CanDelete()
 	{
 		if (m_nGrupo == 0)
 		{
 			return true;
 		}
-		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 0x10) == 16;
+		return (m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 0x10) == 16;
 	}
 
-	public virtual bool CanAdmin()
+	public bool CanAdmin()
 	{
 		if (m_nGrupo == 0)
 		{
 			return true;
 		}
-		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 0x20) == 32;
+		return (m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 0x20) == 32;
 	}
 
-	public virtual bool CanAccess()
+	public bool CanAccess()
 	{
 		if (m_nGrupo == 0)
 		{
@@ -188,7 +170,7 @@ public class Usuario
 		{
 			return true;
 		}
-		int permisos = GetPermisos(HttpContext.Current.Request.Url.AbsolutePath);
+		int permisos = m_pGrupo.GetPermisos(HttpContext.Current.Request.Url.AbsolutePath);
 		return permisos > 0;
 	}
 
@@ -196,48 +178,6 @@ public class Usuario
 	{
 		HttpContext.Current.Response.Redirect("~/inicio.aspx");
 		HttpContext.Current.Response.End();
-	}
-
-	protected virtual Usuario ValidateUser()
-	{
-		return null;
-	}
-
-	protected virtual Usuario ValidateUser(string usuario, string passwd)
-	{
-		return null;
-	}
-
-	public static Usuario Validate(string usuario, string password)
-	{
-		if (!string.IsNullOrEmpty(ConfigurationSettings.AppSettings["Usuario"]))
-		{
-			try
-			{
-				Usuario usuario2 = (Usuario)Activator.CreateInstance(Assembly.Load("App_Code").GetType(ConfigurationSettings.AppSettings["Usuario"]));
-				return usuario2.ValidateUser(usuario, password);
-			}
-			catch (Exception)
-			{
-			}
-		}
-		return null;
-	}
-
-	public static Usuario Validate()
-	{
-		if (!string.IsNullOrEmpty(ConfigurationSettings.AppSettings["Usuario"]))
-		{
-			try
-			{
-				Usuario usuario = (Usuario)Activator.CreateInstance(Assembly.Load("App_Code").GetType(ConfigurationSettings.AppSettings["Usuario"]));
-				return usuario.ValidateUser();
-			}
-			catch (Exception)
-			{
-			}
-		}
-		return null;
 	}
 
 	public static Usuario GetUsuario()
@@ -248,11 +188,7 @@ public class Usuario
 		Usuario usuario = (Usuario)HttpContext.Current.Session["Usuario"];
 		if (usuario == null)
 		{
-			usuario = Validate();
-		}
-		if (usuario == null)
-		{
-			string text = HttpUtility.UrlEncode(HttpContext.Current.Request.Url.AbsolutePath + HttpContext.Current.Request.Url.Query);
+			string text = HttpUtility.UrlEncode(HttpContext.Current.Request.Url.AbsoluteUri);
 			HttpContext.Current.Response.Redirect("~/Default.aspx?from=" + text);
 			HttpContext.Current.Response.End();
 		}

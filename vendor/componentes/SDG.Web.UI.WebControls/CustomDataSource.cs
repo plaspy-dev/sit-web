@@ -86,8 +86,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[Category("UpdateCommand")]
 	[DefaultValue("")]
+	[Category("UpdateCommand")]
 	public string UpdateCommand
 	{
 		get
@@ -100,8 +100,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("ConnectionString")]
+	[DefaultValue("")]
 	public string ConnectionString
 	{
 		get
@@ -128,8 +128,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("Data")]
+	[DefaultValue("")]
 	public string SelectMethod
 	{
 		get
@@ -142,11 +142,11 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue(null)]
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
-	[MergableProperty(false)]
 	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[Category("Data")]
+	[DefaultValue(null)]
+	[MergableProperty(false)]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	public ParameterCollection SelectParameters => View.SelectParameters;
 
 	[DefaultValue(null)]
@@ -156,11 +156,11 @@ public class CustomDataSource : DataSourceControl
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	public ParameterCollection InsertParameters => View.InsertParameters;
 
-	[MergableProperty(false)]
 	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[DefaultValue(null)]
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[Category("Data")]
+	[DefaultValue(null)]
+	[MergableProperty(false)]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	public ParameterCollection UpdateParameters => View.UpdateParameters;
 
 	protected CustomDataSourceView View
@@ -179,17 +179,7 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	public string ModifyTable
-	{
-		get
-		{
-			if (ParentDataSource.Length != 0)
-			{
-				return ParentDataSource;
-			}
-			return ID;
-		}
-	}
+	public string ModifyTable => (ParentDataSource.Length == 0) ? ID : ParentDataSource;
 
 	protected override DataSourceView GetView(string viewName)
 	{

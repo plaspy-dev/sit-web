@@ -10,38 +10,52 @@ public partial class contrasena : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        if(!IsPostBack) {
-
-        }
+        
     }
 
     protected void m_BCambiar_Click(object sender, EventArgs e)
     {
         CConector conector = new CConector();
-        CUsuario usuario = (CUsuario)Usuario.GetUsuario();
-        Query query = new Query("user");
+        CUsuario usuario = CUsuario.GetUsuario();
+        Query query = new Query("");
         bool existe = false;
 
-        conector.QueryMod("USE mysql;");
-        string passwd;
-        if (System.Configuration.ConfigurationSettings.AppSettings["BaseDeDatos"].ToString() == "sitp")
-            passwd= conector.QueryString("SELECT password FROM user WHERE user=CONCAT('p', LEFT(MD5('" + usuario.GetLogin().ToLower() + "'),15)) AND password=PASSWORD(" + Query.GetValor(m_EActual.Text) + ")");
-        else passwd= conector.QueryString("SELECT password FROM user WHERE user=LEFT(MD5('" + usuario.GetLogin().ToLower() + "'),15) AND password=PASSWORD(" + Query.GetValor(m_EActual.Text) + ")");
-        if (string.IsNullOrEmpty(passwd)) {
-            
-            m_EActual.Focus();
-            m_SMensaje.Text = "La contraseña actual no coincide";
-            System.Threading.Thread.Sleep(3000);
-            return;
+        
+        MySqlDataReader reader = conector.Query("SELECT contrasena FROM usuariosweb WHERE id='" + usuario.GetID() + "' AND (estado IS NULL OR estado!=-1)");
+        if (reader != null)
+        {
+            while (reader.Read())
+            {
+                if (reader["contrasena"].ToString() == m_EActual.Text)
+                {
+                    query.SetTabla("usuariosweb");
+                    existe = true;
+                    break;
+                }
+            }
         }
-        conector.QueryMod("USE ");
-        conector.QueryMod("SET PASSWORD FOR " + Query.GetValor(usuario.GetLogin()) + "=PASSWORD(" + Query.GetValor(m_EConfirmar.Text) + ");");
-        conector.QueryMod("UPDATE usuarios SET ucambio=SYSDATE() WHERE id='" + usuario.GetID() + "';");
 
-        Response.Redirect("~/contrasena.aspx?mensaje=Clave de usuario Cambiada.");
+        query["contrasena"] = m_EConfirmar.Text;
+        if (existe)
+        {
+            if (conector.QueryMod(query.GetUpdate("id=" + usuario.GetID())) == -1)
+            {
+                m_SMensaje.Text = conector.GetLastError();
+            }
+            else
+            {
+                Response.Redirect("~/ods.aspx?mensaje=Clave de usuario Cambiada.");
+            }
+        }
+        else
+        { // usuario no existente
+            m_EActual.Focus();
+            m_SMensaje.Text = "contraseña equivocada.";
+            System.Threading.Thread.Sleep(3000);
+        }
     }
     protected void Button1_Click(object sender, EventArgs e)
     {
-        Response.Redirect("~/contrasena.aspx");
+        Response.Redirect("~/ods.aspx");
     }
 }
