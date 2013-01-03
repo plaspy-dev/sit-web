@@ -18,19 +18,19 @@
   },
   {
     "path": "busquedas.aspx",
-    "sha256": "7df7f86fce6ecdc67291c7bee5184689ccae286dc2f8487e713618d38ef16461",
+    "sha256": "01da137ad75e45b84a6825cae39b6d86875f32bf8ce278c3e309559c1cf7e0d2",
     "lineEndingsSha256": [
-      "d0eff7539a0a8d1c3388281dd1561204aa0ea57f63e10a5565ca9eabd37fb4c0",
-      "7df7f86fce6ecdc67291c7bee5184689ccae286dc2f8487e713618d38ef16461"
+      "60e1872c0693cf2a4f1f16a7f7a6383ff95fb8360808727a3fb306d594db9cd4",
+      "01da137ad75e45b84a6825cae39b6d86875f32bf8ce278c3e309559c1cf7e0d2"
     ]
   },
   {
     "path": "busquedas.aspx.cs",
-    "sha256": "ea32b7b5c20cdc3b1a707e87c9e505df5210c9c20939c0474576d4cbbe0393ca"
+    "sha256": "0455ef11d88680bd895503c169b57dd946a8d09ccc044308851ee83988507596"
   },
   {
     "path": "estadisticas.aspx",
-    "sha256": "b24c32ae788f08daa9b467e970dd89cc7c7f944b1ba1e57efa63b931114f5088"
+    "sha256": "f6cb63ac26f4c3f326f97b60bb3dfac8b0bd9112cb1acd5d6e000e8337e97287"
   },
   {
     "path": "estadisticas.aspx.cs",

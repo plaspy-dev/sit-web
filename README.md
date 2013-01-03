@@ -50,7 +50,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2013-01-01.
+This snapshot records the changes retained for 2013-01-03.
 
 ### Contributing
 
@@ -112,7 +112,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-01-01.
+Este corte conserva los cambios registrados el 2013-01-03.
 
 ### Contribuir
 
@@ -132,6 +132,6 @@ The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps
 
 El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia cotejada y usa Web.config de ejemplo en la copia.
 
-The build compiles the Web Forms core from 2013-01-01 with the library matched to archived edition 34. The temporary build sets aside pages that require the archived permission overload or the shared Excel export method. Their original files remain in this edition.
+The build compiles the Web Forms core from 2013-01-03 with the library matched to archived edition 36. The temporary build sets aside pages that require the archived permission overload or the shared Excel export method. Their original files remain in this edition.
 
-La compilación prepara el núcleo Web Forms del 2013-01-01 con la biblioteca cotejada del respaldo 34. La copia temporal aparta las páginas que requieren la sobrecarga de permisos o el método compartido de exportación a Excel. Sus archivos originales siguen en esta edición.
+La compilación prepara el núcleo Web Forms del 2013-01-03 con la biblioteca cotejada del respaldo 36. La copia temporal aparta las páginas que requieren la sobrecarga de permisos o el método compartido de exportación a Excel. Sus archivos originales siguen en esta edición.

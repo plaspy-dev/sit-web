@@ -44,30 +44,6 @@
         <td colspan="5">
         <asp:Repeater runat="server" ID="RAlertas" DataSourceID="SAlertas" Visible="false">
     <HeaderTemplate>
-        <script type="text/javascript" src="https://www.google.com/jsapi"></script>
-        <script type="text/javascript">
-            google.load("visualization", "1", { packages: ["corechart"] });
-            google.setOnLoadCallback(drawChart);
-            function drawChart() {
-                var data = google.visualization.arrayToDataTable([
-                  ['Concepto', 'Teléfonos']
-                  <asp:Repeater runat="server" ID="RChart" DataSourceID="SAlertas">
-                    <ItemTemplate>
-                        ,['<%# Eval("concepto") %>', <%# Eval("total") %>]
-                    </ItemTemplate>
-                </asp:Repeater>
-                ]);
-
-                var options = {
-                    title: 'Estadísticas',
-                    hAxis: { title: '<%= DConcepto.SelectedItem.Text %>' }
-                };
-
-                var chart = new google.visualization.ColumnChart(document.getElementById('chart_div'));
-                chart.draw(data, options);
-            }
-        </script>                
-        <div id="chart_div"></div>
         <div id="accordion">
     </HeaderTemplate>
     <ItemTemplate>

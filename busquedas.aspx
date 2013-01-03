@@ -1,7 +1,8 @@
 ﻿<%@ Page Title="Busquedas" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="busquedas.aspx.cs" Inherits="busquedas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript">
+
+    <script type="text/javascript">
     $(function() {
         $(".ods a").click(function() {
 
@@ -12,37 +13,13 @@
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
-<table style="border-collapse: collapse;">
-    <tr>
-        <td colspan="3">
-        <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" 
-                ErrorMessage="Por favor ingrese un IMEI." ControlToValidate="TIMEI" 
-                Display="Dynamic" SetFocusOnError="True" ValidationGroup="imei"></asp:RequiredFieldValidator>
-            <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
-                ValidationGroup="imei" ID="RegularExpressionValidator1" 
-            runat="server" ErrorMessage="Por favor ingrese mínimo 10 dígitos" 
-                ControlToValidate="TIMEI" ValidationExpression="\d{10}.*"></asp:RegularExpressionValidator>
-        
-        <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" 
-                ErrorMessage="Por favor ingrese un numero de documento." ControlToValidate="TDocumento" 
-                Display="Dynamic" SetFocusOnError="True" ValidationGroup="documento"></asp:RequiredFieldValidator>                
-        <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
-                ValidationGroup="documento" ID="RegularExpressionValidator2" 
-                runat="server" ErrorMessage="Por favor ingrese mínimo 5 dígitos" 
-                ControlToValidate="TDocumento" ValidationExpression="\d{5}.*"></asp:RegularExpressionValidator>
-                
-        <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" 
-                ErrorMessage="Por favor ingrese un MIN." ControlToValidate="TMIN" 
-                Display="Dynamic" SetFocusOnError="True" ValidationGroup="min"></asp:RequiredFieldValidator>
-        <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
-                ValidationGroup="min" ID="RegularExpressionValidator3" 
-            runat="server" ErrorMessage="Por favor ingrese mínimo 6 dígitos" 
-                ControlToValidate="TMIN" ValidationExpression="\d{6}.*"></asp:RegularExpressionValidator>
-                
-        <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" 
-                ErrorMessage="Por favor ingrese un nombre." ControlToValidate="TNombre" 
-                Display="Dynamic" SetFocusOnError="True" ValidationGroup="nombre"></asp:RequiredFieldValidator>
+    <table style="border-collapse: collapse;">
+    <tr class="GridRow">
+        <td></td>
+        <td>
+            <asp:CheckBox ID="CBusquedaCompleta" runat="server" Text="Buscar en el histórico" />
         </td>
+        <td></td>
     </tr>
     <tr class="GridAltRow">
         <td>IMEI</td>
@@ -99,6 +76,37 @@
                 onclick="BNombre_Click" /></td>
     </tr>
     </asp:Panel>
+    <tr>
+        <td colspan="3">
+        <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" 
+                ErrorMessage="Por favor ingrese un IMEI." ControlToValidate="TIMEI" 
+                Display="Dynamic" SetFocusOnError="True" ValidationGroup="imei"></asp:RequiredFieldValidator>
+            <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
+                ValidationGroup="imei" ID="RegularExpressionValidator1" 
+            runat="server" ErrorMessage="Por favor ingrese mínimo 10 dígitos" 
+                ControlToValidate="TIMEI" ValidationExpression="\d{10}.*"></asp:RegularExpressionValidator>
+        
+        <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" 
+                ErrorMessage="Por favor ingrese un numero de documento." ControlToValidate="TDocumento" 
+                Display="Dynamic" SetFocusOnError="True" ValidationGroup="documento"></asp:RequiredFieldValidator>                
+        <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
+                ValidationGroup="documento" ID="RegularExpressionValidator2" 
+                runat="server" ErrorMessage="Por favor ingrese mínimo 5 dígitos" 
+                ControlToValidate="TDocumento" ValidationExpression="\d{5}.*"></asp:RegularExpressionValidator>
+                
+        <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" 
+                ErrorMessage="Por favor ingrese un MIN." ControlToValidate="TMIN" 
+                Display="Dynamic" SetFocusOnError="True" ValidationGroup="min"></asp:RequiredFieldValidator>
+        <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
+                ValidationGroup="min" ID="RegularExpressionValidator3" 
+            runat="server" ErrorMessage="Por favor ingrese mínimo 6 dígitos" 
+                ControlToValidate="TMIN" ValidationExpression="\d{6}.*"></asp:RegularExpressionValidator>
+                
+        <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" 
+                ErrorMessage="Por favor ingrese un nombre." ControlToValidate="TNombre" 
+                Display="Dynamic" SetFocusOnError="True" ValidationGroup="nombre"></asp:RequiredFieldValidator>
+        </td>
+    </tr>
 </table>
 <div class="tabs">&nbsp;</div>
 <div style="text-align: right"><asp:Label runat="server" ID="LResultados"></asp:Label></div>
@@ -128,7 +136,7 @@
                     WHERE
                     ods.numero IN (SELECT id FROM descripcion WHERE descripcion.PropiedadesEx LIKE CONCAT('%',@imei,'%'))
                     OR ods.numero IN (SELECT id FROM telefono WHERE telefono.esn LIKE CONCAT('%',@imei,'%'))
-                    ORDER BY fechas.ingreso ASC;">
+                    ORDER BY fechas.ingreso ASC">
           <SelectParameters>
             <asp:ControlParameter ControlID="TIMEI" PropertyName="Text" Name="imei" />
           </SelectParameters>
@@ -154,7 +162,7 @@
                 FROM clienteods
                 LEFT JOIN fechas ON (fechas.id=clienteods.ods)
                 WHERE clienteods.documento LIKE CONCAT('%',@documento,'%')
-                ORDER BY fechas.ingreso;">
+                ORDER BY fechas.ingreso">
           <SelectParameters>
             <asp:ControlParameter ControlID="TDocumento" PropertyName="Text" Name="documento" />
           </SelectParameters>
@@ -177,12 +185,12 @@
         <asp:BoundField DataField="IMEI ingreso" HeaderText="IMEI ingreso" SortExpression="IMEI ingreso" />
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
         <asp:BoundField DataField="falla" HeaderText="Falla (Reportada por usuario)" SortExpression="falla" />
+        <asp:BoundField DataField="sintomas" HeaderText="Falla Encontrada por el Técnico" SortExpression="sintomas" />
         <asp:BoundField DataField="Observacionesrs" HeaderText="Observaciones reparación (CENTRO DE PRUEBA SIT)" SortExpression="Observacionesrs" />
         <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparación (Cliente)" SortExpression="Observacionesrc" />
         <asp:BoundField DataField="Nuevo IMEI" HeaderText="Nuevo IMEI" SortExpression="Nuevo IMEI" />
         <asp:BoundField DataField="reparacion" HeaderText="Reparación" SortExpression="reparacion" DataFormatString="{0:d}" />
         <asp:BoundField DataField="entrega" HeaderText="Entrega" SortExpression="entrega" DataFormatString="{0:d}" />
-        <asp:BoundField DataField="sintomas" HeaderText="Sintomas" SortExpression="sintomas" />
     </Columns>
 </asp:GridView>
     <asp:SqlDataSource ID="SMIN" runat="server" 
@@ -210,7 +218,7 @@
                 LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1)
                 LEFT JOIN descripcion ON (descripcion.id=ods.numero)
                 WHERE telefono.numero LIKE CONCAT('%',@min,'%')
-                ORDER BY fechas.ingreso;">
+                ORDER BY fechas.ingreso">
           <SelectParameters>
             <asp:ControlParameter ControlID="TMIN" PropertyName="Text" Name="min" />
           </SelectParameters>
@@ -234,7 +242,7 @@
         SelectCommand="SELECT clienteods.ods, clienteods.nombre
                 FROM clienteods 
                 WHERE clienteods.nombre LIKE CONCAT('%',@nombres,'%') 
-                ORDER BY Nombre;">
+                ORDER BY Nombre">
           <SelectParameters>
             <asp:ControlParameter ControlID="TNombre" PropertyName="Text" Name="nombres" />
           </SelectParameters>
@@ -264,7 +272,7 @@
                 AND (costo IS NULL OR costo!=1 )
                 AND (@modelo=0 OR szReservado LIKE CONCAT('%,',@modelo,',%') OR  szReservado LIKE CONCAT(@modelo,',%') OR szReservado LIKE CONCAT('%,', @modelo) OR szReservado=@modelo)
                 AND (@repuesto='-1' OR descripcion LIKE CONCAT('%',@repuesto,'%'))
-                ORDER BY nombre;">
+                ORDER BY nombre">
           <SelectParameters>
             <asp:ControlParameter ControlID="TRepuestos" PropertyName="Text" Name="repuesto" DefaultValue="-1" />
             <asp:ControlParameter ControlID="DModelos" PropertyName="SelectedValue" Name="modelo" />
@@ -294,7 +302,7 @@
                 szReservado!=-1
                 AND (costo IS NULL OR costo!=1 )
                 AND nReservado=@marca
-                ORDER BY nombre;">
+                ORDER BY nombre">
           <SelectParameters>
             <asp:ControlParameter ControlID="DMarcas" PropertyName="SelectedValue" Name="marca" />
           </SelectParameters>
