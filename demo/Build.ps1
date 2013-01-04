@@ -37,7 +37,7 @@ foreach ($edition in $editions) {
                              [StringComparison]::OrdinalIgnoreCase)) {
         throw 'The archived page path is outside the temporary build.'
     }
-    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -notin @($edition.sha256, $edition.sha256_crlf)) {
+    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $edition.sha256) {
         throw "The archived page does not match its recorded edition. $($edition.path)"
     }
     New-Item -ItemType Directory -Path (Split-Path -Parent $archived) -Force | Out-Null
