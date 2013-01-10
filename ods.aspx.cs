@@ -31,6 +31,35 @@ public partial class ods : System.Web.UI.Page
         CConector conector = new CConector();
         TablasH parser = new TablasH(conector);
 
+        LODS.Text = "";
+        LCondicionIngreso.Text = "";
+        LCiudad.Text = "";
+        LModelo.Text = "";
+        LMarca.Text = "";
+        LIMEI.Text = "";
+        LMIN.Text = "";
+        LIngreso.Text = "";
+        LReparacion.Text = "";
+        LEntrega.Text = "";
+        LRevision.Text = "";
+        LCAC.Text = "";
+        LFallas.Text = "";
+        LEstadoFinal.Text = "";
+        LNIMEI.Text = "";
+        LNModelo.Text = "";
+        LEnvio.Text = "";
+        LLlegada.Text = "";
+        LGuiaE.Text = "";
+        LDestino.Text = "";
+        LRecepcion.Text = "";
+        LDevolucion.Text = "";
+        LGuiaD.Text = "";
+        LRetorno.Text = "";
+        LEstado.Text = "";
+        LNombre.Text = "";
+        LEMail.Text = "";
+        LTelefono.Text = "";
+        LDireccion.Text = "";
 
         MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
         if(reader!=null && reader.Read()) {
@@ -79,6 +108,7 @@ public partial class ods : System.Web.UI.Page
             entrega = reader["entrega"].ToString();
             LRevision.Text = revision = Conector.GetFromMySQLDate(reader["elaboracion"]);
         }
+
 
         reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
