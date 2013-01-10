@@ -16,34 +16,33 @@ SIT Web is the browser application for a technical support team. A service order
 ### Features
 
 - Sign in as an operator before using pages that require an account.
+- Look up existing records from the searches screen.
 
 ### Requirements
 
-The build uses the ASP.NET compiler supplied with .NET Framework 4.8. Run the included PowerShell script on Windows and configure local IIS Express for execution. The archived Connector/NET assembly in the tree is the reference for the database client.
+The archived files do not identify the original .NET Framework or IIS revision.
 
 ### Build and run
 
-Open PowerShell 7 from the repository and choose a new output directory outside the checkout.
-
-```powershell
-pwsh -NoProfile -File demo/Build.ps1 -Output <output-directory>
-```
+Run `python demo/build-classic-core.py --output <new-folder>` on Windows. The recipe requires Python 3, the .NET SDK, the .NET Framework 4.8 targeting pack and the ASP.NET compiler. It builds the recovered shared library and uses the archived 5.3.5 PDF components. Configure the MySQL connection in the IIS test site and supply the state key required by the edition from its process environment.
 
 ### Usage
 
-Build this cut first. Configure the local IIS application with fictional equipment and operator records before exercising a protected page.
+Review the retained pages and their code-behind in `.`. A runnable demo needs matching inputs and a fictional MySQL instance.
 
 ### Verification
 
-The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
+The disposable MySQL trial confirmed a fictional sign-in and the protected home page. Order lookup, password changes and PDF generation still require their own tests.
 
 ### Project structure
 
-- Shared server code and page controls · `App_Code/`, `controles/`.
+- Shared server code and page controls · `App_Code/`.
 - Error pages, conversations and document or image output · `error/`.
-- Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
+- Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`.
+
+- `THIRD-PARTY-LICENSES/` contains the original iTextSharp AGPL license text.
 
 The retained site is in the root directory.
 
@@ -77,34 +76,33 @@ SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegad
 ### Funciones
 
 - Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
+- Busca registros existentes desde la pantalla de consultas.
 
 ### Requisitos
 
-La compilación usa el compilador ASP.NET de .NET Framework 4.8. Ejecuta en Windows el script PowerShell incluido y configura IIS Express en local para iniciar el sitio. El ensamblado Connector/NET archivado en este árbol determina el cliente de la base de datos.
+Los archivos conservados no identifican las revisiones originales de .NET Framework ni de IIS.
 
 ### Compilar y ejecutar
 
-Abre PowerShell 7 desde el repositorio y elige una carpeta de salida nueva fuera de la copia de Git.
-
-```powershell
-pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>
-```
+Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en Windows. La receta requiere Python 3, el SDK de .NET, el paquete de destino .NET Framework 4.8 y el compilador ASP.NET. Compila la biblioteca compartida recuperada y usa los componentes PDF archivados de la versión 5.3.5. Configura la conexión MySQL del sitio de prueba de IIS y la clave de estado que solicite el corte en el entorno de su proceso.
 
 ### Uso
 
-Compila este corte primero. Configura la aplicación local de IIS con equipos y operadores ficticios antes de abrir una pantalla protegida.
+Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los insumos correspondientes y una instancia ficticia de MySQL.
 
 ### Verificación
 
-La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
+La prueba con MySQL desechable confirmó el ingreso de una cuenta ficticia y la portada protegida. La búsqueda de órdenes, el cambio de contraseña y la generación de PDF requieren sus propias pruebas.
 
 ### Estructura del proyecto
 
-- Código de servidor y controles de página compartidos · `App_Code/`, `controles/`.
+- Código de servidor y controles de página compartidos · `App_Code/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
-- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`.
+
+- `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp.
 
 El sitio conservado está en la carpeta principal.
 
@@ -123,9 +121,3 @@ Reporta los problemas de compilación o de uso en los issues del repositorio. In
 ### Licencia
 
 El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos.
-
-## Recovered local build / Compilación local recuperada
-
-The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the original shared library with its own activation optional and uses the sample Web.config in the copy.
-
-El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia con la activación opcional y usa Web.config de ejemplo en la copia.
