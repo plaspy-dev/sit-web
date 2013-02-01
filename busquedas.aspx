@@ -122,17 +122,22 @@
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
         <asp:BoundField DataField="Propiedades" HeaderText="IMEI Ingreso" SortExpression="Propiedades" />
         <asp:BoundField DataField="efinal" HeaderText="Estado final" SortExpression="efinal" />
+        <asp:BoundField DataField="parametros" HeaderText="Parámetros estado final" SortExpression="parametros" />
     </Columns>
 </asp:GridView>
     <asp:SqlDataSource ID="SIMEI" runat="server" 
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
         SelectCommand="SELECT
-                    telefono.esn AS Propiedades,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS 'efinal',ods.numero AS ods,fechas.ingreso 
+                    telefono.esn AS Propiedades
+                    ,efinal.nombre AS efinal
+                    ,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS 'parametros'
+                    ,ods.numero AS ods,fechas.ingreso 
                     FROM ods
                     LEFT JOIN telefono ON (telefono.id=ods.numero)
                     LEFT JOIN descripcion ON (descripcion.id=ods.numero)
                     LEFT JOIN fechas ON (fechas.id=ods.numero)
+                    LEFT JOIN shared AS efinal ON (efinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))
                     WHERE
                     ods.numero IN (SELECT id FROM descripcion WHERE descripcion.PropiedadesEx LIKE CONCAT('%',@imei,'%'))
                     OR ods.numero IN (SELECT id FROM telefono WHERE telefono.esn LIKE CONCAT('%',@imei,'%'))
