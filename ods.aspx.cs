@@ -62,6 +62,7 @@ public partial class ods : System.Web.UI.Page
         LEMail.Text = "";
         LTelefono.Text = "";
         LDireccion.Text = "";
+        LFCompra.Text = "";
 
         MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
         if(reader!=null && reader.Read()) {
@@ -81,7 +82,7 @@ public partial class ods : System.Web.UI.Page
             return;
         }
 
-        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             CUsuario usuario = (CUsuario)Usuario.GetUsuario();
@@ -98,6 +99,7 @@ public partial class ods : System.Web.UI.Page
             LMarca.Text = reader["marca"].ToString();
             LIMEI.Text = reader["imei"].ToString().Substring(5);
             LMIN.Text = reader["MIN"].ToString();
+            LFCompra.Text = Conector.GetFromMySQLDate(reader["compra"]);
         }
 
         reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));

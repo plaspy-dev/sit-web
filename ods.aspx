@@ -104,8 +104,9 @@
                 <td>
                     <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td></td>
+                <td>Fecha de compra</td>
                 <td>
+                    <asp:Label ID="LFCompra" runat="server" Text="" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
             <tr>
