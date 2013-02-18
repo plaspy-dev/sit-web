@@ -6,6 +6,7 @@ using System.Web.UI.WebControls;
 using System.Data;
 using System.Collections;
 using MySql.Data.MySqlClient;
+using SDG.Componentes;
 
 public partial class almacen : System.Web.UI.Page
 {
@@ -58,7 +59,7 @@ public partial class almacen : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
 
-        usuario = CUsuario.GetUsuario();
+        usuario = (CUsuario) Usuario.GetUsuario();
         pMarcas = (ArrayList)Session["pmarcas"];
 
         if (!IsPostBack)

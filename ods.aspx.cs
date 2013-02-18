@@ -13,10 +13,12 @@ public partial class ods : System.Web.UI.Page
         Panel2.Visible = false;
         LMensaje.Text = Request["mensaje"];
         if(!IsPostBack) {
-            if(Request.QueryString["ods"]!=null && Request.QueryString["ods"].Length!=0) {
-                TODS.Text= Request.QueryString["ods"];
+            if (Request.QueryString["ods"] != null && Request.QueryString["ods"].Length != 0)
+            {
+                TODS.Text = Request.QueryString["ods"];
                 Buscar_Click(null, null);
             }
+            TODS.Focus();
         }
     }
 
@@ -82,7 +84,7 @@ public partial class ods : System.Web.UI.Page
         reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
-            CUsuario usuario = CUsuario.GetUsuario();
+            CUsuario usuario = (CUsuario)Usuario.GetUsuario();
             if(!usuario.CanAccess(reader["marca"].ToString())) {
 
                 LODS.Text = "";

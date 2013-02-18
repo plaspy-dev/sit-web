@@ -27,6 +27,7 @@
             Grupo</td>
         <td>
             <asp:DropDownList ID="m_CBGrupo" runat="server">
+                <asp:ListItem Value="3">Consulta ODS</asp:ListItem>
                 <asp:ListItem Value="2">Usuarios Estandar</asp:ListItem>
                 <asp:ListItem Value="1">Administradores</asp:ListItem>
             </asp:DropDownList></td>

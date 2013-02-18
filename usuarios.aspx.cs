@@ -56,7 +56,7 @@ public partial class usuarios : System.Web.UI.Page
 
     protected void Page_Load(object sender, EventArgs e)
     {
-        usuario = CUsuario.GetUsuario();
+        usuario = (CUsuario)Usuario.GetUsuario();
         pMarcas = (ArrayList)Session["pmarcas"];
         if (usuario.GetGrupo() != 1)
         {
@@ -226,8 +226,19 @@ public partial class usuarios : System.Web.UI.Page
     }
     protected void GridView1_RowDataBound(object sender, GridViewRowEventArgs e)
     {
-        if (e.Row.RowIndex != -1)
-            e.Row.Cells[3].Text = e.Row.Cells[3].Text == "1" ? "Administradores" : "Usuarios Estandar";
+        if (e.Row.RowIndex != -1) { 
+            switch(e.Row.Cells[3].Text) {
+                case "1":
+                    e.Row.Cells[3].Text = "Administradores";
+                    break;
+                case "2":
+                    e.Row.Cells[3].Text = "Usuarios Estandar";
+                    break;
+                case "3":
+                    e.Row.Cells[3].Text = "Consulta ODS";
+                    break;
+            }
+        }
     }
 }
 

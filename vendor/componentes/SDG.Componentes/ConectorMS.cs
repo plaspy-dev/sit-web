@@ -1,5 +1,6 @@
 using System;
 using System.Data.SqlClient;
+using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -13,6 +14,8 @@ public class ConectorMS
 	protected string m_szQuery;
 
 	protected string m_szConexion;
+
+	public bool m_bTransaccion = false;
 
 	protected SqlConnection m_pSQLConector;
 
@@ -29,21 +32,28 @@ public class ConectorMS
 
 	~ConectorMS()
 	{
+		if (m_bTransaccion)
+		{
+			RoolBack();
+		}
 		try
 		{
 			if (m_pSQLReader != null)
 			{
 				m_pSQLReader.Close();
 			}
+		}
+		catch
+		{
+		}
+		try
+		{
 			if (m_pSQLConector != null)
 			{
 				m_pSQLConector.Close();
 			}
 		}
-		catch (SqlException)
-		{
-		}
-		catch (Exception)
+		catch
 		{
 		}
 	}
@@ -53,42 +63,22 @@ public class ConectorMS
 		return m_pSQLConector;
 	}
 
-	public static string GetCookie(string cookie)
-	{
-		return GetCookie(cookie, "");
-	}
-
-	public static string GetCookie(string cookie, string defecto)
-	{
-		string result = defecto;
-		if (HttpContext.Current.Request.Cookies[cookie] != null)
-		{
-			result = HttpContext.Current.Request.Cookies[cookie].Value.Replace("%%", " ");
-		}
-		return result;
-	}
-
-	public static int GetCookie(string cookie, int defecto)
-	{
-		return Convert.ToInt32(GetCookie(cookie, defecto.ToString()));
-	}
-
-	public static void SetCookie(string cookie, string valor)
-	{
-		HttpContext.Current.Response.Cookies[cookie].Value = valor.Replace(" ", "%%");
-		HttpContext.Current.Response.Cookies[cookie].Expires = DateTime.Now.AddYears(1);
-	}
-
 	public void ShowError(string error)
 	{
-		Page page = (Page)HttpContext.Current.Handler;
-		if (page != null && page.Master != null)
+		try
 		{
-			Label label = (Label)page.Master.FindControl("LMensaje");
-			if (label != null)
+			Page page = (Page)HttpContext.Current.Handler;
+			if (page != null && page.Master != null)
 			{
-				label.Text = error;
+				Label label = (Label)page.Master.FindControl("LMensaje");
+				if (label != null)
+				{
+					label.Text = error;
+				}
 			}
+		}
+		catch
+		{
 		}
 	}
 
@@ -107,6 +97,9 @@ public class ConectorMS
 				m_szLastError = ex.Message;
 				ShowError(m_szLastError);
 				return false;
+			}
+			catch
+			{
 			}
 		}
 		return true;
@@ -134,10 +127,16 @@ public class ConectorMS
 		{
 			return -1;
 		}
-		if (m_pSQLReader != null)
+		try
 		{
-			m_pSQLReader.Close();
-			m_pSQLReader = null;
+			if (m_pSQLReader != null)
+			{
+				m_pSQLReader.Close();
+				m_pSQLReader = null;
+			}
+		}
+		catch
+		{
 		}
 		try
 		{
@@ -150,6 +149,9 @@ public class ConectorMS
 			num = -1;
 			m_szLastError = ex.Message;
 			ShowError(m_szLastError + "\nEn la consulta:\n" + query);
+		}
+		catch
+		{
 		}
 		if (identity && num != -1)
 		{
@@ -168,7 +170,14 @@ public class ConectorMS
 		string result = "";
 		if (sqlDataReader != null && sqlDataReader.Read())
 		{
-			result = sqlDataReader[0].ToString();
+			result = ((sqlDataReader[0].GetType() != typeof(byte[])) ? sqlDataReader[0].ToString() : Encoding.UTF8.GetString((byte[])sqlDataReader[0]));
+		}
+		try
+		{
+			sqlDataReader.Close();
+		}
+		catch
+		{
 		}
 		return result;
 	}
@@ -190,10 +199,16 @@ public class ConectorMS
 			return null;
 		}
 		m_szQuery = query;
-		if (m_pSQLReader != null)
+		try
 		{
-			m_pSQLReader.Close();
-			m_pSQLReader = null;
+			if (m_pSQLReader != null)
+			{
+				m_pSQLReader.Close();
+				m_pSQLReader = null;
+			}
+		}
+		catch
+		{
 		}
 		try
 		{
@@ -207,6 +222,9 @@ public class ConectorMS
 			m_pSQLReader = null;
 			m_szLastError = ex.Message;
 			ShowError(m_szLastError + "\nEn la consulta:\n" + query);
+		}
+		catch
+		{
 		}
 		return m_pSQLReader;
 	}
@@ -262,7 +280,7 @@ public class ConectorMS
 
 	public bool SelectInDropDown(DropDownList lista, object valor)
 	{
-		return SelectInDropDown(lista, valor, "");
+		return new ConectorMS("").SelectInDropDown(lista, valor, "");
 	}
 
 	public bool SelectInDropDown(DropDownList lista, object valor, string query)
@@ -296,16 +314,19 @@ public class ConectorMS
 
 	public bool StartTransaction()
 	{
+		m_bTransaccion = true;
 		return QueryMod("BEGIN TRANSACTION;") != -1;
 	}
 
 	public bool RoolBack()
 	{
+		m_bTransaccion = false;
 		return QueryMod("ROLLBACK") != -1;
 	}
 
 	public bool Commit()
 	{
+		m_bTransaccion = false;
 		return QueryMod("COMMIT;") != -1;
 	}
 }

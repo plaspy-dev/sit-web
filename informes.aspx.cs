@@ -10,7 +10,7 @@ public partial class informes : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        CUsuario usuario=CUsuario.GetUsuario();
+        CUsuario usuario = (CUsuario)Usuario.GetUsuario();
         if (!usuario.CanAccess("Informes"))
         {
             usuario.Redirect();
@@ -88,7 +88,7 @@ public partial class informes : System.Web.UI.Page
         query["Modelo de salida"] = "modelon.nombre";
 
         string condicion = "";
-        CUsuario usuario= CUsuario.GetUsuario();
+        CUsuario usuario = (CUsuario)Usuario.GetUsuario();
         if(usuario.GetGrupo()!=1) {
             string []marcas=  usuario.GetMarcas();
             condicion += " AND (";

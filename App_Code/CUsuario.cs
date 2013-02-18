@@ -7,24 +7,25 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.UI.WebControls.WebParts;
 using System.Web.UI.HtmlControls;
+using SDG.Componentes;
+using MySql.Data.MySqlClient;
 
-public class CUsuario
+public class CUsuario : Usuario
 {
-    protected string m_szNombre;
-    protected int m_nGrupo;
-    protected string m_szID;
+    private static string m_szKey = System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY");
     protected string[] m_saMarcas;
 
-	public CUsuario(string id, string nombre, int grupo, string marcas)
-	{
-        m_szNombre = nombre;
-        m_nGrupo = grupo;
-        m_szID = id;
-        if(marcas.Length>0)
-            m_saMarcas= marcas.Split(',');
-        else m_saMarcas=null;
-        HttpContext.Current.Session["Usuario"] = this;
-	}
+    public CUsuario()
+    {
+    }
+
+    public CUsuario(string id, string nombre, int grupo, string login, string marcas)
+        : base(id, nombre, grupo, login)
+    {
+        if (marcas.Length > 0)
+            m_saMarcas = marcas.Split(',');
+        else m_saMarcas = null;
+    }
 
     public string[] GetMarcas() {
 
@@ -42,37 +43,71 @@ public class CUsuario
         }
         return false;
     }
-    public string GetNombre()
-    {
-        return m_szNombre;
-    }
-    public int GetGrupo()
-    {
-        return m_nGrupo;
-    }
-    public string GetID()
-    {
-        return m_szID;
-    }
 
-    public void Redirect()
+    public override int GetPermisos(string url)
     {
-        HttpContext.Current.Response.Redirect("~/ods.aspx");
-        HttpContext.Current.Response.End();
-    }
-
-    static public CUsuario GetUsuario()
-    {
-        HttpContext.Current.Response.AddHeader("pragma", "no-cache");
-        HttpContext.Current.Response.CacheControl = "Private";
-        HttpContext.Current.Response.Expires = 0;
-        CUsuario usuario = (CUsuario)HttpContext.Current.Session["Usuario"];
-        if(usuario==null) {
-            
-            string url = HttpUtility.UrlEncode(HttpContext.Current.Request.Url.AbsoluteUri);
-            HttpContext.Current.Response.Redirect("~/?from=" + url);
-            HttpContext.Current.Response.End();
+        // es administrador
+        if (m_nGrupo == 1)
+            return 63;
+        if(m_nGrupo==3) {
+            if (url == HttpContext.Current.Request.ApplicationPath + "/almacen.aspx" 
+                || url == HttpContext.Current.Request.ApplicationPath + "/imei.aspx")
+                return 0;
         }
-        return usuario;
+        if (url == HttpContext.Current.Request.ApplicationPath + "/usuarios.aspx")
+        {
+            return 0;
+        }
+        if (url == HttpContext.Current.Request.ApplicationPath + "/informes.aspx" && !CanAccess("Informes"))
+        {
+            return 0;
+        }
+        return 1;
+    }
+
+    override protected Usuario ValidateUser(string usuario, string passwd)
+    {
+        if (passwd.Length > 0 && usuario.Length > 0)
+        {
+            CConector conector = new CConector();
+            int grupo = 0;
+            string id = "";
+            string marcas = "";
+            string login = usuario;
+            MySqlDataReader reader = conector.Query("SELECT id,nombre,contrasena,grupo,marcas FROM usuariosweb WHERE usuario='" + usuario + "' AND (estado IS NULL OR estado!=-1)");
+            if (reader != null)
+            {
+                while (reader.Read())
+                {
+                    if (reader["contrasena"].ToString() == passwd)
+                    {
+                        usuario = reader["nombre"].ToString();
+                        id = reader["id"].ToString();
+                        grupo = Convert.ToInt32(reader["grupo"].ToString());
+                        marcas = reader["marcas"].ToString();
+
+
+                        CConector.SetCookie("USITf", login);
+                        CConector.SetCookie("pUSITf", Crypt.Encriptar3DES(passwd, System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY")), DateTime.Now.AddDays(1));
+
+                        CUsuario pUsuario = new CUsuario(id, usuario, grupo, login, marcas);
+                        conector.QueryMod("UPDATE usuariosweb SET ingreso=SYSDATE() WHERE id=" + id);
+                        return pUsuario;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    override protected Usuario ValidateUser()
+    {
+        try
+        {
+            return ValidateUser(
+                    CConector.GetCookie("USITf")
+                    , Crypt.Desencriptar3DES(CConector.GetCookie("pUSITf"), System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY")));
+        } catch {}
+        return null;
     }
 }

@@ -16,7 +16,7 @@ public partial class contrasena : System.Web.UI.Page
     protected void m_BCambiar_Click(object sender, EventArgs e)
     {
         CConector conector = new CConector();
-        CUsuario usuario = CUsuario.GetUsuario();
+        CUsuario usuario = (CUsuario)Usuario.GetUsuario();
         Query query = new Query("");
         bool existe = false;
 

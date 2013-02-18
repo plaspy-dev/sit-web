@@ -30,8 +30,8 @@ public class CustomDataSource : DataSourceControl
 
 	protected CustomDataSourceView _view;
 
-	[DefaultValue("")]
 	[Category("ParentDataSource")]
+	[DefaultValue("")]
 	public string ParentDataSource
 	{
 		get
@@ -44,8 +44,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("InsertCommand")]
+	[DefaultValue("")]
 	public string InsertCommand
 	{
 		get
@@ -86,8 +86,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("UpdateCommand")]
+	[DefaultValue("")]
 	public string UpdateCommand
 	{
 		get
@@ -100,8 +100,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[Category("ConnectionString")]
 	[DefaultValue("")]
+	[Category("ConnectionString")]
 	public string ConnectionString
 	{
 		get
@@ -114,8 +114,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[Category("Data")]
 	[DefaultValue("")]
+	[Category("Data")]
 	public string TypeName
 	{
 		get
@@ -142,24 +142,24 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[Category("Data")]
-	[DefaultValue(null)]
 	[MergableProperty(false)]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
+	[DefaultValue(null)]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
 	public ParameterCollection SelectParameters => View.SelectParameters;
 
-	[DefaultValue(null)]
 	[Category("Data")]
-	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[MergableProperty(false)]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
+	[DefaultValue(null)]
+	[MergableProperty(false)]
 	public ParameterCollection InsertParameters => View.InsertParameters;
 
-	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[Category("Data")]
 	[DefaultValue(null)]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[MergableProperty(false)]
+	[Category("Data")]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	public ParameterCollection UpdateParameters => View.UpdateParameters;
 

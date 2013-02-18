@@ -1,8 +1,10 @@
 using System;
+using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
+using MySql.Data.Types;
 
 namespace SDG.Componentes;
 
@@ -13,6 +15,8 @@ public class Conector
 	protected string m_szQuery;
 
 	protected string m_szConexion;
+
+	protected bool m_bTransaccion = false;
 
 	protected MySqlConnection m_pSQLConector;
 
@@ -29,21 +33,28 @@ public class Conector
 
 	~Conector()
 	{
+		if (m_bTransaccion)
+		{
+			RoolBack();
+		}
 		try
 		{
 			if (m_pSQLReader != null)
 			{
 				m_pSQLReader.Close();
 			}
+		}
+		catch
+		{
+		}
+		try
+		{
 			if (m_pSQLConector != null)
 			{
 				m_pSQLConector.Close();
 			}
 		}
-		catch (MySqlException)
-		{
-		}
-		catch (Exception)
+		catch
 		{
 		}
 	}
@@ -63,7 +74,7 @@ public class Conector
 		string result = defecto;
 		if (HttpContext.Current.Request.Cookies[cookie] != null)
 		{
-			result = HttpContext.Current.Request.Cookies[cookie].Value.Replace("%%", " ");
+			result = HttpUtility.UrlDecode(HttpContext.Current.Request.Cookies[cookie].Value);
 		}
 		return result;
 	}
@@ -75,20 +86,31 @@ public class Conector
 
 	public static void SetCookie(string cookie, string valor)
 	{
-		HttpContext.Current.Response.Cookies[cookie].Value = valor.Replace(" ", "%%");
-		HttpContext.Current.Response.Cookies[cookie].Expires = DateTime.Now.AddYears(1);
+		SetCookie(cookie, valor, DateTime.Now.AddYears(1));
+	}
+
+	public static void SetCookie(string cookie, string valor, DateTime expires)
+	{
+		HttpContext.Current.Response.Cookies[cookie].Value = HttpUtility.UrlEncode(valor);
+		HttpContext.Current.Response.Cookies[cookie].Expires = expires;
 	}
 
 	public void ShowError(string error)
 	{
-		Page page = (Page)HttpContext.Current.Handler;
-		if (page != null && page.Master != null)
+		try
 		{
-			Label label = (Label)page.Master.FindControl("LMensaje");
-			if (label != null)
+			Page page = (Page)HttpContext.Current.Handler;
+			if (page != null && page.Master != null)
 			{
-				label.Text = error;
+				Label label = (Label)page.Master.FindControl("LMensaje");
+				if (label != null)
+				{
+					label.Text = error;
+				}
 			}
+		}
+		catch
+		{
 		}
 	}
 
@@ -107,6 +129,9 @@ public class Conector
 				m_szLastError = ex.Message;
 				ShowError(m_szLastError);
 				return false;
+			}
+			catch
+			{
 			}
 		}
 		return true;
@@ -134,10 +159,16 @@ public class Conector
 		{
 			return -1;
 		}
-		if (m_pSQLReader != null)
+		try
 		{
-			m_pSQLReader.Close();
-			m_pSQLReader = null;
+			if (m_pSQLReader != null)
+			{
+				m_pSQLReader.Close();
+				m_pSQLReader = null;
+			}
+		}
+		catch
+		{
 		}
 		try
 		{
@@ -150,6 +181,9 @@ public class Conector
 			num = -1;
 			m_szLastError = ex.Message;
 			ShowError(m_szLastError + "\nEn la consulta:\n" + query);
+		}
+		catch
+		{
 		}
 		if (identity && num != -1)
 		{
@@ -168,7 +202,14 @@ public class Conector
 		string result = "";
 		if (mySqlDataReader != null && mySqlDataReader.Read())
 		{
-			result = mySqlDataReader[0].ToString();
+			result = ((mySqlDataReader[0].GetType() != typeof(byte[])) ? mySqlDataReader[0].ToString() : Encoding.UTF8.GetString((byte[])mySqlDataReader[0]));
+		}
+		try
+		{
+			mySqlDataReader.Close();
+		}
+		catch
+		{
 		}
 		return result;
 	}
@@ -190,10 +231,16 @@ public class Conector
 			return null;
 		}
 		m_szQuery = query;
-		if (m_pSQLReader != null)
+		try
 		{
-			m_pSQLReader.Close();
-			m_pSQLReader = null;
+			if (m_pSQLReader != null)
+			{
+				m_pSQLReader.Close();
+				m_pSQLReader = null;
+			}
+		}
+		catch
+		{
 		}
 		try
 		{
@@ -207,6 +254,9 @@ public class Conector
 			m_pSQLReader = null;
 			m_szLastError = ex.Message;
 			ShowError(m_szLastError + "\nEn la consulta:\n" + query);
+		}
+		catch
+		{
 		}
 		return m_pSQLReader;
 	}
@@ -239,10 +289,24 @@ public class Conector
 		return " WHERE " + campo + " " + comparador + " '" + dato + "'";
 	}
 
-	public static void SelectInComboText(DropDownList lista, string value)
+	public static bool SelectInComboText(DropDownList lista, string texto)
 	{
-		ListItem listItem = lista.Items.FindByText(value);
-		lista.SelectedIndex = ((listItem != null) ? lista.Items.IndexOf(listItem) : 0);
+		bool result = true;
+		if (lista.Items.Count < 2)
+		{
+			lista.DataBind();
+		}
+		lista.SelectedIndex = -1;
+		ListItem listItem = lista.Items.FindByText(texto);
+		if (listItem == null)
+		{
+			result = false;
+		}
+		else
+		{
+			listItem.Selected = true;
+		}
+		return result;
 	}
 
 	public static string GetDate(object fecha)
@@ -278,55 +342,83 @@ public class Conector
 		return fecha.Substring(0, 10);
 	}
 
-	public static string GetModificacion(string idUsuario, string idDocumento, string tabla, string url)
+	public static string GetModificacion(string idUsuario, string idDocumento, string id2, string tabla, string url)
 	{
 		Query query = new Query(tabla);
 		query["id"] = idDocumento;
 		query["fecha"] = "SYSDATE()";
 		query["url"] = url;
 		query["usuario"] = idUsuario;
+		if (!string.IsNullOrEmpty(id2))
+		{
+			query["id2"] = id2;
+		}
 		return query.GetInsert();
 	}
 
-	public static string GetModificacion(string idUsuario, string idDocumento, string tabla)
+	public static string GetModificacion(string idUsuario, string idDocumento, string id2, string tabla)
 	{
-		return GetModificacion(idUsuario, idDocumento, tabla, HttpContext.Current.Request.Url.AbsolutePath.Replace(HttpContext.Current.Request.ApplicationPath, "~"));
+		return GetModificacion(idUsuario, idDocumento, id2, tabla, HttpContext.Current.Request.Url.AbsolutePath.Replace(HttpContext.Current.Request.ApplicationPath, "~"));
 	}
 
-	public static string GetModificacion(string idUsuario, string idDocumento)
+	public static string GetModificacion(string idUsuario, string idDocumento, string id2)
 	{
-		return GetModificacion(idUsuario, idDocumento, "modificaciones");
+		return GetModificacion(idUsuario, idDocumento, id2, "modificaciones");
+	}
+
+	public int InsertModificacion(string idDocumento, string id2)
+	{
+		Usuario usuario = Usuario.GetUsuario();
+		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, id2));
 	}
 
 	public int InsertModificacion(string idDocumento)
 	{
 		Usuario usuario = Usuario.GetUsuario();
-		return QueryMod(GetModificacion(usuario.GetID(), idDocumento));
+		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, null));
 	}
 
-	public int InsertModificacion(string idDocumento, string url)
+	public int InsertModificacion(string idDocumento, string id2, string url)
 	{
 		Usuario usuario = Usuario.GetUsuario();
-		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, "modificaciones", url));
+		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, id2, "modificaciones", url));
 	}
 
 	public int InsertModificacionWeb(string idDocumento)
 	{
 		Usuario usuario = Usuario.GetUsuario();
-		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, "modificacionesweb"));
+		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, null, "modificacionesweb"));
+	}
+
+	public static string GetMySQLDateFormat(DateTime fecha)
+	{
+		return GetMySQLDateFormat(fecha, horas: false);
+	}
+
+	public static string GetMySQLDateFormat(DateTime fecha, bool horas)
+	{
+		bool flag = 0 == 0;
+		string text = fecha.Year + "-" + fecha.Month.ToString().PadLeft(2, '0') + "-" + fecha.Day.ToString().PadLeft(2, '0');
+		if (horas)
+		{
+			string text2 = text;
+			text = text2 + " " + fecha.Hour.ToString().PadLeft(2, '0') + ":" + fecha.Minute.ToString().PadLeft(2, '0') + ":" + fecha.Second.ToString().PadLeft(2, '0');
+		}
+		return text;
 	}
 
 	public static string GetMySQLDateFormat(string text)
 	{
+		return GetMySQLDateFormat(text, horas: false);
+	}
+
+	public static string GetMySQLDateFormat(string text, bool horas)
+	{
 		try
 		{
-			DateTime dateTime = Convert.ToDateTime(text);
-			bool flag = 0 == 0;
-			string text2 = ((dateTime.Month < 10) ? ("0" + dateTime.Month) : dateTime.Month.ToString());
-			string text3 = ((dateTime.Day < 10) ? ("0" + dateTime.Day) : dateTime.Day.ToString());
-			return dateTime.Year + "-" + text2 + "-" + text3;
+			return GetMySQLDateFormat(Convert.ToDateTime(text), horas);
 		}
-		catch (Exception)
+		catch
 		{
 		}
 		return "";
@@ -336,17 +428,21 @@ public class Conector
 	{
 		try
 		{
+			if (typeof(MySqlDateTime) == fecha.GetType())
+			{
+				fecha = ((MySqlDateTime)fecha).GetDateTime();
+			}
 			return ((DateTime)fecha).ToShortDateString();
 		}
-		catch (Exception)
+		catch
 		{
 		}
 		return "";
 	}
 
-	public bool SelectInDropDown(DropDownList lista, object valor)
+	public static bool SelectInDropDown(DropDownList lista, object valor)
 	{
-		return SelectInDropDown(lista, valor, "");
+		return new Conector("").SelectInDropDown(lista, valor, "");
 	}
 
 	public bool SelectInDropDown(DropDownList lista, object valor, string query)
@@ -378,16 +474,19 @@ public class Conector
 
 	public bool StartTransaction()
 	{
+		m_bTransaccion = true;
 		return QueryMod("START TRANSACTION;") != -1;
 	}
 
 	public bool RoolBack()
 	{
+		m_bTransaccion = false;
 		return QueryMod("ROLLBACK;") != -1;
 	}
 
 	public bool Commit()
 	{
+		m_bTransaccion = false;
 		return QueryMod("COMMIT;") != -1;
 	}
 }
