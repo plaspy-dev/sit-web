@@ -1,0 +1,81 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="ingreso.master.cs" Inherits="ingreso" %>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title></title>
+    <link href="css/custom-theme/jquery-ui-1.8.20.custom.css" type="text/css" rel="Stylesheet" />
+    <link href="css/estilos.css" type="text/css" rel="Stylesheet" />
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery-1.7.2.min.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery-ui-1.8.20.custom.min.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.ui.datepicker-es.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/main.js"></script>    
+    <script type="text/javascript">
+        function renewSession() {
+            var img = document.getElementById("renewSession");
+            if (img) {
+                img.src = "renewSes.aspx?par=" + Math.random();
+                window.setTimeout("renewSession();", 180000);
+            }
+        }
+        function oncargar() {
+            window.setTimeout("renewSession();", 180000);
+        }
+    </script>
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body onload="oncargar()">
+    <form id="form1" runat="server">
+	<table width="100%" border="0">
+      <tr>
+        <td width="100"><a href="http://org-21.example.test"><img src="imagenes/logo.png" width="158" height="93" border="0" /></a></td>
+        <td valign="bottom"><table width="100%" border="0">
+          <tr>
+            <td align="right">
+                <asp:Label ID="LUsuario" runat="server" CssClass="usuario"></asp:Label>
+            </td>
+          </tr>
+          <tr>
+            <td width="100%">
+            <div class="ui-tabs tabs">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td width="100%">
+                <asp:Repeater ID="RMenu" runat="server">
+                    <HeaderTemplate>
+                     <ul class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-corner-all" >
+                  </HeaderTemplate>
+                  <ItemTemplate>
+                    <li class="ui-state-default ui-corner-top <%# DataBinder.Eval(Container.DataItem, "clase") %>" style="margin-right: 1px;" >
+                        <asp:HyperLink ID="m" runat="server" NavigateUrl='<%# DataBinder.Eval(Container.DataItem, "url") %>' ><%# DataBinder.Eval(Container.DataItem, "titulo") %></asp:HyperLink>
+                    </li>
+                </ItemTemplate>
+                <FooterTemplate>
+                    </ul>
+                </FooterTemplate>
+                </asp:Repeater>
+                        </td>
+                        <td valign="bottom"><asp:HyperLink ID="HSalir" runat="server" NavigateUrl="~/Default.aspx?end=1">Salir</asp:HyperLink></td>
+                    </tr>
+                </table>
+        </div></td>
+          </tr>
+        </table>
+          </td>
+      </tr>
+    </table>
+    <div>
+        <table width="100%" border="0">
+  <tr>
+    <td width="180">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td><asp:ContentPlaceHolder id="ContentPlaceHolder1" runat="server"></asp:ContentPlaceHolder></td>
+  </tr>
+</table>
+        
+    </div>
+    </form>
+<img src="renewSes.aspx" name="renewSession" id="renewSession" style="display: none" />
+</body>
+</html>

@@ -24,7 +24,11 @@ The archived files do not identify the original .NET Framework or IIS revision.
 
 ### Build and run
 
-Run `python demo/build-classic-core.py --output <new-folder>` on Windows. The recipe requires Python 3, the .NET SDK, the .NET Framework 4.8 targeting pack and the ASP.NET compiler. It builds the recovered shared library and uses the archived 5.3.5 PDF components. Configure the MySQL connection in the IIS test site and supply the state key required by the edition from its process environment.
+The Web Forms sources are in `.`. To diagnose missing inputs, use the ASP.NET compiler from .NET Framework on a disposable copy of that directory. The historical toolchain release is unknown. The first diagnostic is expected until the archived references are present.
+
+```powershell
+aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+```
 
 ### Usage
 
@@ -32,23 +36,21 @@ Review the retained pages and their code-behind in `.`. A runnable demo needs ma
 
 ### Verification
 
-The disposable MySQL trial confirmed a fictional sign-in and the protected home page. Order lookup, password changes and PDF generation still require their own tests.
+The local documentation identifies the archived Web Forms entry point. Verification of the full application is pending for this cut.
 
 ### Project structure
 
-- Shared server code and page controls · `App_Code/`.
+- Shared server code and page controls · `App_Code/`, `controles/`.
 - Error pages, conversations and document or image output · `error/`.
-- Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
+- Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`.
-
-- `THIRD-PARTY-LICENSES/` contains the original iTextSharp AGPL license text.
 
 The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2013-03-06.
+This snapshot records the changes retained for 2013-04-08.
 
 ### Contributing
 
@@ -84,7 +86,11 @@ Los archivos conservados no identifican las revisiones originales de .NET Framew
 
 ### Compilar y ejecutar
 
-Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en Windows. La receta requiere Python 3, el SDK de .NET, el paquete de destino .NET Framework 4.8 y el compilador ASP.NET. Compila la biblioteca compartida recuperada y usa los componentes PDF archivados de la versión 5.3.5. Configura la conexión MySQL del sitio de prueba de IIS y la clave de estado que solicite el corte en el entorno de su proceso.
+Las fuentes de Web Forms están en `.`. Para identificar referencias ausentes, ejecuta el compilador de ASP.NET de .NET Framework en una copia desechable de esa carpeta. Se desconoce la revisión original de las herramientas. El compilador informa qué referencias siguen pendientes.
+
+```powershell
+aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+```
 
 ### Uso
 
@@ -92,23 +98,21 @@ Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los
 
 ### Verificación
 
-La prueba con MySQL desechable confirmó el ingreso de una cuenta ficticia y la portada protegida. La búsqueda de órdenes, el cambio de contraseña y la generación de PDF requieren sus propias pruebas.
+La documentación identifica el punto de entrada archivado de Web Forms. La verificación de la aplicación completa sigue pendiente para este corte.
 
 ### Estructura del proyecto
 
-- Código de servidor y controles de página compartidos · `App_Code/`.
+- Código de servidor y controles de página compartidos · `App_Code/`, `controles/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
-- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`.
-
-- `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp.
 
 El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-03-06.
+Este corte conserva los cambios registrados el 2013-04-08.
 
 ### Contribuir
 
@@ -121,3 +125,19 @@ Reporta los problemas de compilación o de uso en los issues del repositorio. In
 ### Licencia
 
 El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos.
+
+## Recovered local build / Compilación local recuperada
+
+The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the recovered shared library and uses the sample Web.config in the copy.
+
+El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia cotejada y usa Web.config de ejemplo en la copia.
+
+The build compiles the Web Forms core from 2013-04-08 with the library matched to archived edition 42. The temporary build sets aside pages that require the archived permission overload or the shared Excel export method. Their original files remain in this edition.
+
+La compilación prepara el núcleo Web Forms del 2013-04-08 con la biblioteca cotejada del respaldo 42. La copia temporal aparta las páginas que requieren la sobrecarga de permisos o el método compartido de exportación a Excel. Sus archivos originales siguen en esta edición.
+
+## Sign-in cookie / Cookie de ingreso
+
+Set `SIT_WEB_SESSION_KEY` in the IIS process before signing in. Use a different 16-character ASCII key for each installation. The same key is used when issuing and reading a session cookie.
+
+Define `SIT_WEB_SESSION_KEY` en el proceso de IIS antes de iniciar sesión. Usa una clave ASCII de 16 caracteres distinta para cada instalación. Se usa la misma clave al emitir y leer una cookie de sesión.

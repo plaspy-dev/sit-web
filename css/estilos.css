@@ -19,24 +19,3 @@ body {
     font-size: 30px;
     color: #FF6600;
 }
-.GridAltRow 
-{
-    background: #FFF;
-    color: #284775;
-}
-.GridRow 
-{
-    background: #EDF7FE;
-    color: #333333;
-}
-.GridPager,.GridHeader 
-{
-    font-weight: bold;
-    border: 1px solid #4297d7; 
-    background: #000066 url(images/ui-bg_gloss-wave_55_000066_500x100.png) 50% 50% repeat-x; 
-    color: #ffffff; 
-}
-.hide 
-{
-    display: none;
-}
