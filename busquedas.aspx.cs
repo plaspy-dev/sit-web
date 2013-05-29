@@ -13,7 +13,6 @@ public partial class busquedas : System.Web.UI.Page
         if(!IsPostBack) {
             Usuario usuario= Usuario.GetUsuario();
             PNombre.Visible = usuario.CanAdmin();
-            CBusquedaCompleta.Visible = usuario.CanAdmin() || usuario.GetGrupo() == 4114 || usuario.GetGrupo()==10;
 
             for (int i = 2; i < GMIN.Columns.Count; i++)
                 GMIN.Columns[i].Visible = usuario.GetGrupo() == 4114 || usuario.CanAdmin();

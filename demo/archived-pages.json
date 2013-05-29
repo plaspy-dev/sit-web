@@ -17,15 +17,15 @@
   },
   {
     "path": "busquedas.aspx",
-    "sha256": "0bae4388cf304a8e8d5b3e3bbca6b15f75d8f72a9592e8c0ec5d853cb338958a",
+    "sha256": "35dcfe984712788b2218f7a54c12a932259291dabab1723c0697902fa11f0480",
     "lineEndingsSha256": [
-      "34a06ddbbd1fe381fcbe3da41e55d3fceae4e1ca7ee428aaa64f66ca1d33c76a",
-      "0bae4388cf304a8e8d5b3e3bbca6b15f75d8f72a9592e8c0ec5d853cb338958a"
+      "10cef12acc2c95e8dc871c0842d0def4f24013f6a5a97158ed183c44b70c4fd1",
+      "35dcfe984712788b2218f7a54c12a932259291dabab1723c0697902fa11f0480"
     ]
   },
   {
     "path": "busquedas.aspx.cs",
-    "sha256": "161a06bbdaa2e7e89fe9c3d85b5c9512cc2227811898c3e4ef5746e6ae029360"
+    "sha256": "b08f849a18e44120bc1c921a0748706a703e4d791a9ebe18445506ce502c3b66"
   },
   {
     "path": "estadisticas.aspx",

@@ -29,6 +29,7 @@ public partial class ods : System.Web.UI.Page
         string codigo = "";
         string revision="";
         string estadointermedio = "";
+        string entregadopor = "";
 
         CConector conector = new CConector();
         TablasH parser = new TablasH(conector);
@@ -114,11 +115,12 @@ public partial class ods : System.Web.UI.Page
         }
 
 
-        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
+        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo,empleados.entregadopor FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())
         {
             LCAC.Text = reader["sucursal"].ToString();
             codigo = reader["codigo"].ToString();
+            entregadopor= reader["entregadopor"].ToString();
         }
 
         Query descripcion = new Query("descripcion");
@@ -189,7 +191,13 @@ public partial class ods : System.Web.UI.Page
         if (LEntrega.Text.Length != 0)
         { // este telefono ya fue entregado
 
-            estado = "Teléfono entregado el " + LEntrega.Text;
+            if (entregadopor == "15491") // el telefono esta archivado
+            {
+                estado = "Archivado el " + LEntrega.Text;
+                LEntrega.Text = "";
+            } else {
+                estado = "Teléfono entregado el " + LEntrega.Text;
+            }
         } else {
             if (entrega == "")
             {

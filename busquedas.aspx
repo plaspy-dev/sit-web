@@ -253,7 +253,7 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="true" PageSize="50">
+    <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -284,7 +284,7 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="true" PageSize="50">
+    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
