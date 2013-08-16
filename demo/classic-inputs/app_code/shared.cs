@@ -1,0 +1,258 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using SDG.Componentes;
+using MySql.Data.MySqlClient;
+
+/// <summary>
+/// Descripción breve de Shared
+/// </summary>
+[Serializable]
+public class Shared
+{
+    public enum Tipos {
+        EstadoFinal=14,
+        ParametrosEstadoFinal=21,
+        EstadoIntermedio=25,
+    };
+
+    public string Id { get; set; }
+    public string Nombre { get; set; }
+    public string Descripcion { get; set; }
+    public string szReservado { get; set; }
+    public int nReservado { get; set; }
+    public int? parametro1 { get; set; }
+    public int? parametro2 { get; set; }
+    public string Extra { get; set; }
+
+	public Shared()
+	{
+        nReservado = 0;
+	}
+
+    public static void Remove(string id)
+    {
+        Cache.Remove("sh_" + id);
+    }
+
+    public static Shared GetConfiguracion(string nombre) {
+
+        Shared item = (Shared)Cache.Get("shc_" + nombre);
+        if (item == null)
+        {
+            using (CConector conector = new CConector())
+            {
+                item = new Shared();
+                Query query = new Query("shared");
+                query += "id";
+                query += "nombre";
+                query += "descripcion";
+                MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=16 AND nombre=" + Query.GetValor(nombre)));
+                if (reader != null && reader.Read())
+                {
+                    item.Nombre = reader["nombre"].ToString();
+                    item.Id = reader["id"].ToString();
+                    item.Descripcion = reader["descripcion"].ToString();
+                }
+            }
+            Cache.Set("shc_" + nombre, item);
+        }
+        return item;
+    }
+
+    public static void Remove(Tipos tipo)
+    {
+        Cache.Remove("shl_" + tipo);
+    }
+
+    public static List<Shared> Get(Tipos tipo) {
+
+        List<Shared> lista = (List<Shared>)Cache.Get("shl_" + tipo);
+        if (lista == null)
+        {
+            using (CConector conector = new CConector())
+            {
+                lista = new List<Shared>();
+                Query query = new Query("shared");
+                query += "id";
+                query += "nombre";
+                query += "descripcion";
+                query += "szReservado";
+                query += "nReservado";
+                query += "parametro1";
+                query += "parametro2";
+                query += "extra";
+                
+                MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1)"));
+                if (reader != null)
+                {
+                    while (reader.Read())
+                    {
+                        Shared item = new Shared();
+                        item.Nombre = reader["nombre"].ToString();
+                        item.Id = reader["id"].ToString();
+                        item.Descripcion = reader["descripcion"].ToString();
+                        item.szReservado = reader["szReservado"].ToString();
+                        item.Extra = reader["extra"].ToString();
+                        if (reader["parametro1"] != DBNull.Value)
+                            item.parametro1 = Convert.ToInt32(reader["parametro1"]);
+                        if (reader["parametro2"] != DBNull.Value)
+                            item.parametro1 = Convert.ToInt32(reader["parametro2"]);
+                        item.nReservado = Convert.ToInt32(reader["nReservado"]);
+                        lista.Add(item);
+                    }
+                }
+                Cache.Set("shl_" + tipo, lista);
+            }
+        }
+        return lista;
+    }
+
+    public static Shared Get(string id)
+    {
+        Shared item = (Shared)Cache.Get("sh_" + id);
+        if (item==null)
+        {
+            using (CConector conector = new CConector())
+            {
+                item = new Shared();
+                Query query = new Query("shared");
+                query += "id";
+                query += "nombre";
+                query+="descripcion";
+                query += "szReservado";
+                query += "nReservado";
+                query += "parametro1";
+                query += "parametro2";
+                query += "extra";
+
+                MySqlDataReader reader= conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
+                if (reader != null && reader.Read()) {
+                    item.Nombre = reader["nombre"].ToString();
+                    item.Id = reader["id"].ToString();
+                    item.Descripcion = reader["descripcion"].ToString();
+                    item.szReservado = reader["szReservado"].ToString();
+                    item.Extra = reader["extra"].ToString();
+                    if(reader["parametro1"]!=DBNull.Value)
+                        item.parametro1 = Convert.ToInt32(reader["parametro1"]);
+                    if (reader["parametro2"] != DBNull.Value)
+                        item.parametro1 = Convert.ToInt32(reader["parametro2"]);
+                    item.nReservado = Convert.ToInt32(reader["nReservado"]);
+                }
+            }
+            Cache.Set("sh_" + id, item);
+        }
+        return item;
+    }
+
+    public static DateTime GetMaximunDateTime(params object[] values)
+    {
+        List<DateTime> fechas = new List<DateTime>();
+        for (int i = 0; i < values.Length; i++)
+        {
+            try
+            {
+                fechas.Add(Convert.ToDateTime(values[i]));
+            }
+            catch { }
+        }
+        return fechas.Max();
+    }
+
+    public static int GetMaxLength(string texto)
+    {
+
+        int maximo = 0;
+        string[] valores = texto.Split(',');
+        for (int i = 0; i < valores.Length; i++)
+        {
+            string[] temp = valores[i].Split('-');
+            for (int j = 0; j < temp.Length; j++)
+            {
+                int numero = Convert.ToInt32(temp[j]);
+                if (numero > maximo)
+                    maximo = numero;
+            }
+        }
+        return maximo;
+    }
+
+    public static string GetRegularExpression(string configuracion) {
+
+        string resultado = "";
+        string[] valores = configuracion.Split(',');
+        for (int i = 0; i < valores.Length; i++)
+        {
+            if (valores[i] == "0")
+                continue;
+            if (resultado.Length != 0)
+                resultado += "|";
+            resultado += "^([a-zA-Z0-9]{" + valores[i].Replace("-", ",") + "})$";
+        }
+        return resultado;
+    }
+
+    public static string ReplaceMask(string mascara, ref List<string> mascaras)
+    {
+        if (string.IsNullOrEmpty(mascara))
+            return "";
+        // vamos a agregar sentencias de escape a toda la palabra
+        bool dentro = false;
+        for (int i = 0; i < mascara.Length; i++) {
+            if (mascara[i] == '[')
+                dentro = true;
+            else if (dentro && mascara[i] == ']')
+                dentro = false;
+            else if (!dentro) { 
+                mascara= mascara.Insert(i, "\\\\");
+                i+=2;
+            }
+        }
+        
+        mascara = mascara.Replace("[0-9]", "9")
+                    .Replace("[A-Z]", "A")
+                    .Replace("[0-9A-Z]", "#")
+                    .Replace("[A-Z0-9]", "#")
+                    .Replace("[A-Z-0-9]", "#")
+                    .Replace("[0-9-A-Z]", "#");
+
+        for (int i = 0; i < mascaras.Count; i++)
+            mascara = mascara.Replace(mascaras[i], Convert.ToChar(i + 97).ToString());
+
+        int inicio;
+        while ((inicio = mascara.IndexOf("[")) != -1)
+        {
+            int final = mascara.IndexOf("]");
+            if (final == -1)
+                break;
+            string valor = mascara.Substring(inicio, final - inicio + 1);
+            mascaras.Add(valor);
+            mascara = mascara.Replace(valor, Convert.ToChar(mascaras.Count - 1 + 97).ToString());
+        }
+        return mascara;
+    }
+
+    public static bool LuhnChk(string numero)
+    {
+        //// check whether input string is null or empty
+        if (string.IsNullOrEmpty(numero))
+        {
+            return false;
+        }
+
+        //// 1.	Starting with the check digit double the value of every other digit 
+        //// 2.	If doubling of a number results in a two digits number, add up
+        ///   the digits to get a single digit number. This will results in eight single digit numbers                    
+        //// 3. Get the sum of the digits
+        int sumOfDigits = numero.Where((e) => e >= '0' && e <= '9')
+                        .Reverse()
+                        .Select((e, i) => ((int)e - 48) * (i % 2 == 0 ? 1 : 2))
+                        .Sum((e) => e / 10 + e % 10);
+
+
+        //// If the final sum is divisible by 10, then the credit card number
+        //   is valid. If it is not divisible by 10, the number is invalid.            
+        return sumOfDigits % 10 == 0;
+    }
+}
