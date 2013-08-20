@@ -13,6 +13,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        UCDomicilio.BAceptarClicked += new EventHandler(BAceptarDomicilio_Click);
         if (!IsPostBack)
         {
             Panel2.Visible = false;
@@ -64,7 +65,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if (reader != null && reader.Read())
             {
                 LCiudad.Text = reader["ciudad"].ToString();
-                Conector.SelectInComboText(DCiudad, reader["ciudad"].ToString());
+                Conector.SelectInComboText(UCDomicilio._DCiudad, reader["ciudad"].ToString());
                 LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
                 LObservacionesReparacion.Text = reader["observacionUsuario"].ToString();
 
@@ -243,10 +244,10 @@ public partial class callcenter_contacto : System.Web.UI.Page
             reader = conector.Query(parser.ParseQuery("SELECT nombre,email,telefono,direccion FROM clienteods WHERE ods=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
-                TTitular.Text= TNombreContacto.Text= LNombre.Text = reader["nombre"].ToString();
+                TTitular.Text = UCDomicilio._TNombreContacto.Text = LNombre.Text = reader["nombre"].ToString();
                 TEmail.Text= LEMail.Text = reader["email"].ToString();
-                TTelefonoPQR.Text= TTelefono.Text= LTelefono.Text = reader["telefono"].ToString();
-                TDireccion.Text= LDireccion.Text = reader["direccion"].ToString();
+                TTelefonoPQR.Text = UCDomicilio._TTelefono.Text = LTelefono.Text = reader["telefono"].ToString();
+                UCDomicilio._TDireccion.Text = LDireccion.Text = reader["direccion"].ToString();
             }
 
             // reservamos la ODS
@@ -390,7 +391,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
         Shared item = Shared.Get(DEstado.SelectedValue);
         if ((item.parametro1.Value & 2) == 2) { // es un domicilio
-            PDomicilio.Visible = true;
+            UCDomicilio.Show();
             return;
         } else if ((item.parametro1.Value & 4) == 4)
         { // es una queja
@@ -423,28 +424,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             
             BVer.Visible = true;
             BVer.Text = "Domicilio";
-            Query query = new Query("seguimiento_domicilio");
-            using (CConector conector = new CConector()) {
-
-                query+="contato";
-                query+="direccion";
-                query+="barrio";
-                query+="ciudad";
-                query+="telefono";
-                query+="fecha";
-                query+="mensajero";
-
-                MySqlDataReader reader= conector.Query(query.GetSelect("seguimiento=" + GSeguimiento.SelectedDataKey.Value.ToString()));
-                if(reader!=null && reader.Read()) {
-                    TNombreContacto.Text= reader["contato"].ToString();
-                    TDireccion.Text= reader["direccion"].ToString();
-                    TBarrio.Text = reader["barrio"].ToString();
-                    TTelefono.Text = reader["telefono"].ToString();
-                    TFecha.Text = ((DateTime)reader["fecha"]).ToShortDateString() + " " + ((DateTime)reader["fecha"]).ToString("hh:mm");
-                    Conector.SelectInDropDown(DCiudad, reader["ciudad"]);
-                    Conector.SelectInDropDown(DMensajero, reader["mensajero"]);
-                }
-            }
+            UCDomicilio.IdSeguimiento = GSeguimiento.SelectedDataKey.Value.ToString();
         } else if ((Shared.Get(DEstado.SelectedValue).parametro1 & 4) == 4)
         {
             BVer.Visible = true;
@@ -452,7 +432,6 @@ public partial class callcenter_contacto : System.Web.UI.Page
             Query query = new Query("seguimiento_pqr");
             using (CConector conector = new CConector())
             {
-
                 query += "titular";
                 query += "telefono";
                 query += "email";
@@ -472,43 +451,6 @@ public partial class callcenter_contacto : System.Web.UI.Page
         }
     }
 
-    protected void BAceptarDomicilio_Click(object sender, EventArgs e)
-    {
-        if (!IsValid)
-            return;
-        // la version estandar
-        using (CConector conector = new CConector())
-        {
-            conector.StartTransaction();
-            string id = AgregarDomicilio(conector);
-            if (string.IsNullOrEmpty(id))
-                return;
-
-            Query query = new Query("seguimiento_domicilio");
-            
-            query["contato"] = TNombreContacto.Text;
-            query["direccion"] = TDireccion.Text;
-            query["barrio"] = TBarrio.Text;
-            query["ciudad"] = DCiudad.SelectedValue;
-            query["telefono"] = TTelefono.Text;
-            query["fecha"] = Conector.GetMySQLDateFormat(TFecha.Text, true);
-            query["mensajero"] = DMensajero.SelectedValue;
-            query["seguimiento"] = id;
-
-            if (conector.QueryMod(query.GetInsert()) == -1)
-            {
-                LMensaje.Text = conector.GetLastError();
-                return;
-            }
-            conector.Commit();
-            Response.Redirect(Request.Url.ToString() + "&m=Seguimiento agregado");
-        }
-    }
-
-    protected void BCancelarDomicilio_Click(object sender, EventArgs e)
-    {
-        PDomicilio.Visible = false;
-    }
     protected void BAceptarPQR_Click(object sender, EventArgs e)
     {
         if (!IsValid)
@@ -542,7 +484,30 @@ public partial class callcenter_contacto : System.Web.UI.Page
     {
         PPQR.Visible = false;
     }
-    
+
+    protected void BAceptarDomicilio_Click(object sender, EventArgs e) {
+        
+        if (!IsValid)
+            return;
+        // la version estandar
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            string id = AgregarDomicilio(conector);
+            if (string.IsNullOrEmpty(id))
+                return;
+
+            if (!UCDomicilio.GuardarDomicilio(conector, id))
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+
+            conector.Commit();
+            Response.Redirect(Request.Url.ToString() + "&m=Seguimiento agregado");
+        }
+    }
+
     protected void SSeguimiento_Deleting(object sender, SqlDataSourceCommandEventArgs e)
     {
         e.Command.Parameters["ods"].Value = ViewState["ods"].ToString();

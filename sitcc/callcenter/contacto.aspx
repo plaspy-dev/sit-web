@@ -1,6 +1,9 @@
 ﻿<%@ Page Title="Contacto usuarios" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="contacto.aspx.cs" Inherits="callcenter_contacto" %>
-
+<%@ Register src="domicilio.ascx" tagname="domicilio" tagprefix="uc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<link href='../js/fullcalendar/fullcalendar.css' rel='stylesheet' />
+<link href='../js/fullcalendar/fullcalendar.print.css' rel='stylesheet' media='print' />
+<script type="text/javascript" src='../js/fullcalendar/fullcalendar.min.js'></script>
 <style type="text/css">
 .grupos {
 	color: #383888;
@@ -19,7 +22,6 @@
 </style>
 <script type="text/javascript">
     addFunctionToStart(function() {
-        addDialog("#<%= PDomicilio.ClientID %>", "#dDomicilio");
         addDialog("#<%= PPQR.ClientID %>", "#dPQR");
     });
 </script>
@@ -262,63 +264,7 @@
                 </td>
             </tr>
         </table>
-        <asp:Panel runat="server" ID="PDomicilio" Visible="false">
-            <div id="dDomicilio" title="Domicilio" class="hide">
-                <table>
-                    <tr>
-                        <td>Nombre del contacto<asp:RequiredFieldValidator ControlToValidate="TNombreContacto" ErrorMessage="Por favor ingrese un contacto." ValidationGroup="domicilio" ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td colspan="3"><asp:TextBox runat="server" ID="TNombreContacto" Width="100%"></asp:TextBox></td>
-                    </tr>
-                    <tr>
-                        <td>Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una direccion." ValidationGroup="domicilio" ID="RequiredFieldValidator2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td colspan="3"><asp:TextBox runat="server" ID="TDireccion" Width="100%"></asp:TextBox></td>
-                    </tr>
-                    <tr>
-                        <td>Barrio<asp:RequiredFieldValidator ControlToValidate="TBarrio" ErrorMessage="Por favor ingrese un barrio." ValidationGroup="domicilio" ID="RequiredFieldValidator3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td><asp:TextBox runat="server" ID="TBarrio"></asp:TextBox></td>
-                        <td>Ciudad<asp:RequiredFieldValidator ControlToValidate="DCiudad" ErrorMessage="Por favor seleccione una ciudad." ValidationGroup="domicilio" ID="RequiredFieldValidator5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td>
-                            <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" DataTextField="nombre" DataValueField="id">
-                            </asp:DropDownList>
-                            <asp:SqlDataSource ID="SCiudad" runat="server" 
-                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=1 AND szReservado IS NULL ORDER BY nombre">
-                            </asp:SqlDataSource>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Teléfono<asp:RequiredFieldValidator ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono." ValidationGroup="domicilio" ID="RequiredFieldValidator6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td><asp:TextBox runat="server" ID="TTelefono"></asp:TextBox></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>Fecha<asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ValidationGroup="domicilio" ID="RequiredFieldValidator7" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                        <asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TFecha" ValidationGroup="domicilio" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator></td>
-                        <td><asp:TextBox runat="server" ID="TFecha" CssClass="fechahora"></asp:TextBox></td>
-                        <td>Mensajero<asp:RequiredFieldValidator ControlToValidate="DMensajero" ErrorMessage="Por favor seleccione un mensajero." ValidationGroup="domicilio" ID="RequiredFieldValidator8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td><asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" AppendDataBoundItems="true"
-                                DataTextField="nombre" DataValueField="id">
-                                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                            </asp:DropDownList>
-                            <asp:SqlDataSource ID="SMensajero" runat="server" 
-                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=10002 AND szReservado IS NULL ORDER BY nombre">
-                            </asp:SqlDataSource>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td colspan="4"><asp:ValidationSummary runat="server" ValidationGroup="domicilio" /></td>
-                    </tr>
-                    <tr>
-                        <td colspan="4" align="right"><asp:Button runat="server" ID="BAceptarDomicilio" Text="Aceptar" ValidationGroup="domicilio" onclick="BAceptarDomicilio_Click" />
-                            <asp:Button runat="server" ID="BCancelarDomicilio" CausesValidation="false" Text="Cancelar" onclick="BCancelarDomicilio_Click" /></td>
-                    </tr>
-                </table>
-            </div>
-        </asp:Panel>
+        <uc1:domicilio ID="UCDomicilio" runat="server" />
         <asp:Panel runat="server" ID="PPQR" Visible="false">
             <div id="dPQR" class="hide" title="PQR">
                 <table>
