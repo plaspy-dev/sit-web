@@ -32,7 +32,7 @@ Review the retained pages and their code-behind in `.`. A runnable demo needs ma
 
 ### Verification
 
-The local trial confirmed a fictional sign-in and the protected home page. Order lookup remains unverified. The contact form remains in Git. The build sets it aside because the archived address tracking interface is unavailable.
+The local trial confirmed a fictional sign-in and the protected home page. Order lookup remains unverified.
 
 ### Project structure
 
@@ -40,7 +40,7 @@ The retained site is in `sitcc/`.
 
 ### History
 
-This snapshot records the changes retained for 2013-08-20.
+This snapshot records the changes retained for 2013-08-23.
 
 ### Contributing
 
@@ -84,7 +84,7 @@ Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los
 
 ### Verificación
 
-La prueba local confirmó el ingreso ficticio y la portada protegida. La búsqueda de órdenes queda sin verificar. El formulario de contacto se conserva en Git. La receta lo aparta porque falta la interfaz archivada de seguimiento del domicilio.
+La prueba local confirmó el ingreso ficticio y la portada protegida. La búsqueda de órdenes queda sin verificar.
 
 ### Estructura del proyecto
 
@@ -92,7 +92,7 @@ El sitio conservado está en `sitcc/`.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-08-20.
+Este corte conserva los cambios registrados el 2013-08-23.
 
 ### Contribuir
 

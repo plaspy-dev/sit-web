@@ -1,5 +1,7 @@
 ﻿<%@ Page Title="Contacto usuarios" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="contacto.aspx.cs" Inherits="callcenter_contacto" %>
 <%@ Register src="domicilio.ascx" tagname="domicilio" tagprefix="uc1" %>
+<%@ Register src="pqr.ascx" tagname="pqr" tagprefix="uc1" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <link href='../js/fullcalendar/fullcalendar.css' rel='stylesheet' />
 <link href='../js/fullcalendar/fullcalendar.print.css' rel='stylesheet' media='print' />
@@ -22,7 +24,9 @@
 </style>
 <script type="text/javascript">
     addFunctionToStart(function() {
-        addDialog("#<%= PPQR.ClientID %>", "#dPQR");
+        $("#<%= DEstado.ClientID %>").change(function() {
+            try { ValidatorEnable($("#<%= RContactada.ClientID %>")[0], (parseInt($(this).val().split(";")[1]) & 64) == 64); } catch (e) { }
+        }).change();
     });
 </script>
 </asp:Content>
@@ -239,10 +243,14 @@
                     <asp:SqlDataSource ID="SEstado" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL ORDER BY nombre">
+                        SelectCommand="SELECT CONCAT(id,';',parametro1) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
+                                        AND (extra IS NULL OR extra=@estado) ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:Parameter Name="estado" DefaultValue="0" />
+                                        </SelectParameters>
                     </asp:SqlDataSource>
                 </td>
-                <td nowrap=nowrap>Persona contactada</td>
+                <td nowrap=nowrap>Persona contactada<asp:RequiredFieldValidator ControlToValidate="TContactada" ErrorMessage="Por favor ingrese una persona contactada." ID="RContactada" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                 <td class="tdr"><asp:TextBox runat="server" ID="TContactada"></asp:TextBox></td>
             </tr>
             <tr>
@@ -265,39 +273,7 @@
             </tr>
         </table>
         <uc1:domicilio ID="UCDomicilio" runat="server" />
-        <asp:Panel runat="server" ID="PPQR" Visible="false">
-            <div id="dPQR" class="hide" title="PQR">
-                <table>
-                    <tr>
-                        <td>Nombre titular<asp:RequiredFieldValidator ControlToValidate="TTitular" ErrorMessage="Por favor ingrese un titular." ValidationGroup="pqr" ID="RequiredFieldValidator9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td colspan="3"><asp:TextBox runat="server" ID="TTitular" Width="100%"></asp:TextBox></td>
-                    </tr>
-                    <tr>
-                        <td>Teléfono contacto<asp:RequiredFieldValidator ControlToValidate="TTelefonoPQR" ErrorMessage="Por favor ingrese un teléfono." ValidationGroup="pqr" ID="RequiredFieldValidator10" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td><asp:TextBox runat="server" ID="TTelefonoPQR"></asp:TextBox></td>
-                        <td>E-Mail<asp:RequiredFieldValidator ControlToValidate="TEmail" ErrorMessage="Por favor ingrese una dirección de correo." ValidationGroup="pqr" ID="RequiredFieldValidator11" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                        <asp:RegularExpressionValidator ValidationGroup="pqr" 
-                                ID="RegularExpressionValidator2" ControlToValidate="TEmail" 
-                                ErrorMessage="Por favor ingrese una direción de correo valida." 
-                                Display="Dynamic" SetFocusOnError="true" runat="server" 
-                                ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" >*</asp:RegularExpressionValidator></td>
-                        <td><asp:TextBox runat="server" ID="TEmail"></asp:TextBox></td>                        
-                    </tr>
-                    <tr>
-                        <td>Motivo<asp:RequiredFieldValidator ControlToValidate="TMotivo" ErrorMessage="Por favor ingrese un motivo." ValidationGroup="pqr" ID="RequiredFieldValidator12" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td colspan="3"><asp:TextBox runat="server" ID="TMotivo" TextMode="MultiLine" Width="100%"></asp:TextBox></td>
-                    </tr>
-                    <tr>
-                        <td colspan="4"><asp:ValidationSummary runat="server" ValidationGroup="pqr" /></td>
-                    </tr>
-                    <tr>
-                        <td colspan="4" align="right"><asp:Button runat="server" ID="BAceptarPQR" Text="Aceptar" ValidationGroup="pqr" OnClick="BAceptarPQR_Click" />
-                        <asp:Button runat="server" ID="BCancelarPQR" Text="Cancelar" CausesValidation="false" onclick="BCancelarPQR_Click" />
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </asp:Panel>
+        <uc1:pqr ID="UCPQR" runat="server" />
 </asp:Panel>
       </td>
   </tr>

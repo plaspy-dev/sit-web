@@ -1,4 +1,4 @@
-fatal: path '.gitattributes' exists on disk, but not in '2850e8bd902d6763b6a8f3cbc4f98783d04e417c'
+fatal: path '.gitattributes' exists on disk, but not in '5ffbd94be593cdea48c8750f4e37574169d085f4'
 "/demo/classic-inputs/App_Code/Alertas.cs" -text
 "/demo/classic-inputs/App_Code/CUsuario.cs" -text
 "/demo/classic-inputs/App_Code/Configuracion.cs" -text
@@ -31,7 +31,6 @@ fatal: path '.gitattributes' exists on disk, but not in '2850e8bd902d6763b6a8f3c
 "/demo/classic-inputs/callcenter/agenda.aspx.cs" -text
 "/demo/classic-inputs/callcenter/claro.aspx" -text
 "/demo/classic-inputs/callcenter/claro.aspx.cs" -text
-"/demo/classic-inputs/callcenter/contactosrealizados.aspx" -text
 "/demo/classic-inputs/callcenter/contactosrealizados.aspx.cs" -text
 "/demo/classic-inputs/callcenter/domicilio.ascx" -text
 "/demo/classic-inputs/callcenter/domicilio.ascx.cs" -text

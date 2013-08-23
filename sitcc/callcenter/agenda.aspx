@@ -129,7 +129,12 @@
                 <asp:SqlDataSource ID="SCiudad" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=1 AND szReservado IS NULL ORDER BY nombre">
+                    SelectCommand="SELECT ciudad.id,ciudad.nombre FROM shared 
+                        LEFT JOIN shared AS ciudad ON (ciudad.nReservado=1 AND ciudad.nombre=shared.descripcion)
+                        WHERE shared.nReservado=5 
+                        AND shared.szReservado IS NOT NULL AND shared.szReservado!='-1'
+                        GROUP BY ciudad.id
+                        ORDER BY ciudad.nombre;">
                 </asp:SqlDataSource>
             </td>
             <td>

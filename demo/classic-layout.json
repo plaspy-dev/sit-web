@@ -11,16 +11,7 @@
     "third-party-licenses"
   ],
   "source-root": "sitcc",
-  "excluded": [
-    [
-      "callcenter/contacto.aspx",
-      "e3d81759a2852c66be0d3c4abb9bcedc5d5bdbd8dcae537293267c339a3f714c"
-    ],
-    [
-      "callcenter/contacto.aspx.cs",
-      "ab40d824cf1b13283fff9d83e300911a15f586f70a025f7045faec5f292a9325"
-    ]
-  ],
+  "excluded": [],
   "excluded-line-endings": "lf",
   "mysql-assembly": "Bin/mysql.data.dll",
   "inputs": [
@@ -151,10 +142,6 @@
     [
       "callcenter/claro.aspx.cs",
       "d08055f09c1948a1c9673510d6091f22fa663f6d28a13ceb067fc5e3f7a77dfb"
-    ],
-    [
-      "callcenter/contactosrealizados.aspx",
-      "e8676d2f5485e68daabfe7ff6bb4d26071c49e34e777b9e492b10c78348538f9"
     ],
     [
       "callcenter/contactosrealizados.aspx.cs",

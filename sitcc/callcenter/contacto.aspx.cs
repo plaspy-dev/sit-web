@@ -14,8 +14,14 @@ public partial class callcenter_contacto : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         UCDomicilio.BAceptarClicked += new EventHandler(BAceptarDomicilio_Click);
+        UCPQR.BAceptarClicked += new EventHandler(BAceptarPQR_Click);
         if (!IsPostBack)
         {
+            Usuario usuario = Usuario.GetInstance();
+
+            GSeguimiento.Columns[1].Visible= usuario.CanDelete();
+            BAgregar.Enabled = usuario.CanInsert();
+
             Panel2.Visible = false;
             LMensaje.Text = Request["m"];
             if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
@@ -125,6 +131,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
             descripcion["NModelo"] = "modelon.nombre";
             descripcion += "observacionesUsuario";
+            descripcion["estadotmp"] = "IFNULL(estadofinal,estado)";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
             if (reader != null && reader.Read())
@@ -139,6 +146,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LNIMEI.Text = reader["NIMEI"].ToString();
                 LNModelo.Text = reader["NModelo"].ToString();
                 LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
+                SEstado.SelectParameters["estado"].DefaultValue= reader["estadotmp"].ToString();
             }
 
             LSintomas.Text = "";
@@ -244,9 +252,9 @@ public partial class callcenter_contacto : System.Web.UI.Page
             reader = conector.Query(parser.ParseQuery("SELECT nombre,email,telefono,direccion FROM clienteods WHERE ods=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
-                TTitular.Text = UCDomicilio._TNombreContacto.Text = LNombre.Text = reader["nombre"].ToString();
-                TEmail.Text= LEMail.Text = reader["email"].ToString();
-                TTelefonoPQR.Text = UCDomicilio._TTelefono.Text = LTelefono.Text = reader["telefono"].ToString();
+                UCPQR._TTitular.Text = UCDomicilio._TNombreContacto.Text = LNombre.Text = reader["nombre"].ToString();
+                UCPQR._TEmail.Text = LEMail.Text = reader["email"].ToString();
+                UCPQR._TTelefonoPQR.Text = UCDomicilio._TTelefono.Text = LTelefono.Text = reader["telefono"].ToString();
                 UCDomicilio._TDireccion.Text = LDireccion.Text = reader["direccion"].ToString();
             }
 
@@ -313,7 +321,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
         query["contactado"] = TContactada.Text;
         query["observaciones"] = TObservaciones.Text;
-        query["estado"] = DEstado.SelectedValue;
+        query["estado"] = DEstado.SelectedValue.Split(';')[0];
 
         string id = "";
 
@@ -386,16 +394,19 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
     protected void BAgregar_Click(object sender, EventArgs e)
     {
+        Shared item = Shared.Get(DEstado.SelectedValue.Split(';')[0]);
+        RContactada.Enabled = (item.parametro1.Value & 64) == 64; // es requerida la persona obligatoria
+        Validate();
+
         if (!IsValid)
             return;
 
-        Shared item = Shared.Get(DEstado.SelectedValue);
         if ((item.parametro1.Value & 2) == 2) { // es un domicilio
-            UCDomicilio.Show();
+            UCDomicilio.Show(GSeguimiento.SelectedIndex==-1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString());
             return;
         } else if ((item.parametro1.Value & 4) == 4)
         { // es una queja
-            PPQR.Visible = true;
+            UCPQR.Show(GSeguimiento.SelectedIndex == -1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString());
             return;
         }
         // la version estandar
@@ -420,32 +431,16 @@ public partial class callcenter_contacto : System.Web.UI.Page
         TContactada.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Persona contactada")].Text).Trim();
         TObservaciones.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Observaciones")].Text).Trim();
 
-        if((Shared.Get(DEstado.SelectedValue).parametro1&2)==2) {
-            
+        BAgregar.Enabled = Usuario.GetInstance().CanUpdate();
+
+        if ((Shared.Get(DEstado.SelectedValue.Split(';')[0]).parametro1 & 2) == 2)
+        {
             BVer.Visible = true;
             BVer.Text = "Domicilio";
-            UCDomicilio.IdSeguimiento = GSeguimiento.SelectedDataKey.Value.ToString();
-        } else if ((Shared.Get(DEstado.SelectedValue).parametro1 & 4) == 4)
+        } else if ((Shared.Get(DEstado.SelectedValue.Split(';')[0]).parametro1 & 4) == 4)
         {
             BVer.Visible = true;
             BVer.Text = "PQR";
-            Query query = new Query("seguimiento_pqr");
-            using (CConector conector = new CConector())
-            {
-                query += "titular";
-                query += "telefono";
-                query += "email";
-                query += "motivo";
-
-                MySqlDataReader reader = conector.Query(query.GetSelect("seguimiento=" + GSeguimiento.SelectedDataKey.Value.ToString()));
-                if (reader != null && reader.Read())
-                {
-                    TTitular.Text = reader["titular"].ToString();
-                    TTelefonoPQR.Text = reader["telefono"].ToString();
-                    TEmail.Text = reader["email"].ToString();
-                    TMotivo.Text = reader["motivo"].ToString();
-                }
-            }
         } else {
             BVer.Visible = false;
         }
@@ -463,26 +458,15 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if (string.IsNullOrEmpty(id))
                 return;
 
-            Query query = new Query("seguimiento_pqr");
-
-            query["titular"] = TTitular.Text;
-            query["telefono"] = TTelefonoPQR.Text;
-            query["email"] = TEmail.Text;
-            query["motivo"] = TMotivo.Text;
-            query["seguimiento"] = id;
-
-            if (conector.QueryMod(query.GetInsert()) == -1)
+            if (!UCPQR.GuardarPQR(conector, id))
             {
                 LMensaje.Text = conector.GetLastError();
                 return;
             }
+
             conector.Commit();
             Response.Redirect(Request.Url.ToString() + "&m=Seguimiento agregado");
         }
-    }
-    protected void BCancelarPQR_Click(object sender, EventArgs e)
-    {
-        PPQR.Visible = false;
     }
 
     protected void BAceptarDomicilio_Click(object sender, EventArgs e) {
