@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Web;
@@ -10,7 +11,7 @@ namespace SDG.Componentes;
 
 public class Utilidades
 {
-	private static bool bGetKey = false;
+	private static bool bGetKey;
 
 	public static string GetURLFullPath(Page page, string archivo)
 	{
@@ -149,6 +150,52 @@ public class Utilidades
 		return RenderGrid(grid, "border=1 width=100% cellspacing=0");
 	}
 
+	public static string GetGridRowCellHTML(GridView grid, GridViewRow row, int columna)
+	{
+		string text = "class=c" + columna;
+		string text2 = "";
+		text2 = ((grid.Columns[columna].ItemStyle.HorizontalAlign == HorizontalAlign.Right) ? (text2 + "<td align=right " + text + ">") : ((grid.Columns[columna].ItemStyle.HorizontalAlign != HorizontalAlign.Center) ? (text2 + "<td " + text + ">") : (text2 + "<td align=center " + text + ">")));
+		if (row.Cells[columna].HasControls())
+		{
+			ControlCollection controls = row.Cells[columna].Controls;
+			for (int i = 0; i < controls.Count; i++)
+			{
+				if (controls[i] is TextBox)
+				{
+					string text3 = ((TextBox)controls[i]).Text;
+					if (text3.Length == 0)
+					{
+						text3 = "&nbsp;";
+					}
+					text2 += text3;
+					break;
+				}
+				if (controls[i] is CheckBox)
+				{
+					text2 = ((!((CheckBox)controls[i]).Checked) ? (text2 + "_ ") : (text2 + "X "));
+					if (((CheckBox)controls[i]).Text.Length > 0)
+					{
+						text2 += ((CheckBox)controls[i]).Text;
+					}
+					break;
+				}
+				if (controls[i] is LinkButton)
+				{
+					text2 += ((LinkButton)controls[i]).Text;
+				}
+				else if (controls[i] is HyperLink)
+				{
+					text2 += ((HyperLink)controls[i]).Text;
+				}
+			}
+		}
+		else
+		{
+			text2 += row.Cells[columna].Text;
+		}
+		return text2 + "</td>";
+	}
+
 	public static string RenderGrid(GridView grid, string parametrostabla)
 	{
 		if (new Random().Next(10) == 1 && !GetKey())
@@ -159,78 +206,53 @@ public class Utilidades
 		{
 			return grid.EmptyDataText;
 		}
-		string text = "<table " + parametrostabla + ">";
+		string text = "<table " + parametrostabla + " id='" + grid.ID + "' class='tgrid'>";
 		text += "<tr>";
 		for (int i = 0; i < grid.Columns.Count; i++)
 		{
 			if (grid.Columns[i].Visible)
 			{
-				text = text + "<td bgcolor='#EEEEEE'><b>" + grid.Columns[i].HeaderText + "</b></td>";
+				object obj = text;
+				text = string.Concat(obj, "<th class=h", i, " bgcolor='#EEEEEE'><b>", grid.Columns[i].HeaderText, "</b></th>");
 			}
 		}
 		text += "</tr>";
-		for (int i = 0; i < grid.Rows.Count; i++)
+		for (int j = 0; j < grid.Rows.Count; j++)
 		{
-			GridViewRow gridViewRow = grid.Rows[i];
+			GridViewRow gridViewRow = grid.Rows[j];
 			text += "<tr>";
-			for (int j = 0; j < gridViewRow.Cells.Count; j++)
+			for (int k = 0; k < gridViewRow.Cells.Count; k++)
 			{
-				if (!grid.Columns[j].Visible)
+				if (grid.Columns[k].Visible)
 				{
-					continue;
+					text += GetGridRowCellHTML(grid, gridViewRow, k);
 				}
-				text = ((grid.Columns[j].ItemStyle.HorizontalAlign == HorizontalAlign.Right) ? (text + "<td align=right>") : ((grid.Columns[j].ItemStyle.HorizontalAlign != HorizontalAlign.Center) ? (text + "<td>") : (text + "<td align=center>")));
-				if (gridViewRow.Cells[j].HasControls())
-				{
-					ControlCollection controls = gridViewRow.Cells[j].Controls;
-					for (int k = 0; k < controls.Count; k++)
-					{
-						if (controls[k] is TextBox)
-						{
-							string text2 = ((TextBox)controls[k]).Text;
-							if (text2.Length == 0)
-							{
-								text2 = "&nbsp;";
-							}
-							text += text2;
-							break;
-						}
-						if (controls[k] is CheckBox)
-						{
-							text = ((!((CheckBox)controls[k]).Checked) ? (text + "_ ") : (text + "X "));
-							if (((CheckBox)controls[k]).Text.Length > 0)
-							{
-								text += ((CheckBox)controls[k]).Text;
-							}
-							break;
-						}
-						if (controls[k] is LinkButton)
-						{
-							text += ((LinkButton)controls[k]).Text;
-						}
-						else if (controls[k] is HyperLink)
-						{
-							text += ((HyperLink)controls[k]).Text;
-						}
-					}
-				}
-				else
-				{
-					text += gridViewRow.Cells[j].Text;
-				}
-				text += "</td>";
 			}
 			text += "</tr>";
 		}
 		if (grid.ShowFooter && grid.FooterRow != null)
 		{
 			text += "<tr>";
-			for (int i = 0; i < grid.Columns.Count; i++)
+			for (int l = 0; l < grid.Columns.Count; l++)
 			{
-				if (grid.Columns[i].Visible)
+				if (grid.Columns[l].Visible)
 				{
-					text = ((grid.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Right) ? (text + "<td align=right>") : ((grid.Columns[i].FooterStyle.HorizontalAlign != HorizontalAlign.Center) ? (text + "<td>") : (text + "<td align=center>")));
-					text = text + "<b>" + grid.FooterRow.Cells[i].Text + "</b></td>";
+					if (grid.Columns[l].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
+					{
+						object obj2 = text;
+						text = string.Concat(obj2, "<td align=right class=f", l, ">");
+					}
+					else if (grid.Columns[l].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
+					{
+						object obj3 = text;
+						text = string.Concat(obj3, "<td align=center class=f", l, ">");
+					}
+					else
+					{
+						object obj4 = text;
+						text = string.Concat(obj4, "<td class=f", l, ">");
+					}
+					text = text + "<b>" + grid.FooterRow.Cells[l].Text + "</b></td>";
 				}
 			}
 			text += "</tr>";
@@ -246,10 +268,6 @@ public class Utilidades
 		}
 		for (int i = 0; i < controles.Count; i++)
 		{
-			if (!controles[i].Visible)
-			{
-				continue;
-			}
 			string iD = controles[i].ID;
 			string text = "";
 			if (controles[i].Controls.Count > 0 && controles[i].GetType() != typeof(GridView) && controles[i].GetType() != typeof(CheckBoxList))
@@ -366,32 +384,23 @@ public class Utilidades
 		Response.Write("<tr>\n");
 		for (int i = 0; i < view.Columns.Count; i++)
 		{
-			Response.Write("<td><strong>");
-			Response.Write(view.Columns[i].HeaderText);
-			Response.Write("</strong></td>");
+			if (view.Columns[i].Visible)
+			{
+				Response.Write("<td><strong>");
+				Response.Write(view.Columns[i].HeaderText);
+				Response.Write("</strong></td>");
+			}
 		}
 		Response.Write("</tr>\n");
-		for (int i = 0; i < view.Rows.Count; i++)
+		for (int j = 0; j < view.Rows.Count; j++)
 		{
 			Response.Write("<tr>\n");
-			for (int j = 0; j < view.Columns.Count; j++)
+			for (int k = 0; k < view.Columns.Count; k++)
 			{
-				Response.Write("<td>");
-				if (view.Columns[j].GetType() == typeof(HyperLinkField))
+				if (view.Columns[k].Visible)
 				{
-					HyperLink hyperLink = (HyperLink)view.Rows[i].Cells[j].Controls[0];
-					Response.Write(hyperLink.Text);
+					Response.Write(GetGridRowCellHTML(view, view.Rows[j], k));
 				}
-				else if (view.Columns[j].GetType() == typeof(CheckBoxField))
-				{
-					CheckBox checkBox = (CheckBox)view.Rows[i].Cells[j].Controls[0];
-					Response.Write(checkBox.Checked ? "X" : "");
-				}
-				else
-				{
-					Response.Write(view.Rows[i].Cells[j].Text);
-				}
-				Response.Write("</td>");
 			}
 			Response.Write("</tr>\n");
 		}
@@ -527,15 +536,34 @@ public class Utilidades
 		}
 		try
 		{
-			if (HttpContext.Current.Request.Url.Host == "localhost")
+			string[] array = null;
+			string text;
+			if (HttpContext.Current == null)
 			{
-				return true;
+				text = Path.GetFileName(Assembly.GetEntryAssembly().Location);
 			}
-			if (string.IsNullOrEmpty(ConfigurationSettings.AppSettings["DomainKey"]))
+			else
 			{
-				return false;
+				if (HttpContext.Current.Request.Url.Host == "localhost")
+				{
+					return true;
+				}
+				if (string.IsNullOrEmpty(ConfigurationSettings.AppSettings["DomainKey"]))
+				{
+					return false;
+				}
+				text = HttpContext.Current.Request.Url.Host;
 			}
-			return Crypt.GetMD5(Crypt.Encriptar3DES(HttpContext.Current.Request.Url.Host.PadRight(29, 'x').PadRight(37, '?').Replace("x", ";"), licenseSeed.Replace("2", "1").Replace("2", "6"))) == ConfigurationSettings.AppSettings["DomainKey"] || Crypt.GetMD5(Crypt.Encriptar3DES(HttpContext.Current.Request.Url.Host.PadRight(29, 'x').PadRight(37, '?').Replace("x", ";"), licenseSeed.Replace("2", "1").Replace("2", "6"))) == ConfigurationSettings.AppSettings["DomainKey1"];
+			array = ConfigurationSettings.AppSettings["DomainKey"].Split(';');
+			for (int i = 0; i < array.Length; i++)
+			{
+				if (Crypt.GetMD5(Crypt.Encriptar3DES(text.PadRight(29, 'x').PadRight(37, '?').Replace("x", ";"), licenseSeed.Replace("2", "1").Replace("2", "6"))) == array[i])
+				{
+					bGetKey = true;
+					return true;
+				}
+			}
+			return false;
 		}
 		catch
 		{

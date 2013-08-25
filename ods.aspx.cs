@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Web;
 using System.Web.UI;
@@ -64,6 +65,8 @@ public partial class ods : System.Web.UI.Page
         LTelefono.Text = "";
         LDireccion.Text = "";
         LFCompra.Text = "";
+        LComentariosUsuario.Text = "";
+        LAccionReparacion.Text = "";
 
         MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
         if(reader!=null && reader.Read()) {
@@ -133,6 +136,7 @@ public partial class ods : System.Web.UI.Page
         descripcion["argumentos"] = "SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1)";
         descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
         descripcion["NModelo"] = "modelon.nombre";
+        descripcion += "observacionesUsuario";
 
         reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
         if (reader != null && reader.Read())
@@ -143,13 +147,113 @@ public partial class ods : System.Web.UI.Page
 		     estadointermedio+= " : " + reader["pendiente"].ToString();
             LEstadoFinal.Text = reader["estadof"].ToString();
             if (reader["estadof"].ToString() != reader["argumentos"].ToString())
-                LEstadoFinal.Text += "<br/>" + reader["argumentos"].ToString();
+                LEstadoFinal.Text += " - " + reader["argumentos"].ToString();
             LNIMEI.Text = reader["NIMEI"].ToString();
             LNModelo.Text = reader["NModelo"].ToString();
+            LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
         }
 
         LSintomas.Text = "";
-        reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sintoma,shared.descripcion AS descripcion FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=" + Query.GetValor(TODS.Text), TODS.Text));
+
+        int partes = 0;
+        Decimal totalfactura = 0;
+        string szSintomas = "";
+        string szReparacion = "";
+        ArrayList sintomas = new ArrayList();
+        ArrayList reparaciones = new ArrayList();
+
+        Query qPartes = new Query("partes");
+
+        qPartes["partesautorizado"] = "CAST(partes.autorizado AS UNSIGNED)";
+        qPartes["partesvalor"] = "items.valor";
+        qPartes["partesdsintoma"] = "sintoma.descripcion";
+        qPartes["partesdreparacion"] = "reparacion.descripcion";
+
+        /*qPartes["partessintoma"] = "sintoma.nombre";
+        qPartes["partesreparacion"] = "reparacion.nombre";
+        qPartes["partesitem"] = "items.nombre";
+        qPartes["partesdparte"] = "items.descripcion";*/
+
+        reader = conector.Query(qPartes.GetSelect("partes.ods=" + Query.GetValor(TODS.Text)
+            , "LEFT JOIN shared AS sintoma ON (sintoma.id=partes.csintoma)"
+            + " LEFT JOIN shared AS reparacion ON (reparacion.id=partes.creparacion)"
+            + " LEFT JOIN items ON (items.id=partes.numeroparte)"
+            ));
+
+        if (reader != null)
+        {
+            while (reader.Read())
+            {
+                try
+                {
+                    if (reader["partesautorizado"].ToString() == "1")
+                        totalfactura += Convert.ToDecimal(reader["partesvalor"]);
+                }
+                catch { }
+                bool found = false;
+                for (int i = 0; i < sintomas.Count; i++)
+                {
+                    if (sintomas[i].ToString() == reader["partesdsintoma"].ToString())
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found)
+                    sintomas.Add(reader["partesdsintoma"].ToString());
+
+                string reparacion = reader["partesdreparacion"].ToString();
+                int pos = reparacion.LastIndexOf("?");
+                if (pos != -1)
+                    reparacion = reparacion.Substring(0, pos);
+                found = false;
+                for (int i = 0; i < reparaciones.Count; i++)
+                {
+                    if (reparaciones[i].ToString() == reparacion)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found)
+                {
+                    reparaciones.Add(reparacion);
+                }
+                partes++;
+            }
+        }
+
+        for (int i = 0; i < sintomas.Count; i++)
+        {
+            if (i > 0)
+            {
+                if (i == sintomas.Count - 1)
+                    szSintomas += " y ";
+                else szSintomas += ", ";
+            }
+            szSintomas += sintomas[i];
+        }
+        for (int i = 0; i < reparaciones.Count; i++)
+        {
+            if (i > 0)
+            {
+                if (i == reparaciones.Count - 1)
+                    szReparacion += " y ";
+                else szReparacion += ", ";
+            }
+            szReparacion += reparaciones[i];
+        }
+
+        if (szSintomas.Length != 0)
+            szSintomas = "Al momento de la revisi&oacute;n se evidencia " + szSintomas + ".";
+        if (szReparacion.Length != 0)
+            szReparacion = "Se realiz&oacute; " + szReparacion + ".";
+
+        // LTotal.Text = string.Format("{0:C0}", totalfactura);
+        LSintomas.Text = szSintomas;
+        LAccionReparacion.Text = szReparacion;
+
+        /*reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sintoma,shared.descripcion AS descripcion FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null)
         {
             while (reader.Read()) {
@@ -157,7 +261,7 @@ public partial class ods : System.Web.UI.Page
                     LSintomas.Text += "<br/>";
                 LSintomas.Text += reader["sintoma"].ToString() + " - " +reader["descripcion"].ToString();
             }
-        }
+        }*/
 
         reader = conector.Query(parser.ParseQuery("SELECT envio,llegada,enviof,guia,guiaf,llegadaf,destino.nombre AS destino,retorno.nombre AS retorno FROM movimiento LEFT JOIN shared AS destino ON (destino.id=movimiento.ciudad) LEFT JOIN shared AS retorno ON (retorno.id=movimiento.ciudadf) WHERE movimiento.id=" + Query.GetValor(TODS.Text), TODS.Text));
         if (reader != null && reader.Read())

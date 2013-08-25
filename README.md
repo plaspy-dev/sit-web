@@ -40,7 +40,7 @@ The local documentation identifies the archived Web Forms entry point. Verificat
 
 ### Project structure
 
-- Shared server code and page controls · `App_Code/`, `controles/`.
+- Shared server code and page controls · `App_Code/`.
 - Error pages, conversations and document or image output · `error/`.
 - Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
 - Local test recipes and project documentation · `demo/`.
@@ -50,7 +50,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2013-05-29.
+This snapshot records the changes retained for 2013-08-25.
 
 ### Contributing
 
@@ -102,7 +102,7 @@ La documentación identifica el punto de entrada archivado de Web Forms. La veri
 
 ### Estructura del proyecto
 
-- Código de servidor y controles de página compartidos · `App_Code/`, `controles/`.
+- Código de servidor y controles de página compartidos · `App_Code/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
 - Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
@@ -112,7 +112,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-05-29.
+Este corte conserva los cambios registrados el 2013-08-25.
 
 ### Contribuir
 
@@ -128,13 +128,13 @@ El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conse
 
 ## Recovered local build / Compilación local recuperada
 
-The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the original shared library with its own activation optional and uses the sample Web.config in the copy.
+The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the recovered shared library and uses the sample Web.config in the copy.
 
-El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia con la activación opcional y usa Web.config de ejemplo en la copia.
+El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia cotejada y usa Web.config de ejemplo en la copia.
 
-The build compiles the May 2013 core with the shared library matched to this archive. The archived downloads and four report pages are retained. The temporary build excludes them because their authorization overload and shared Excel export method do not match the recovered library.
+The build compiles the Web Forms core from 2013-08-25 with the library matched to archived edition 46. The temporary build sets aside pages that require the archived permission overload or the shared Excel export method. Their original files remain in this edition.
 
-La compilación prepara el núcleo de mayo de 2013 con la biblioteca propia cotejada del respaldo. Conserva las páginas de descargas y cuatro informes. La copia temporal los aparta porque la sobrecarga de autorización y el método compartido de exportación a Excel no coinciden con la biblioteca recuperada.
+La compilación prepara el núcleo Web Forms del 2013-08-25 con la biblioteca cotejada del respaldo 46. La copia temporal aparta las páginas que requieren la sobrecarga de permisos o el método compartido de exportación a Excel. Sus archivos originales siguen en esta edición.
 
 ## Sign-in cookie / Cookie de ingreso
 

@@ -27,8 +27,14 @@ public partial class informes : System.Web.UI.Page
             THasta.Text = tiempo.ToShortDateString();
             tiempo= tiempo - span;
             TDesde.Text = tiempo.ToShortDateString();
+#if DEBUG
+            TDesde.Text= DateTime.Now.ToShortDateString();
+#endif
             HDescargar.Visible = false;
             HTxt.Visible = false;
+
+            SMarca.SelectParameters["marcas"].DefaultValue = usuario.GetConcatMarcas();
+            SMarca.SelectParameters["grupo"].DefaultValue = usuario.GetGrupo().ToString();
         }
     }
 
@@ -89,16 +95,23 @@ public partial class informes : System.Web.UI.Page
 
         string condicion = "";
         CUsuario usuario = (CUsuario)Usuario.GetUsuario();
-        if(usuario.GetGrupo()!=1) {
-            string []marcas=  usuario.GetMarcas();
-            condicion += " AND (";
-            for(int i=0;i<marcas.Length; i++) {
-                if (i != 0)
-                    condicion += " OR ";
-                condicion+= " marca.nombre='" + marcas[i] + "'";
+        if (DMarca.SelectedValue == "0")
+        {
+            if (usuario.GetGrupo() != 1)
+            {
+                condicion += " AND (";
+                for (int i = 1; i < DMarca.Items.Count; i++) { 
+                    if (i != 1)
+                        condicion += " OR ";
+                    condicion += string.Format("modelo.parametro1={0}", DMarca.Items[i].Value);
+                }
+                condicion += " )";
             }
-            condicion += " )";
+        } else { 
+            condicion+=string.Format(" AND modelo.parametro1={0}", DMarca.SelectedValue);
         }
+        if(DCAC.SelectedValue!="0")
+            condicion += string.Format(" AND empleados.sucursal={0}", DCAC.SelectedValue);
 
         condicion += " ORDER BY fechas.ingreso";
         string szQuery = query.GetSelect("ods.numero IN (SELECT id FROM fechas WHERE ingreso>='" + CConector.GetMySQLDateFormat(TDesde.Text) + " 00:00:01' AND ingreso<='" + CConector.GetMySQLDateFormat(THasta.Text) + " 23:59:59' ) AND empleados.sucursal IS NOT NULL" + condicion, "LEFT JOIN empleados ON (empleados.id=ods.numero) " +
@@ -137,8 +150,8 @@ public partial class informes : System.Web.UI.Page
         tabla.SetQuery(szQuery);
 
         tabla.FillGrilla(GResultados, false);
-        LResultados.Text = "";
-        // LResultados.Text = (tabla.GetNumero()-1) + " Resultados";
+        // LResultados.Text = "";
+        LResultados.Text = (tabla.GetNumero()-1) + " Resultados";
         HDescargar.Visible = tabla.GetNumero() > 1;
         HTxt.Visible = tabla.GetNumero() > 1;
         GResultados.EmptyDataText = "No se encontraron resultados";

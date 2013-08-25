@@ -19,3 +19,20 @@ body {
     font-size: 30px;
     color: #FF6600;
 }
+
+.tda,.tdb
+{
+    border-bottom: 1px solid #1d5987; 
+}
+.tda,.tdt
+{
+    border-top: 1px solid #1d5987; 
+}
+.tda,.tdl
+{
+    border-left: 1px solid #1d5987; 
+}
+.tda,.tdr
+{
+    border-right: 1px solid #1d5987; 
+}

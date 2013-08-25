@@ -9,7 +9,7 @@ public partial class excel : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        Response.AddHeader("Content-Disposition", "inline;filename=Informe.xls");
+        Response.AddHeader("Content-Disposition", "attachment;filename=Informe.xls");
         Response.ContentType = "application/vnd.ms-excel";
         Response.ContentEncoding = System.Text.Encoding.GetEncoding("ISO-8859-1");
         

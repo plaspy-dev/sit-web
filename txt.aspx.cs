@@ -9,7 +9,7 @@ public partial class txt : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        Response.AddHeader("Content-Disposition", "inline;filename=Informe.txt");
+        Response.AddHeader("Content-Disposition", "attachment;filename=Informe.txt");
         Response.ContentType = "text/plain";
         // Response.ContentEncoding = System.Text.Encoding.GetEncoding("ISO-8859-1");
         

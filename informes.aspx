@@ -1,7 +1,4 @@
 ﻿<%@ Page Title="Informes" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="informes.aspx.cs" Inherits="informes" %>
-
-<%@ Register src="controles/CEditTime.ascx" tagname="CEditTime" tagprefix="uc1" %>
-
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
@@ -18,17 +15,42 @@
                                 Hasta <asp:TextBox runat="server" ID="THasta" CssClass="fecha"></asp:TextBox>
                                 <asp:RequiredFieldValidator ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                 <asp:RangeValidator ControlToValidate="THasta" runat="server" ErrorMessage="Por favor ingrese una fecha valida." MinimumValue="01/01/2011" MaximumValue="01/01/2100" ID="RangeValidator1" Display="Dynamic" Type="Date">*</asp:RangeValidator>
+                                Marca <asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" AppendDataBoundItems="true"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:SqlDataSource ID="SMarca" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="SELECT id, nombre FROM shared 
+                                                WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) 
+                                                AND (@grupo=1 OR @marcas LIKE CONCAT('%', nombre, '%'))
+                                                ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:Parameter Name="grupo" DefaultValue="0" />
+                                            <asp:Parameter Name="marcas" DefaultValue="0" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                CAC <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:SqlDataSource ID="SCAC" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                                    </asp:SqlDataSource>
                                 <asp:Button ID="BRealizar" runat="server" Text="Realizar" onclick="BRealizar_Click" />
                             </asp:Panel>
-                        </td>
-                        <td>
-                            &nbsp;<asp:Label ID="LResultados" runat="server"></asp:Label>
                         </td>
                         <td>
                             <asp:HyperLink ID="HDescargar" runat="server" NavigateUrl="~/excel.aspx">Microsoft Excel</asp:HyperLink>
                         </td>
                         <td>
                             <asp:HyperLink ID="HTxt" runat="server" NavigateUrl="~/txt.aspx">Texto plano</asp:HyperLink>
+                        </td>
+                        <td>
+                            &nbsp;<asp:Label ID="LResultados" runat="server"></asp:Label>
                         </td>
                     </tr>
                 </table>
@@ -39,7 +61,7 @@
                 <asp:ValidationSummary runat="server" ID="VSummary" />
                 <asp:Panel ID="Panel2" runat="server">
                     <asp:GridView ID="GResultados" runat="server" AutoGenerateColumns="False" 
-                        CellPadding="4" ForeColor="#333333" DataSourceID="ObjectDataSource1" AllowPaging="True" PageSize="20" >
+                        CellPadding="4" ForeColor="#333333" DataSourceID="ObjectDataSource1" AllowPaging="True" PageSize="50" >
                             <FooterStyle BackColor="#5D7B9D" Font-Bold="True" ForeColor="White" CssClass="ui-widget-header" />
                             <RowStyle BackColor="#EDF7FE" ForeColor="#333333" Wrap="False" />
                             <Columns>

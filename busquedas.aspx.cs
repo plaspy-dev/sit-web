@@ -21,15 +21,20 @@ public partial class busquedas : System.Web.UI.Page
     protected void Update(GridView grid) {
 
         if(CBusquedaCompleta.Checked) {
-            
-            CConector conector= new CConector();
-            string algo= conector.QueryString("SELECT nombre FROM shared WHERE nReservado=22;");
 
-            SqlDataSource sds = (SqlDataSource)Utilidades.FindControlForId(this.Controls, grid.DataSourceID);
-            TablasH tablas= new TablasH(new CConector());
-            sds.SelectCommand = tablas.BuildFullQuery(sds.SelectCommand);
-            if (grid == GDocumento || grid == GMIN || grid == GNombres || grid == GIMEI)
-                sds.SelectCommand += " ORDER BY ods";
+            using (CConector conector = new CConector())
+            {
+                string algo = conector.QueryString("SELECT nombre FROM shared WHERE nReservado=22;");
+
+                SqlDataSource sds = (SqlDataSource)Utilidades.FindControlForId(this.Controls, grid.DataSourceID);
+                using (CConector conectort = new CConector())
+                {
+                    TablasH tablas = new TablasH(conectort);
+                    sds.SelectCommand = tablas.BuildFullQuery(sds.SelectCommand);
+                    if (grid == GDocumento || grid == GMIN || grid == GNombres || grid == GIMEI)
+                        sds.SelectCommand += " ORDER BY ods";
+                }
+            }
         }
         GNombres.Visible= GListar.Visible = GRepuestos.Visible = GMIN.Visible = GIMEI.Visible = GDocumento.Visible = false;
         grid.Visible = true;

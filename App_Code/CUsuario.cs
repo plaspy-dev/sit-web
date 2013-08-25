@@ -31,6 +31,14 @@ public class CUsuario : Usuario
 
         return m_saMarcas;
     }
+
+    public string GetConcatMarcas() {
+        string marcas = "";
+        for (int i = 0; i < m_saMarcas.Length; i++)
+            marcas += m_saMarcas[i];
+        return marcas;
+    }
+
     public bool CanAccess(string marca) {
 
         if (m_nGrupo == 1)
