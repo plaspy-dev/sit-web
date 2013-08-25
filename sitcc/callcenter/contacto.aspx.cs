@@ -131,7 +131,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
             descripcion["NModelo"] = "modelon.nombre";
             descripcion += "observacionesUsuario";
-            descripcion["estadotmp"] = "IFNULL(estadofinal,estado)";
+            descripcion["estadotmp"] = "IFNULL(SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1),estado)";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
             if (reader != null && reader.Read())
