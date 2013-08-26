@@ -11,6 +11,14 @@ using System.Collections;
 
 public partial class callcenter_contacto : System.Web.UI.Page
 {
+    class Repuestos {
+        public string Nombre { get; set; }
+        public Decimal Precio { get; set; }
+        public Repuestos(string nombre, decimal precio) {
+            Nombre = nombre;
+            Precio = precio;
+        }
+    }
     protected void Page_Load(object sender, EventArgs e)
     {
         UCDomicilio.BAceptarClicked += new EventHandler(BAceptarDomicilio_Click);
@@ -131,7 +139,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
             descripcion["NModelo"] = "modelon.nombre";
             descripcion += "observacionesUsuario";
-            descripcion["estadotmp"] = "IFNULL(SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1),estado)";
+            descripcion["estadotmp"] = "CAST(IFNULL(SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1),estado) AS CHAR)";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
             if (reader != null && reader.Read())
@@ -152,13 +160,14 @@ public partial class callcenter_contacto : System.Web.UI.Page
             LSintomas.Text = "";
 
             int partes = 0;
-            Decimal totalfactura = 0;
+            Decimal totalfactura = 0, totalcompleto=0;
             string szSintomas = "";
             string szReparacion = "";
             ArrayList sintomas = new ArrayList();
             ArrayList reparaciones = new ArrayList();
 
             Query qPartes = new Query("partes");
+            List<Repuestos> repuestos = new List<Repuestos>();
 
             qPartes["partesautorizado"] = "CAST(partes.autorizado AS UNSIGNED)";
             qPartes["partesvalor"] = "items.valor";
@@ -167,8 +176,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
             /*qPartes["partessintoma"] = "sintoma.nombre";
             qPartes["partesreparacion"] = "reparacion.nombre";
-            qPartes["partesitem"] = "items.nombre";
-            qPartes["partesdparte"] = "items.descripcion";*/
+            qPartes["partesitem"] = "items.nombre";*/
+            qPartes["partesdparte"] = "items.descripcion";
 
             reader = conector.Query(qPartes.GetSelect("partes.ods=" + Query.GetValor(TODS.Text)
                 , "LEFT JOIN shared AS sintoma ON (sintoma.id=partes.csintoma)"
@@ -180,10 +189,13 @@ public partial class callcenter_contacto : System.Web.UI.Page
             {
                 while (reader.Read())
                 {
+                    Decimal valorrepuesto = 0;
                     try
                     {
+                        valorrepuesto = Convert.ToDecimal(reader["partesvalor"]);
                         if (reader["partesautorizado"].ToString() == "1")
-                            totalfactura += Convert.ToDecimal(reader["partesvalor"]);
+                            totalfactura += valorrepuesto;
+                        totalcompleto += valorrepuesto;
                     }
                     catch { }
                     bool found = false;
@@ -216,8 +228,29 @@ public partial class callcenter_contacto : System.Web.UI.Page
                         reparaciones.Add(reparacion);
                     }
                     partes++;
+                    
+                    if (reader["partesdparte"].ToString().Length > 0)
+                    {
+                        /*string nombre = "";
+                        if (reader["partesdparte"].ToString().Length > 25)
+                            nombre = reader["partesdparte"].ToString().Substring(0, 25) + "...";
+                        else nombre = reader["partesdparte"].ToString();*/
+                        repuestos.Add(new Repuestos(reader["partesdparte"].ToString(), valorrepuesto));
+                        /*if (LRepuestos.Text.Length > 0)
+                        {
+                            LRepuestos.Text += "<br/>";
+                            LValorRepuestos.Text += "<br/>";
+                        }
+                        if(reader["partesdparte"].ToString().Length>25)
+                            LRepuestos.Text += reader["partesdparte"].ToString().Substring(0, 25) + "...";
+                        else LRepuestos.Text += reader["partesdparte"].ToString();
+                        LValorRepuestos.Text+= string.Format("{0:C0}", valorrepuesto);*/
+                    }
                 }
             }
+
+            RRepuestos.DataSource = repuestos;
+            RRepuestos.DataBind();
 
             for (int i = 0; i < sintomas.Count; i++)
             {
@@ -245,7 +278,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if (szReparacion.Length != 0)
                 szReparacion = "Se realiz&oacute; " + szReparacion + ".";
 
-            LTotal.Text = string.Format("{0:C0}", totalfactura);
+            // LTotal.Text = string.Format("{0:C0}", totalfactura);
+            LTotal.Text = totalfactura==totalcompleto ? string.Format("{0:C0}", totalfactura) : string.Format("{0:C0} ({1:C0})", totalfactura, totalcompleto);
             LSintomas.Text = szSintomas;
             LReparacion.Text = szReparacion;
 

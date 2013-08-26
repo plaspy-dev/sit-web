@@ -21,6 +21,11 @@
 	background-color: White;
 	vertical-align: top;
 }
+.repuesto tr:hover
+{
+    border: 1px solid #78AEE5; 
+    background: #D1E2F2;
+}
 </style>
 <script type="text/javascript">
     addFunctionToStart(function() {
@@ -64,12 +69,12 @@
                 <td colspan="4" class="ui-widget-header" align="center">Usuario</td>
             </tr>
             <tr class="a">
-                <td class="tdl">Nombre</td>
-                <td>
+                <td class="tdl" width="1">Nombre</td>
+                <td width="50%">
                     <asp:Label ID="LNombre" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>MIN</td>
-                <td class="tdr">
+                <td width="1" class="tdl">MIN</td>
+                <td class="tdr" width="50%">
                     <asp:Label ID="LMIN" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
@@ -78,7 +83,7 @@
                 <td>
                     <asp:Label ID="LDireccion" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>Teléfono</td>
+                <td class="tdl">Teléfono</td>
                 <td class="tdr">
                     <asp:Label ID="LTelefono" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -88,7 +93,7 @@
                 <td>
                     <asp:Label ID="LCiudad" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>EMail</td>
+                <td class="tdl">Email</td>
                 <td class="tdr">
                     <asp:Label ID="LEMail" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -102,7 +107,7 @@
                 <td>
                     <asp:Label ID="LIngreso" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>Marca</td>
+                <td class="tdl">Marca</td>
                 <td class="tdr">
                     <asp:Label ID="LMarca" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -112,7 +117,7 @@
                 <td>
                     <asp:Label ID="LCAC" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>Modelo</td>
+                <td class="tdl">Modelo</td>
                 <td class="tdr">
                     <asp:Label ID="LModelo" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -122,7 +127,7 @@
                 <td>
                     <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>IMEI</td>
+                <td class="tdl">IMEI</td>
                 <td class="tdr">
                     <asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -130,7 +135,7 @@
             <tr class="c">
                 <td class="tdl"></td>
                 <td></td>
-                <td>Fecha de compra</td>
+                <td class="tdl">Fecha de compra</td>
                 <td class="tdr">
                     <asp:Label ID="LFCompra" runat="server" Text="" Font-Bold="True"></asp:Label>
                 </td>
@@ -157,26 +162,47 @@
                     </b></td>
             </tr>
             <tr class="c">
-                <td class="tdl">Descripción de la reparación</td>
+                <td class="tdl" nowrap="nowrap">Descripción de la reparación</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LReparacion" runat="server"></asp:Literal>
                     </b></td>
             </tr>
             <tr class="a">
+                <td class="tdl">Repuestos</td>
+                <td colspan="3" class="tdr">
+                    <asp:Repeater ID="RRepuestos" runat="server">
+                        <HeaderTemplate><table class="repuesto" width="100%" cellpadding=0 cellspacing=0></HeaderTemplate>
+                        <ItemTemplate>
+                            <tr class="a">
+                                <td nowrap="nowrap"><%# Eval("Nombre") %></td>
+                                <td width="1" align="right" nowrap="nowrap"><%# Eval("Precio", "{0:C0}") %></td>
+                            </tr>
+                        </ItemTemplate>
+                        <AlternatingItemTemplate>
+                            <tr class="c">
+                                <td nowrap="nowrap"><%# Eval("Nombre") %></td>
+                                <td width="1" align="right" nowrap="nowrap"><%# Eval("Precio", "{0:C0}") %></td>
+                            </tr>
+                        </AlternatingItemTemplate>
+                        <FooterTemplate></table></FooterTemplate>
+                    </asp:Repeater>
+                </td>
+            </tr>
+            <tr class="c">
                 <td class="tdl">Observaciones</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LObservacionesReparacion" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="c">
+            <tr class="a">
                 <td class="tdl">Estado final</td>
                 <td><b>
                     <asp:Literal ID="LEstadoFinal" runat="server"></asp:Literal>
                     </b></td>
                 <td>Valor reparación</td>
-                <td class="tdr"><asp:Label runat="server" id="LTotal" Font-Bold="true"></asp:Label></td>
+                <td class="tdr" align="right"><asp:Label runat="server" id="LTotal" Font-Bold="true"></asp:Label></td>
             </tr>
-            <tr class="a">
+            <tr class="c">
                 <td class="tdl tdb">Nuevo Modelo</td>
                 <td class="tdb">
                     <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>
