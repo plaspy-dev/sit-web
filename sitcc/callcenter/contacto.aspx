@@ -47,7 +47,8 @@
         <td align="right">ODS</td>
         <td align="left">
             <asp:TextBox ID="TODS" runat="server" AutoPostBack="true" OnTextChanged="Buscar_Click"></asp:TextBox>
-            <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" CausesValidation="false" />
+            <asp:RequiredFieldValidator ValidationGroup="ods" ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ods." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" ValidationGroup="ods" />
           </td>
       </tr>
     </table>
@@ -269,7 +270,7 @@
                     <asp:SqlDataSource ID="SEstado" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT CONCAT(id,';',parametro1) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
+                        SelectCommand="SELECT CAST(CONCAT(id,';',parametro1) AS CHAR) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
                                         AND (extra IS NULL OR extra=@estado) ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:Parameter Name="estado" DefaultValue="0" />

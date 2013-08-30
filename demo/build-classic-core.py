@@ -9,7 +9,6 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
 from zipfile import ZipFile
 
 
@@ -67,22 +66,6 @@ def build(output, work, spec):
         path = child(site, name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(check(child(HERE / 'classic-inputs', name), expected))
-
-    if 'itextsharp-5.4.4' in spec:
-        package = os.environ.get('SIT_ITEXTSHARP_PACKAGE')
-        if package:
-            contents = Path(package).read_bytes()
-        else:
-            url = 'https://api.nuget.org/v3-flatcontainer/itextsharp/5.4.4/itextsharp.5.4.4.nupkg'
-            with urlopen(url, timeout=60) as response:
-                contents = response.read()
-        with ZipFile(BytesIO(contents)) as package:
-            assembly = package.read('lib/itextsharp.dll')
-        if sha256(assembly).hexdigest() != spec['itextsharp-5.4.4']:
-            raise RuntimeError('The iTextSharp assembly differs from this archived edition.')
-        target = child(site, 'Bin/itextsharp.dll')
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(assembly)
 
     project = work / 'library' / 'source'
     shutil.copytree(ROOT / 'vendor' / 'classic-componentes', project)

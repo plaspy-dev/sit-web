@@ -2,23 +2,21 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
-<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<table width="100%" border="0">
-  <tr>
-    <td>&nbsp;</td>
-<td><table>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+    <div>
+        <table>
             <tr>
                 <td>
-                <asp:Panel runat="server" ID="PLogin" DefaultButton="m_BIngresar">
      <table>
         <tr>
-            <td>Usuario</td>
+            <td>
+                Usuario&nbsp;</td>
             <td>
                 <asp:TextBox ID="m_EUsuario" runat="server"></asp:TextBox>
             </td>
             <td>
                 <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" Display="Dynamic"
-                    ErrorMessage="Por favor ingrese un nombre de usuario" SetFocusOnError="True" ControlToValidate="m_EUsuario"></asp:RequiredFieldValidator>&nbsp;</td>
+                    ErrorMessage="Por favor ingrese un nombre de usuario o NIT." SetFocusOnError="True" ControlToValidate="m_EUsuario"></asp:RequiredFieldValidator>&nbsp;</td>
         </tr>
         <tr>
             <td>
@@ -36,23 +34,14 @@
             <td>
             </td>
         </tr>
-        <tr>
-            <td>
-            </td>
-            <td style="text-align: right">
-                &nbsp;</td>
-            <td>
-            </td>
-        </tr>
-    </table></asp:Panel>
+    </table>
                 </td>
             </tr>
             <tr>
                 <td>
-    <asp:Label ID="m_SMensaje" runat="server" ForeColor="Red"></asp:Label></td>
+    <asp:Label ID="m_SMensaje" runat="server"></asp:Label></td>
             </tr>
-        </table></td>
-  </tr>
-  </table>
+        </table>
+    </div>
 </asp:Content>
 

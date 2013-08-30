@@ -4,8 +4,7 @@
     
     void Application_Start(object sender, EventArgs e) 
     {
-        if(!string.IsNullOrEmpty(System.Configuration.ConfigurationManager.AppSettings["MemCachedServers"]))
-            BeIT.MemCached.MemcachedClient.Setup("cache", new string[] { System.Configuration.ConfigurationManager.AppSettings["MemCachedServers"] });
+        // Código que se ejecuta al iniciarse la aplicación
     }
     
     void Application_End(object sender, EventArgs e) 
@@ -18,17 +17,39 @@
         Exception exx = Server.GetLastError();
         if (exx is HttpException)
         {
-            if (((HttpException)(exx)).GetHttpCode() == 404 
-                || ((HttpException)(exx)).GetHttpCode() == 403
-                || ((HttpException)(exx)).GetHttpCode() == 405
-                || ((HttpException)(exx)).GetHttpCode() == 411) // omitimos los errores 403, 404 y 411 The request body is incomplete.
+            if (((HttpException)(exx)).GetHttpCode() == 404 || ((HttpException)(exx)).GetHttpCode() == 403) // omitimos los errores 403 y 404
                 return;
         }
-
+        
 #if DEBUG
-        SDG.Componentes.Logs.WriteLog(SDG.Componentes.Logs.DumpPage(Server, Request));
 #else
-        SDG.Componentes.Logs.WriteLog(SDG.Componentes.Logs.DumpPage(Server, Request));
+        try
+        {
+            Exception objErr = Server.GetLastError().GetBaseException();
+            string err = DateTime.Now.ToString() + " Error[app] : "
+                    + Request.Url.ToString() + " - '"
+                    + objErr.Message.ToString()
+                    + "'\r\n" + objErr.StackTrace.ToString();
+            string path = System.Configuration.ConfigurationSettings.AppSettings["filelogs"].ToString();
+            if (!System.IO.File.Exists(path))
+            {
+                using (System.IO.StreamWriter sw = System.IO.File.CreateText(path))
+                {
+                    sw.WriteLine(err);
+                }
+            }
+            else
+            {
+                using (System.IO.StreamWriter sw = System.IO.File.AppendText(path))
+                {
+                    sw.WriteLine(err);
+                }
+            }
+            System.Diagnostics.EventLog.WriteEntry("SIT", err, System.Diagnostics.EventLogEntryType.Error);
+        }
+        catch (Exception ex)
+        {
+        }
 #endif
         // Server.ClearError();
     }
@@ -44,5 +65,5 @@
         // Nota: El evento Session_End se desencadena sólo con el modo sessionstate
         // se establece como InProc en el archivo Web.config. Si el modo de sesión se establece como StateServer 
         // o SQLServer, el evento no se genera.
-    }
+    }       
 </script>

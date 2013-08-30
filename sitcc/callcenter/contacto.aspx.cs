@@ -19,6 +19,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             Precio = precio;
         }
     }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         UCDomicilio.BAceptarClicked += new EventHandler(BAceptarDomicilio_Click);
@@ -43,6 +44,9 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
     protected void Buscar_Click(object sender, EventArgs e)
     {
+        Validate("ods");
+        if (!IsValid)
+            return;
         string entrega = "";
         string codigo = "";
         string estadointermedio = "";
@@ -428,19 +432,20 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
     protected void BAgregar_Click(object sender, EventArgs e)
     {
-        Shared item = Shared.Get(DEstado.SelectedValue.Split(';')[0]);
-        RContactada.Enabled = (item.parametro1.Value & 64) == 64; // es requerida la persona obligatoria
+        Shared item = Shared.Get(DEstado.SelectedValue == "" ? "0" : DEstado.SelectedValue.Split(';')[0]);
+        if(item.parametro1!=null)
+            RContactada.Enabled = (item.parametro1.Value & 64) == 64; // es requerida la persona obligatoria
         Validate();
 
         if (!IsValid)
             return;
 
         if ((item.parametro1.Value & 2) == 2) { // es un domicilio
-            UCDomicilio.Show(GSeguimiento.SelectedIndex==-1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString());
+            UCDomicilio.Show(GSeguimiento.SelectedIndex == -1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString(), ViewState["ods"].ToString());
             return;
         } else if ((item.parametro1.Value & 4) == 4)
         { // es una queja
-            UCPQR.Show(GSeguimiento.SelectedIndex == -1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString());
+            UCPQR.Show(GSeguimiento.SelectedIndex == -1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString(), ViewState["ods"].ToString());
             return;
         }
         // la version estandar

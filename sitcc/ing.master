@@ -244,9 +244,7 @@
             }
             ValidatorUpdateIsValid();
         }
-        // arreglo para el mono
-        if (typeof ValidatorEnable === "undefined")
-            ValidatorEnable = function(elemento, enable) { try { elemento._enabled = enable; } catch (e) { } };
     </script>
+    <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
 </body>
 </html>

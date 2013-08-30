@@ -1,6 +1,5 @@
 using System;
 using System.Configuration;
-using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -12,16 +11,12 @@ namespace SDG.Componentes;
 
 public class Utilidades
 {
-	private static bool bGetKey;
+	private static bool bGetKey = false;
 
 	public static string GetURLFullPath(Page page, string archivo)
 	{
 		string text = page.Request.Url.Host;
-		if (!page.Request.IsSecureConnection && page.Request.Url.Port != 80)
-		{
-			text = text + ":" + page.Request.Url.Port;
-		}
-		else if (page.Request.IsSecureConnection && page.Request.Url.Port != 443)
+		if (page.Request.Url.Port != 80)
 		{
 			text = text + ":" + page.Request.Url.Port;
 		}
@@ -157,20 +152,9 @@ public class Utilidades
 
 	public static string GetGridRowCellHTML(GridView grid, GridViewRow row, int columna)
 	{
-		string arg = "class='c" + columna + "'";
-		StringBuilder stringBuilder = new StringBuilder();
-		if (grid.Columns[columna].ItemStyle.HorizontalAlign == HorizontalAlign.Right)
-		{
-			stringBuilder.AppendFormat("<td align=right {0} style='text-align: right'>", arg);
-		}
-		else if (grid.Columns[columna].ItemStyle.HorizontalAlign == HorizontalAlign.Center)
-		{
-			stringBuilder.AppendFormat("<td align=center {0} style='text-align: center'>", arg);
-		}
-		else
-		{
-			stringBuilder.AppendFormat("<td {0}>", arg);
-		}
+		string text = "class='c" + columna + "'";
+		string text2 = "";
+		text2 = ((grid.Columns[columna].ItemStyle.HorizontalAlign == HorizontalAlign.Right) ? (text2 + "<td align=right " + text + " style='text-align: right'>") : ((grid.Columns[columna].ItemStyle.HorizontalAlign != HorizontalAlign.Center) ? (text2 + "<td " + text + ">") : (text2 + "<td align=center " + text + " style='text-align: center'>")));
 		if (row.Cells[columna].HasControls())
 		{
 			ControlCollection controls = row.Cells[columna].Controls;
@@ -178,46 +162,38 @@ public class Utilidades
 			{
 				if (controls[i] is TextBox)
 				{
-					string text = ((TextBox)controls[i]).Text;
-					if (text.Length == 0)
+					string text3 = ((TextBox)controls[i]).Text;
+					if (text3.Length == 0)
 					{
-						text = "&nbsp;";
+						text3 = "&nbsp;";
 					}
-					stringBuilder.Append(text);
+					text2 += text3;
 					break;
 				}
 				if (controls[i] is CheckBox)
 				{
-					if (((CheckBox)controls[i]).Checked)
-					{
-						stringBuilder.Append("X ");
-					}
-					else
-					{
-						stringBuilder.Append("_ ");
-					}
+					text2 = ((!((CheckBox)controls[i]).Checked) ? (text2 + "_ ") : (text2 + "X "));
 					if (((CheckBox)controls[i]).Text.Length > 0)
 					{
-						stringBuilder.Append(((CheckBox)controls[i]).Text);
+						text2 += ((CheckBox)controls[i]).Text;
 					}
 					break;
 				}
 				if (controls[i] is LinkButton)
 				{
-					stringBuilder.Append(((LinkButton)controls[i]).Text);
+					text2 += ((LinkButton)controls[i]).Text;
 				}
 				else if (controls[i] is HyperLink)
 				{
-					stringBuilder.Append(((HyperLink)controls[i]).Text);
+					text2 += ((HyperLink)controls[i]).Text;
 				}
 			}
 		}
 		else
 		{
-			stringBuilder.Append(row.Cells[columna].Text);
+			text2 += row.Cells[columna].Text;
 		}
-		stringBuilder.Append("</td>");
-		return stringBuilder.ToString();
+		return text2 + "</td>";
 	}
 
 	public static string RenderGrid(GridView grid, string parametrostabla)
@@ -230,58 +206,60 @@ public class Utilidades
 		{
 			return grid.EmptyDataText;
 		}
-		StringBuilder stringBuilder = new StringBuilder();
-		stringBuilder.AppendFormat("<table {0} id='{1}' class='tgrid'>", parametrostabla, grid.ID);
-		stringBuilder.Append("<tr class='gh'>");
+		string text = "<table " + parametrostabla + " id='" + grid.ID + "' class='tgrid'>";
+		text += "<tr class='gh'>";
 		for (int i = 0; i < grid.Columns.Count; i++)
 		{
 			if (grid.Columns[i].Visible)
 			{
-				stringBuilder.AppendFormat("<th class='h{0}' bgcolor='#EEEEEE'><b>{1}</b></th>", i, grid.Columns[i].HeaderText);
+				object obj = text;
+				text = string.Concat(obj, "<th class='h", i, "' bgcolor='#EEEEEE'><b>", grid.Columns[i].HeaderText, "</b></th>");
 			}
 		}
-		stringBuilder.Append("</tr>");
+		text += "</tr>";
 		bool flag = true;
-		for (int j = 0; j < grid.Rows.Count; j++)
+		for (int i = 0; i < grid.Rows.Count; i++)
 		{
-			GridViewRow gridViewRow = grid.Rows[j];
+			GridViewRow gridViewRow = grid.Rows[i];
 			flag = !flag;
-			stringBuilder.Append(flag ? "<tr class='ga'>" : "<tr class='gr'>");
-			for (int k = 0; k < gridViewRow.Cells.Count; k++)
+			text += (flag ? "<tr class='ga'>" : "<tr class='gr'>");
+			for (int j = 0; j < gridViewRow.Cells.Count; j++)
 			{
-				if (grid.Columns[k].Visible)
+				if (grid.Columns[j].Visible)
 				{
-					stringBuilder.Append(GetGridRowCellHTML(grid, gridViewRow, k));
+					text += GetGridRowCellHTML(grid, gridViewRow, j);
 				}
 			}
-			stringBuilder.Append("</tr>");
+			text += "</tr>";
 		}
 		if (grid.ShowFooter && grid.FooterRow != null)
 		{
-			stringBuilder.Append("<tr class='gf'>");
-			for (int l = 0; l < grid.Columns.Count; l++)
+			text += "<tr class='gf'>";
+			for (int i = 0; i < grid.Columns.Count; i++)
 			{
-				if (grid.Columns[l].Visible)
+				if (grid.Columns[i].Visible)
 				{
-					if (grid.Columns[l].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
+					if (grid.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
 					{
-						stringBuilder.AppendFormat("<td align=right class='f{0}' style='text-align: right'>", l);
+						object obj = text;
+						text = string.Concat(obj, "<td align=right class='f", i, "' style='text-align: right'>");
 					}
-					else if (grid.Columns[l].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
+					else if (grid.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
 					{
-						stringBuilder.AppendFormat("<td align=center class='f{0}' style='text-align: center'>", l);
+						object obj = text;
+						text = string.Concat(obj, "<td align=center class='f", i, "' style='text-align: center'>");
 					}
 					else
 					{
-						stringBuilder.AppendFormat("<td class='f{0}'>", l);
+						object obj = text;
+						text = string.Concat(obj, "<td class='f", i, "'>");
 					}
-					stringBuilder.AppendFormat("<b>{0}</b></td>", grid.FooterRow.Cells[l].Text);
+					text = text + "<b>" + grid.FooterRow.Cells[i].Text + "</b></td>";
 				}
 			}
-			stringBuilder.Append("</tr>");
+			text += "</tr>";
 		}
-		stringBuilder.Append("</table>");
-		return stringBuilder.ToString();
+		return text + "</table>";
 	}
 
 	public static string ReplaceContenido(ControlCollection controles, string contenido, bool visible)
@@ -373,14 +351,6 @@ public class Utilidades
 						}
 					}
 				}
-				else if (controles[i].GetType() == typeof(RadioButtonList))
-				{
-					RadioButtonList radioButtonList = (RadioButtonList)controles[i];
-					if (radioButtonList.SelectedItem != null)
-					{
-						text = HttpUtility.HtmlEncode(radioButtonList.SelectedItem.Text);
-					}
-				}
 				if (contenido.IndexOf(iD) != -1)
 				{
 					contenido = contenido.Replace(iD, text);
@@ -454,14 +424,14 @@ public class Utilidades
 			}
 		}
 		Response.Write("</tr>\n");
-		for (int j = 0; j < view.Rows.Count; j++)
+		for (int i = 0; i < view.Rows.Count; i++)
 		{
 			Response.Write("<tr>\n");
-			for (int k = 0; k < view.Columns.Count; k++)
+			for (int j = 0; j < view.Columns.Count; j++)
 			{
-				if (view.Columns[k].Visible)
+				if (view.Columns[j].Visible)
 				{
-					Response.Write(GetGridRowCellHTML(view, view.Rows[j], k));
+					Response.Write(GetGridRowCellHTML(view, view.Rows[i], j));
 				}
 			}
 			Response.Write("</tr>\n");
@@ -653,17 +623,5 @@ public class Utilidades
 #else
 		return true;
 #endif
-	}
-
-	public static string TryConverToDoubleInvariantCulture(object valor)
-	{
-		try
-		{
-			return Convert.ToDouble(valor).ToString(CultureInfo.InvariantCulture);
-		}
-		catch
-		{
-		}
-		return "";
 	}
 }
