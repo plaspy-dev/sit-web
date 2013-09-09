@@ -48,6 +48,7 @@
         <td align="left">
             <asp:TextBox ID="TODS" runat="server" AutoPostBack="true" OnTextChanged="Buscar_Click"></asp:TextBox>
             <asp:RequiredFieldValidator ValidationGroup="ods" ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ods." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            <asp:RangeValidator ID="RangeValidator1" Type="Integer" ControlToValidate="TODS" MinimumValue="0" MaximumValue="999999999" ErrorMessage="Por favor ingrese un número entero." Display="Dynamic" SetFocusOnError="true" runat="server" ValidationGroup="ods">*</asp:RangeValidator>
             <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" ValidationGroup="ods" />
           </td>
       </tr>
@@ -124,18 +125,18 @@
                 </td>
             </tr>
             <tr class="a">
-                <td nowrap="nowrap" class="tdl">Condición de ingreso</td>
-                <td>
-                    <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
-                </td>
+                <td class="tdl">CAC Actual</td>
+                <td><asp:Label runat="server" ID="LCACActual" Font-Bold="true"></asp:Label></td>
                 <td class="tdl">IMEI</td>
                 <td class="tdr">
                     <asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
             <tr class="c">
-                <td class="tdl"></td>
-                <td></td>
+                <td nowrap="nowrap" class="tdl">Condición de ingreso</td>
+                <td>
+                    <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
+                </td>
                 <td class="tdl">Fecha de compra</td>
                 <td class="tdr">
                     <asp:Label ID="LFCompra" runat="server" Text="" Font-Bold="True"></asp:Label>

@@ -114,6 +114,7 @@
             <asp:BoundField HeaderText="Persona contactada" DataField="contactado" SortExpression="contactado" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Observaciones" DataField="observaciones" SortExpression="observaciones" />
             <asp:BoundField HeaderText="CAC" DataField="cac" SortExpression="cac" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="CAC Actual" DataField="cacactual" SortExpression="cacactual" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
             <asp:TemplateField HeaderText="Domicilio" SortExpression="domicilio" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false">
                 <ItemTemplate>
@@ -149,6 +150,7 @@
                         ,seguimiento_domicilio.fecha AS domicilio
                         ,seguimiento_pqr.motivo AS pqr
                         ,mensajero.nombre AS mensajero
+                        ,IF(movimiento.envio IS NOT NULL AND movimiento.llegada IS NULL,cacactual.nombre,'') AS cacactual
                         ,COUNT(s.id) AS total
                         FROM seguimiento_telefonico
                         LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
@@ -161,6 +163,8 @@
                         LEFT JOIN shared AS ciudad ON (ciudad.id=ods.ciudad)
                         LEFT JOIN seguimiento_telefonico AS s ON (s.ods=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS mensajero ON (seguimiento_domicilio.mensajero=mensajero.id)
+                        LEFT JOIN movimiento ON (movimiento.id=seguimiento_telefonico.ods)
+                        LEFT JOIN shared AS cacactual ON (cacactual.id=movimiento.ciudad)
                         WHERE 
                         DATE(seguimiento_telefonico.fecha) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                         AND (@resultado=0 OR @resultado=seguimiento_telefonico.estado)

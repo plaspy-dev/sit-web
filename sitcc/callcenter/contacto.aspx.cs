@@ -33,17 +33,17 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
             Panel2.Visible = false;
             LMensaje.Text = Request["m"];
-            if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
-            {
-                TODS.Text = Request.QueryString["ods"];
-                Buscar_Click(null, null);
-            }
+            BuscarODS(Request.QueryString["ods"]);
             DEstado.Focus();
         }
     }
 
-    protected void Buscar_Click(object sender, EventArgs e)
-    {
+    public void BuscarODS(string ods) {
+
+        TODS.Text = ods;
+        if (string.IsNullOrEmpty(ods))
+            return;
+
         Validate("ods");
         if (!IsValid)
             return;
@@ -55,29 +55,6 @@ public partial class callcenter_contacto : System.Web.UI.Page
         using (CConector conector = new CConector())
         {
             TablasH parser = new TablasH(conector);
-
-            LCondicionIngreso.Text = "";
-            LCiudad.Text = "";
-            LModelo.Text = "";
-            LMarca.Text = "";
-            LIMEI.Text = "";
-            LMIN.Text = "";
-            LIngreso.Text = "";
-            LCAC.Text = "";
-            LFallas.Text = "";
-            LEstadoFinal.Text = "";
-            LNIMEI.Text = "";
-            LNModelo.Text = "";
-            LNombre.Text = "";
-            LEMail.Text = "";
-            LTelefono.Text = "";
-            LDireccion.Text = "";
-            LFCompra.Text = "";
-            LTotal.Text = "";
-            LSintomas.Text = "";
-            LReparacion.Text = "";
-            LObservacionesReparacion.Text = "";
-            LComentariosUsuario.Text = "";
 
             MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,ods.observacionUsuario,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
@@ -132,6 +109,14 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 entregadopor = reader["entregadopor"].ToString();
             }
 
+            Query movimiento= new Query("movimiento");
+
+            movimiento["cacactual"] = "IF(movimiento.envio IS NOT NULL AND movimiento.llegada IS NULL,cacactual.nombre,'')";
+            reader = conector.Query(parser.ParseQuery(movimiento.GetSelect("movimiento.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared AS cacactual ON (cacactual.id=movimiento.ciudad)"), TODS.Text));
+            if (reader != null && reader.Read()) {
+                LCACActual.Text = reader["cacactual"].ToString();
+            }
+
             Query descripcion = new Query("descripcion");
 
             descripcion["problema"] = "GetProblemas(descripcion.problema)";
@@ -158,13 +143,13 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LNIMEI.Text = reader["NIMEI"].ToString();
                 LNModelo.Text = reader["NModelo"].ToString();
                 LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
-                SEstado.SelectParameters["estado"].DefaultValue= reader["estadotmp"].ToString();
+                SEstado.SelectParameters["estado"].DefaultValue = reader["estadotmp"].ToString();
             }
 
             LSintomas.Text = "";
 
             int partes = 0;
-            Decimal totalfactura = 0, totalcompleto=0;
+            Decimal totalfactura = 0, totalcompleto = 0;
             string szSintomas = "";
             string szReparacion = "";
             ArrayList sintomas = new ArrayList();
@@ -232,7 +217,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                         reparaciones.Add(reparacion);
                     }
                     partes++;
-                    
+
                     if (reader["partesdparte"].ToString().Length > 0)
                     {
                         /*string nombre = "";
@@ -283,7 +268,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 szReparacion = "Se realiz&oacute; " + szReparacion + ".";
 
             // LTotal.Text = string.Format("{0:C0}", totalfactura);
-            LTotal.Text = totalfactura==totalcompleto ? string.Format("{0:C0}", totalfactura) : string.Format("{0:C0} ({1:C0})", totalfactura, totalcompleto);
+            LTotal.Text = totalfactura == totalcompleto ? string.Format("{0:C0}", totalfactura) : string.Format("{0:C0} ({1:C0})", totalfactura, totalcompleto);
             LSintomas.Text = szSintomas;
             LReparacion.Text = szReparacion;
 
@@ -306,11 +291,11 @@ public partial class callcenter_contacto : System.Web.UI.Page
             bool reservar = true;
             bool existe = false;
 
-            reader= conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+            reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
             if (reader != null && reader.Read())
             {
                 existe = true;
-                if (reader["agente"].ToString()!=Usuario.GetInstance().GetID())
+                if (reader["agente"].ToString() != Usuario.GetInstance().GetID())
                 {
                     reservar = false;
                     PAlerta.Visible = true;
@@ -325,9 +310,10 @@ public partial class callcenter_contacto : System.Web.UI.Page
                         LAlerta.Text = string.Format("Usuario contactado el '{0}' por {1}", reader["fecha"].ToString(), CUsuario.GetNombre(reader["agente"].ToString()));
                     }
                 }
-            } 
-            if(reservar) {
-                
+            }
+            if (reservar)
+            {
+
                 ViewState["reservada"] = true;
                 query["agente"] = Usuario.GetInstance().GetID();
                 query["fecha"] = "SYSDATE()";
@@ -348,9 +334,17 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
         // ViewState["ods"] =TODS.Text;
 
-        ViewState["ods"]=
-        SSeguimiento.SelectParameters["ods"].DefaultValue = 
+        ViewState["ods"] =
+        SSeguimiento.SelectParameters["ods"].DefaultValue =
         SSeguimiento.DeleteParameters["ods"].DefaultValue = TODS.Text;
+    }
+
+    protected void Buscar_Click(object sender, EventArgs e)
+    {
+        Validate("ods");
+        if (!IsValid)
+            return;
+        Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
     }
 
     protected string AgregarDomicilio(CConector conector) {
@@ -455,7 +449,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if(string.IsNullOrEmpty(AgregarDomicilio(conector)))
                 return;
             conector.Commit();
-            Response.Redirect(Request.Url.ToString() + "&m=Seguimiento agregado");
+            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
         }
     }
 
@@ -504,7 +498,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
 
             conector.Commit();
-            Response.Redirect(Request.Url.ToString() + "&m=Seguimiento agregado");
+            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
         }
     }
 
@@ -527,7 +521,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
 
             conector.Commit();
-            Response.Redirect(Request.Url.ToString() + "&m=Seguimiento agregado");
+            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
         }
     }
 
