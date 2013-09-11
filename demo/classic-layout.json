@@ -12,67 +12,136 @@
   ],
   "source-root": "sitcc",
   "excluded": [],
-  "mysql-assembly": "Bin/MySQL.Data.dll",
+  "excluded-line-endings": "lf",
+  "mysql-assembly": "Bin/mysql.data.dll",
   "inputs": [
     [
-      "App_Code/CTablaSQL.cs",
-      "c30cf7b23b626e9225afeefa1714a708fc47e70fa0b06fd61f5cd6b764c18c27"
+      "App_Code/Alertas.cs",
+      "4859f2be72672f11ae9e12415799912ff1ed5cff0881e3b1a8e3489c9a19e844"
     ],
     [
       "App_Code/CUsuario.cs",
-      "8f5677fba504deb0ebcb7fe18be8e572644acf46bb2fe6bcb87501e31a090b9f"
+      "539cec9cac150da3c0b829649663a7a36cfd6d198a40ead3072bac12f02d0705"
+    ],
+    [
+      "App_Code/Configuracion.cs",
+      "1cd25d5d7627d2442b6bcae194efc6301ee3a4dc59150d59d350e0dc40b175ac"
+    ],
+    [
+      "App_Code/Permisos.cs",
+      "b737eeb1f10fc0135350dd651a75dc4320d96d3c41394fe99a0e2ac91579470e"
+    ],
+    [
+      "App_Code/Repuesto.cs",
+      "76968b23359f0ec76cef95c7e14f71a92b130be24e1ce43fdd278e8f774e935b"
+    ],
+    [
+      "App_Code/Shared.cs",
+      "3e5915bdc09ee8380932dd9a0bdf00bb50f98f8e2b5654d8c0e305b545a25316"
     ],
     [
       "App_Code/TablasH.cs",
       "4d748ce76ec5c350580c6c71a6724275165ceb40c8ebd6733dcd8861d22ea653"
     ],
     [
+      "App_Code/amdocs.cs",
+      "5b539ee05b478ce0f0bb6741784f8f4f2dba0c341fb4efc8c124ba45772bda23"
+    ],
+    [
       "Bin/BeITMemcached.dll",
       "423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c"
     ],
     [
-      "Bin/MySQL.Data.dll",
+      "Bin/Newtonsoft.Json.dll",
+      "4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61"
+    ],
+    [
+      "Bin/mysql.data.dll",
       "86525a33e425f2afbd00cbaedaa0135bb69145db51a042b65b0c46b1b5dbeb81"
     ],
     [
       "Default.aspx",
-      "48f1aab4e4341d06dc89e18dccc83d3eccf3fda671d6d13abe9cf7f20c32ce75"
+      "afe83b1e58f09e940d0af1dd2d3f9603f8d9bb0dff080413656d1a9eabe47e2a"
     ],
     [
       "Default.aspx.cs",
-      "2bfd632d6fdf404dac4898d7b9e72c90b0c52b62f9f16f20cea19b1ce8818def"
+      "86de0e62721b4174aa29cb5d21bc5229bbe4ba4732beb1e37b358ae8c15af6ce"
     ],
     [
       "Global.asax",
-      "e11d41b6539a0b7f89e5f99c7c4228b8d4f1f6372daf3897162e7622a474c514"
+      "2af8409b256c735390e9dcae728a5dd6b260762b9f4efd0f06240a51c0608efc"
+    ],
+    [
+      "MasterPage.master",
+      "12447ce9ec924f456cbf4b5644810e7b21cc6b8a8f073e13f7def8f1d7b14543"
     ],
     [
       "Web.config",
-      "bdec9806f33e638f0abf2dfd42df89e88eccfb6090a91424ef7794062c8ce773"
+      "af85803b913bb9e352b0641c84eb63275c723e8316dfd9cd137b9e4c4af732e9"
     ],
     [
-      "almacen.aspx",
-      "e42f72db063caca250edeca99f79845bbfa3fe86dc9b95a0d61769f1b4edf1e4"
+      "administrador/Default.aspx",
+      "2a6091777fa40261a91ca629fc669d29b3aac4f6379ffa446ab921293bc1195f"
     ],
     [
-      "almacen.aspx.cs",
-      "ca0e5d2e4fa1522809e5cf66ac9538d05423e23a97dc91987379aecb70fb82f7"
+      "administrador/Default.aspx.cs",
+      "c78717a20e2b3fceb2eb5eb90321454d3eb062186b9919323ca1b575597ae0db"
     ],
     [
-      "app_code/shared.cs",
-      "3e5915bdc09ee8380932dd9a0bdf00bb50f98f8e2b5654d8c0e305b545a25316"
+      "administrador/configuracion.aspx",
+      "c8dcd0b3feb617b3f5bc19709ac59aad09c56d9b6e90c2008de2769f1e0223af"
     ],
     [
-      "archivos.aspx",
-      "97801267e1af54ba265e02b5e7cba2801e67e881dffdded028ef86ca9f626232"
+      "administrador/configuracion.aspx.cs",
+      "914b9f8d37bd0bf6c045a1b6c9d6cf95e4197428b943696b03fd22d8a44f1b35"
     ],
     [
-      "archivos.aspx.cs",
-      "b7389f7afdd5c3e3d8a5ea34e66a9a503c75f36b48ba918fdfb8e06397157ae2"
+      "administrador/estados.aspx",
+      "fdc7b9f59e35554f75bdffabbd939c8dd069956136e1cad0e4d52d9175158192"
+    ],
+    [
+      "administrador/estados.aspx.cs",
+      "9475d699b0bdf37b18f068b399da8e2cb45a80ba9e4b16a528365ded07e2d35b"
+    ],
+    [
+      "administrador/grupos.aspx",
+      "4194bbaedec744584fe312a8ab97a38b4e7adb2b26c8971f69bb81756aab3674"
+    ],
+    [
+      "administrador/mensajero.aspx",
+      "b0289268fd9879996b096b3cc8a63ff7ed7ea69137aebff7ad5b906d1d3de509"
+    ],
+    [
+      "administrador/mensajero.aspx.cs",
+      "0f33341d6f6d50c42e021c77e7965d8baae4424b2e5dcf6a53d2a755473f7ab0"
+    ],
+    [
+      "administrador/usuario.aspx",
+      "e2dda58fcad12ac33a10576dfa1d148bdb810f099bb59c27c1d8ab2789391105"
+    ],
+    [
+      "administrador/usuario.aspx.cs",
+      "a24c4781b4192f740d24b1adb502d721d0dee2074e8ba7b22c92904ec054099c"
+    ],
+    [
+      "amdocs/amdocs.asmx",
+      "1ad464109d8604164a0103c9efbe6afe0ecd5b59253dd6fbe3e22eb41ab581f2"
+    ],
+    [
+      "callcenter/agenda.ashx",
+      "3a1fd7d2a9b50fc689d16612dd8c89bea5bd846d07c3b71a327c6fb796d4b3f7"
     ],
     [
       "callcenter/agenda.aspx.cs",
       "da5a5d27fe9a6b964178e559d7e59ae30de9eb0024757572945ce592df6ad359"
+    ],
+    [
+      "callcenter/claro.aspx",
+      "8adbc6460731881e8b4e1db5f891fb6d146ec26684f63d1fb6dd25546a468e02"
+    ],
+    [
+      "callcenter/claro.aspx.cs",
+      "d08055f09c1948a1c9673510d6091f22fa663f6d28a13ceb067fc5e3f7a77dfb"
     ],
     [
       "callcenter/contactosrealizados.aspx.cs",
@@ -87,6 +156,14 @@
       "9f7a5f73284873fb4c209c87f8ebc8f38d1fd557f52dc546e4d6550d07c09b17"
     ],
     [
+      "callcenter/domicilios.aspx.cs",
+      "7baf6ad174befbef5c4acb55885890d3018f1dfc77d4db32fc838ddc7d2a1e30"
+    ],
+    [
+      "callcenter/pendientes.aspx",
+      "611d33f21860ad2e25bd23d601386cb5d5884d52b737fe6e92787f7e3a9cac8c"
+    ],
+    [
       "callcenter/pqr.ascx",
       "b01b6c3048622e8221bea795783813b2a54c57734ad93d50b519fdf47aaa4ffb"
     ],
@@ -96,63 +173,27 @@
     ],
     [
       "contrasena.aspx",
-      "4680cf077e0bd2fe12d4f951df7556d257b012bad5dff9d7ffcf5872d507400d"
+      "6097195b89f7be85f9d33c4895a953b22dc4d5db022be556c4123451e71cb516"
     ],
     [
       "contrasena.aspx.cs",
-      "ad6e41a3dab8538e181cd282688f673c6a57da34a3e11a1a3005352970e1e2c3"
+      "024cfa45cee335fd034bb0d23826b2eb995a1ab6d2dc1c117d239e53b266636a"
     ],
     [
       "error/403.aspx",
-      "4e6683d4028327f4c530eff018c53b28e3496f0aa0854e031c17f742017a54fd"
+      "792b08b12ea920e2c3390f52f9938cafd3452629dd028f21fa9397548a75c7c3"
     ],
     [
       "error/404.aspx",
-      "1b5b95e519925c6cafd1481880a353e1b89da4b94d484c97d6fb2349d9e6e577"
-    ],
-    [
-      "excel.aspx",
-      "86beda70599711a9076e2d6e07b941ac5942feb9197b45ab2b9d05ffc9ec50be"
-    ],
-    [
-      "excel.aspx.cs",
-      "ecf7e7f7995b8ef621def5d8c36357eb8174e183acb11ecc63ffec875eb72252"
-    ],
-    [
-      "imei.aspx",
-      "4c6d82a5ecb125540ab6b1ebf6bf212b93503c026870588b61be7fa1fb014ac3"
-    ],
-    [
-      "imei.aspx.cs",
-      "19e6ed36f7a610572cd50b499a0c66bd8bd694fabea18035705d1233abf2925f"
-    ],
-    [
-      "informes.aspx",
-      "e7a4db542036d3846a8394f5fa30330a12fa389a4b040d600de684c14394731c"
-    ],
-    [
-      "informes.aspx.cs",
-      "bf15e9e971fd79c8508258368bea1f1081d18b8e38f1e3e1828211b181477c20"
+      "7414f4787e3545c813d4163d27a5f2a63af2876676d6e85a5adf8a4ae2898138"
     ],
     [
       "ing.master",
-      "395bf957e2ffcfbbedb77a53db573f4d6c17dae5e39c61e3a12e1efed5f1fb47"
+      "4cdf856b7d5f0ad4cfeef64de0ec005380f4e98b8326c6d02ccd46cd926eeee5"
     ],
     [
       "ing.master.cs",
       "7d1fd1571bc2e46a6663027b776d37bc19d4f45e5f8174d2f47a8ad9b9d8dbb9"
-    ],
-    [
-      "ingreso.master",
-      "e7d287c424865f16c6b009c8ae322299818fe6353ec04960c3530cd0a8edbc5e"
-    ],
-    [
-      "ingreso.master.cs",
-      "e69e1c20c3fd0153e05dcec7d1c2ad18538a974cc0b72309c7e0950625a39736"
-    ],
-    [
-      "masterpage.master",
-      "009f9de2a8c379c46b4615161c27a82d1deaf2597079e659af9347f281051d1e"
     ],
     [
       "modificaciones.ascx",
@@ -163,36 +204,28 @@
       "f9c21d1556bcf0efee574519c1c1dd5054f3829bc8ac494746ad031a6f88e0ac"
     ],
     [
-      "ods.aspx",
-      "808170b1b2b830a8400f2ddc87c2841fadb9952c2bb66ea07c2c427f5c4ff042"
+      "sit/envio.aspx",
+      "1fabcaa4a8b1d67bb5db288a6368d3a82baee04e22b4b9cfac876eae59f64cd1"
     ],
     [
-      "ods.aspx.cs",
-      "b621042eadb41de88b09018e83e1d575a830134f66649999e0a947a83ce1bd3b"
+      "sit/envio.aspx.cs",
+      "1754692b4a0a820cb7641d5b07e5c5e6d0f403ac7796ad16455061e81484b722"
     ],
     [
-      "renewSes.aspx",
-      "69c40e281f9e1dd7043e48f3418199a1c4863a5b1931fafb53719f361a0d808e"
+      "sit/ingreso.aspx",
+      "b65a2ed843ca589452aa0f991ec3c1738c1eabe29ec57bb9d766a364d8b8c3bd"
     ],
     [
-      "renewSes.aspx.cs",
-      "a063369e90cee59d9427b62dad0cb40051eeca49d379270c0a572e1d0afad13c"
+      "sit/ingreso.aspx.cs",
+      "2e391bfdb207ed6e88076b203e4f179bef4ff23b56638bde2204037130b19cba"
     ],
     [
-      "txt.aspx",
-      "55b337688fc97071a71b47090c985c62f0620c46a4133c84741ec6e38a56c3f2"
+      "sit/reparacion.aspx",
+      "16c69ecd4d14e6a67c322edf4c642a9d47b1285eee7f42b9db3509b19bb46365"
     ],
     [
-      "txt.aspx.cs",
-      "b33b050ed7a219d532bad79e8a02bbde2bd043c3948ab27cd1672a5ca3de14c0"
-    ],
-    [
-      "usuarios.aspx",
-      "930a753facf40f322527d698309a1434c8f233b5280d5d00dde5ce5a922e5690"
-    ],
-    [
-      "usuarios.aspx.cs",
-      "434a9f4e0fac4b12ecef2c8be173a57d2ba41ed263c3ee8cfb463c4f47d70ed9"
+      "sit/reparacion.aspx.cs",
+      "dabd8e5e634700ecb668071351b1ac69aaa9dbbaf9543a6be1e632f81e566454"
     ]
   ]
 }

@@ -24,7 +24,7 @@ The archived files do not identify the original .NET Framework or IIS revision.
 
 ### Build and run
 
-Run `python demo/build-classic-core.py --output <new-folder>` from this Git checkout. Python 3, the .NET 4.8 targeting pack, a .NET SDK and the ASP.NET compiler on Windows are required. The recipe rebuilds the period shared library and precompiles the call-center edition for IIS under `/sit`. The application uses the MySQL connection in `Web.config`. Set `SIT_WEB_STATE_KEY` and any named `SIT_WEB_SESSION_KEY` variables in the IIS process using values created for the deployment.
+Run `python demo/build-classic-core.py --output <new-folder>` on Windows with Python 3, the .NET SDK, the .NET Framework 4.8 targeting pack and the ASP.NET compiler. The recipe builds the shared library and uses the recovered master logic with the edition’s existing content placeholder and the archived address control. Configure the IIS test instance and MySQL with fictional values. Set the state key `SIT_WEB_STATE_KEY` and any `SIT_WEB_SESSION_KEY` required by this edition in the IIS process environment.
 
 ### Usage
 
@@ -32,7 +32,7 @@ Review the retained pages and their code-behind in `.`. A runnable demo needs ma
 
 ### Verification
 
-The local test uses a fictional account and a disposable MySQL service. It confirms sign-in and the protected home page. Order lookup and all other workflows remain unverified.
+The local trial confirmed a fictional sign-in and the protected home page. Order lookup remains unverified.
 
 ### Project structure
 
@@ -40,7 +40,7 @@ The retained site is in `sitcc/`.
 
 ### History
 
-This snapshot records the changes retained for 2013-09-09.
+This snapshot records the changes retained for 2013-09-11.
 
 ### Contributing
 
@@ -76,7 +76,7 @@ Los archivos conservados no identifican las revisiones originales de .NET Framew
 
 ### Compilar y ejecutar
 
-Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en esta copia de Git. Se necesita Python 3, el paquete de destino .NET Framework 4.8, un SDK de .NET y el compilador de ASP.NET en Windows. La receta recompila la biblioteca de la época y prepara la edición del centro de atención para IIS bajo `/sit`. La aplicación usa la conexión MySQL de `Web.config`. Configura `SIT_WEB_STATE_KEY` y las variables `SIT_WEB_SESSION_KEY` que use el corte dentro del proceso de IIS con valores creados para ese entorno.
+Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en Windows con Python 3, el SDK de .NET, el paquete de destino .NET Framework 4.8 y el compilador ASP.NET. La receta compila la biblioteca compartida y vincula la lógica recuperada de la página maestra al marcador de contenido de este corte. Usa el control de domicilio archivado. Configura la instancia de prueba de IIS y MySQL con valores ficticios. Define la clave de estado `SIT_WEB_STATE_KEY` y las variables `SIT_WEB_SESSION_KEY` que use este corte dentro del entorno de IIS.
 
 ### Uso
 
@@ -84,7 +84,7 @@ Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los
 
 ### Verificación
 
-La prueba usa una cuenta ficticia y un MySQL desechable. Acredita el ingreso y la portada protegida. Queda por verificar la búsqueda de órdenes y los demás procesos de operación.
+La prueba local confirmó el ingreso ficticio y la portada protegida. La búsqueda de órdenes queda sin verificar.
 
 ### Estructura del proyecto
 
@@ -92,7 +92,7 @@ El sitio conservado está en `sitcc/`.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-09-09.
+Este corte conserva los cambios registrados el 2013-09-11.
 
 ### Contribuir
 
