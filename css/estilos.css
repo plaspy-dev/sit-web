@@ -19,20 +19,24 @@ body {
     font-size: 30px;
     color: #FF6600;
 }
-
-.tda,.tdb
+.GridAltRow 
 {
-    border-bottom: 1px solid #1d5987; 
+    background: #FFF;
+    color: #284775;
 }
-.tda,.tdt
+.GridRow 
 {
-    border-top: 1px solid #1d5987; 
+    background: #EDF7FE;
+    color: #333333;
 }
-.tda,.tdl
+.GridPager,.GridHeader 
 {
-    border-left: 1px solid #1d5987; 
+    font-weight: bold;
+    border: 1px solid #4297d7; 
+    background: #000066 url(images/ui-bg_gloss-wave_55_000066_500x100.png) 50% 50% repeat-x; 
+    color: #ffffff; 
 }
-.tda,.tdr
+.hide 
 {
-    border-right: 1px solid #1d5987; 
+    display: none;
 }

@@ -99,11 +99,11 @@ public partial class informes : System.Web.UI.Page
         {
             if (usuario.GetGrupo() != 1)
             {
-                condicion += " AND (";
+                condicion += " AND modelo.parametro1 IN (";
                 for (int i = 1; i < DMarca.Items.Count; i++) { 
                     if (i != 1)
-                        condicion += " OR ";
-                    condicion += string.Format("modelo.parametro1={0}", DMarca.Items[i].Value);
+                        condicion += ",";
+                    condicion += DMarca.Items[i].Value;
                 }
                 condicion += " )";
             }

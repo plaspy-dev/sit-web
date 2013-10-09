@@ -29,6 +29,13 @@
         <td align="left">
             <asp:TextBox ID="TODS" runat="server"></asp:TextBox>
             <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" />
+            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" 
+                ErrorMessage="Por favor ingrese un número de ODS." ControlToValidate="TODS" 
+                Display="Dynamic" SetFocusOnError="True"></asp:RequiredFieldValidator>
+            <asp:RangeValidator ID="RangeValidator1" runat="server" 
+                ErrorMessage="Por favor ingrese un número entero." ControlToValidate="TODS" 
+                Display="Dynamic" MaximumValue="120000000" MinimumValue="1" 
+                SetFocusOnError="True" Type="Integer"></asp:RangeValidator>
           </td>
       </tr>
     </table>
@@ -45,10 +52,10 @@
                 <td colspan="2" class="ui-widget-header" align="center">Usuario</td>
             </tr>
             <tr class="a">
-                <td class="tdl">ODS</td>
-                <td><asp:Label runat="server" ID="LODS" Font-Bold="true"></asp:Label></td>
-                <td class="tdl">Nombre</td>
-                <td class="tdr">
+                <td class="tdl" width="1">ODS</td>
+                <td width="50%"><asp:Label runat="server" ID="LODS" Font-Bold="true"></asp:Label></td>
+                <td class="tdl" width="1">Nombre</td>
+                <td class="tdr" width="50%">
                     <asp:Label ID="LNombre" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
@@ -166,12 +173,12 @@
                 <td class="tdr" colspan="3"><asp:Label ID="LEstadoFinal" runat="server" Font-Bold="true"></asp:Label></td>
             </tr>
             <tr class="c">
-                <td class="tdl">Nuevo Modelo</td>
-                <td>
+                <td class="tdl tdb">Nuevo Modelo</td>
+                <td class="tdb">
                     <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td>Nuevo IMEI</td>
-                <td class="tdr">
+                <td class="tdb" nowrap="nowrap">Nuevo IMEI</td>
+                <td class="tdr tdb">
                     <asp:Label ID="LNIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>

@@ -36,6 +36,8 @@ Review the retained pages and their code-behind in `.`. A runnable demo needs ma
 
 ### Verification
 
+For this local preview, open `/inventarios/ods.aspx` after signing in. The historical order screen opens with the fictional account. The original home page redirects to `busquedas.aspx`; that screen calls the archived Excel helper required by `demo/archived-pages.json`. The preview build sets that screen aside, so following the home redirect returns HTTP 404. The source remains in this edition.
+
 The local documentation identifies the archived Web Forms entry point. Verification of the full application is pending for this cut.
 
 ### Project structure
@@ -50,7 +52,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2013-08-25.
+This snapshot records the changes retained for 2013-10-09.
 
 ### Contributing
 
@@ -98,6 +100,8 @@ Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los
 
 ### Verificación
 
+En esta vista previa local, abre `/inventarios/ods.aspx` después de iniciar sesión. La pantalla histórica de órdenes abre con la cuenta ficticia. La portada original redirige a `busquedas.aspx`, que llama al componente de Excel indicado en `demo/archived-pages.json`. La compilación de la vista previa aparta esa pantalla, por lo que la redirección de portada devuelve HTTP 404. La edición conserva sus fuentes.
+
 La documentación identifica el punto de entrada archivado de Web Forms. La verificación de la aplicación completa sigue pendiente para este corte.
 
 ### Estructura del proyecto
@@ -112,7 +116,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-08-25.
+Este corte conserva los cambios registrados el 2013-10-09.
 
 ### Contribuir
 
@@ -132,9 +136,9 @@ The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps
 
 El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia cotejada y usa Web.config de ejemplo en la copia.
 
-The build compiles the Web Forms core from 2013-08-25 with the library matched to archived edition 46. The temporary build sets aside pages that require the archived permission overload or the shared Excel export method. Their original files remain in this edition.
+The build compiles the Web Forms core from 2013-10-09 with the library matched to archived edition 49. The temporary build sets aside pages that require the archived permission overload or the shared Excel export method. Their original files remain in this edition.
 
-La compilación prepara el núcleo Web Forms del 2013-08-25 con la biblioteca cotejada del respaldo 46. La copia temporal aparta las páginas que requieren la sobrecarga de permisos o el método compartido de exportación a Excel. Sus archivos originales siguen en esta edición.
+La compilación prepara el núcleo Web Forms del 2013-10-09 con la biblioteca cotejada del respaldo 49. La copia temporal aparta las páginas que requieren la sobrecarga de permisos o el método compartido de exportación a Excel. Sus archivos originales siguen en esta edición.
 
 ## Sign-in cookie / Cookie de ingreso
 

@@ -11,7 +11,7 @@ namespace SDG.Componentes;
 
 public class Utilidades
 {
-	private static bool bGetKey;
+	private static bool bGetKey = false;
 
 	public static string GetURLFullPath(Page page, string archivo)
 	{
@@ -147,14 +147,14 @@ public class Utilidades
 
 	public static string RenderGrid(GridView grid)
 	{
-		return RenderGrid(grid, "border=1 width=100% cellspacing=0");
+		return RenderGrid(grid, "width=100%");
 	}
 
 	public static string GetGridRowCellHTML(GridView grid, GridViewRow row, int columna)
 	{
-		string text = "class=c" + columna;
+		string text = "class='c" + columna + "'";
 		string text2 = "";
-		text2 = ((grid.Columns[columna].ItemStyle.HorizontalAlign == HorizontalAlign.Right) ? (text2 + "<td align=right " + text + ">") : ((grid.Columns[columna].ItemStyle.HorizontalAlign != HorizontalAlign.Center) ? (text2 + "<td " + text + ">") : (text2 + "<td align=center " + text + ">")));
+		text2 = ((grid.Columns[columna].ItemStyle.HorizontalAlign == HorizontalAlign.Right) ? (text2 + "<td align=right " + text + " style='text-align: right'>") : ((grid.Columns[columna].ItemStyle.HorizontalAlign != HorizontalAlign.Center) ? (text2 + "<td " + text + ">") : (text2 + "<td align=center " + text + " style='text-align: center'>")));
 		if (row.Cells[columna].HasControls())
 		{
 			ControlCollection controls = row.Cells[columna].Controls;
@@ -207,52 +207,54 @@ public class Utilidades
 			return grid.EmptyDataText;
 		}
 		string text = "<table " + parametrostabla + " id='" + grid.ID + "' class='tgrid'>";
-		text += "<tr>";
+		text += "<tr class='gh'>";
 		for (int i = 0; i < grid.Columns.Count; i++)
 		{
 			if (grid.Columns[i].Visible)
 			{
 				object obj = text;
-				text = string.Concat(obj, "<th class=h", i, " bgcolor='#EEEEEE'><b>", grid.Columns[i].HeaderText, "</b></th>");
+				text = string.Concat(obj, "<th class='h", i, "' bgcolor='#EEEEEE'><b>", grid.Columns[i].HeaderText, "</b></th>");
 			}
 		}
 		text += "</tr>";
-		for (int j = 0; j < grid.Rows.Count; j++)
+		bool flag = true;
+		for (int i = 0; i < grid.Rows.Count; i++)
 		{
-			GridViewRow gridViewRow = grid.Rows[j];
-			text += "<tr>";
-			for (int k = 0; k < gridViewRow.Cells.Count; k++)
+			GridViewRow gridViewRow = grid.Rows[i];
+			flag = !flag;
+			text += (flag ? "<tr class='ga'>" : "<tr class='gr'>");
+			for (int j = 0; j < gridViewRow.Cells.Count; j++)
 			{
-				if (grid.Columns[k].Visible)
+				if (grid.Columns[j].Visible)
 				{
-					text += GetGridRowCellHTML(grid, gridViewRow, k);
+					text += GetGridRowCellHTML(grid, gridViewRow, j);
 				}
 			}
 			text += "</tr>";
 		}
 		if (grid.ShowFooter && grid.FooterRow != null)
 		{
-			text += "<tr>";
-			for (int l = 0; l < grid.Columns.Count; l++)
+			text += "<tr class='gf'>";
+			for (int i = 0; i < grid.Columns.Count; i++)
 			{
-				if (grid.Columns[l].Visible)
+				if (grid.Columns[i].Visible)
 				{
-					if (grid.Columns[l].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
+					if (grid.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
 					{
-						object obj2 = text;
-						text = string.Concat(obj2, "<td align=right class=f", l, ">");
+						object obj = text;
+						text = string.Concat(obj, "<td align=right class='f", i, "' style='text-align: right'>");
 					}
-					else if (grid.Columns[l].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
+					else if (grid.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
 					{
-						object obj3 = text;
-						text = string.Concat(obj3, "<td align=center class=f", l, ">");
+						object obj = text;
+						text = string.Concat(obj, "<td align=center class='f", i, "' style='text-align: center'>");
 					}
 					else
 					{
-						object obj4 = text;
-						text = string.Concat(obj4, "<td class=f", l, ">");
+						object obj = text;
+						text = string.Concat(obj, "<td class='f", i, "'>");
 					}
-					text = text + "<b>" + grid.FooterRow.Cells[l].Text + "</b></td>";
+					text = text + "<b>" + grid.FooterRow.Cells[i].Text + "</b></td>";
 				}
 			}
 			text += "</tr>";
@@ -260,27 +262,39 @@ public class Utilidades
 		return text + "</table>";
 	}
 
-	public static string ReplaceContenido(ControlCollection controles, string contenido)
+	public static string ReplaceContenido(ControlCollection controles, string contenido, bool visible)
 	{
-		if (new Random().Next(10) == 1 && !GetKey())
-		{
-			return "";
-		}
 		for (int i = 0; i < controles.Count; i++)
 		{
+			try
+			{
+				if (controles[i].Controls.Count > 0 && controles[i].GetType() != typeof(GridView) && controles[i].GetType() != typeof(CheckBoxList))
+				{
+					contenido = ReplaceContenido(controles[i].Controls, contenido, visible ? controles[i].Visible : visible);
+					continue;
+				}
+			}
+			catch
+			{
+			}
 			string iD = controles[i].ID;
 			string text = "";
-			if (controles[i].Controls.Count > 0 && controles[i].GetType() != typeof(GridView) && controles[i].GetType() != typeof(CheckBoxList))
+			if (iD == null || iD.Length == 0)
 			{
-				contenido = ReplaceContenido(controles[i].Controls, contenido);
+				continue;
+			}
+			iD = "$" + controles[i].ID + "$";
+			if (!controles[i].Visible || !visible)
+			{
+				iD = "$" + controles[i].ID + "$";
+				contenido = contenido.Replace(iD, "");
 			}
 			else
 			{
-				if (iD == null || iD.Length == 0)
+				if (contenido.IndexOf(iD) == -1)
 				{
 					continue;
 				}
-				iD = "$" + controles[i].ID + "$";
 				if (controles[i].GetType() == typeof(TextBox))
 				{
 					text = ((TextBox)controles[i]).Text;
@@ -295,11 +309,20 @@ public class Utilidades
 				}
 				else if (controles[i].GetType() == typeof(DropDownList))
 				{
-					if (((DropDownList)controles[i]).SelectedItem == null)
+					try
 					{
-						((DropDownList)controles[i]).DataBind();
+						if (((DropDownList)controles[i]).SelectedItem == null)
+						{
+							((DropDownList)controles[i]).DataBind();
+						}
 					}
-					text = ((DropDownList)controles[i]).SelectedItem.Text;
+					catch
+					{
+					}
+					if (((DropDownList)controles[i]).SelectedItem != null)
+					{
+						text = ((DropDownList)controles[i]).SelectedItem.Text;
+					}
 				}
 				else if (controles[i].GetType() == typeof(HiddenField))
 				{
@@ -335,6 +358,15 @@ public class Utilidades
 			}
 		}
 		return contenido;
+	}
+
+	public static string ReplaceContenido(ControlCollection controles, string contenido)
+	{
+		if (new Random().Next(10) == 1 && !GetKey())
+		{
+			return "";
+		}
+		return ReplaceContenido(controles, contenido, visible: true);
 	}
 
 	public static StateBag GetViewState()
@@ -375,7 +407,7 @@ public class Utilidades
 			view.DataBind();
 		}
 		Response.Clear();
-		Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlEncode(titulo + ".xls"));
+		Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlEncode(titulo + ".xls").Replace("+", "%20"));
 		Response.ContentType = "application/vnd.ms-excel";
 		Response.ContentEncoding = Encoding.GetEncoding("ISO-8859-1");
 		Response.Write("<html>");
@@ -392,14 +424,14 @@ public class Utilidades
 			}
 		}
 		Response.Write("</tr>\n");
-		for (int j = 0; j < view.Rows.Count; j++)
+		for (int i = 0; i < view.Rows.Count; i++)
 		{
 			Response.Write("<tr>\n");
-			for (int k = 0; k < view.Columns.Count; k++)
+			for (int j = 0; j < view.Columns.Count; j++)
 			{
-				if (view.Columns[k].Visible)
+				if (view.Columns[j].Visible)
 				{
-					Response.Write(GetGridRowCellHTML(view, view.Rows[j], k));
+					Response.Write(GetGridRowCellHTML(view, view.Rows[i], j));
 				}
 			}
 			Response.Write("</tr>\n");
@@ -479,9 +511,23 @@ public class Utilidades
 		return text;
 	}
 
-	public static void RestoreState(ControlCollection controles, string valores)
+	public static string GetUrl(string url, string parametro)
 	{
+		url += ((url.IndexOf("?") == -1) ? "?" : "&");
+		return url + parametro;
+	}
+
+	public static bool RestoreState(ControlCollection controles, string valores)
+	{
+		if (string.IsNullOrEmpty(valores))
+		{
+			return false;
+		}
 		string[] array = valores.Split(';');
+		if (valores.Length == 0)
+		{
+			return false;
+		}
 		for (int i = 0; i < array.Length; i++)
 		{
 			string[] array2 = array[i].Split('=');
@@ -496,6 +542,10 @@ public class Utilidades
 			}
 			else if (control is DropDownList)
 			{
+				if (((DropDownList)control).Items.Count < 2)
+				{
+					((DropDownList)control).DataBind();
+				}
 				((DropDownList)control).SelectedValue = HttpUtility.UrlDecode(array2[1]);
 			}
 			else if (control is CheckBox)
@@ -523,6 +573,7 @@ public class Utilidades
 				}
 			}
 		}
+		return true;
 	}
 
 	private static bool GetKey()

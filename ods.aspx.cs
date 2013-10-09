@@ -25,6 +25,9 @@ public partial class ods : System.Web.UI.Page
 
     protected void Buscar_Click(object sender, EventArgs e)
     {
+        Validate();
+        if (!IsValid)
+            return;
         string estado="";
         string entrega = "";
         string codigo = "";
