@@ -3,7 +3,9 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+    <asp:Label runat="server" ID="LMensaje"></asp:Label>
     <asp:Button ID="Button1" runat="server" Text="ASP" onclick="Button1_Click" />
     <asp:Button ID="Button2" runat="server" Text="DB" onclick="Button2_Click" />
+    <asp:Button runat="server" Text="vacio" />
 </asp:Content>
 

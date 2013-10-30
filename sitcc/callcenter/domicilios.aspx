@@ -98,10 +98,13 @@
                 </ItemTemplate>
             </asp:TemplateField>
             <asp:BoundField HeaderText="Contactado por" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
-            <asp:BoundField HeaderText="Persona contactada" DataField="contato" SortExpression="contato" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Persona contactada" DataField="contato" SortExpression="contato" />
             <asp:BoundField HeaderText="Observaciones" DataField="observaciones" SortExpression="observaciones" />
             <asp:BoundField HeaderText="CAC" DataField="cac" SortExpression="cac" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Barrio" DataField="barrio" SortExpression="barrio" />
+            <asp:BoundField HeaderText="Dirección" DataField="direccion" SortExpression="direccion" />
+            <asp:BoundField HeaderText="Observaciones domicilio" DataField="obs" SortExpression="obs" />
             <asp:BoundField HeaderText="Mensajero" DataField="mensajero" SortExpression="mensajero" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Entrega" DataField="salidaFinal" SortExpression="salidaFinal" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Contactos realizados" DataField="total" SortExpression="total" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
@@ -126,9 +129,12 @@
                         ,mensajero.nombre AS mensajero
                         ,fechas.salidaFinal
                         ,COUNT(s.id) AS total
+                        ,seguimiento_domicilio.barrio
+                        ,seguimiento_domicilio.direccion
+                        ,seguimiento_domicilio.observaciones AS obs
                         FROM seguimiento_domicilio
                         LEFT JOIN seguimiento_telefonico ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
-                        LEFT JOIN shared AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
+                        LEFT JOIN usuariocc AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
                         LEFT JOIN empleados ON (empleados.id=seguimiento_telefonico.ods)
                         LEFT JOIN fechas ON (fechas.id=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)

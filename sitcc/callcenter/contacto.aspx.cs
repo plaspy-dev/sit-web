@@ -330,6 +330,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 }
 
             }
+
+            ((ing)Master).SetModificacion(TODS.Text);
         }
 
         // ViewState["ods"] =TODS.Text;
@@ -351,8 +353,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
         
         Query query = new Query("seguimiento_telefonico");
 
-        query["contactado"] = TContactada.Text;
-        query["observaciones"] = TObservaciones.Text;
+        query["contactado"] = TContactada.Text.ToUpper();
+        query["observaciones"] = TObservaciones.Text.ToUpper();
         query["estado"] = DEstado.SelectedValue.Split(';')[0];
 
         string id = "";
@@ -473,7 +475,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
         } else if ((Shared.Get(DEstado.SelectedValue.Split(';')[0]).parametro1 & 4) == 4)
         {
             BVer.Visible = true;
-            BVer.Text = "PQR";
+            BVer.Text = "Escalamiento";
         } else {
             BVer.Visible = false;
         }

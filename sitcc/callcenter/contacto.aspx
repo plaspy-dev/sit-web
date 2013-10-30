@@ -279,11 +279,11 @@
                     </asp:SqlDataSource>
                 </td>
                 <td nowrap=nowrap>Persona contactada<asp:RequiredFieldValidator ControlToValidate="TContactada" ErrorMessage="Por favor ingrese una persona contactada." ID="RContactada" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                <td class="tdr"><asp:TextBox runat="server" ID="TContactada"></asp:TextBox></td>
+                <td class="tdr"><asp:TextBox CssClass="mayus" runat="server" ID="TContactada"></asp:TextBox></td>
             </tr>
             <tr>
                 <td class="tdl">Observaciones</td>
-                <td  colspan="3" class="tdr"><asp:TextBox runat="server" ID="TObservaciones" Width="99%"></asp:TextBox></td>
+                <td  colspan="3" class="tdr"><asp:TextBox CssClass="mayus" runat="server" ID="TObservaciones" Width="99%"></asp:TextBox></td>
             </tr>
             <tr>
                 <td colspan="4" class="tdl tdr">

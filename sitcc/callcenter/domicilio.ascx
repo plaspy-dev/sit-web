@@ -4,6 +4,7 @@
 		min-width: 600px;
 		margin: 0 auto;
 }
+.ui-datepicker { z-index: 9999 !important; }
 </style>
 <script type="text/javascript">
     function ShowCallendar(idEvento) {
@@ -108,15 +109,15 @@
         <table>
             <tr>
                 <td>Nombre del contacto<asp:RequiredFieldValidator ControlToValidate="TNombreContacto" ErrorMessage="Por favor ingrese un contacto." ValidationGroup="domicilio" ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                <td colspan="3"><asp:TextBox runat="server" ID="TNombreContacto" Width="100%"></asp:TextBox></td>
+                <td colspan="3"><asp:TextBox CssClass="mayus" runat="server" ID="TNombreContacto" Width="100%"></asp:TextBox></td>
             </tr>
             <tr>
                 <td>Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una direccion." ValidationGroup="domicilio" ID="RequiredFieldValidator2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                <td colspan="3"><asp:TextBox runat="server" ID="TDireccion" Width="100%"></asp:TextBox></td>
+                <td colspan="3"><asp:TextBox CssClass="mayus" runat="server" ID="TDireccion" Width="100%"></asp:TextBox></td>
             </tr>
             <tr>
                 <td>Barrio<asp:RequiredFieldValidator ControlToValidate="TBarrio" ErrorMessage="Por favor ingrese un barrio." ValidationGroup="domicilio" ID="RequiredFieldValidator3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                <td><asp:TextBox runat="server" ID="TBarrio"></asp:TextBox></td>
+                <td><asp:TextBox CssClass="mayus" runat="server" ID="TBarrio"></asp:TextBox></td>
                 <td>Ciudad<asp:RequiredFieldValidator ControlToValidate="DCiudad" ErrorMessage="Por favor seleccione una ciudad." ValidationGroup="domicilio" ID="RequiredFieldValidator5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                 <td>
                     <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" DataTextField="nombre" DataValueField="id" AutoPostBack="true">
@@ -135,7 +136,7 @@
             </tr>
             <tr>
                 <td>Teléfono<asp:RequiredFieldValidator ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono." ValidationGroup="domicilio" ID="RequiredFieldValidator6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                <td><asp:TextBox runat="server" ID="TTelefono"></asp:TextBox></td>
+                <td><asp:TextBox CssClass="mayus" runat="server" ID="TTelefono"></asp:TextBox></td>
                 <td></td>
                 <td></td>
             </tr>
@@ -155,6 +156,10 @@
                         </SelectParameters>
                     </asp:SqlDataSource>
                 </td>
+            </tr>
+            <tr>
+                <td>Observaciones</td>
+                <td colspan="3"><asp:TextBox CssClass="mayus" runat="server" ID="TObservaciones" Width="100%"></asp:TextBox></td>
             </tr>
             <tr>
                 <td colspan="4"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>

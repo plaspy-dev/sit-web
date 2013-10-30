@@ -43,7 +43,7 @@
     });
 </script>
 </asp:Content>
-<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
 <table class="tabla">
     <tr>
         <td>ODS</td>

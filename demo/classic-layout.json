@@ -12,7 +12,6 @@
   ],
   "source-root": "sitcc",
   "excluded": [],
-  "excluded-line-endings": "lf",
   "mysql-assembly": "Bin/mysql.data.dll",
   "inputs": [
     [
@@ -81,7 +80,7 @@
     ],
     [
       "administrador/Default.aspx",
-      "2a6091777fa40261a91ca629fc669d29b3aac4f6379ffa446ab921293bc1195f"
+      "2dad24e687f5a4dc4b9f67a9738434db7d91af779279f3eff7abd994b0101c3b"
     ],
     [
       "administrador/Default.aspx.cs",
@@ -89,7 +88,7 @@
     ],
     [
       "administrador/configuracion.aspx",
-      "c8dcd0b3feb617b3f5bc19709ac59aad09c56d9b6e90c2008de2769f1e0223af"
+      "5e5ec1decc0481c4593121d8cb9d8745ab2a13a09d13c79a5ae69b4f74212973"
     ],
     [
       "administrador/configuracion.aspx.cs",
@@ -97,7 +96,7 @@
     ],
     [
       "administrador/estados.aspx",
-      "fdc7b9f59e35554f75bdffabbd939c8dd069956136e1cad0e4d52d9175158192"
+      "7cf3830d82e87f18221b6449f4fef975798de603f423d3b40c8a0b24a1a7f4f0"
     ],
     [
       "administrador/estados.aspx.cs",
@@ -105,11 +104,11 @@
     ],
     [
       "administrador/grupos.aspx",
-      "4194bbaedec744584fe312a8ab97a38b4e7adb2b26c8971f69bb81756aab3674"
+      "06cc2e3b19e480ee0dd2785ad688ac392d5ca5c4a8f51e761f0e3bf90eb8b024"
     ],
     [
       "administrador/mensajero.aspx",
-      "b0289268fd9879996b096b3cc8a63ff7ed7ea69137aebff7ad5b906d1d3de509"
+      "16d0f8af8458399d5feaf7631fded90b5cee2b9c0f538ddd2cbb676fec97486f"
     ],
     [
       "administrador/mensajero.aspx.cs",
@@ -117,7 +116,7 @@
     ],
     [
       "administrador/usuario.aspx",
-      "e2dda58fcad12ac33a10576dfa1d148bdb810f099bb59c27c1d8ab2789391105"
+      "32e3d2e08752cfa4c8d4917ebd52d657d83100b8a5e6a358900ab2207b25b0f1"
     ],
     [
       "administrador/usuario.aspx.cs",
@@ -137,7 +136,7 @@
     ],
     [
       "callcenter/claro.aspx",
-      "8adbc6460731881e8b4e1db5f891fb6d146ec26684f63d1fb6dd25546a468e02"
+      "f4b7da87a3d2f0dbaef9ef90b044a6c963c599ac2261b9be246bc63fcbfde0cc"
     ],
     [
       "callcenter/claro.aspx.cs",
@@ -148,20 +147,12 @@
       "729fae1d5e02efa90acdc09db6469a94d2520759de6b98d0c681446598dd5d66"
     ],
     [
-      "callcenter/domicilio.ascx",
-      "2d06adb932d6944355ff71cfd67e389e42dcf2dc9fa66dc2c66ee9d195698203"
-    ],
-    [
       "callcenter/domicilio.ascx.cs",
       "9f7a5f73284873fb4c209c87f8ebc8f38d1fd557f52dc546e4d6550d07c09b17"
     ],
     [
       "callcenter/domicilios.aspx.cs",
       "7baf6ad174befbef5c4acb55885890d3018f1dfc77d4db32fc838ddc7d2a1e30"
-    ],
-    [
-      "callcenter/pendientes.aspx",
-      "611d33f21860ad2e25bd23d601386cb5d5884d52b737fe6e92787f7e3a9cac8c"
     ],
     [
       "callcenter/pqr.ascx",
@@ -173,7 +164,7 @@
     ],
     [
       "contrasena.aspx",
-      "6097195b89f7be85f9d33c4895a953b22dc4d5db022be556c4123451e71cb516"
+      "93cafbb33976fed592df47898b35d487e68c37a3db838d150a53728c8a7d49ab"
     ],
     [
       "contrasena.aspx.cs",
@@ -205,7 +196,7 @@
     ],
     [
       "sit/envio.aspx",
-      "1fabcaa4a8b1d67bb5db288a6368d3a82baee04e22b4b9cfac876eae59f64cd1"
+      "f462472e8a73725459854e6f142875656d70275adb6d3d90503ec6d5c405942b"
     ],
     [
       "sit/envio.aspx.cs",
@@ -213,7 +204,7 @@
     ],
     [
       "sit/ingreso.aspx",
-      "b65a2ed843ca589452aa0f991ec3c1738c1eabe29ec57bb9d766a364d8b8c3bd"
+      "23a9094e9d758a2b931c87cafaedf275d1d7c43aa6f95d5857a900777804cad4"
     ],
     [
       "sit/ingreso.aspx.cs",
@@ -221,7 +212,7 @@
     ],
     [
       "sit/reparacion.aspx",
-      "16c69ecd4d14e6a67c322edf4c642a9d47b1285eee7f42b9db3509b19bb46365"
+      "76395a80e8228b3b4d0e72cad389dbdb68ba75b47940eb8267414005ee3e4cf8"
     ],
     [
       "sit/reparacion.aspx.cs",

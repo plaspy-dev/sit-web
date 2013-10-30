@@ -21,17 +21,17 @@
         </tr>
         <tr>
             <td>
-                <asp:TextBox ID="TDesde" runat="server" CssClass="fecha"></asp:TextBox>
+                <asp:TextBox ID="TDesde" runat="server" CssClass="fechahora"></asp:TextBox>
                 <asp:RequiredFieldValidator ControlToValidate="TDesde" ErrorMessage="Por favor ingrese una fecha desde." ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                <asp:RangeValidator ID="RangeValidator2" runat="server" Type="Date" ErrorMessage="Por favor ingrese una fecha valida." Text="*" MinimumValue="01/01/1900" MaximumValue="01/01/3000" SetFocusOnError="True" Display="Dynamic" ControlToValidate="TDesde"></asp:RangeValidator>
+                <asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TDesde" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator>
             </td>
             <td>
-                <asp:TextBox ID="THasta" runat="server" CssClass="fecha"></asp:TextBox>
+                <asp:TextBox ID="THasta" runat="server" CssClass="fechahora"></asp:TextBox>
                 <asp:RequiredFieldValidator ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha hasta." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                <asp:RangeValidator ID="RangeValidator1" runat="server" ControlToValidate="THasta" Display="Dynamic" ErrorMessage="Por favor ingrese una fecha valida." MaximumValue="01/01/3000" MinimumValue="01/01/1900" SetFocusOnError="True" Text="*" Type="Date"></asp:RangeValidator>
+                <asp:RegularExpressionValidator ID="RegularExpressionValidator2" ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator>
             </td>
             <td>
-                <asp:DropDownList ID="DResultado" runat="server" DataSourceID="SResultado" AppendDataBoundItems="true"
+                <asp:DropDownList ID="DResultado" runat="server" DataSourceID="SResultado" AppendDataBoundItems="true" CssClass="anchomaxcombo"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -42,7 +42,7 @@
                 </asp:SqlDataSource> 
             </td>
             <td>
-                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="anchomaxcombo">
                     <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SCiudad" runat="server" 
@@ -57,7 +57,7 @@
                 </asp:SqlDataSource>
             </td>
             <td>
-               <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true"
+               <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true" CssClass="anchomaxcombo"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -68,7 +68,7 @@
                 </asp:SqlDataSource> 
             </td>
             <td>
-                <asp:DropDownList ID="DUsuario" runat="server" DataSourceID="SUsuario" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                <asp:DropDownList ID="DUsuario" runat="server" DataSourceID="SUsuario" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="anchomaxcombo">
                     <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SUsuario" runat="server" 
@@ -78,7 +78,7 @@
                 </asp:SqlDataSource>
             </td>
             <td>
-                <asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" AppendDataBoundItems="true"
+                <asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" AppendDataBoundItems="true" CssClass="anchomaxcombo"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -122,7 +122,7 @@
                 </ItemTemplate>
             </asp:TemplateField>
             <asp:BoundField HeaderText="Mensajero" DataField="mensajero" SortExpression="mensajero" ItemStyle-Wrap="false" />
-            <asp:TemplateField HeaderText="PQR" SortExpression="pqr">
+            <asp:TemplateField HeaderText="Escalamiento" SortExpression="pqr">
                 <ItemTemplate>
                     <asp:LinkButton runat="server" CommandName="pqr" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("pqr") %>'></asp:LinkButton>
                 </ItemTemplate>
@@ -142,7 +142,8 @@
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT seguimiento_telefonico.id,seguimiento_telefonico.ods AS numero
                         ,seguimiento_telefonico.fecha
-                        ,contactadopor.nombre,seguimiento_telefonico.contactado
+                        ,contactadopor.nombre
+                        ,seguimiento_telefonico.contactado
                         ,seguimiento_telefonico.observaciones
                         ,estado.nombre AS estado
                         ,cac.nombre AS cac
@@ -155,7 +156,7 @@
                         FROM seguimiento_telefonico
                         LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
                         LEFT JOIN seguimiento_pqr ON (seguimiento_pqr.seguimiento=seguimiento_telefonico.id)
-                        LEFT JOIN shared AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
+                        LEFT JOIN usuariocc AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
                         LEFT JOIN shared AS estado ON (estado.id=seguimiento_telefonico.estado) 
                         LEFT JOIN empleados ON (empleados.id=seguimiento_telefonico.ods)
                         LEFT JOIN ods ON (ods.numero=seguimiento_telefonico.ods)
@@ -166,7 +167,7 @@
                         LEFT JOIN movimiento ON (movimiento.id=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cacactual ON (cacactual.id=movimiento.ciudad)
                         WHERE 
-                        DATE(seguimiento_telefonico.fecha) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                        seguimiento_telefonico.fecha BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y %H:%i') AND STR_TO_DATE(@hasta, '%d/%m/%Y %H:%i')
                         AND (@resultado=0 OR @resultado=seguimiento_telefonico.estado)
                         AND (@usuario=0 OR @usuario=seguimiento_telefonico.contactadopor)
                         AND (@mensajero=0 OR @mensajero=seguimiento_domicilio.mensajero)

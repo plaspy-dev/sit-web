@@ -2,7 +2,7 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
-<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
 <fieldset>
     <legend>Estados a mostrar</legend>
     <asp:CheckBoxList runat="server" ID="CEstado" DataSourceID="SEstado" DataValueField="id" DataTextField="nombre">
