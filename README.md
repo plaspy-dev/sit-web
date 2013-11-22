@@ -40,7 +40,7 @@ The retained site is in `sitcc/`.
 
 ### History
 
-This snapshot records the changes retained for 2013-10-30.
+This snapshot records the changes retained for 2013-11-22.
 
 ### Contributing
 
@@ -92,7 +92,7 @@ El sitio conservado está en `sitcc/`.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2013-10-30.
+Este corte conserva los cambios registrados el 2013-11-22.
 
 ### Contribuir
 

@@ -118,13 +118,13 @@
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
             <asp:TemplateField HeaderText="Domicilio" SortExpression="domicilio" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false">
                 <ItemTemplate>
-                    <asp:LinkButton runat="server" CommandName="domicilio" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("domicilio") %>'></asp:LinkButton>
+                    <asp:LinkButton ID="LinkButton1" runat="server" CommandName="domicilio" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("domicilio") %>'></asp:LinkButton>
                 </ItemTemplate>
             </asp:TemplateField>
             <asp:BoundField HeaderText="Mensajero" DataField="mensajero" SortExpression="mensajero" ItemStyle-Wrap="false" />
             <asp:TemplateField HeaderText="Escalamiento" SortExpression="pqr">
                 <ItemTemplate>
-                    <asp:LinkButton runat="server" CommandName="pqr" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("pqr") %>'></asp:LinkButton>
+                    <asp:LinkButton ID="LinkButton2" runat="server" CommandName="pqr" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("pqr") %>'></asp:LinkButton>
                 </ItemTemplate>
             </asp:TemplateField>
             <asp:BoundField HeaderText="Contactos realizados" DataField="total" SortExpression="total" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />

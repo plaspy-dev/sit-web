@@ -281,6 +281,29 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 UCDomicilio._TDireccion.Text = LDireccion.Text = reader["direccion"].ToString();
             }
 
+            Query domicilio= new Query("seguimiento_telefonico");
+
+            domicilio+="seguimiento_domicilio.contato";
+            domicilio+="seguimiento_domicilio.direccion";
+            domicilio+="seguimiento_domicilio.barrio";
+            domicilio+="seguimiento_domicilio.ciudad";
+            domicilio+="seguimiento_domicilio.telefono";
+            domicilio+="seguimiento_domicilio.observaciones";
+
+            reader = conector.Query(domicilio.GetSelect("seguimiento_telefonico.ods=" + Query.GetValor(TODS.Text)
+                                                            + " AND seguimiento_domicilio.seguimiento IS NOT NULL"
+                                                            + " ORDER BY seguimiento_domicilio.fecha DESC"
+                                                            + " LIMIT 1"
+                , "LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)"));
+            if (reader != null && reader.Read())
+            {
+                UCDomicilio._TNombreContacto.Text= reader["contato"].ToString();
+                UCDomicilio._TDireccion.Text = reader["direccion"].ToString();
+                UCDomicilio._TBarrio.Text = reader["barrio"].ToString();
+                UCDomicilio._DCiudad.SelectedValue = reader["ciudad"].ToString();
+                UCDomicilio._TTelefono.Text = reader["telefono"].ToString();
+                UCDomicilio._TObservaciones.Text = reader["observaciones"].ToString();
+            }
             // reservamos la ODS
             Query query = new Query("seguimiento_telefonico_en_proceso");
 

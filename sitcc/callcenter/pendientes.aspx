@@ -59,7 +59,7 @@
                 <asp:SqlDataSource ID="SEstado" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id AS id, nombre FROM shared WHERE nReservado IN (14,25) AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                    SelectCommand="SELECT id AS id, nombre FROM shared WHERE nReservado IN (14,25) AND id IN (@estados) AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
                 </asp:SqlDataSource>
             </td>
             <td>
@@ -111,6 +111,7 @@
 					        LEFT JOIN seguimiento_telefonico_en_proceso ON (seguimiento_telefonico_en_proceso.ods=fechas.id)
 					        WHERE 
 					        fechas.salidafinal IS NULL -- no se ha entregado
+					        AND fechas.ingreso>'2013-08-01 00:00:00'
 							AND (
 							    (fechas.entrega IS NOT NULL -- se ha verificado
 							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) -- esta en la ciudad de original
@@ -118,7 +119,8 @@
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) -- es un presupuesto
 							)
 							AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
-						    AND (@estado=0 OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
+						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
+						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados)) OR SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados))
 							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs
 							AND seguimiento_telefonico_en_proceso.ods IS NULL
 							AND NOT EXISTS (SELECT seguimiento_telefonico.id FROM seguimiento_telefonico WHERE ods=fechas.id) -- no se ha realizado contacto telefonico
@@ -137,7 +139,8 @@
 					    AND fechas.salidafinal IS NULL -- no se ha entregado
 					    AND fechas.entrega IS NOT NULL -- se ha verificado
 					    AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
-					    AND (@estado=0 OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
+					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
+					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados)) OR SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados)) -- filtro de estado final
 					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs
 					    AND seguimiento_telefonico_en_proceso.ods IS NULL
 					    AND shared.parametro1&1!=1

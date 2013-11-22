@@ -19,14 +19,14 @@
         </tr>
         <tr>
             <td>
-                <asp:TextBox ID="TDesde" runat="server" CssClass="fecha"></asp:TextBox>
+                <asp:TextBox ID="TDesde" runat="server" CssClass="fechahora"></asp:TextBox>
                 <asp:RequiredFieldValidator ControlToValidate="TDesde" ErrorMessage="Por favor ingrese una fecha desde." ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                <asp:RangeValidator ID="RangeValidator2" runat="server" Type="Date" ErrorMessage="Por favor ingrese una fecha valida." Text="*" MinimumValue="01/01/1900" MaximumValue="01/01/3000" SetFocusOnError="True" Display="Dynamic" ControlToValidate="TDesde"></asp:RangeValidator>
+                <asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TDesde" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator>
             </td>
             <td>
-                <asp:TextBox ID="THasta" runat="server" CssClass="fecha"></asp:TextBox>
+                <asp:TextBox ID="THasta" runat="server" CssClass="fechahora"></asp:TextBox>
                 <asp:RequiredFieldValidator ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha hasta." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                <asp:RangeValidator ID="RangeValidator1" runat="server" ControlToValidate="THasta" Display="Dynamic" ErrorMessage="Por favor ingrese una fecha valida." MaximumValue="01/01/3000" MinimumValue="01/01/1900" SetFocusOnError="True" Text="*" Type="Date"></asp:RangeValidator>
+                <asp:RegularExpressionValidator ID="RegularExpressionValidator2" ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator>
             </td>
             <td>
                 <asp:DropDownList runat="server" ID="DEstado">
@@ -142,7 +142,7 @@
                         LEFT JOIN seguimiento_telefonico AS s ON (s.ods=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS mensajero ON (seguimiento_domicilio.mensajero=mensajero.id)
                         WHERE 
-                        DATE(seguimiento_domicilio.fecha) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                        seguimiento_domicilio.fecha BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y %H:%i') AND STR_TO_DATE(@hasta, '%d/%m/%Y %H:%i')
                         AND (@mensajero=0 OR @mensajero=seguimiento_domicilio.mensajero)
                         AND (@ciudad=0 OR @ciudad=seguimiento_domicilio.ciudad)
                         AND (@cac=0 OR @cac=empleados.sucursal)

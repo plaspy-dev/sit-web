@@ -23,10 +23,6 @@
       "539cec9cac150da3c0b829649663a7a36cfd6d198a40ead3072bac12f02d0705"
     ],
     [
-      "App_Code/Configuracion.cs",
-      "1cd25d5d7627d2442b6bcae194efc6301ee3a4dc59150d59d350e0dc40b175ac"
-    ],
-    [
       "App_Code/Permisos.cs",
       "b737eeb1f10fc0135350dd651a75dc4320d96d3c41394fe99a0e2ac91579470e"
     ],
@@ -135,10 +131,6 @@
       "da5a5d27fe9a6b964178e559d7e59ae30de9eb0024757572945ce592df6ad359"
     ],
     [
-      "callcenter/claro.aspx",
-      "f4b7da87a3d2f0dbaef9ef90b044a6c963c599ac2261b9be246bc63fcbfde0cc"
-    ],
-    [
       "callcenter/claro.aspx.cs",
       "d08055f09c1948a1c9673510d6091f22fa663f6d28a13ceb067fc5e3f7a77dfb"
     ],
@@ -153,6 +145,10 @@
     [
       "callcenter/domicilios.aspx.cs",
       "7baf6ad174befbef5c4acb55885890d3018f1dfc77d4db32fc838ddc7d2a1e30"
+    ],
+    [
+      "callcenter/pendientes.aspx.cs",
+      "4ed7a8e592fcca742fd28f89d501bbd69bf7d284d3b88dbf98661fe0eb9576d1"
     ],
     [
       "callcenter/pqr.ascx",
