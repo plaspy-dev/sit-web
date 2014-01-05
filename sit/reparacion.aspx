@@ -15,65 +15,6 @@
 #<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
-    function currencyFormatted(amount) {
-        var i = parseFloat(amount);
-        if (isNaN(i)) { i = 0.00; }
-        var minus = '';
-        if (i < 0) { minus = '-'; }
-        i = Math.abs(i);
-        i = parseInt((i + .005) * 100);
-        i = i / 100;
-        s = new String(i);
-        if (s.indexOf('.') < 0) { s += '.00'; }
-        if (s.indexOf('.') == (s.length - 2)) { s += '0'; }
-        s = minus + s;
-        return '$' + commaFormatted(s);
-    }
-
-    function commaFormatted(amount) {
-
-        var delimiter = "."; // replace comma if desired
-        var a = amount.split('.', 2)
-        var d = a[1];
-        var i = parseInt(a[0]);
-        if (isNaN(i)) { return ''; }
-        var minus = '';
-        if (i < 0) { minus = '-'; }
-        i = Math.abs(i);
-        var n = new String(i);
-        var a = [];
-        while (n.length > 3) {
-            var nn = n.substr(n.length - 3);
-            a.unshift(nn);
-            n = n.substr(0, n.length - 3);
-        }
-        if (n.length > 0) { a.unshift(n); }
-        n = a.join(delimiter);
-        if (d.length < 1) { amount = n; }
-        else { amount = n /*+ '.' + d*/; }
-        amount = minus + amount;
-        return amount;
-    }
-    function getMaximunDateTime() {
-        var maximo = getDateTime(arguments[0]);
-        var index = 0;
-        for (var i = 0; i < arguments.length; i++) {
-            try {
-                var temp=getDateTime(arguments[i]);
-                if (maximo < temp) {
-                    index = i;
-                    maximo = temp;
-                }
-            } catch (e) {}
-        }
-        return arguments[index];
-    }
-    function onValidate_IMEI(sender, args) {
-        args.IsValid = true;
-        var pos = args.Value.indexOf("IMEI:");
-        if (pos != -1)
-            args.IsValid = luhnChk(args.Value.substring(pos+5).trim().substring(0, 15));
-    }
     function onValidate_Reparacion(sender, args) {
         args.IsValid = false;
         $(".sintoma").each(function() {
@@ -115,7 +56,7 @@
             return false;
         });
         $(".sintoma").change(function() {
-            ValidatorEnable($(this).parent().parent().find(".vreparacion")[0], $(this).val() != "" && estadoFinal);
+            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).val() != "" && estadoFinal);
             var showLine = true;
             $("#<%= GReparacion.ClientID %> tr").each(function() {
                 if ($(this).find(".sintoma").val() == "") {
@@ -447,7 +388,7 @@
     </tr>
     <tr>
         <td colspan="4">
-            <asp:Label runat="server" ID="LMensaje"></asp:Label>
+            <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
             <asp:ValidationSummary runat="server" />
         </td>
     </tr>

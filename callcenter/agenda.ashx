@@ -63,8 +63,8 @@ public class agenda : IHttpHandler, IRequiresSessionState {
                 string.Format("fecha BETWEEN {0} AND {1}"
                     + " AND ({2}=0 OR seguimiento_domicilio.mensajero={2})"
                     + " AND ({3}=0 OR seguimiento_domicilio.ciudad={3})"
-                    , Query.GetValor(Conector.GetMySQLDateFormat(desde, true))
-                    , Query.GetValor(Conector.GetMySQLDateFormat(hasta, true))
+                    , Query.GetValor(Query.GetMySQLDateFormat(desde, true))
+                    , Query.GetValor(Query.GetMySQLDateFormat(hasta, true))
                     , context.Request.QueryString["m"]
                     , context.Request.QueryString["c"]
                 )));

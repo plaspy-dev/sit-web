@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Envío" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="envio.aspx.cs" Inherits="sit_envio" %>
+﻿<%@ Page Title="Envíos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="envio.aspx.cs" Inherits="sit_envio" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
@@ -14,58 +14,149 @@
 }
 </style>
 <script type="text/javascript">
-    function getMaximunDateTime() {
-        var maximo = getDateTime(arguments[0]);
-        var index = 0;
-        for (var i = 0; i < arguments.length; i++) {
-            try {
-                var temp = getDateTime(arguments[i]);
-                if (maximo < temp) {
-                    index = i;
-                    maximo = temp;
-                }
-            } catch (e) { }
-        }
-        return arguments[index];
-    }
     function updateDateTimeValidators() {
 
-        $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion);
-        $("#<%= DTVLlegada.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val());
-        $("#<%= DTVDevolucion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val());
-        $("#<%= DTVRegreso.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val());
-        $("#<%= DTVEntrega.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val(), $("#<%= TRegreso.ClientID %>").val());
+        try { $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion); } catch (e) { }
+        try { $("#<%= DTVLlegada.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val()); } catch (e) { }
+        try { $("#<%= DTVDevolucion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val()); } catch (e) { }
+        try { $("#<%= DTVRegreso.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val()); } catch (e) { }
+        try { $("#<%= DTVEntrega.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val(), $("#<%= TRegreso.ClientID %>").val()); } catch (e) { }
+
+        // ahora habilitamos los validadores
+        
+        var enabled = $("#<%= TEnvio.ClientID %>").val().length > 0;
+
+        enableValidator($("#<%= REnviadoPor.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RGuiaEnvio.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RDestino.ClientID %>")[0], enabled);
+
+        enabled = $("#<%= TLlegada.ClientID %>").val().length > 0 || $("#<%= DDestino.ClientID %>").val().length > 0 || $("#<%= DEnviadoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaEnvio.ClientID %>").val().length > 0;
+        enableValidator($("#<%= REnvio.ClientID %>")[0], enabled);
+        if (enabled)
+            enableValidator($("#<%= RGuiaEnvio.ClientID %>")[0], $("#<%= TLlegada.ClientID %>").val().length > 0);
+
+        enabled = $("#<%= TDevolucion.ClientID %>").val().length > 0;
+
+        enableValidator($("#<%= RLlegada.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RRetorno.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RDevueltoPor.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RGuiaDevol.ClientID %>")[0], enabled);
+
+        enabled = $("#<%= TRegreso.ClientID %>").val().length > 0 || $("#<%= DRetorno.ClientID %>").val().length > 0 || $("#<%= DDevueltoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaDevol.ClientID %>").val().length > 0;
+        enableValidator($("#<%= RDevolucion.ClientID %>")[0], enabled);
+
+        enabled = $("#<%= TEntrega.ClientID %>").val() != null && $("#<%= TEntrega.ClientID %>").val().length > 0;
+
+        enableValidator($("#<%= RStatus.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RObservaciones.ClientID %>")[0], enabled);
+        enableValidator($("#<%= REntregadoPor.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RRegreso.ClientID %>")[0], enabled && $("#<%= TEnvio.ClientID %>").val().length > 0);
+        
+        enableValidator($("#<%= REntrega.ClientID %>")[0], $("#<%= DEntregadoPor.ClientID %>").val() != null && $("#<%= DEntregadoPor.ClientID %>").val().length > 0);
     }
     $(function() {
         $(".autogrow")
             .autoGrow();
-        $("#<%= TEntrega.ClientID %>,#<%= TEnvio.ClientID %>,#<%= TRegreso.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").change(updateDateTimeValidators).datepicker({ onSelect: updateDateTimeValidators });
+
+        var guiadevol = typeof (cacs) !== "undefined" && $("#<%= TGuiaDevol.ClientID %>").val().length == 0;
+        var guiaenvio = typeof (cacs) !== "undefined" && $("#<%= TGuiaEnvio.ClientID %>").val().length == 0;
+
+        $("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").change(updateDateTimeValidators).datepicker({ onSelect: updateDateTimeValidators });
+        $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").change(updateDateTimeValidators).datetimepicker({ onSelect: updateDateTimeValidators });
+        $("#<%= DDestino.ClientID %>,#<%= DEnviadoPor.ClientID %>,#<%= TGuiaEnvio.ClientID %>,#<%= DRetorno.ClientID %>,#<%= DDevueltoPor.ClientID %>,#<%= TGuiaDevol.ClientID %>").change(updateDateTimeValidators);
+
+        $("#<%= DRetorno.ClientID %>").change(function() {
+            if ($(this).val() == "" || $("#<%= DDestino.ClientID %>").val() == "")
+                $("#sDevolucion").text("");
+            else $("#sDevolucion").text(" desde " + $("#<%= DDestino.ClientID %>").find("option:selected").text() + " hacia " + $(this).find("option:selected").text());
+            if (guiadevol) {
+                var formato = cacs[$(this).val()];
+                if (typeof (formato) !== "undefined")
+                    formato += $.datepicker.formatDate('ymmdd', new Date());
+                else formato = "";
+                $("#<%= TGuiaDevol.ClientID %>").val(formato);
+            }
+        });
+        $("#<%= DDestino.ClientID %>").change(function() {
+            if ($(this).val() == "")
+                $("#sEnvio").text("");
+            else $("#sEnvio").text(" desde " + cac + " hacia " + $(this).find("option:selected").text());
+            if (guiaenvio) {
+                var formato = cacs[$(this).val()];
+                if (typeof (formato) !== "undefined")
+                    formato += $.datepicker.formatDate('ymmdd', new Date());
+                else formato = "";
+                $("#<%= TGuiaEnvio.ClientID %>").val(formato);
+            }
+            var guiat = guiadevol;
+            guiadevol = false;
+            $("#<%= DRetorno.ClientID %>").change();
+            guiadevol = guiat;
+        }).change();
     });
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table class="tabla">
     <tr>
-        <td>ODS</td>
+        <td><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" 
+                AutoPostBack="True" oncheckedchanged="CMultiple_CheckedChanged" /> ODS</td>
         <td>
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:PlaceHolder runat="server" ID="PODS">
+                <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+                    <ContentTemplate>
+                        <asp:TextBox runat="server" ID="TODS" CssClass="entero" AutoPostBack="true" ontextchanged="TODS_TextChanged"></asp:TextBox>
+                    </ContentTemplate>
+                </asp:UpdatePanel>
+            </asp:PlaceHolder>
+            <asp:TextBox runat="server"  ID="TODSM" Visible="false" Text="" CssClass="entero" AutoPostBack="true" OnTextChanged="TODSM_TextChanged"></asp:TextBox>
+        </td>
+        <td colspan="2"><asp:Label runat="server" ID="LDisponible"></asp:Label></td>
+        <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
+    </tr>
+    <tr>
+        <td colspan="6"><asp:Label runat="server" ForeColor="Red" ID="LMultiple"></asp:Label> &nbsp;</td>
+        <asp:PlaceHolder runat="server" ID="PMultiple" Visible="false">
+        <td rowspan="20" valign="top">
+            <asp:UpdatePanel runat="server" ID="UMultiple" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:TextBox runat="server" ID="TODS" CssClass="entero" AutoPostBack="true" ontextchanged="TODS_TextChanged"></asp:TextBox>
+                     <table cellpadding=1 cellspacing=1>
+                        <tr>
+                            <td>&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td class="GridHeader">Multiples ODS</td>
+                        </tr>
+                        <tr>
+                            <td class="tdb tdr tdl">
+                                <asp:GridView ID="GMultiple" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontraron ODS" DataKeyNames="ODS,IdMov" Width="100%" ShowHeader="false">
+                                    <RowStyle CssClass="GridRow"></RowStyle>
+                                    <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                    <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                    <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                    <Columns>
+                                        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                        <asp:BoundField DataField="ODS" HeaderText="ODS" ItemStyle-Width="100%" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
+                                    </Columns>
+                                </asp:GridView>
+                            </td>
+                        </tr>
+                    </table>
                 </ContentTemplate>
             </asp:UpdatePanel>
         </td>
-        <td colspan="3"><asp:Label runat="server" ID="LDisponible"></asp:Label></td>
-        <td><asp:Label runat="server" ID="LModelo"></asp:Label></td>
+        </asp:PlaceHolder>
     </tr>
     <asp:PlaceHolder runat="server" ID="PDatos" Visible="false">
-    <tr>
-        <td colspan="6">&nbsp;</td>
-    </tr>
+    <asp:PlaceHolder runat="server" ID="PEntregaAlUsuario">
     <tr>
         <td colspan="6" class="GridHeader">Entrega al usuario</td>
     </tr>
-    <tr>
-        <td class="tdl" width=1>Entrega</td>
+    <tr class="altrow">
+        <td class="tdl" width=1>Entrega<asp:RequiredFieldValidator ControlToValidate="DEntregadoPor" ErrorMessage="Por favor seleccione quien entrega." ID="REntregadoPor" 
+	        runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td width=1><asp:DropDownList ID="DEntregadoPor" runat="server" DataSourceID="SEntrega" CssClass="anchomaxcombo"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -75,19 +166,22 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
                 </asp:SqlDataSource></td>
-        <td width=1>Fecha<sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
+        <td width=1>Fecha<asp:RequiredFieldValidator ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha de entrega." ID="REntrega" 
+	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
         <td width=1><asp:TextBox runat="server" ID="TEntrega" CssClass="fechahora"></asp:TextBox></td>
         <td width=1></td>
         <td class="tdr"></td>
     </tr>
+    </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PDomicilio" Visible="false">
     <tr>
         <td colspan="6" class="GridHeader">Seguimiento telefónico</td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PStatus" Visible="false">
     <tr>
-        <td class="tdl">Status</td>
+        <td class="tdl">Status<asp:RequiredFieldValidator ControlToValidate="DStatus" ErrorMessage="Por favor seleccione un status." ID="RStatus" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td><asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -97,7 +191,8 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=37 AND szReservado IS NULL ORDER BY nombre">
                 </asp:SqlDataSource></td>
-        <td>Observaciones</td>
+        <td>Observaciones<asp:RequiredFieldValidator ControlToValidate="DObservaciones" ErrorMessage="Por favor seleccione unas observaciones." ID="RObservaciones" 
+	        runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td><asp:DropDownList ID="DObservaciones" runat="server" DataSourceID="SObservaciones" CssClass="anchomaxcombo" 
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -154,18 +249,23 @@
         </td>
     </tr>
     </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PFactura">
     <tr>
         <td colspan="6" class="GridHeader">Factura</td>
     </tr>
     <tr>
-        <td class="tdl">Número<asp:RegularExpressionValidator ID="RFactura" ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura valida." Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
-        <td>Valor</td>
-        <td>Numero 2<asp:RegularExpressionValidator ID="RFactura2" ControlToValidate="TFactura2" ErrorMessage="Por favor ingrese una factura valida." Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
-        <td>Valor 2</td>
+        <td class="tdl">Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." ID="RFactura" Enabled="false"
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFFactura" ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura valida." Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
+        <td>Valor<asp:RequiredFieldValidator ControlToValidate="TValor" ErrorMessage="Por favor ingrese un valor." ID="RValor" Enabled="false"
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RFValor" runat="server" ControlToValidate="TValor"
+	                                    ErrorMessage="Por favor ingrese un numero decimal." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+        <td>Numero 2<asp:RegularExpressionValidator ID="RFFactura2" ControlToValidate="TFactura2" ErrorMessage="Por favor ingrese una factura valida." Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
+        <td>Valor 2<asp:RegularExpressionValidator ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RFValor2" runat="server" ControlToValidate="TValor2"
+	                                    ErrorMessage="Por favor ingrese un numero decimal." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td></td>
         <td class="tdr"></td>
     </tr>
-    <tr>
+    <tr class="altrow">
         <td class="tdl"><asp:TextBox runat="server" ID="TFactura" CssClass="likenumero factura"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TValor" CssClass="dinero"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TFactura2" CssClass="likenumero factura"></asp:TextBox></td>
@@ -173,26 +273,84 @@
         <td></td>
         <td class="tdr"></td>
     </tr>
+    </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PEnvios">
     <tr>
-        <td colspan="6" class="tdl tdr">Gridview envios</td>
+        <td colspan="6" class="GridHeader">Envíos</td>
     </tr>
     <tr>
-        <td colspan="6" class="GridHeader">Envío</td>
+        <td colspan="6" class="tdl tdr">
+            <asp:GridView ID="GEnvios" runat="server" AutoGenerateColumns="False" DataSourceID="SEnvios" EmptyDataText="No se encontraron envíos" DataKeyNames="id" Width="100%">
+                <RowStyle CssClass="GridRow"></RowStyle>
+                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                <Columns>
+                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:BoundField DataField="destino" HeaderText="Destino" />
+                    <asp:BoundField DataField="enviadopor" HeaderText="Enviado por" />
+                    <asp:BoundField DataField="guia" HeaderText="Guía envío" />
+                    <asp:BoundField DataField="envio" HeaderText="Envío" DataFormatString="{0:d}" />
+                    <asp:BoundField DataField="enviof" HeaderText="Llegada" DataFormatString="{0:d}" />
+                    <asp:BoundField DataField="retorno" HeaderText="Recepción" />
+                    <asp:BoundField DataField="devueltopor" HeaderText="Devuelto por" DataFormatString="{0:d}" />
+                    <asp:BoundField DataField="guia" HeaderText="Guía devolución" />
+                    <asp:BoundField DataField="llegadaf" HeaderText="Devolución" DataFormatString="{0:d}" />
+                    <asp:BoundField DataField="llegada" HeaderText="Regreso" DataFormatString="{0:d}" />
+                </Columns>
+            </asp:GridView>
+            <asp:SqlDataSource ID="SEnvios" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                DeleteCommand="DELETE FROM movimientos WHERE id=@id"
+                SelectCommand="SELECT movimientos.id
+	                            ,movimientos.envio
+	                            ,movimientos.llegada
+	                            ,movimientos.enviof
+	                            ,movimientos.llegadaf
+	                            ,movimientos.guia
+	                            ,movimientos.guiaf
+	                            ,destino.nombre AS destino
+	                            ,retorno.nombre AS retorno
+	                            ,enviadopor.nombre AS enviadopor
+	                            ,devueltopor.nombre AS devueltopor
+                            FROM movimientos 
+                            LEFT JOIN shared AS destino ON (destino.id=movimientos.ciudad)
+                            LEFT JOIN shared AS retorno ON (retorno.id=movimientos.ciudadf)
+                            LEFT JOIN shared AS enviadopor ON (enviadopor.id=movimientos.enviadopor)
+                            LEFT JOIN shared AS devueltopor ON (devueltopor.id=movimientos.devueltopor)
+                            WHERE movimientos.ods=@ods">
+                  <SelectParameters>
+                    <asp:Parameter Name="ods" />
+                  </SelectParameters>
+            </asp:SqlDataSource>
+        </td>
+    </tr>
+    </asp:PlaceHolder>
+    <tr>
+        <td colspan="6" class="GridHeader">Envío<span id="sEnvio"></span></td>
     </tr>
     <tr>
-        <td class="tdl">Destino</td>
-        <td>Enviado por</td>
-        <td>No. Guía<asp:RegularExpressionValidator ID="RGuiaEnvio" ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un guía valida." 
+        <td class="tdl">Destino<asp:RequiredFieldValidator ControlToValidate="DDestino" ErrorMessage="Por favor seleccione un destino." ID="RDestino" 
+	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td>Enviado por<asp:RequiredFieldValidator ControlToValidate="DEnviadoPor" ErrorMessage="Por favor seleccione quien envía." ID="REnviadoPor" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td>No. Guía<asp:RequiredFieldValidator ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaEnvio" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaEnvio" ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
-        <td>Fecha envío<sdg:DateTimeValidator runat="server" ID="DTVEnvio" ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha valida." 
+        <td>Fecha envío<asp:RequiredFieldValidator ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha de envío." ID="REnvio" 
+	runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVEnvio" ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
-        <td>Fecha regreso<sdg:DateTimeValidator runat="server" ID="DTVRegreso" ControlToValidate="TRegreso" ErrorMessage="Por favor ingrese una fecha valida." 
+        <td>Fecha regreso<asp:RequiredFieldValidator ControlToValidate="TRegreso" ErrorMessage="Por favor ingrese una fecha de regreso." ID="RRegreso" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVRegreso" ControlToValidate="TRegreso" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
         <td class="tdr"></td>
     </tr>
-    <tr>
+    <tr class="altrow">
         <td class="tdl"><asp:DropDownList ID="DDestino" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
-                DataTextField="nombre" DataValueField="id" AutoPostBack="True" AppendDataBoundItems="true">
+                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList>
             <asp:SqlDataSource ID="SCAC" runat="server" 
@@ -209,6 +367,7 @@
         <td><asp:TextBox runat="server" ID="TRegreso" CssClass="fechahora"></asp:TextBox></td>
         <td class="tdr"></td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PInconsistencias" Visible="false">
     <tr>
         <td colspan="6" class="GridHeader">Inconsistencias</td>
     </tr>
@@ -227,24 +386,30 @@
         <td class="tdb" width=1>Observaciones</td>
         <td colspan="4" class="tdb"><asp:TextBox runat="server" ID="TInconsistencias" Width="99%"></asp:TextBox></td>
     </tr>
+    </asp:PlaceHolder>
     <tr>
-        <td colspan="6" class="GridHeader">Devolución</td>
+        <td colspan="6" class="GridHeader">Devolución<span id="sDevolucion"></span></td>
     </tr>
     <tr>
-        <td class="tdl">Fecha llegada<sdg:DateTimeValidator runat="server" ID="DTVLlegada" ControlToValidate="TLlegada" ErrorMessage="Por favor ingrese una fecha valida." 
+        <td class="tdl">Fecha llegada<asp:RequiredFieldValidator ControlToValidate="TLlegada" ErrorMessage="Por favor ingrese una fecha de llegada." ID="RLlegada" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVLlegada" ControlToValidate="TLlegada" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
-        <td>Ciudad</td>
-        <td>Devuelto por</td>
-        <td>No. Guía<asp:RegularExpressionValidator ID="RGuiaDevol" ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese una guía valida." 
+        <td>Ciudad<asp:RequiredFieldValidator ControlToValidate="DRetorno" ErrorMessage="Por favor ingrese una ciudad de destino." ID="RRetorno" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td>Devuelto por<asp:RequiredFieldValidator ControlToValidate="DDevueltoPor" ErrorMessage="Por favor ingrese quien realiza la devolución." ID="RDevueltoPor" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td>No. Guía<asp:RequiredFieldValidator ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaDevol" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaDevol" ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese una guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
-        <td>Fecha devolución<sdg:DateTimeValidator runat="server" ID="DTVDevolucion" ControlToValidate="TDevolucion" ErrorMessage="Por favor ingrese una fecha valida." 
+        <td>Fecha devolución<asp:RequiredFieldValidator ControlToValidate="TDevolucion" ErrorMessage="Por favor ingrese una fecha de devolución." ID="RDevolucion" 
+	runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVDevolucion" ControlToValidate="TDevolucion" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
         <td class="tdr"></td>
     </tr>
-    <tr>
+    <tr class="altrow">
         <td class="tdl"><asp:TextBox runat="server" ID="TLlegada" CssClass="fecha"></asp:TextBox></td>
-        <td><asp:DropDownList ID="DDevolucion" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" AppendDataBoundItems="true"
-                DataTextField="nombre" DataValueField="id" AutoPostBack="True">
+        <td><asp:DropDownList ID="DRetorno" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+                DataTextField="nombre" DataValueField="id">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList></td>
         <td><asp:DropDownList ID="DDevueltoPor" runat="server" DataSourceID="SEntrega" CssClass="anchomaxcombo"
@@ -256,22 +421,31 @@
         <td class="tdr"></td>
     </tr>
     <tr>
+        <td colspan="6" align="right" class="tdl tdr"><asp:Button runat="server" ID="BAgregar" Text="+" Visible="false" OnClick="BAgregar_Click" /></td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PObservaciones">
+    <tr>
         <td colspan="6" class="GridHeader">Observaciones</td>
     </tr>
     <tr>
         <td colspan="6" class="tdl tdr"><asp:Label runat="server" ID="LObservaciones"></asp:Label></td>
     </tr>
+    <tr class="altrow">
+        <td colspan="6" class="tdl tdr"><asp:TextBox runat="server" ID="TObservaciones" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
-        <td colspan="6" class="tdl tdr tdb"><asp:TextBox runat="server" ID="TObservaciones" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+        <td colspan="6" class="tdb tdl tdr"></td>
     </tr>
     <tr>
         <td colspan="6">
-            <asp:Label runat="server" ID="LMensaje"></asp:Label>
+            <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
             <asp:ValidationSummary runat="server" />
         </td>
     </tr>
     <tr>
         <td colspan="6" align="right">
+            <asp:Button runat="server" ID="BAceptarM" Text="Aceptar" onclick="BAceptarM_Click" Visible="false" />
             <asp:Button runat="server" ID="BAceptar" Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" />
         </td>
     </tr>

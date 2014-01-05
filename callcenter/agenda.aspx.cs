@@ -56,8 +56,8 @@ public partial class callcenter_agenda : System.Web.UI.Page
     protected void OnImprimir(object sender, EventArgs e) {
 
         PrintEventArgs print = (PrintEventArgs)e;
-        Conector.SelectInDropDown(DMensajero, Request.QueryString["m"]);
-        Conector.SelectInDropDown(DCiudad, Request.QueryString["c"]);
+        Utilidades.SelectInDropDown(DMensajero, Request.QueryString["m"]);
+        Utilidades.SelectInDropDown(DCiudad, Request.QueryString["c"]);
         DateTime desde, hasta;
         try
         {
@@ -96,7 +96,7 @@ public partial class callcenter_agenda : System.Web.UI.Page
         Utilidades.GetGridColumn(GAgenda, "Mensajero").Visible = DMensajero.SelectedValue == "0";
         Utilidades.GetGridColumn(GAgenda, "Ciudad").Visible = DCiudad.SelectedValue == "0";
 
-        SAgenda.SelectParameters.Add("desde", Conector.GetMySQLDateFormat(desde, true));
-        SAgenda.SelectParameters.Add("hasta", Conector.GetMySQLDateFormat(hasta.AddDays(1), true));
+        SAgenda.SelectParameters.Add("desde", Query.GetMySQLDateFormat(desde, true));
+        SAgenda.SelectParameters.Add("hasta", Query.GetMySQLDateFormat(hasta.AddDays(1), true));
     }
 }

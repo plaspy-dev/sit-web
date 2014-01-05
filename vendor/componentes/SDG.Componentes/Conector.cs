@@ -1,6 +1,5 @@
 using System;
 using System.Configuration;
-using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -8,7 +7,6 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
-using MySql.Data.Types;
 
 namespace SDG.Componentes;
 
@@ -414,77 +412,6 @@ public class Conector : IDisposable
 		return QueryMod(GetModificacion(usuario.GetID(), idDocumento, null, "modificacionesweb"));
 	}
 
-	public static string GetMySQLDateFormat(DateTime fecha)
-	{
-		return GetMySQLDateFormat(fecha, horas: false);
-	}
-
-	public static string GetMySQLDateFormat(DateTime fecha, bool horas)
-	{
-		string text = fecha.ToString("yyyy-MM-dd");
-		if (horas)
-		{
-			text += fecha.ToString(" HH:mm:ss");
-		}
-		return text;
-	}
-
-	public static string GetMySQLDateFormat(string text)
-	{
-		return GetMySQLDateFormat(text, horas: false);
-	}
-
-	public static string GetMySQLDateFormat(string text, bool horas)
-	{
-		try
-		{
-			return GetMySQLDateFormat(Convert.ToDateTime(text), horas);
-		}
-		catch
-		{
-		}
-		return "";
-	}
-
-	public static DateTime GetFromMySQLDate(string fecha)
-	{
-		try
-		{
-			return DateTime.ParseExact(fecha, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
-		}
-		catch
-		{
-		}
-		return DateTime.MinValue;
-	}
-
-	public static string GetFromMySQLDate(object fecha, bool horas)
-	{
-		try
-		{
-			DateTime dateTime = ((typeof(MySqlDateTime) != fecha.GetType()) ? ((DateTime)fecha) : ((MySqlDateTime)fecha).GetDateTime());
-			if (horas)
-			{
-				return dateTime.ToShortDateString() + " " + dateTime.Hour.ToString("00") + ":" + dateTime.Minute.ToString("00");
-			}
-			return dateTime.ToShortDateString();
-		}
-		catch
-		{
-		}
-		return "";
-	}
-
-	public static string GetFromMySQLDate(object fecha)
-	{
-		return GetFromMySQLDate(fecha, horas: false);
-	}
-
-	public static bool SelectInDropDown(DropDownList lista, object valor)
-	{
-		return new Conector("").SelectInDropDown(lista, valor, "");
-	}
-
 	public bool SelectInDropDown(DropDownList lista, object valor, string query)
 	{
 		bool result = true;
@@ -498,7 +425,7 @@ public class Conector : IDisposable
 			ListItem listItem = lista.Items.FindByValue(valor.ToString());
 			if (listItem == null)
 			{
-				Conector conector = new Conector(m_szConexion);
+				using Conector conector = new Conector(m_szConexion);
 				string text = "";
 				if (query.Length > 0)
 				{
@@ -509,6 +436,7 @@ public class Conector : IDisposable
 					text = conector.QueryString(query);
 				}
 				listItem = new ListItem(text, valor.ToString());
+				lista.Items.Add(listItem);
 			}
 			listItem.Selected = true;
 		}

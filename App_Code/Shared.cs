@@ -48,12 +48,14 @@ public class Shared
                 query += "id";
                 query += "nombre";
                 query += "descripcion";
+                query += "szReservado";
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=16 AND nombre=" + Query.GetValor(nombre)));
                 if (reader != null && reader.Read())
                 {
                     item.Nombre = reader["nombre"].ToString();
                     item.Id = reader["id"].ToString();
                     item.Descripcion = reader["descripcion"].ToString();
+                    item.szReservado = reader["szReservado"].ToString();
                 }
             }
             Cache.Set("shc_" + nombre, item);

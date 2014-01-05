@@ -10,10 +10,19 @@ using MySql.Data.MySqlClient;
 
 public partial class sit_envio : System.Web.UI.Page
 {
+    [Serializable]
+    public class MultipleODS {
+        public string ODS {get;set;}
+        public string IdMov { get; set; }
+        public MultipleODS(string ods) {
+            ODS = ods;
+        }
+    }
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)
         {
+            TODS.Focus();
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled = usuario.CanInsert();
             
@@ -24,10 +33,10 @@ public partial class sit_envio : System.Web.UI.Page
                 DTVDevolucion.MaximunValue = DateTime.Now;
 
             TGuiaDevol.MaxLength = TGuiaEnvio.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("guia").szReservado);
-            RGuiaDevol.ValidationExpression = RGuiaEnvio.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("guia").szReservado);
+            RFGuiaDevol.ValidationExpression = RFGuiaEnvio.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("guia").szReservado);
 
             // creamos la mascara de las factura
-            RFactura.ValidationExpression = RFactura2.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
+            RFFactura.ValidationExpression = RFFactura2.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
 
             List<string> mascaras = new List<string>();
             string factura = Shared.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
@@ -42,7 +51,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (extension.Length > 0)
                 extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-            ClientScript.RegisterClientScriptBlock(typeof(string), "factura", "$(function() { " + extension + " $('.factura').inputmask('" + factura + "', {clearMaskOnLostFocus:false}); });", true);
+            ClientScript.RegisterClientScriptBlock(typeof(string), "factura", "$(function() { " + extension + " $('.factura').inputmask('" + factura + "'); });", true);
 
             using (CConector conector = new CConector())
             {
@@ -60,6 +69,9 @@ public partial class sit_envio : System.Web.UI.Page
                     MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])));
                     if (reader != null && reader.Read())
                     {
+                        PMultiple.Visible=
+                        CMultiple.Visible = false;
+
                         PDatos.Visible = true;
                         ViewState["ods"] =
                             SDomicilio.SelectParameters["ods"].DefaultValue= 
@@ -85,13 +97,13 @@ public partial class sit_envio : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
                         if (reader != null && reader.Read())
                         {
-                            ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var ingreso='" + Conector.GetFromMySQLDate(reader["ingreso"], true) + "';", true);
                             ViewState["ingreso"] = reader["ingreso"];
-                            ClientScript.RegisterClientScriptBlock(typeof(string), "reparacion", "var reparacion='" + Conector.GetFromMySQLDate(reader["reparacion"], true) + "';", true);
                             ViewState["reparacion"] = reader["reparacion"];
 
-                            TEntrega.Text = Conector.GetFromMySQLDate(reader["salidafinal"], true);
-                            LDisponible.Text = "Disponible: " + Conector.GetFromMySQLDate(reader["reparacion"], true);
+                            TEntrega.Text = Query.GetFromMySQLDate(reader["salidafinal"], true);
+                            if (reader["reparacion"] != DBNull.Value)
+                                LDisponible.Text = "Disponible: " + Query.GetFromMySQLDate(reader["reparacion"], true);
+                            else LDisponible.Text = "Teléfono en reparación";
                         }
 
                         query = new Query("empleados");
@@ -103,7 +115,8 @@ public partial class sit_envio : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
                         if (reader != null && reader.Read())
                         {
-                            CConector.SelectInDropDown(DEntregadoPor, reader["entregadopor"]);
+                            Utilidades.SelectInDropDown(DEntregadoPor, reader["entregadopor"], CUsuario.GetNombre(reader["entregadopor"].ToString()));
+                            ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
                         }
 
                         query = new Query("descripcion");
@@ -135,16 +148,16 @@ public partial class sit_envio : System.Web.UI.Page
                         {
                             ViewState["id"] = reader["id"].ToString();
                             
-                            Conector.SelectInDropDown(DDestino,reader["ciudad"]);
-                            Conector.SelectInDropDown(DDevolucion,reader["ciudadf"]);
-                            Conector.SelectInDropDown(DEnviadoPor,reader["enviadopor"]);
-                            Conector.SelectInDropDown(DDevueltoPor,reader["devueltopor"]);
+                            Utilidades.SelectInDropDown(DDestino,reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
+                            Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
+                            Utilidades.SelectInDropDown(DEnviadoPor,reader["enviadopor"], CUsuario.GetNombre(reader["enviadopor"].ToString()));
+                            Utilidades.SelectInDropDown(DDevueltoPor,reader["devueltopor"], CUsuario.GetNombre(reader["devueltopor"].ToString()));
                             TGuiaEnvio.Text = reader["guia"].ToString();
                             TGuiaDevol.Text = reader["guiaf"].ToString();
-                            TEnvio.Text= CConector.GetFromMySQLDate(reader["envio"]);
-                            TLlegada.Text = CConector.GetFromMySQLDate(reader["enviof"]);
-                            TRegreso.Text = CConector.GetFromMySQLDate(reader["llegada"], true);
-                            TDevolucion.Text = CConector.GetFromMySQLDate(reader["llegadaf"]);
+                            TEnvio.Text = Query.GetFromMySQLDate(reader["envio"]);
+                            TLlegada.Text = Query.GetFromMySQLDate(reader["enviof"]);
+                            TRegreso.Text = Query.GetFromMySQLDate(reader["llegada"], true);
+                            TDevolucion.Text = Query.GetFromMySQLDate(reader["llegadaf"]);
 
                             if (TEnvio.Text.Length != 0)
                             {
@@ -179,22 +192,188 @@ public partial class sit_envio : System.Web.UI.Page
                             }
                         }
 
+                        SEnvios.SelectParameters["ods"].DefaultValue = ViewState["ods"].ToString();
+                        GEnvios.Columns[0].Visible = usuario.CanDelete();
+                        PEnvios.Visible = GEnvios.Rows.Count > 0;
+
+                        EnableFields();
                         UpdateValidators();
                     }
                 }
             }
         }
+        ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
+        ClientScript.RegisterClientScriptBlock(typeof(string), "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';", true);
+        if (ViewState["cac"] != null) 
+            ClientScript.RegisterClientScriptBlock(typeof(string), "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';", true);
+        // los valores de los cacs
+        if (ViewState["cacs"] != null)
+            ClientScript.RegisterClientScriptBlock(typeof(string), "cacs", ViewState["cacs"].ToString(), true);
+    }
+
+    protected void EnableFields() {
+
+        Usuario usuario = Usuario.GetInstance();
+        Shared cac = (Shared)ViewState["cac"];
+        bool reparado = ViewState["reparacion"] != DBNull.Value;
+
+        if (cac.szReservado.Length != 0) { // solo si es un CAC
+            // sacamos los codigos de los CACs
+            string valores = "var cacs=new Array();";
+            if (DDestino.Items.Count < 2)
+                DDestino.DataBind();
+            for (int i = 0; i < DDestino.Items.Count; i++)
+            {
+                if (DDestino.Items[i].Value.Length > 0)
+                {
+                    Shared info = Shared.Get(DDestino.Items[i].Value);
+                    if (info.szReservado.Length != 0)
+                        valores += string.Format("cacs[{0}]='{1}';", info.Id, info.szReservado);
+                }
+            }
+            ViewState["cacs"] = valores;
+        }
+
+        PInconsistencias.Visible = TEnvio.Text.Length > 0;
+        PInconsistencias.Visible = TLlegada.Text.Length > 0 && (TInconsistencias.Text.Length > 0 || DIncosistencias.SelectedValue != "" || usuario.CanUpdate());
+        PEntregaAlUsuario.Visible = cac.szReservado.Length != 0 && reparado;
+        PFactura.Visible = reparado;
+        BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && ((cac.szReservado.Length==0 && TDevolucion.Text.Length==0) || (cac.szReservado.Length!=0 && TEntrega.Text.Length==0)));
+        BAgregar.Visible = usuario.CanUpdate() && TEntrega.Text.Length == 0;
+
+        // verificamos la fecha de reparacion
+        DEntregadoPor.Enabled=
+            TEntrega.Enabled=
+            TFactura.Enabled =
+            TValor.Enabled =
+            TFactura2.Enabled =
+            TValor2.Enabled =
+            DRetorno.Enabled =
+            DDevueltoPor.Enabled =
+            TGuiaDevol.Enabled =
+            TDevolucion.Enabled =
+            TRegreso.Enabled =
+            reparado;
+
+        REntregadoPor.Visible=
+            REntrega.Visible=
+            RRetorno.Visible =
+            RDevueltoPor.Visible =
+            RGuiaDevol.Visible =
+            RDevolucion.Visible =
+            RRegreso.Visible =
+            reparado;
+
+        if (reparado && cac.szReservado.Length > 0)
+        { // es un CAC y tambien ya esta reparado.
+            using (CConector conector = new CConector()) {
+                string resultado= conector.QueryString(string.Format("SELECT 1 FROM partes WHERE ods={0} AND autorizado=2 LIMIT 1", Query.GetValor(ViewState["ods"].ToString())));
+                if (resultado == "1")
+                {
+                    RFactura.Enabled = RValor.Enabled = true;
+                } else {
+                    resultado = conector.QueryString(string.Format("SELECT 1 AS autorizado FROM descripcion LEFT JOIN shared ON (shared.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))"
+                                                                + " WHERE descripcion.id={0} AND ( shared.nombre LIKE '%rep%fuer%garan%' OR shared.nombre LIKE '%revisi%on%osto%' )"
+                                                                , Query.GetValor(ViewState["ods"].ToString())));
+                    if (resultado == "1")
+                    {
+                        RFactura.Enabled = RValor.Enabled = true;
+                    } else {
+                        resultado = conector.QueryString(string.Format("SELECT 1 AS autorizado FROM descripcion"
+                                                                    + " LEFT JOIN telefono ON (telefono.id=descripcion.id)"
+                                                                    + " LEFT JOIN shared ON (shared.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))"
+                                                                    + " LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)"
+                                                                    + " LEFT JOIN shared AS etemp ON (etemp.nReservado=21 AND etemp.szReservado=modelo.parametro1 AND etemp.nombre=shared.id)"
+                                                                    + " WHERE descripcion.id={0}"
+                                                                    + " AND etemp.parametro1=1;"
+                                                                    + " ", Query.GetValor(ViewState["ods"].ToString())));
+                        if (resultado == "1")
+                        {
+                            RFactura.Enabled = RValor.Enabled = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        // es una regional?
+        DDestino.Enabled =
+            DEnviadoPor.Enabled =
+            TEnvio.Enabled = cac.szReservado.Length != 0;
+
+        RDestino.Visible =
+            REnviadoPor.Visible =
+            REnvio.Visible = cac.szReservado.Length != 0;
     }
 
     protected void TODS_TextChanged(object sender, EventArgs e)
     {
-        // buscamos la ods
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
     }
 
     protected void BCancelar_Click(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath);
+    }
+
+    protected void BAgregar_Click(object sender, EventArgs e) {
+
+        LMensaje.Text = "";
+        UpdateValidators();
+        REnvio.Enabled = true;
+        RLlegada.Enabled = true;
+        Validate();
+        if (!IsValid)
+            return;
+        LMensaje.Text = "Valido";
+        return;
+
+        using (CConector conector = new CConector())
+        {
+            CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+            conector.StartTransaction();
+            Query query = new Query("movimientos");
+            string id = ViewState["ods"].ToString();
+
+            query["ciudad"] = DDestino.SelectedValue;
+            query["ciudadf"] = DRetorno.SelectedValue;
+            query["enviadopor"] = DEnviadoPor.SelectedValue;
+            query["devueltopor"] = DDevueltoPor.SelectedValue;
+            query["guia"] = TGuiaEnvio.Text;
+            query["guiaf"] = TGuiaDevol.Text;
+            query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
+            query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
+            query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
+            query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
+            query["ods"] = ViewState["ods"].ToString();
+
+            if (string.IsNullOrEmpty((string)ViewState["id"]))
+            {
+                if (conector.QueryMod(query.GetInsert()) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
+            else
+            {
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
+
+            query = new Query("movimiento");
+
+            if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(id))) == -1) {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+
+            conector.Commit();
+            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.", Request.Url.AbsolutePath + "?ods=" + id);
+        }
     }
 
     protected void UpdateValidators() {
@@ -204,6 +383,27 @@ public partial class sit_envio : System.Web.UI.Page
         DTVDevolucion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text);
         DTVRegreso.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text);
         DTVEntrega.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text, TRegreso.Text);
+
+        REnviadoPor.Enabled=
+            RGuiaEnvio.Enabled= 
+            RDestino.Enabled = TEnvio.Text.Length > 0;
+
+        REnvio.Enabled = TLlegada.Text.Length > 0 || DDestino.SelectedValue!="" || DEnviadoPor.SelectedValue!="" || TGuiaEnvio.Text.Length>0;
+        if (REnvio.Enabled)
+            RGuiaEnvio.Enabled = TLlegada.Text.Length > 0;
+
+        RLlegada.Enabled = 
+            RRetorno.Enabled =
+            RDevueltoPor.Enabled =
+            RGuiaDevol.Enabled = TDevolucion.Text.Length > 0;
+
+        RDevolucion.Enabled = TRegreso.Text.Length > 0 || DRetorno.SelectedValue!="" || DDevueltoPor.SelectedValue!="" || TGuiaDevol.Text.Length>0;
+
+        RRegreso.Enabled = TEntrega.Text.Length > 0 && TEnvio.Text.Length>0;
+        RStatus.Enabled=
+            RObservaciones.Enabled=
+            REntregadoPor.Enabled = TEntrega.Text.Length > 0;
+        REntrega.Enabled = DEntregadoPor.SelectedValue != "";
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -213,6 +413,9 @@ public partial class sit_envio : System.Web.UI.Page
         Validate();
         if (!IsValid)
             return;
+
+        LMensaje.Text = "Es valido";
+        return;
 
         using (CConector conector = new CConector())
         {
@@ -238,7 +441,8 @@ public partial class sit_envio : System.Web.UI.Page
 
             query = new Query("fechas");
 
-            query["salidafinal"]= Conector.GetMySQLDateFormat(TEntrega.Text, true);
+            query["salidafinal"]= Query.GetMySQLDateFormat(TEntrega.Text, true);
+            query["lastAccess"] = "SYSDATE()";
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
@@ -249,6 +453,7 @@ public partial class sit_envio : System.Web.UI.Page
             query = new Query("empleados");
 
             query["entregadopor"]= DEntregadoPor.SelectedValue;
+            query["digitadorEnvio"] = usuario.GetID();
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
@@ -270,15 +475,15 @@ public partial class sit_envio : System.Web.UI.Page
             query = new Query("movimiento");
             
             query["ciudad"]= DDestino.SelectedValue;
-            query["ciudadf"]= DDevolucion.SelectedValue;
+            query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"]= DEnviadoPor.SelectedValue;
             query["devueltopor"]= DDevueltoPor.SelectedValue;
             query["guia"]= TGuiaEnvio.Text;
             query["guiaf"]= TGuiaDevol.Text;
-            query["envio"]= Conector.GetMySQLDateFormat(TEnvio.Text);
-            query["enviof"]= Conector.GetMySQLDateFormat(TLlegada.Text);
-            query["llegada"] = Conector.GetMySQLDateFormat(TRegreso.Text, true);
-            query["llegadaf"] = Conector.GetMySQLDateFormat(TDevolucion.Text);
+            query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
+            query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
+            query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
+            query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
 
             if (string.IsNullOrEmpty((string)ViewState["id"]))
             {
@@ -313,5 +518,298 @@ public partial class sit_envio : System.Web.UI.Page
             conector.Commit();
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
+    }
+
+    protected void TODSM_TextChanged(object sender, EventArgs e) {
+
+        TODSM.Focus();
+        LMultiple.Text = "";
+        TODSM.Text = TODSM.Text.Trim();
+        if (TODSM.Text.Length == 0)
+            return;
+
+        List<MultipleODS> odss = (List<MultipleODS>)ViewState["multiple"];
+        if (odss == null)
+            odss = new List<MultipleODS>();
+
+        // verificamos que no se encuentre repetida.
+        List<MultipleODS> resultado=odss.Where(x => x.ODS == TODSM.Text).ToList();
+        if (resultado.Count>0)
+        {
+            LMultiple.Text = "ODS existente en la línea " + (odss.IndexOf(resultado[0]) + 1);
+            return;
+        }
+
+        MultipleODS ods = new MultipleODS(TODS.Text);
+
+        using (CConector conector = new CConector())
+        {
+            CUsuario usuario= (CUsuario)CUsuario.GetInstance();
+            Query query = new Query("ods");
+
+            query += "numero";
+
+            MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODSM.Text)));
+            if (reader != null && reader.Read())
+            {
+                ods.ODS= TODS.Text = reader["numero"].ToString();
+                BAceptarM.Enabled = usuario.CanInsert();
+
+                query = new Query("fechas");
+
+                query += "ingreso";
+                query += "reparacion";
+                query += "salidafinal";
+
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read())
+                {
+                    if (reader["salidafinal"] != DBNull.Value) {
+                        LMultiple.Text = "Orden de servicio entregada el " + Query.GetFromMySQLDate(reader["salidafinal"], true);
+                        return;
+                    }
+                    if(ViewState["laboratorio"]==null)
+                        ViewState["laboratorio"] = reader["reparacion"]==DBNull.Value;
+                    if ((bool)ViewState["laboratorio"] != (reader["reparacion"] == DBNull.Value)) {
+                        LMultiple.Text = reader["reparacion"] == DBNull.Value ? "Teléfono en reparación" : "Teléfono reparado";
+                        return;
+                    }
+
+                    ViewState["ingreso"] = Shared.GetMaximunDateTime(ViewState["ingreso"], reader["ingreso"]);
+                    if (reader["reparacion"] == DBNull.Value)
+                        ViewState["reparacion"] = reader["reparacion"];
+                    else ViewState["reparacion"] = Shared.GetMaximunDateTime(ViewState["reparacion"], reader["reparacion"]);
+                }
+
+                query = new Query("empleados");
+
+                query += "sucursal";
+
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read())
+                {
+                    if(ViewState["cac"]==null)
+                        ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
+                    if (((Shared)ViewState["cac"]).Id != reader["sucursal"].ToString())
+                    {
+                        LMultiple.Text = "CAC de ingreso diferente actual: " + ((Shared)ViewState["cac"]).Nombre + ", nuevo: " + Shared.Get(reader["sucursal"].ToString()).Nombre;
+                        return;
+                    }
+                }
+
+                query = new Query("movimiento");
+
+                query += "id";
+                query += "ciudad";
+                query += "ciudadf";
+                query += "enviadopor";
+                query += "devueltopor";
+                query += "guia";
+                query += "guiaf";
+                query += "envio";
+                query += "enviof";
+                query += "llegada";
+                query += "llegadaf";
+
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read())
+                {
+                    ods.IdMov= reader["id"].ToString();
+
+                    if(reader["llegada"]!=DBNull.Value) {
+
+                        LMultiple.Text = "ODS devuelta el " + Query.GetFromMySQLDate(reader["llegada"], true);
+                        return;
+                    }
+
+                    if (ViewState["cacdestino"] == null)
+                    {
+                        Utilidades.SelectInDropDown(DDestino, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
+                        ViewState["cacdestino"] = DDestino.SelectedValue;
+                        DDestino.Enabled = DDestino.SelectedValue == "";
+                    }
+                    if (DDestino.SelectedValue != reader["ciudad"].ToString()) {
+                        LMultiple.Text = "CAC de destino diferente.";
+                        return;
+                    }
+
+                    if (ViewState["cacdevolucion"] == null)
+                    {
+                        Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
+                        ViewState["cacdevolucion"] = DRetorno.SelectedValue;
+                        DRetorno.Enabled = DRetorno.SelectedValue == "";
+                    }
+                    if (DRetorno.SelectedValue != reader["ciudadf"].ToString())
+                    {
+                        LMultiple.Text = "CAC de devolución diferente.";
+                        return;
+                    }
+                    if (ViewState["enviadopor"] == null)
+                    {
+                        ViewState["enviadopor"] = reader["enviadopor"] == DBNull.Value;
+                        DEnviadoPor.Enabled = reader["enviadopor"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["enviadopor"] != (reader["enviadopor"] == DBNull.Value)) {
+                        LMultiple.Text = "ODS no coincidente en 'Enviado por'";
+                        return;
+                    }
+                    if (ViewState["devueltopor"] == null)
+                    {
+                        ViewState["devueltopor"] = reader["devueltopor"] == DBNull.Value;
+                        DDevueltoPor.Enabled = reader["devueltopor"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["devueltopor"] != (reader["devueltopor"] == DBNull.Value))
+                    {
+                        LMultiple.Text = "ODS no coincidente en 'Devuelto por'";
+                        return;
+                    }
+                    if (ViewState["guia"] == null) {
+                        ViewState["guia"] = reader["guia"] == DBNull.Value;
+                        TGuiaEnvio.Enabled = reader["guia"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["guia"] != (reader["guia"] == DBNull.Value))
+                    {
+                        LMultiple.Text = "ODS no coincidente en 'No. Guía de envío'";
+                        return;
+                    }
+
+                    if (ViewState["guiaf"] == null){ 
+                        ViewState["guiaf"] = reader["guiaf"] == DBNull.Value;
+                        TGuiaDevol.Enabled = reader["guiaf"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["guiaf"] != (reader["guiaf"] == DBNull.Value))
+                    {
+                        LMultiple.Text = "ODS no coincidente en 'No. Guía devolución'";
+                        return;
+                    }
+                    if (ViewState["envio"] == null){
+                        ViewState["envio"] = reader["envio"] == DBNull.Value;
+                        TEnvio.Enabled = reader["envio"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["envio"] != (reader["envio"] == DBNull.Value))
+                    {
+                        LMultiple.Text = "ODS no coincidente en 'Fecha envío'";
+                        return;
+                    }
+                    if (ViewState["enviof"] == null){
+                        ViewState["enviof"] = reader["enviof"] == DBNull.Value;
+                        TLlegada.Enabled = reader["enviof"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["enviof"] != (reader["enviof"] == DBNull.Value))
+                    {
+                        LMultiple.Text = "ODS no coincidente en 'Fecha llegada'";
+                        return;
+                    }
+
+                    if (ViewState["llegadaf"] == null){
+                        ViewState["llegadaf"] = reader["llegadaf"] == DBNull.Value;
+                        TDevolucion.Enabled = reader["llegadaf"] == DBNull.Value;
+                    }
+                    if ((bool)ViewState["llegadaf"] != (reader["llegadaf"] == DBNull.Value))
+                    {
+                        LMultiple.Text = "ODS no coincidente en 'Fecha devolución'";
+                        return;
+                    }
+
+                    Utilidades.SelectInDropDown(DEnviadoPor, reader["enviadopor"], CUsuario.GetNombre(reader["enviadopor"].ToString()));
+                    Utilidades.SelectInDropDown(DDevueltoPor, reader["devueltopor"], CUsuario.GetNombre(reader["devueltopor"].ToString()));
+                    TGuiaEnvio.Text = reader["guia"].ToString();
+                    TGuiaDevol.Text = reader["guiaf"].ToString();
+                    object antigua = null;
+                    if (TEnvio.Text.Length > 0)
+                    {
+                        try { antigua = Convert.ToDateTime(TEnvio.Text); } catch { }
+                        TEnvio.Text = Query.GetFromMySQLDate(Shared.GetMaximunDateTime(reader["envio"], antigua));
+                    } else TEnvio.Text = Query.GetFromMySQLDate(reader["envio"]);
+                    antigua = null;
+                    if (TLlegada.Text.Length > 0)
+                    {
+                        try { antigua = Convert.ToDateTime(TLlegada.Text); } catch {}
+                        TLlegada.Text = Query.GetFromMySQLDate(Shared.GetMaximunDateTime(reader["enviof"],antigua));
+                    } else TLlegada.Text = Query.GetFromMySQLDate(reader["enviof"]);
+                    antigua = null;
+                    if (TRegreso.Text.Length > 0)
+                    {
+                        try { antigua = Convert.ToDateTime(TRegreso.Text); } catch {}
+                        TRegreso.Text = Query.GetFromMySQLDate(Shared.GetMaximunDateTime(reader["llegada"],antigua), true);
+                    }else TRegreso.Text = Query.GetFromMySQLDate(reader["llegada"], true);
+                    antigua = null;
+                    if (TDevolucion.Text.Length > 0)
+                    {
+                        try { antigua = Convert.ToDateTime(TDevolucion.Text); } catch { }
+                        TDevolucion.Text = Query.GetFromMySQLDate(Shared.GetMaximunDateTime(reader["llegadaf"], antigua));
+                    } else TDevolucion.Text = Query.GetFromMySQLDate(reader["llegadaf"]);
+                }
+
+                query = new Query("telefono");
+                query += "modelo";
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read())
+                {
+                    LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
+                }
+
+                EnableFields();
+                UpdateValidators();
+            } else {
+                LMultiple.Text = "ODS '" + TODS.Text + "' no existente.";
+                return;
+            }
+        }
+        // cancelamos todo lo que no necesitemos
+        PEntregaAlUsuario.Visible = 
+            PFactura.Visible =
+            PObservaciones.Visible = 
+            PInconsistencias.Visible =
+            BAgregar.Visible=
+            PEnvios.Visible= false;
+
+        CMultiple.Enabled = false;
+        PMultiple.Visible = true;
+        PDatos.Visible = true;
+        odss.Add(ods);
+        GMultiple.DataSource = odss;
+        GMultiple.DataBind();
+
+        TODSM.Text = "";
+        ViewState["multiple"] = odss;
+    }
+
+    protected void BAceptarM_Click(object sender, EventArgs e) { 
+
+        LMensaje.Text = "";
+        UpdateValidators();
+        Validate();
+        if (!IsValid)
+            return;
+
+        LMensaje.Text = "Es valido";
+        return;
+
+        using (CConector conector = new CConector())
+        {
+            CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+            conector.StartTransaction();
+            Query query = new Query("ods");
+
+
+
+
+            conector.Commit();
+            ((ing)Master).SetResultado(5 + " ordenes de servicio editadas.");
+        }
+    }
+
+    protected void CMultiple_CheckedChanged(object sender, EventArgs e)
+    {
+        BAceptar.Visible = 
+        PODS.Visible = !CMultiple.Checked;
+
+        BAceptarM.Visible = 
+        TODSM.Visible = CMultiple.Checked;
+
+        if (CMultiple.Checked)
+            TODSM.Focus();
+        else TODS.Focus();
     }
 }

@@ -19,7 +19,7 @@ public class CUsuario : Usuario
     public static string GetKeyPassword(DateTime fecha)
     {
         fecha = fecha.AddDays(-31).AddHours(-19).AddMinutes(-11);
-        string key = CConector.GetMySQLDateFormat(fecha, true).Substring(3, 16);
+        string key = Query.GetMySQLDateFormat(fecha, true).Substring(3, 16);
 
         key = key.Replace("-", "!")
             .Replace(":", "?")

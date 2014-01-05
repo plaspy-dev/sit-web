@@ -666,4 +666,36 @@ public class Utilidades
 		}
 		return "";
 	}
+
+	public static bool SelectInDropDown(DropDownList lista, object valor)
+	{
+		return SelectInDropDown(lista, valor, null);
+	}
+
+	public static bool SelectInDropDown(DropDownList lista, object valor, string texto)
+	{
+		bool result = true;
+		try
+		{
+			if (lista.Items.Count < 2)
+			{
+				lista.DataBind();
+			}
+			lista.SelectedIndex = -1;
+			ListItem listItem = lista.Items.FindByValue(valor.ToString());
+			if (listItem == null && texto != null)
+			{
+				listItem = new ListItem(texto, valor.ToString());
+				lista.Items.Add(listItem);
+			}
+			if (listItem != null)
+			{
+				listItem.Selected = true;
+			}
+		}
+		catch
+		{
+		}
+		return result;
+	}
 }

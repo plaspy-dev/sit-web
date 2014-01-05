@@ -14,6 +14,7 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         if (!IsPostBack) {
 
+            TODS.Focus();
             DTVFecha.MaximunValue = DateTime.Now;
             DTVFecha.MinumunValue = DateTime.Now.AddDays(-1);
             DTVCompra.MaximunValue = DateTime.Now;
@@ -32,7 +33,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled = usuario.CanInsert();
 
-            TFecha.Text = Conector.GetFromMySQLDate(DateTime.Now, true);
+            TFecha.Text = Query.GetFromMySQLDate(DateTime.Now, true);
             DCAC.DataBind();
             DModelo.DataBind();
 
@@ -113,7 +114,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                         if (reader != null && reader.Read())
                         {
-                            TFecha.Text = Conector.GetFromMySQLDate(reader["ingreso"], true);
+                            TFecha.Text = Query.GetFromMySQLDate(reader["ingreso"], true);
                         }
 
                         query = new Query("clienteods");
@@ -142,9 +143,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                         if (reader != null && reader.Read())
                         {
-                            Conector.SelectInDropDown(DCAC, reader["sucursal"]);
+                            Utilidades.SelectInDropDown(DCAC, reader["sucursal"], Shared.Get(reader["sucursal"].ToString()).Nombre);
                             DCAC_SelectedIndexChanged(sender, e);
-                            Conector.SelectInDropDown(DRecibidoPor, reader["recibidopor"]);
+                            Utilidades.SelectInDropDown(DRecibidoPor, reader["recibidopor"], CUsuario.GetNombre(reader["recibidopor"].ToString()));
                         }
 
                         query = new Query("telefono");
@@ -157,15 +158,15 @@ public partial class sit_ingreso : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                         if (reader != null && reader.Read())
                         {
-                            Conector.SelectInDropDown(DModelo, reader["modelo"]);
+                            Utilidades.SelectInDropDown(DModelo, reader["modelo"], Shared.Get(reader["modelo"].ToString()).Nombre);
                             DModelo_SelectedIndexChanged(sender, e);
 
                             TImei.Text = reader["esn"].ToString();
                             TImei_TextChanged(sender, e);
                             TPropiedades.Text = reader["propiedades"].ToString();
                             TMin.Text = reader["numero"].ToString();
-                            TCompra.Text= CConector.GetFromMySQLDate(reader["compra"]);
-                            Conector.SelectInDropDown(DColor, reader["color"]);
+                            TCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
+                            Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Nombre);
                         }
 
                         query = new Query("descripcion");
@@ -182,7 +183,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             string fisica = reader["fisica"].ToString();
                             DInspeccion.DataBind();
                             for (int i = 0; i < fisica.Length && i<DInspeccion.Items.Count; i++) {
-                                Conector.SelectInDropDown(
+                                Utilidades.SelectInDropDown(
                                     (DropDownList) DInspeccion.Items[i].FindControl("DValor"),
                                     (int)fisica[i]);
                             }
@@ -194,8 +195,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 if ((temp & problema) == temp) 
                                     CProblemas.Items[i].Selected = true;
                             }
-                            Conector.SelectInDropDown(DMemoria, reader["memoria"]);
-                            Conector.SelectInDropDown(DIncosistencias, reader["inconsistencia"]);
+                            Utilidades.SelectInDropDown(DMemoria, reader["memoria"], Shared.Get(reader["memoria"].ToString()).Nombre);
+                            Utilidades.SelectInDropDown(DIncosistencias, reader["inconsistencia"], Shared.Get(reader["inconsistencia"].ToString()).Nombre);
                             TInconsistencias.Text = reader["observaciones"].ToString();
                             TComentarios.Text = reader["observacionesUsuario"].ToString();
                         }
@@ -373,7 +374,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             query = new Query("fechas");
                     
-            query["ingreso"]= CConector.GetMySQLDateFormat(TFecha.Text, true);
+            query["ingreso"]= Query.GetMySQLDateFormat(TFecha.Text, true);
             query["digitacion"] = "SYSDATE()";
             query["lastAccess"] = "SYSDATE()";
 
@@ -455,7 +456,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             query["esn"]=TImei.Text;
             query["propiedades"]=TPropiedades.Text;
             query["numero"]=TMin.Text;
-            query["compra"]=Conector.GetMySQLDateFormat(TCompra.Text);
+            query["compra"]=Query.GetMySQLDateFormat(TCompra.Text);
             query["color"]=DColor.SelectedValue;
 
             if(string.IsNullOrEmpty((string) ViewState["ods"])) {
@@ -571,7 +572,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     while (reader.Read())
                     {
-                        MenuItem item = new MenuItem(reader["id"].ToString() + " " + Conector.GetFromMySQLDate(reader["ingreso"]));
+                        MenuItem item = new MenuItem(reader["id"].ToString() + " " + Query.GetFromMySQLDate(reader["ingreso"]));
                         item.Target = "_blank";
                         item.NavigateUrl = Request.Url.AbsolutePath + "?ods=" + reader["id"].ToString();
                         padre.ChildItems.Add(item);
@@ -586,7 +587,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     DateTime fechaley = new DateTime(2012, 12, 04);
 
                     HCambio.Visible = true;
-                    HCambio.Text = string.Format("{0} en {1} ({2})", reader["tipo"].ToString() == "1" ? "Cambio" : "Facturado", reader["id"], Conector.GetFromMySQLDate(fechacambio));
+                    HCambio.Text = string.Format("{0} en {1} ({2})", reader["tipo"].ToString() == "1" ? "Cambio" : "Facturado", reader["id"], Query.GetFromMySQLDate(fechacambio));
                     HCambio.NavigateUrl = Request.Url.AbsolutePath + "?ods=" + reader["id"].ToString();
                 }
             }

@@ -89,7 +89,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LMarca.Text = reader["marca"].ToString();
                 LIMEI.Text = reader["imei"].ToString().Substring(5);
                 LMIN.Text = reader["MIN"].ToString();
-                LFCompra.Text = Conector.GetFromMySQLDate(reader["compra"]);
+                LFCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
             }
 
             reader = conector.Query(parser.ParseQuery("SELECT ingreso,entrega FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));

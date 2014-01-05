@@ -53,9 +53,9 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
                         TTelefono.Text = reader["telefono"].ToString();
                         TFecha.Text = ((DateTime)reader["fecha"]).ToShortDateString() + " " + ((DateTime)reader["fecha"]).ToString("HH:mm");
                         TObservaciones.Text = reader["observaciones"].ToString();
-                        Conector.SelectInDropDown(DCiudad, reader["ciudad"]);
+                        Utilidades.SelectInDropDown(DCiudad, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
                         DMensajero.DataBind();
-                        Conector.SelectInDropDown(DMensajero, reader["mensajero"]);
+                        Utilidades.SelectInDropDown(DMensajero, reader["mensajero"], Shared.Get(reader["mensajero"].ToString()).Nombre);
                         if (string.IsNullOrEmpty(ods))
                             ods = conector.QueryString("SELECT ods FROM seguimiento_telefonico WHERE id=" + idSeguimiento);
                         ViewState["ods"] = ods;
@@ -139,7 +139,7 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
         query["ciudad"] = DCiudad.SelectedValue;
         query["telefono"] = TTelefono.Text.ToUpper();
         query["observaciones"] = TObservaciones.Text.ToUpper();
-        query["fecha"] = Conector.GetMySQLDateFormat(TFecha.Text, true);
+        query["fecha"] = Query.GetMySQLDateFormat(TFecha.Text, true);
         query["mensajero"] = DMensajero.SelectedValue;
         query["seguimiento"] = idSeguimiento;
 

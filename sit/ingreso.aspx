@@ -34,9 +34,6 @@
 #<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
-    function onValidate_IMEI(sender, args) {
-        args.IsValid = luhnChk(args.Value.replace("IMEI:", ""));
-    }
     function onValidate_Problemas(sender, args) {
         args.IsValid = false;
         $("#<%= CProblemas.ClientID %> input").each(function() {
@@ -53,18 +50,18 @@
     }
     function checkBuyDate() {
         $("#<%= TCompra.ClientID %>").prop("disabled", true);
-        ValidatorEnable($("#<%= RCompra.ClientID %>")[0], false);
+        enableValidator($("#<%= RCompra.ClientID %>")[0], false);
         $(garantia).each(function() {
             if ($(this).is(":checked")) {
                 $("#<%= TCompra.ClientID %>").prop("disabled", false);
-                ValidatorEnable($("#<%= RCompra.ClientID %>")[0], true);
+                enableValidator($("#<%= RCompra.ClientID %>")[0], true);
             }
         });
 
-        ValidatorEnable($("#<%= RFactura.ClientID %>")[0], false);
+        enableValidator($("#<%= RFactura.ClientID %>")[0], false);
         $(excluyentes).each(function() {
             if ($("label[for='" + $(this).attr('id') + "']").text().toLowerCase().indexOf('fuera') != -1)
-                ValidatorEnable($("#<%= RFactura.ClientID %>")[0], $(this).is(":checked"));
+                enableValidator($("#<%= RFactura.ClientID %>")[0], $(this).is(":checked"));
         });
     }
     $(function() {
@@ -84,11 +81,11 @@
         $("#<%= DInspeccion.ClientID %> label").each(function() {
             if ($(this).text().toLowerCase() == "batería") {
                 $("#" + $(this).attr("for")).change(function() {
-                    ValidatorEnable($("#<%= RBateria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
+                    enableValidator($("#<%= RBateria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
                 }).change();
             } else if ($(this).text().toLowerCase() == "memory card") {
                 $("#" + $(this).attr("for")).change(function() {
-                    ValidatorEnable($("#<%= RMemoria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
+                    enableValidator($("#<%= RMemoria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
                 }).change();
             }
         });
@@ -98,7 +95,7 @@
         $("#inconsistencias").toggle($("#<%= TInconsistencias.ClientID %>").length == 1);
         $("#factura").toggle($("#<%= TFactura.ClientID %>").length == 1);
         $("#<%= TFactura.ClientID %>").change(function() {
-            ValidatorEnable($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
+            enableValidator($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
         }).change();
     });
 </script>

@@ -45,7 +45,8 @@ public partial class sit_reparacion : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
-            
+
+            TODS.Focus();
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled = usuario.CanInsert();
             if(usuario.CanUpdate())
@@ -93,9 +94,9 @@ public partial class sit_reparacion : System.Web.UI.Page
                         if (reader != null && reader.Read())
                         {
                             ViewState["ingreso"] = reader["ingreso"];
-                            TRevision.Text = Conector.GetFromMySQLDate(reader["elaboracion"]);
-                            TAutorizacion.Text = Conector.GetFromMySQLDate(reader["autorizacion"]);
-                            TReparacion.Text = Conector.GetFromMySQLDate(reader["reparacion"],true);
+                            TRevision.Text = Query.GetFromMySQLDate(reader["elaboracion"]);
+                            TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
+                            TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
 
                             UpdateValidators();
                         }
@@ -123,7 +124,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                         if (reader != null && reader.Read())
                         {
-                            Conector.SelectInDropDown(DTecnico, reader["tecnico"]);
+                            Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
                             // CUsuario.GetNombre(reader["digitadorf"].ToString());
                         }
 
@@ -143,24 +144,24 @@ public partial class sit_reparacion : System.Web.UI.Page
                             string[] estado = reader["PropiedadesEx"].ToString().Split('?');
                             if (estado.Length > 0)
                             {
-                                Conector.SelectInDropDown(DEstado, estado[0]);
+                                Utilidades.SelectInDropDown(DEstado, estado[0], Shared.Get(estado[0]).Nombre);
                                 if (estado.Length > 1)
                                     TPropiedades.Text = estado[1];
                             } else {
-                                Conector.SelectInDropDown(DEstado, reader["estado"]);
+                                Utilidades.SelectInDropDown(DEstado, reader["estado"], Shared.Get(reader["estado"].ToString()).Nombre);
                                 TPropiedades.Text = reader["pendiente"].ToString();
                             }
 
                             DEstado_SelectedIndexChanged(sender, e);
 
-                            Conector.SelectInDropDown(DParametro, reader["parametroefinal"]);
-                            Conector.SelectInDropDown(DModelo, reader["nuevo_modelo"]);
+                            Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
+                            Utilidades.SelectInDropDown(DModelo, reader["nuevo_modelo"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
 
                             LEstadoI.Text = Shared.Get(reader["estado"].ToString()).Nombre;
                             LPropiedades.Text = reader["pendiente"].ToString();
                             LDigitadoPor.Text = string.Format("Digitador por {0} el {1}"
                                                         , CUsuario.GetNombre(reader["digitadorEstado"].ToString())
-                                                        , CConector.GetFromMySQLDate(reader["fechaEstado"], true));
+                                                        , Query.GetFromMySQLDate(reader["fechaEstado"], true));
 
                             PEstadoI.Visible = LEstadoI.Text.Length > 0;
                             ViewState["estado"] = DEstado.SelectedValue;
@@ -209,13 +210,14 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
                         }
                         ViewState["repuestos"]=valores;
+                        BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length==0);
                     }
                 }
             }
         }
         // la fecha de ingreso
         if(ViewState["ingreso"]!=null)
-            ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Conector.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
+            ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
         // los valores de los repuestos
         if(ViewState["repuestos"]!=null)
             ClientScript.RegisterClientScriptBlock(typeof(string), "repuestos", ViewState["repuestos"].ToString(), true);
@@ -354,9 +356,9 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             query = new Query("fechas");
 
-            query["reparacion"]= Conector.GetMySQLDateFormat(TReparacion.Text, true);
-            query["elaboracion"]= Conector.GetMySQLDateFormat(TRevision.Text);
-            query["autorizacion"]= Conector.GetMySQLDateFormat(TAutorizacion.Text);
+            query["reparacion"] = Query.GetMySQLDateFormat(TReparacion.Text, true);
+            query["elaboracion"] = Query.GetMySQLDateFormat(TRevision.Text);
+            query["autorizacion"] = Query.GetMySQLDateFormat(TAutorizacion.Text);
             query["lastAccess"] = "SYSDATE()";
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1) {
