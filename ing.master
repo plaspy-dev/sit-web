@@ -1,5 +1,6 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="ing.master.cs" Inherits="ing" %>
-<%@ Register src="~/modificaciones.ascx" TagName="modificaciones" TagPrefix="uc1" %>
+<%@ Register src="~/propiedades/modificaciones.ascx" TagName="modificaciones" TagPrefix="uc1" %>
+<%@ Register src="~/propiedades/sit.ascx" TagName="modsit" TagPrefix="uc1" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
@@ -13,10 +14,21 @@
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery-ui-timepicker-addon.js"></script>
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.ui.datepicker-es.js"></script>
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.autonumeric.js"></script>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.cookie.js"></script>
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/main.js"></script>
     <script type="text/javascript">
         $(function() {
-            $("#tabs").tabs();
+            var tab = 0;
+            try {
+                tab = localStorage.dtab;
+            } catch (e) { }
+            $("#tabs").tabs({ active: tab
+                , activate: function(event, ui) {
+                    try {
+                        localStorage.dtab = $(this).tabs("option", "active");
+                    } catch (e) { }
+                }
+            });
         });
         addFunctionToStart(function() {
             addDialog("#<%= PAlertas.ClientID %>", "#dAlertas", true);
@@ -153,14 +165,15 @@
                                 <li><a href="#tabs-1">Navegador</a></li>
                                 <li><a href="#tabs-2">Propiedades</a></li>
                             </ul>
-                            <div id="tabs-1">
+                            <div id="tabs-1" class="hide">
                                 <asp:TreeView ID="TMenu" runat="server" EnableViewState="False" ExpandImageUrl="~/img/menubg.png" CollapseImageUrl="~/img/menubg.png">
                                     <SelectedNodeStyle CssClass="linkMenu linkMenuA" ImageUrl="~/img/menuover.png" />
                                     <NodeStyle CssClass="linkMenu" />
                                 </asp:TreeView>
                             </div>
                             <div id="tabs-2" class="hide">
-                                <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server"/>
+                                <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server" Visible="false"/>
+                                <uc1:modsit ID="UCModSIT" runat="server" Visible="false"/>
                             </div>
                         </div>
                         </td>
@@ -246,5 +259,6 @@
         }
     </script>
     <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
+    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/FixFocus.js"></script>
 </body>
 </html>

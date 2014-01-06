@@ -61,8 +61,8 @@ function obs() {
     var retorno = true;
     if (hiddenButton == this)
         return false;
-    if (typeof this.ejecutar !== 'undefined') {
-        if (typeof this.ejecutar === 'function')
+    if (typeof(this.ejecutar) !== 'undefined') {
+        if (typeof(this.ejecutar) === 'function')
             retorno = this.ejecutar();
         else retorno = eval(this.ejecutar);
     } else { 
@@ -144,7 +144,7 @@ function inicio() {
             //            }
             $(this)
             // .unbind('click')
-            .attr("onclick", "").click(obs);
+            .attr("onclick", undefined).click(obs);
         }
     });
 
@@ -161,8 +161,9 @@ function inicio() {
     $('input,select').keydown(function(event) { //event==Keyevent
         if (event.which == 13) {
             var inputs = $(this).closest('form').find(':input:visible');
-            if ($(this).attr('type') != 'button' &&
-                $(this).attr('type') != 'submit') {
+            if ($(this).attr('type') != 'button' 
+                && $(this).attr('type') != 'submit' 
+                && $(this).attr('type') != 'image') {
                 inputs.eq(inputs.index(this) + 1).focus();
                 $(this).change();
                 event.preventDefault();

@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
+<%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
@@ -68,6 +69,9 @@
         $("#<%= TObservaciones.ClientID %>,#<%= TComentarios.ClientID %>")
             .autoGrow();
 
+        $("#<%= BEliminar.ClientID %>").click(function() {
+            return confirm('¿Esta seguro de eliminar esta ODS?. Esta acción no se puede deshacer.');
+        });
         $("#<%= CCondicionIngreso.ClientID %>").find("input").change(function() {
             if ($(this).is(":checked")) {
                 if (excluyentes.indexOf($(this).attr("id")) != -1) {
@@ -89,6 +93,12 @@
                 }).change();
             }
         });
+        $("#<%= TODS.ClientID %>").keydown(function(event) {
+            if (event.which == 13) {
+                $("#<%= BBuscar.ClientID %>").click();
+                event.preventDefault();
+            }
+        });
     });
     $inicio(function() {
 
@@ -103,11 +113,13 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table class="tabla">
     <tr>
-        <td>ODS</td>
-        <td>
+        <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
+	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td nowrap=nowrap>
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:TextBox runat="server" ID="TODS" CssClass="entero" AutoPostBack="true" ontextchanged="TODS_TextChanged"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+                    <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
                 </ContentTemplate>
             </asp:UpdatePanel>
         </td>
@@ -146,8 +158,9 @@
     <tr class="altrow">
         <td class="tdl">Documento<asp:RegularExpressionValidator ID="RDocumento" ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento valido" 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TDocumento" 
-		    ErrorMessage="Por favor ingrese un documento." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td><asp:TextBox runat="server" ID="TDocumento" CssClass="entero" 
+		    ErrorMessage="Por favor ingrese un documento." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REDocumento" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+        <td><asp:TextBox runat="server" ID="TDocumento" CssClass="likenumero"
                 AutoPostBack="true" ontextchanged="TDocumento_TextChanged"></asp:TextBox></td>
         <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." ID="RequiredFieldValidator2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td colspan="3" class="tdr">
@@ -163,11 +176,12 @@
     </tr>
     <tr>
         <td class="tdl tdb">Teléfono<asp:RegularExpressionValidator ID="RTelefono" ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono valido" 
-		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
+		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="RETelefono" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td class="tdb">
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:TextBox runat="server" ID="TTelefono" CssClass="entero modelo"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="TTelefono" CssClass="likenumero modelo"></asp:TextBox>
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
@@ -271,7 +285,8 @@
             </asp:UpdatePanel>
         </td>
         <td>MIN<asp:RegularExpressionValidator ID="RMIN" ControlToValidate="TMin" ErrorMessage="Por favor ingrese un MIN valido" 
-		Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
+		Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TMin" ValidationExpression="^[0-9]+$" ID="REMin" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td class="tdr"><asp:TextBox runat="server" ID="TMin" CssClass="likenumero"></asp:TextBox></td>
     </tr>
     <tr>
@@ -470,9 +485,11 @@
                     <asp:ListItem Text="Acepta" Value="1"></asp:ListItem>
                     <asp:ListItem Text="No acepta" Value="0"></asp:ListItem>
                 </asp:DropDownList></td>
-        <td>Recibió</td>
-        <td><asp:DropDownList ID="DRecibidoPor" runat="server" DataSourceID="SRecibidoPor" CssClass="anchomaxcombo"
+        <td>Recibió<asp:RequiredFieldValidator ControlToValidate="DRecibidoPor" ErrorMessage="Por favor seleccione un funcionario." 
+	            ID="RRecibio" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td><asp:DropDownList ID="DRecibidoPor" runat="server" DataSourceID="SRecibidoPor" CssClass="anchomaxcombo" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SRecibidoPor" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -499,11 +516,12 @@
     <tr>
         <td><asp:Button runat="server" ID="BEliminar" CausesValidation="false" Visible="false" 
                 Text="Eliminar" onclick="BEliminar_Click" /></td>
-        <td colspan="5" align="right"><asp:Button runat="server" ID="BAceptar" 
+        <td colspan="5" align="right"><asp:Button runat="server" ID="BAceptar" CssClass="corregir"
                 Text="Aceptar" onclick="BAceptar_Click" />
                 <asp:Button runat="server" 
                 ID="BCancelar" Text="Cancelar" CausesValidation="false" 
                 onclick="BCancelar_Click" /></td>
     </tr>
 </table>
+<uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
 </asp:Content>

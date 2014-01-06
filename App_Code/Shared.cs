@@ -17,6 +17,9 @@ public class Shared
         EstadoIntermedio=25,
     };
 
+    public static string CAC_ABIERTO="6599";
+    public static string CAC_INTERNO = "199";
+
     public string Id { get; set; }
     public string Nombre { get; set; }
     public string Descripcion { get; set; }

@@ -143,9 +143,15 @@ public partial class ing : System.Web.UI.MasterPage
         ViewState["printfile"] = archivo;
         HGuardar.Visible = HImprimir.Visible = !string.IsNullOrEmpty((string)ViewState["printfile"]) && CUsuario.GetUsuario().CanPrint();
     }
+    public void SetODS(string ods) {
 
+        UCModSIT.Visible = !string.IsNullOrEmpty(ods);
+        UCModSIT.ODS=ods;
+        SetParametros("?ods=" + ods);
+    }
     public void SetModificacion(string idModificaciones)
     {
+        MModificaciones.Visible = !string.IsNullOrEmpty(idModificaciones);
         MModificaciones.IdModificacion = idModificaciones;
     }
     public void SetAlerta(string mensaje) {

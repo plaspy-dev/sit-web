@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Envíos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="envio.aspx.cs" Inherits="sit_envio" %>
+<%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
@@ -77,6 +78,18 @@
                 $("#<%= TGuiaDevol.ClientID %>").val(formato);
             }
         });
+        $("#<%= TODS.ClientID %>").keydown(function(event) {
+            if (event.which == 13) {
+                $("#<%= BBuscar.ClientID %>").click();
+                event.preventDefault();
+            }
+        });
+        $("#<%= TODSM.ClientID %>").keydown(function(event) {
+            if (event.which == 13) {
+                $("#<%= IBuscarM.ClientID %>").click();
+                event.preventDefault();
+            }
+        });
         $("#<%= DDestino.ClientID %>").change(function() {
             if ($(this).val() == "")
                 $("#sEnvio").text("");
@@ -100,16 +113,20 @@
 <table class="tabla">
     <tr>
         <td><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" 
-                AutoPostBack="True" oncheckedchanged="CMultiple_CheckedChanged" /> ODS</td>
-        <td>
+                AutoPostBack="True" oncheckedchanged="CMultiple_CheckedChanged" /> ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
+	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RequiredFieldValidator ControlToValidate="TODSM" ErrorMessage="Por favor ingrese una ODS." 
+	        ID="RODSM" Visible="false" runat="server" Display="Dynamic" ValidationGroup="odsm" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td nowrap=nowrap>
             <asp:PlaceHolder runat="server" ID="PODS">
                 <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                     <ContentTemplate>
-                        <asp:TextBox runat="server" ID="TODS" CssClass="entero" AutoPostBack="true" ontextchanged="TODS_TextChanged"></asp:TextBox>
+                        <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+                        <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
                     </ContentTemplate>
                 </asp:UpdatePanel>
             </asp:PlaceHolder>
-            <asp:TextBox runat="server"  ID="TODSM" Visible="false" Text="" CssClass="entero" AutoPostBack="true" OnTextChanged="TODSM_TextChanged"></asp:TextBox>
+            <asp:TextBox runat="server"  ID="TODSM" Visible="false" CssClass="entero"></asp:TextBox>
+            <asp:ImageButton runat="server" ID="IBuscarM" ImageUrl="~/img/buscar.gif" OnClick="BBuscarM_Clicked" Visible="false" ValidationGroup="odsm" />
         </td>
         <td colspan="2"><asp:Label runat="server" ID="LDisponible"></asp:Label></td>
         <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
@@ -164,7 +181,11 @@
                 <asp:SqlDataSource ID="SEntrega" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    SelectCommand="SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id OR descripcion=@cac) AND grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    <SelectParameters>
+                        <asp:Parameter Name="usuario" />
+                        <asp:Parameter Name="cac" />
+                    </SelectParameters>
                 </asp:SqlDataSource></td>
         <td width=1>Fecha<asp:RequiredFieldValidator ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha de entrega." ID="REntrega" 
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
@@ -358,10 +379,19 @@
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
             </asp:SqlDataSource></td>
-        <td><asp:DropDownList ID="DEnviadoPor" runat="server" DataSourceID="SEntrega" CssClass="anchomaxcombo"
+        <td><asp:DropDownList ID="DEnviadoPor" runat="server" DataSourceID="SDevuelve" CssClass="anchomaxcombo"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                </asp:DropDownList></td>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SDevuelve" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id) AND grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    <SelectParameters>
+                        <asp:Parameter Name="usuario" />
+                    </SelectParameters>
+                </asp:SqlDataSource>
+                </td>
         <td><asp:TextBox runat="server" ID="TGuiaEnvio" CssClass="likenumero"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TEnvio" CssClass="fecha"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TRegreso" CssClass="fechahora"></asp:TextBox></td>
@@ -412,7 +442,7 @@
                 DataTextField="nombre" DataValueField="id">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList></td>
-        <td><asp:DropDownList ID="DDevueltoPor" runat="server" DataSourceID="SEntrega" CssClass="anchomaxcombo"
+        <td><asp:DropDownList ID="DDevueltoPor" runat="server" DataSourceID="SDevuelve" CssClass="anchomaxcombo"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList></td>
@@ -446,10 +476,10 @@
     <tr>
         <td colspan="6" align="right">
             <asp:Button runat="server" ID="BAceptarM" Text="Aceptar" onclick="BAceptarM_Click" Visible="false" />
-            <asp:Button runat="server" ID="BAceptar" Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" />
+            <asp:Button runat="server" ID="BAceptar" Text="Aceptar" onclick="BAceptar_Click" CssClass="corregir" />&nbsp;<asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" />
         </td>
     </tr>
     </asp:PlaceHolder>    
 </table>
+<uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
 </asp:Content>
-

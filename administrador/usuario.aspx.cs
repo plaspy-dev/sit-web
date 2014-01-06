@@ -37,7 +37,7 @@ public partial class administrador_usuario : System.Web.UI.Page
     {
         if (!IsValid)
             return;
-        Query query = new Query("usuariocc");
+        Query query = new Query("usuarios");
         using (CConector conector = new CConector())
         {
             string szQuery;
@@ -45,7 +45,7 @@ public partial class administrador_usuario : System.Web.UI.Page
             conector.StartTransaction();
 
             query["nombre"] = TNombres.Text;
-            query["usuario"] = TUsuario.Text;
+            query["login"] = TUsuario.Text;
             query["grupo"] = DGrupos.SelectedValue;
 
             if (TContrasena.Text.Length > 0)

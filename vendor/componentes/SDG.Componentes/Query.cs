@@ -20,6 +20,8 @@ public class Query
 
 	protected Dictionary<string, bool> dQuoted;
 
+	public int Count => dCampos.Count;
+
 	public string this[string campo]
 	{
 		get

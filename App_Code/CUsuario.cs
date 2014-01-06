@@ -10,6 +10,10 @@ using MySql.Data.MySqlClient;
 /// </summary>
 public class CUsuario : Usuario
 {
+    public enum Grupos
+    {
+        Tecnicos=3,
+    };
     public CUsuario() {}
 
     public CUsuario(string id, string nombre, int grupo, string login) : base (id, nombre, grupo, login)
@@ -55,13 +59,14 @@ public class CUsuario : Usuario
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
                     int grupo = Convert.ToInt32(reader["grupo"]);
 
                     CUsuario pUsuario = new CUsuario(id, reader["nombre"].ToString(), grupo, usuario);
+                    pUsuario["cac"] = reader["descripcion"].ToString();
 
                     CConector.SetCookie("usuario", usuario);
                     Cache.Remove("iiu" + pUsuario.m_szLogin.ToLower());

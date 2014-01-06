@@ -22,9 +22,9 @@ public partial class contrasena : System.Web.UI.Page
         using (CConector conector = new CConector())
         {
             Usuario usuario = Usuario.GetUsuario();
-            Query query = new Query("usuariocc");
+            Query query = new Query("usuarios");
 
-            String id = conector.QueryString("SELECT id FROM usuariocc WHERE id='" + usuario.GetID() + "' AND contrasena=PASSWORD(" + Query.GetValor(m_EActual.Text) + ")");
+            String id = conector.QueryString("SELECT id FROM usuarios WHERE id='" + usuario.GetID() + "' AND contrasena=PASSWORD(" + Query.GetValor(m_EActual.Text) + ")");
             if (id.Length == 0)
             {
 

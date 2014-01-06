@@ -51,7 +51,11 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (extension.Length > 0)
                 extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-            ClientScript.RegisterClientScriptBlock(typeof(string), "factura", "$(function() { " + extension + " $('.factura').inputmask('" + factura + "'); });", true);
+            ViewState["factura"]= "$(function() { " + extension + " $('.factura').inputmask('" + factura + "'); });";
+
+            SDevuelve.SelectParameters["usuario"].DefaultValue = 
+            SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? "0" : usuario.GetID();
+            SEntrega.SelectParameters["cac"].DefaultValue = usuario["cac"];
 
             using (CConector conector = new CConector())
             {
@@ -76,7 +80,9 @@ public partial class sit_envio : System.Web.UI.Page
                         ViewState["ods"] =
                             SDomicilio.SelectParameters["ods"].DefaultValue= 
                             TODS.Text= reader["numero"].ToString();
-                        ((ing)Master).SetParametros("?ods=" + TODS.Text);
+                        ((ing)Master).SetODS(TODS.Text);
+                        UCCorreccion.Visible = usuario.CanUpdate();
+                        BAceptar.Enabled = usuario.CanInsert();
 
                         if (usuario.CanUpdate())
                         {
@@ -117,6 +123,7 @@ public partial class sit_envio : System.Web.UI.Page
                         {
                             Utilidades.SelectInDropDown(DEntregadoPor, reader["entregadopor"], CUsuario.GetNombre(reader["entregadopor"].ToString()));
                             ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
+                            ViewState["digitador"] = reader["digitadorEnvio"].ToString();
                         }
 
                         query = new Query("descripcion");
@@ -204,6 +211,8 @@ public partial class sit_envio : System.Web.UI.Page
         }
         ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
         ClientScript.RegisterClientScriptBlock(typeof(string), "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';", true);
+        if (ViewState["factura"] != null) 
+            ClientScript.RegisterClientScriptBlock(typeof(string), "factura", ViewState["factura"].ToString(), true);
         if (ViewState["cac"] != null) 
             ClientScript.RegisterClientScriptBlock(typeof(string), "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';", true);
         // los valores de los cacs
@@ -306,7 +315,7 @@ public partial class sit_envio : System.Web.UI.Page
             REnvio.Visible = cac.szReservado.Length != 0;
     }
 
-    protected void TODS_TextChanged(object sender, EventArgs e)
+    protected void BBuscar_Clicked(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
     }
@@ -325,6 +334,7 @@ public partial class sit_envio : System.Web.UI.Page
         Validate();
         if (!IsValid)
             return;
+
         LMensaje.Text = "Valido";
         return;
 
@@ -413,6 +423,12 @@ public partial class sit_envio : System.Web.UI.Page
         Validate();
         if (!IsValid)
             return;
+
+        if (!UCCorreccion.IsValid())
+        {
+            LMensaje.Text = "Por favor seleccione un tipo de correción.";
+            return;
+        }
 
         LMensaje.Text = "Es valido";
         return;
@@ -515,12 +531,20 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }
 
+            if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
+            {
+                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
+                if (LMensaje.Text.Length != 0) // salio un error en la inserccion
+                    return;
+            }
+
             conector.Commit();
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
     }
 
-    protected void TODSM_TextChanged(object sender, EventArgs e) {
+    protected void BBuscarM_Clicked(object sender, EventArgs e)
+    {
 
         TODSM.Focus();
         LMultiple.Text = "";
@@ -540,7 +564,7 @@ public partial class sit_envio : System.Web.UI.Page
             return;
         }
 
-        MultipleODS ods = new MultipleODS(TODS.Text);
+        MultipleODS ods = new MultipleODS(TODSM.Text);
 
         using (CConector conector = new CConector())
         {
@@ -552,7 +576,8 @@ public partial class sit_envio : System.Web.UI.Page
             MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODSM.Text)));
             if (reader != null && reader.Read())
             {
-                ods.ODS= TODS.Text = reader["numero"].ToString();
+                ods.ODS= TODSM.Text = reader["numero"].ToString();
+                ((ing)Master).SetODS(TODSM.Text);
                 BAceptarM.Enabled = usuario.CanInsert();
 
                 query = new Query("fechas");
@@ -561,7 +586,7 @@ public partial class sit_envio : System.Web.UI.Page
                 query += "reparacion";
                 query += "salidafinal";
 
-                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODSM.Text)));
                 if (reader != null && reader.Read())
                 {
                     if (reader["salidafinal"] != DBNull.Value) {
@@ -585,7 +610,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                 query += "sucursal";
 
-                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODSM.Text)));
                 if (reader != null && reader.Read())
                 {
                     if(ViewState["cac"]==null)
@@ -611,7 +636,7 @@ public partial class sit_envio : System.Web.UI.Page
                 query += "llegada";
                 query += "llegadaf";
 
-                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODSM.Text)));
                 if (reader != null && reader.Read())
                 {
                     ods.IdMov= reader["id"].ToString();
@@ -743,7 +768,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                 query = new Query("telefono");
                 query += "modelo";
-                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODSM.Text)));
                 if (reader != null && reader.Read())
                 {
                     LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
@@ -752,7 +777,7 @@ public partial class sit_envio : System.Web.UI.Page
                 EnableFields();
                 UpdateValidators();
             } else {
-                LMultiple.Text = "ODS '" + TODS.Text + "' no existente.";
+                LMultiple.Text = "ODS '" + TODSM.Text + "' no existente.";
                 return;
             }
         }
@@ -789,14 +814,70 @@ public partial class sit_envio : System.Web.UI.Page
         using (CConector conector = new CConector())
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+            Query query = new Query("movimiento");
+
+            if(DDestino.Enabled)
+                query["ciudad"] = DDestino.SelectedValue;
+            if(DRetorno.Enabled)
+                query["ciudadf"] = DRetorno.SelectedValue;
+            if(DEnviadoPor.Enabled)
+                query["enviadopor"] = DEnviadoPor.SelectedValue;
+            if(DDevueltoPor.Enabled)
+                query["devueltopor"] = DDevueltoPor.SelectedValue;
+            if(TGuiaEnvio.Enabled)
+                query["guia"] = TGuiaEnvio.Text;
+            if(TGuiaDevol.Enabled)
+                query["guiaf"] = TGuiaDevol.Text;
+            if(TEnvio.Enabled)
+                query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
+            if(TLlegada.Enabled)
+                query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
+            if(TRegreso.Enabled)
+                query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
+            if(TDevolucion.Enabled)
+                query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
+            if (query.Count == 0) { // no se modifico nada
+                LMultiple.Text = "No se ha modificado ningun valor.";
+                return;
+            }
+
+            Query empleados = new Query("empleados");
+            empleados["digitadorEnvio"] = usuario.GetID();
+
             conector.StartTransaction();
-            Query query = new Query("ods");
 
+            List<MultipleODS> odss = (List<MultipleODS>)ViewState["multiple"];
+            if (odss == null)
+                odss = new List<MultipleODS>();
 
+            for (int i = 0; i < odss.Count; i++)
+            {
+                if (string.IsNullOrEmpty(odss[i].IdMov))
+                {
+                    query["id"] = odss[i].ODS;
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                    query.RemoveCampo("id");
+                } else {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(odss[i].IdMov))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
 
+                if (conector.QueryMod(empleados.GetUpdate("id=" + Query.GetValor(odss[i].ODS))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
 
             conector.Commit();
-            ((ing)Master).SetResultado(5 + " ordenes de servicio editadas.");
+            ((ing)Master).SetResultado(string.Format("{0} orden{1} editadas.", odss.Count, odss.Count==1 ? "" : "es"));
         }
     }
 
@@ -806,7 +887,10 @@ public partial class sit_envio : System.Web.UI.Page
         PODS.Visible = !CMultiple.Checked;
 
         BAceptarM.Visible = 
+            IBuscarM.Visible=
+            RODSM.Visible = 
         TODSM.Visible = CMultiple.Checked;
+
 
         if (CMultiple.Checked)
             TODSM.Focus();

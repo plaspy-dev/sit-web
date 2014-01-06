@@ -70,6 +70,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
             }
 
+            Utilidades.SelectInDropDown(DCAC, usuario["cac"]);
+            DCAC.Enabled = usuario.CanUpdate() || DateTime.Now.DayOfWeek== DayOfWeek.Sunday || usuario["cac"]==Shared.CAC_ABIERTO;
+            Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
+            DRecibidoPor.Enabled = usuario.CanUpdate();
+
+
             using (CConector conector = new CConector()) {
 
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"])) { 
@@ -89,12 +95,13 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                         DTVFecha.Enabled = !usuario.CanUpdate();
                         BAceptar.Enabled = usuario.CanUpdate();
-                        BEliminar.Enabled = usuario.CanDelete();
+                        BEliminar.Visible = usuario.CanDelete();
+                        UCCorreccion.Visible = usuario.CanUpdate();
 
                         ViewState["ods"]= 
                             TODS.Text= reader["numero"].ToString();
 
-                        ((ing)Master).SetParametros("?ods=" + TODS.Text);
+                        ((ing)Master).SetODS(TODS.Text);
 
                         TFactura.Text = reader["factura"].ToString();
                         try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); } catch {}
@@ -146,6 +153,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             Utilidades.SelectInDropDown(DCAC, reader["sucursal"], Shared.Get(reader["sucursal"].ToString()).Nombre);
                             DCAC_SelectedIndexChanged(sender, e);
                             Utilidades.SelectInDropDown(DRecibidoPor, reader["recibidopor"], CUsuario.GetNombre(reader["recibidopor"].ToString()));
+                            ViewState["digitador"] = reader["digitador"].ToString();
                         }
 
                         query = new Query("telefono");
@@ -325,6 +333,18 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (!IsValid) 
             return;
 
+        if (ViewState["enlaboratorio"] != null) {
+            LMensaje.Text = "Este teléfono se encuentra actualmente en servicio técnico. ODS " + ViewState["enlaboratorio"].ToString();
+            return;
+        }
+
+        if (!UCCorreccion.IsValid()) {
+            LMensaje.Text = "Por favor seleccione un tipo de correción.";
+            return;
+        }
+
+        LMensaje.Text = "valido";
+        return;
         using (CConector conector = new CConector())
         {
             // validamos primero el imei que se encuentre en la lista
@@ -506,6 +526,13 @@ public partial class sit_ingreso : System.Web.UI.Page
                     return;
                 }
             }
+
+            if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
+            {
+                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
+                if (LMensaje.Text.Length != 0) // salio un error en la inserccion
+                    return;
+            }
             
             conector.Commit();
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
@@ -520,7 +547,6 @@ public partial class sit_ingreso : System.Web.UI.Page
     protected void TDocumento_TextChanged(object sender, EventArgs e)
     {
         TTelefono.Text = TDireccion.Text = TEmail.Text = TNombre.Text = "";
-        TNombre.Focus();
 
         using(CConector conector= new CConector()) {
 
@@ -543,7 +569,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
     }
 
-    protected void TODS_TextChanged(object sender, EventArgs e)
+    protected void BBuscar_Clicked(object sender, EventArgs e)
     {
         // buscamos la ods
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
@@ -551,7 +577,64 @@ public partial class sit_ingreso : System.Web.UI.Page
 
     protected void BEliminar_Click(object sender, EventArgs e)
     {
+        using (CConector conector = new CConector()) {
+            conector.StartTransaction();
+            string id = ViewState["ods"].ToString();
 
+            if (conector.QueryMod(string.Format("DELETE FROM telefono WHERE id={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM empleados WHERE id={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM descripcion WHERE id={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM movimiento WHERE id={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM movimientos WHERE ods={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM fechas WHERE id={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM correccion WHERE ods={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM clienteods WHERE ods={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM partes WHERE ods={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+            if (conector.QueryMod(string.Format("DELETE FROM ods WHERE numero={0}", id)) == -1)
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+
+            conector.Commit();
+            ((ing)Master).SetResultado("Orden de servicio " + id + " eliminada.");
+        }
     }
 
     protected void TImei_TextChanged(object sender, EventArgs e)
@@ -560,14 +643,15 @@ public partial class sit_ingreso : System.Web.UI.Page
         HCambio.Visible = false;
         MenuItem padre= new MenuItem("", null, null, "#");
 
+        ViewState["enlaboratorio"] = null;
         // colocamos la mascara
         ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { $('#" + TImei.ClientID + "').inputmask('" + ViewState["mimei"].ToString() + "', {clearMaskOnLostFocus:false}); });", true);
 
-        if (TImei.Text.Length > 0)
+        if (TImei.Text.IndexOf("_")==-1) // esta completo no esta parcial.
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso,fechas.salidafinal IS NULL AS salida FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE telefono.esn=" + Query.GetValor(TImei.Text) + ")");
+                MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso,fechas.salidafinal AS salida FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE telefono.esn=" + Query.GetValor(TImei.Text) + ")");
                 if (reader != null)
                 {
                     while (reader.Read())
@@ -576,6 +660,14 @@ public partial class sit_ingreso : System.Web.UI.Page
                         item.Target = "_blank";
                         item.NavigateUrl = Request.Url.AbsolutePath + "?ods=" + reader["id"].ToString();
                         padre.ChildItems.Add(item);
+                        if (reader["salida"] == DBNull.Value)
+                        { // no ha salido del laboratorio
+                            if (string.IsNullOrEmpty((string)ViewState["ods"]))
+                            {
+                                ViewState["enlaboratorio"] = reader["id"].ToString();
+                                ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "enlaboratorio", "alert('Este teléfono se encuentra actualmente en servicio técnico. ODS " + ViewState["enlaboratorio"].ToString() + "');", true);
+                            }
+                        }
                     }
                 }
                 // buscamos los cambios de servicio

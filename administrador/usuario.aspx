@@ -39,7 +39,7 @@
             <td>
                 Grupo</td>
             <td>
-                <asp:DropDownList ID="DGrupos" runat="server" DataSourceID="SGrupos" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true">
+                <asp:DropDownList ID="DGrupos" runat="server" DataSourceID="SGrupos" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="Administrador" Value="0" Selected="True"></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SGrupos" runat="server" 
@@ -100,7 +100,7 @@
         <Columns>
                     <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
-                    <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" />
+                    <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="usuario" HeaderText="Usuario" SortExpression="usuario" />
                     <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" />
                     <asp:BoundField DataField="ingreso" HeaderText="Último ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" />
@@ -110,8 +110,8 @@
     <asp:SqlDataSource ID="SUsuarios" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT usuariocc.id AS id,usuariocc.nombre AS nombre,usuariocc.usuario AS usuario,IFNULL(grupocc.nombre,'Administrador') AS grupo,usuariocc.ingreso AS ingreso FROM usuariocc LEFT JOIN grupocc ON (usuariocc.grupo=grupocc.id) WHERE usuariocc.estado IS NULL OR usuariocc.estado!=-1 ORDER BY usuariocc.nombre" 
-                 DeleteCommand="UPDATE usuariocc SET estado=-1 WHERE id=@id">
+                SelectCommand="SELECT usuarios.id AS id,usuarios.nombre AS nombre,usuarios.login AS usuario,IFNULL(grupocc.nombre,'Administrador') AS grupo,usuarios.acceso AS ingreso FROM usuarios LEFT JOIN grupocc ON (usuarios.grupo=grupocc.id) WHERE usuarios.estado IS NULL OR usuarios.estado!=-1 ORDER BY usuarios.nombre" 
+                 DeleteCommand="UPDATE usuarios SET estado=-1 WHERE id=@id">
     </asp:SqlDataSource>
 </asp:Content>
 

@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Reparación" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="reparacion.aspx.cs" Inherits="sit_reparacion" %>
+<%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
@@ -44,6 +45,12 @@
             .autoGrow();
         $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators).datepicker({ onSelect: updateDateTimeValidators });
         $("#<%= TReparacion.ClientID %>").change(updateDateTimeValidators).datetimepicker({ onSelect: updateDateTimeValidators });
+        $("#<%= TODS.ClientID %>").keydown(function(event) {
+            if (event.which == 13) {
+                $("#<%= BBuscar.ClientID %>").click();
+                event.preventDefault();
+            }
+        });
     });
     $inicio(function() {
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
@@ -84,11 +91,13 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table class="tabla">
     <tr>
-        <td width=1>ODS</td>
-        <td width=1>
+        <td width=1>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
+	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td width=1 nowrap=nowrap>
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:TextBox runat="server" ID="TODS" CssClass="entero" AutoPostBack="true" ontextchanged="TODS_TextChanged"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+                    <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
                 </ContentTemplate>
             </asp:UpdatePanel>
         </td>
@@ -206,7 +215,15 @@
                 <asp:SqlDataSource ID="STecnico" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=3 AND estado IS NULL ORDER BY nombre;">
+                    SelectCommand="(SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre 
+                                        FROM usuarios 
+                                        WHERE (@usuario=0 OR @usuario=id) AND grupo=3 AND estado IS NULL
+                                    )
+                                    UNION (SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) FROM usuarios WHERE id=16602) -- agregamos al fabricante
+                                    ORDER BY nombre;">
+                                    <SelectParameters>
+                                        <asp:Parameter Name="usuario" />
+                                    </SelectParameters>
                 </asp:SqlDataSource></td>
         <td><asp:TextBox runat="server" ID="TReparacion" CssClass="fechahora"></asp:TextBox></td>
     </tr>
@@ -394,7 +411,7 @@
     </tr>
     <tr>
         <td colspan="4" align="right">
-            <asp:Button runat="server" ID="BAceptar" 
+            <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
                 Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 
                 ID="BCancelar" Text="Cancelar" CausesValidation="false" 
                 onclick="BCancelar_Click" />
@@ -402,5 +419,6 @@
     </tr>
     </asp:PlaceHolder>
 </table>
+<uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
 </asp:Content>
 

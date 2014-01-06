@@ -45,7 +45,7 @@ The local test built this edition and checked sign-in with a fictional operator.
 ### Project structure
 
 - Service-order site, beta, contact-center or mobile pages · `sit/`.
-- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`.
+- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `propiedades/`.
 - Shared server code and page controls · `App_Code/`.
 - Integration references and service endpoints · `amdocs/`, `webservices/`.
 - Error pages, conversations and document or image output · `error/`.
@@ -57,7 +57,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-01-05.
+This snapshot records the changes retained for 2014-01-06.
 
 ### Contributing
 
@@ -114,7 +114,7 @@ La prueba local compiló esta edición y comprobó el ingreso con una cuenta fic
 ### Estructura del proyecto
 
 - Páginas de órdenes, beta, centro de contacto o sitio móvil · `sit/`.
-- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`.
+- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `propiedades/`.
 - Código de servidor y controles de página compartidos · `App_Code/`.
 - Referencias de integración y servicios web · `amdocs/`, `webservices/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
@@ -126,7 +126,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-01-05.
+Este corte conserva los cambios registrados el 2014-01-06.
 
 ### Contribuir
 

@@ -56,6 +56,8 @@ public partial class sit_reparacion : System.Web.UI.Page
             DTVReparacion.MaximunValue = DateTime.Now;
             DTVRevision.MaximunValue = DateTime.Now;
 
+            STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
+
             using (CConector conector = new CConector())
             {
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
@@ -70,9 +72,11 @@ public partial class sit_reparacion : System.Web.UI.Page
                     if (reader != null && reader.Read())
                     {
                         PDatos.Visible = true;
+                        UCCorreccion.Visible = usuario.CanUpdate();
+                        BAceptar.Enabled = usuario.CanInsert();
                         ViewState["ods"] =
                             TODS.Text= reader["numero"].ToString();
-                        ((ing)Master).SetParametros("?ods=" + TODS.Text);
+                        ((ing)Master).SetODS(TODS.Text);
 
                         if (usuario.CanUpdate()) {
                             TUsuario.Text = reader["observacionUsuario"].ToString();
@@ -108,6 +112,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                         if (reader != null && reader.Read())
                         {
+                            ViewState["imei"] = reader["esn"].ToString().ToLower();
                             HModelo.Value = reader["modelo"].ToString();
                             Shared modelo= Shared.Get(HModelo.Value);
                             HMarca.Value = modelo.parametro1.ToString();
@@ -124,8 +129,22 @@ public partial class sit_reparacion : System.Web.UI.Page
                         reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                         if (reader != null && reader.Read())
                         {
-                            Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
-                            // CUsuario.GetNombre(reader["digitadorf"].ToString());
+                            if(!Conector.SelectInComboText(DTecnico, CUsuario.GetNombre(reader["tecnico"].ToString())))
+                                Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
+                            ViewState["digitador"] = reader["digitadorf"].ToString();
+
+                            if(BAceptar.Enabled) {
+                                BAceptar.Enabled= usuario.CanUpdate() || usuario["cac"]==Shared.CAC_INTERNO || usuario["cac"]==reader["sucursal"].ToString();
+                                if (!BAceptar.Enabled) { 
+                                    string []cacs= usuario["cac"].Split(',');
+                                    for (int i = 0; i < cacs.Length; i++) {
+                                        if (cacs[i] == reader["sucursal"].ToString()) {
+                                            BAceptar.Enabled = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         query = new Query("descripcion");
@@ -245,7 +264,7 @@ public partial class sit_reparacion : System.Web.UI.Page
         }
     }
 
-    protected void TODS_TextChanged(object sender, EventArgs e)
+    protected void BBuscar_Clicked(object sender, EventArgs e)
     {
         // buscamos la ods
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
@@ -326,6 +345,17 @@ public partial class sit_reparacion : System.Web.UI.Page
             }
         }
 
+        if (TPropiedades.Text.ToLower().IndexOf(ViewState["imei"].ToString())!=-1) {
+            LMensaje.Text = "El " + ViewState["imei"].ToString().ToUpper() + ", es el mismo del ingreso.";
+            return;
+        }
+
+        if (!UCCorreccion.IsValid())
+        {
+            LMensaje.Text = "Por favor seleccione un tipo de correción.";
+            return;
+        }
+
         LMensaje.Text = "Es valido";
         return;
 
@@ -373,7 +403,6 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-
                 LMensaje.Text = conector.GetLastError();
                 return;
             }
@@ -450,6 +479,13 @@ public partial class sit_reparacion : System.Web.UI.Page
                 }
             }
 
+            if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
+            {
+                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
+                if (LMensaje.Text.Length != 0) // salio un error en la inserccion
+                    return;
+            }
+
             conector.Commit();
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
@@ -484,7 +520,9 @@ public partial class sit_reparacion : System.Web.UI.Page
         DParametro.DataBind();
 
         string propiedades = estado.Descripcion;
-        
+        if (propiedades == null)
+            propiedades = "";
+
         if (estado.Nombre.ToLower() == "cambio de servicio") {
             Shared marca = Shared.Get(HMarca.Value);
             propiedades= marca.Descripcion.Replace("?","");
@@ -495,6 +533,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             propiedades = Shared.Get(Shared.Tipos.ParametrosEstadoFinal).Where(x => x.szReservado == HMarca.Value && x.Nombre == estado.Id).First().Descripcion;
         } catch { }
 
+        RPropiedades.Enabled = DEstado.SelectedValue != "";
         if (BRepuestos.Visible) // los repuestos estan visibles
         {
             RPropiedades.ErrorMessage = "Por favor seleccione un repuesto pendiente.";
@@ -503,11 +542,11 @@ public partial class sit_reparacion : System.Web.UI.Page
         } else {
             RPropiedades.ErrorMessage = "Por favor ingrese una propiedad.";
             TPropiedades.ReadOnly = false;
+            RPropiedades.Enabled = !string.IsNullOrEmpty(propiedades.Trim());
         }
 
         RFormatoPropiedades.Enabled= !string.IsNullOrEmpty(propiedades);
         RFormatoPropiedades.ValidationExpression = "^" + propiedades + "$";
-        RPropiedades.Enabled = DEstado.SelectedValue != "";
         TPropiedades.Text = "";
 
         List<string> mascaras = new List<string>();
