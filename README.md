@@ -48,16 +48,18 @@ The local test built this edition and checked sign-in with a fictional operator.
 - Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `propiedades/`.
 - Shared server code and page controls · `App_Code/`.
 - Integration references and service endpoints · `amdocs/`, `webservices/`.
-- Error pages, conversations and document or image output · `error/`.
+- Error pages, conversations and document or image output · `error/`, `imprimir/`.
 - Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`, `js/`.
+
+- `THIRD-PARTY-LICENSES/` contains the original iTextSharp 5.4.4 AGPL license text.
 
 The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-01-06.
+This snapshot records the changes retained for 2014-01-18.
 
 ### Contributing
 
@@ -117,16 +119,18 @@ La prueba local compiló esta edición y comprobó el ingreso con una cuenta fic
 - Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `propiedades/`.
 - Código de servidor y controles de página compartidos · `App_Code/`.
 - Referencias de integración y servicios web · `amdocs/`, `webservices/`.
-- Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
+- Páginas de error, conversaciones y salida de documentos o imágenes · `error/`, `imprimir/`.
 - Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`, `js/`.
+
+- `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp 5.4.4.
 
 El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-01-06.
+Este corte conserva los cambios registrados el 2014-01-18.
 
 ### Contribuir
 
@@ -151,3 +155,7 @@ Define `SIT_WEB_SESSION_KEY_2` en el proceso de IIS antes de iniciar sesión. Us
 The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the original shared library with its own activation optional and uses the sample Web.config in the copy.
 
 El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia con la activación opcional y usa Web.config de ejemplo en la copia.
+
+The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary hash. Set `SIT_ITEXTSHARP_PACKAGE` to a downloaded copy of the same package for an offline build.
+
+La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.

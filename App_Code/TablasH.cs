@@ -28,7 +28,7 @@ public class TablasH
 	    m_saTablas.Add("digitacion");
 	    m_saTablas.Add("ods");
 	    m_saTablas.Add("clienteods");
-        Add("1", Convert.ToInt32(conector.QueryString("SELECT nombre FROM shared WHERE nReservado=22;")));
+        Add("1", Convert.ToInt32(Shared.Get(Shared.Tipos.Historico)[0].Nombre));
 	}
 
     public void Add(string final, int limite) {

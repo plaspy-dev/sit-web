@@ -113,9 +113,9 @@
 					        fechas.salidafinal IS NULL -- no se ha entregado
 					        AND fechas.ingreso>'2013-08-01 00:00:00'
 							AND (
-							    (fechas.entrega IS NOT NULL -- se ha verificado
+							    (fechas.reparacion IS NOT NULL -- se ha reparado
 							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) -- esta en la ciudad de original
-							    OR (fechas.entrega IS NULL -- no se ha verificado
+							    OR (fechas.reparacion IS NULL -- no se ha reparado
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) -- es un presupuesto
 							)
 							AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
@@ -137,8 +137,8 @@
 					    WHERE 
 					    seguimiento_telefonico.ultimo IS NULL
 					    AND fechas.salidafinal IS NULL -- no se ha entregado			    
-					    AND (fechas.entrega IS NOT NULL -- se ha verificado
-							OR (fechas.entrega IS NULL -- no se ha verificado
+					    AND (fechas.reparacion IS NOT NULL -- se ha reparado
+							OR (fechas.reparacion IS NULL -- no se ha reparado
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)) -- es un presupuesto
 					    AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
 					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final

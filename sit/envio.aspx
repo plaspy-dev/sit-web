@@ -17,8 +17,8 @@
 <script type="text/javascript">
     function updateDateTimeValidators() {
 
-        try { $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion); } catch (e) { }
-        try { $("#<%= DTVLlegada.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val()); } catch (e) { }
+        try { $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso); } catch (e) { }
+        try { $("#<%= DTVLlegada.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, $("#<%= TEnvio.ClientID %>").val()); } catch (e) { }
         try { $("#<%= DTVDevolucion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val()); } catch (e) { }
         try { $("#<%= DTVRegreso.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val()); } catch (e) { }
         try { $("#<%= DTVEntrega.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val(), $("#<%= TRegreso.ClientID %>").val()); } catch (e) { }

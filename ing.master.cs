@@ -53,57 +53,10 @@ public partial class ing : System.Web.UI.MasterPage
 
             if (!string.IsNullOrEmpty((string)ViewState["printfile"]) && usuario.CanPrint()) {
 
-                if (Request.QueryString["p"] == "1")
-                {
-                    PrintEventArgs evento = new PrintEventArgs();
-                    using (StreamReader reader = new StreamReader(Server.MapPath(ViewState["printfile"].ToString()))) {
-                        evento.Contenido = reader.ReadToEnd();
-                        reader.Close();
-                    }
-
-                    // llamamos a la pagina cliente
-                    if (_ImprimirClicked != null)
-                    {
-                        _ImprimirClicked(this, evento);
-                    }
-
-                    evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido);
-                    // agregamos el script para imprimir
-#if DEBUG
-                    evento.Contenido= evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {}</script></body>");
-                    // contenido= contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.name=='popup')return;var venImp = window.open('../imp.htm', 'popup');venImp.document.write(document.documentElement.innerHTML);venImp.document.close();if(venImp.print) {venImp.print();}window.history.back();}</script></body>");
-#else
-                    evento.Contenido = evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.print) {window.print();}window.close();}</script></body>");
-                    // contenido = contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.name=='popup')return;var venImp = window.open('../imp.htm', 'popup');venImp.document.write(document.documentElement.innerHTML);venImp.document.close();if(venImp.print) {venImp.print();venImp.close();}window.history.back();}</script></body>");
-#endif
-                    Response.Clear();
-                    Response.Write(evento.Contenido);
-                    Response.End();
-                }
-                else if (Request.QueryString["e"] == "1")
-                {
-                    PrintEventArgs evento = new PrintEventArgs();
-                    using (StreamReader reader = new StreamReader(Server.MapPath(ViewState["printfile"].ToString())))
-                    {
-                        evento.Contenido = reader.ReadToEnd();
-                        reader.Close();
-                    }
-
-                    if (_ImprimirClicked != null)
-                    {
-                        _ImprimirClicked(this, evento);
-                    }
-
-                    evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido);
-                    evento.Contenido= evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page,"~/css/"));
-                    evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
-
-                    Response.Clear();
-                    Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlEncode(Page.Title) + ".xls");
-                    Response.ContentType = "application/vnd.ms-excel";
-                    Response.ContentEncoding = Encoding.GetEncoding("utf-8");
-                    Response.Write(evento.Contenido);
-                    Response.End();
+                if (Request.QueryString["p"] == "1") {
+                    LImprimir_Click(sender, e);
+                } else if (Request.QueryString["e"] == "1") {
+                    LGuardar_Click(sender, e);
                 }
             }
         }
@@ -143,10 +96,19 @@ public partial class ing : System.Web.UI.MasterPage
         ViewState["printfile"] = archivo;
         HGuardar.Visible = HImprimir.Visible = !string.IsNullOrEmpty((string)ViewState["printfile"]) && CUsuario.GetUsuario().CanPrint();
     }
+
+    public void SetPrintFilePost(string archivo)
+    {
+        ViewState["printfile"] = archivo;
+        LGuardar.Visible = LImprimir.Visible = !string.IsNullOrEmpty((string)ViewState["printfile"]) && CUsuario.GetUsuario().CanPrint();
+    }
+
     public void SetODS(string ods) {
 
         UCModSIT.Visible = !string.IsNullOrEmpty(ods);
         UCModSIT.ODS=ods;
+        HImprimir.NavigateUrl = "~/imprimir/ods.ashx?ods=" + ods;
+        HImprimir.Visible = Usuario.GetInstance().CanPrint();
         SetParametros("?ods=" + ods);
     }
     public void SetModificacion(string idModificaciones)
@@ -184,5 +146,60 @@ public partial class ing : System.Web.UI.MasterPage
             PAlertas.Visible = true;
         }*/
         PAlertas.Visible = true;
+    }
+
+    protected void LImprimir_Click(object sender, EventArgs e)
+    {
+        PrintEventArgs evento = new PrintEventArgs();
+        using (StreamReader reader = new StreamReader(Server.MapPath(ViewState["printfile"].ToString())))
+        {
+            evento.Contenido = reader.ReadToEnd();
+            reader.Close();
+        }
+
+        // llamamos a la pagina cliente
+        if (_ImprimirClicked != null)
+        {
+            _ImprimirClicked(this, evento);
+        }
+
+        evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido);
+        // agregamos el script para imprimir
+#if DEBUG
+                    evento.Contenido= evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {}</script></body>");
+                    // contenido= contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.name=='popup')return;var venImp = window.open('../imp.htm', 'popup');venImp.document.write(document.documentElement.innerHTML);venImp.document.close();if(venImp.print) {venImp.print();}window.history.back();}</script></body>");
+#else
+        evento.Contenido = evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.print) {window.print();}window.close();}</script></body>");
+        // contenido = contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.name=='popup')return;var venImp = window.open('../imp.htm', 'popup');venImp.document.write(document.documentElement.innerHTML);venImp.document.close();if(venImp.print) {venImp.print();venImp.close();}window.history.back();}</script></body>");
+#endif
+        Response.Clear();
+        Response.Write(evento.Contenido);
+        Response.End();
+    }
+
+    protected void LGuardar_Click(object sender, EventArgs e)
+    {
+        PrintEventArgs evento = new PrintEventArgs();
+        using (StreamReader reader = new StreamReader(Server.MapPath(ViewState["printfile"].ToString())))
+        {
+            evento.Contenido = reader.ReadToEnd();
+            reader.Close();
+        }
+
+        if (_ImprimirClicked != null)
+        {
+            _ImprimirClicked(this, evento);
+        }
+
+        evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido);
+        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, "~/css/"));
+        evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
+
+        Response.Clear();
+        Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlEncode(Page.Title) + ".xls");
+        Response.ContentType = "application/vnd.ms-excel";
+        Response.ContentEncoding = Encoding.GetEncoding("utf-8");
+        Response.Write(evento.Contenido);
+        Response.End();
     }
 }

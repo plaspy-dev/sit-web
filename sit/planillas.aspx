@@ -1,28 +1,72 @@
 ﻿<%@ Page Title="Planillas" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="planillas.aspx.cs" Inherits="sit_planillas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<script type="text/javascript">
+    function enable(elemento, enable) {
+        elemento.prop("disabled", !enable);
+        elemento.toggle(enable);
+        $("label[for='" + $(elemento).attr('id') + "']").toggle(enable);
+    }
+    $(function() {
+        
+        var guiadevol = typeof (cacs) !== "undefined" && $("#<%= TGuia.ClientID %>").val().length == 0;
+        $("#<%= DCAC.ClientID %>").change(function() {
+            if (guiadevol) {
+                var formato = cacs[$(this).val()];
+                if (typeof (formato) !== "undefined")
+                    formato += $.datepicker.formatDate('ymmdd', new Date());
+                else formato = "";
+                $("#<%= TGuia.ClientID %>").val(formato);
+            }
+        });
+        
+        $("#<%= DConsulta.ClientID %>").change(function() {
+            var parametros = $(this).val().split(',');
+            var enabled = parseInt(parametros[1]);
+            $("#<%= TInicio.ClientID %>").prop("disabled", (enabled & 2) != 2);
+            $("#<%= TFin.ClientID %>").prop("disabled", (enabled & 8) != 8);
+            enable($("#<%= DCAC.ClientID %>"), (enabled & 1) == 1);
+            enable($("#<%= DDigitador.ClientID %>"), (enabled & 16) == 16);
+            enable($("#<%= TGuia.ClientID %>"), (enabled & 4) == 4);
+            enable($("#<%= DMarca.ClientID %>"), (enabled & 64) == 64);
+
+            enableValidator($("#<%= RInicio.ClientID %>")[0], (enabled & 2) == 2);
+            enableValidator($("#<%= RFin.ClientID %>")[0], (enabled & 8) == 8);
+            enableValidator($("#<%= RCAC.ClientID %>")[0], (enabled & 1) == 1);
+            enableValidator($("#<%= RDigitador.ClientID %>")[0], (enabled & 16) == 16);
+            enableValidator($("#<%= RGuia.ClientID %>")[0], (enabled & 4) == 4);
+            enableValidator($("#<%= RMarca.ClientID %>")[0], (enabled & 64) == 64);
+        }).change();
+    });
+</script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <asp:Label runat="server" ID="LMensaje" Visible="false"></asp:Label>
     <table>
         <tr>
             <td>Consulta</td>            
-            <td>Incio<asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TInicio" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
+            <td><asp:Label runat="server" AssociatedControlID="TInicio" Text="Incio"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TInicio" ErrorMessage="Por favor ingrese una fecha de inicio." 
+	                ID="RInicio" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TInicio" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
                     ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator></td>
-            <td>Fin<asp:RegularExpressionValidator ID="RegularExpressionValidator2" ControlToValidate="TFin" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
+            <td><asp:Label runat="server" AssociatedControlID="TFin" Text="Fin"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TFin" ErrorMessage="Por favor ingrese una fecha final." 
+	                ID="RFin" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RegularExpressionValidator2" ControlToValidate="TFin" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
                     ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator></td>
-            <td>CAC</td>
-            <td>Digitador</td>
-            <td>Guía</td>
-            <td>Tipo</td>
+            <td><asp:Label runat="server" ID="LCAC" AssociatedControlID="DCAC" Text="CAC" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC." 
+	            ID="RCAC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+            <td><asp:Label runat="server" ID="LMarca" AssociatedControlID="DMarca" Text="Marca" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DMarca" ErrorMessage="Por favor seleccione una marca." 
+	            ID="RMarca" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+            <td><asp:Label runat="server" ID="LDigitador" AssociatedControlID="DDigitador" Text="Digitador" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DDigitador" ErrorMessage="Por favor seleccione un digitador." 
+	                ID="RDigitador" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+            <td><asp:Label runat="server" ID="LGuia" Text="Guía" AssociatedControlID="TGuia" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TGuia" ErrorMessage="Por favor ingrese una guía." 
+	            ID="RGuia" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td></td>
         </tr>
         <tr>
-            <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id">
-                    <asp:ListItem Text="Ninunga" Value=""></asp:ListItem>
+            <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="anchomaxcombo" DataTextField="Nombre" DataValueField="IdEnabled">
                 </asp:DropDownList></td>
             <td><asp:TextBox runat="server" ID="TInicio" CssClass="fechahora"></asp:TextBox></td>
             <td><asp:TextBox runat="server" ID="TFin" CssClass="fechahora"></asp:TextBox></td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo hide"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -31,7 +75,16 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
                 </asp:SqlDataSource></td>
-            <td><asp:DropDownList ID="DDigitador" runat="server" DataSourceID="SDigitador" CssClass="anchomaxcombo"
+            <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="anchomaxcombo hide"
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SMarca" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                </asp:SqlDataSource></td>
+            <td><asp:DropDownList ID="DDigitador" runat="server" DataSourceID="SDigitador" CssClass="anchomaxcombo hide"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -40,11 +93,36 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
                 </asp:SqlDataSource></td>
-            <td><asp:TextBox runat="server" ID="TGuia"></asp:TextBox></td>
-            <td></td>
+            <td><asp:TextBox runat="server" ID="TGuia" CssClass="hide"></asp:TextBox></td>
             <td><asp:Button runat="server" ID="BRealizar" Text="Realizar" 
                     onclick="BRealizar_Click" /></td>
         </tr>
     </table>
+    <asp:GridView ID="GResultados" runat="server" AutoGenerateColumns="False" DataSourceID="SResultados"
+        EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true"
+        AllowPaging="true" PageSize="50">
+        <RowStyle CssClass="GridRow"></RowStyle>
+        <FooterStyle CssClass="GridFooter"></FooterStyle>
+        <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+        <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+        <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+        <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+        <Columns></Columns>
+    </asp:GridView>
+    <div align="right"><asp:Label runat="server" ID="LTotal"></asp:Label></div>
+    <asp:SqlDataSource ID="SResultados" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado= AND szReservado IS NULL ORDER BY nombre">
+        <SelectParameters>
+            <asp:ControlParameter ControlID="TInicio" PropertyName="Text" Name="desde" DefaultValue="0" />
+            <asp:ControlParameter ControlID="TFin" PropertyName="Text" Name="hasta" DefaultValue="0" />
+            <asp:ControlParameter ControlID="DCAC" PropertyName="SelectedValue" Name="cac" />
+            <asp:ControlParameter ControlID="DMarca" PropertyName="SelectedValue" Name="marca" />
+            <asp:ControlParameter ControlID="DDigitador" PropertyName="SelectedValue" Name="digitador" />
+            <asp:ControlParameter ControlID="TGuia" PropertyName="Text" Name="guia" DefaultValue="0" />
+            <asp:Parameter Name="usuario" DefaultValue="0" />
+        </SelectParameters>
+    </asp:SqlDataSource>
 </asp:Content>
 

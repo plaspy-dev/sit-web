@@ -130,6 +130,7 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Sintoma">
                                 <ItemTemplate>
+                                    <asp:HiddenField runat="server" ID="HS" Value='<%# Eval("IdSintoma") %>' Visible="false" />
                                     <asp:DropDownList ID="DSintoma" runat="server" DataSourceID="SSintoma" CssClass="anchomaxcombo sintoma" AppendDataBoundItems="true"
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdSintoma") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -137,15 +138,18 @@
                                     <asp:SqlDataSource ID="SSintoma" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND parametro1=@marca ORDER BY nombre;">
+                                        SelectCommand="(SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca ORDER BY nombre) 
+                                                    UNION (SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE id=@sintoma)">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="HS" PropertyName="Value" Name="sintoma" DefaultValue="0" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
+                                    <asp:HiddenField runat="server" ID="HR" Value='<%# Eval("IdReparacion") %>' Visible="false" />
                                     <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="anchomaxcombo" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdReparacion") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -154,15 +158,18 @@
                                     <asp:SqlDataSource ID="SReparacion" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE nReservado=8 AND szReservado=@marca ORDER BY nombre;">
+                                        SelectCommand="(SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE nReservado=8 AND szReservado=@marca ORDER BY nombre)
+                                                    UNION (SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE id=@reparacion)">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="HR" PropertyName="Value" Name="reparacion" DefaultValue="0" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Número parte">
                                 <ItemTemplate>
+                                    <asp:HiddenField runat="server" ID="HP" Value='<%# Eval("IdRepuesto") %>' Visible="false" />
                                     <asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo repuesto" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdRepuesto") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -170,15 +177,18 @@
                                     <asp:SqlDataSource ID="SRepuesto" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                        SelectCommand="(SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
                                                         FROM items 
                                                         WHERE (costo IS NULL OR costo!=1) 
                                                         AND nReservado=@marca 
                                                         AND (szReservado=@modelo OR szReservado LIKE CONCAT('%,',@modelo,',%') OR szReservado LIKE CONCAT(@modelo,',%') OR szReservado LIKE CONCAT('%,',@modelo))  
-                                                        ORDER BY nombre">
+                                                        ORDER BY nombre)
+                                                        UNION (SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM items WHERE id=@repuesto)
+                                                        ">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
                                             <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
+                                            <asp:ControlParameter ControlID="HP" PropertyName="Value" Name="repuesto" DefaultValue="0" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
@@ -235,7 +245,7 @@
         <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
         <td class="tdr" colspan="3"><asp:Label runat="server" ID="LPropiedades"></asp:Label></td>
     </tr>
-    <tr>
+    <tr class="altrow">
         <td colspan="4" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
     </tr>
     </asp:PlaceHolder>
@@ -340,7 +350,7 @@
             </asp:UpdatePanel>
         </td>
     </tr>
-    <tr class="hide" id="parametro">
+    <tr class="hide altrow" id="parametro">
         <td class="tdl"><asp:Label runat="server" Text="Parámetro"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DParametro" ErrorMessage="Por favor seleccione un parámetro." ID="RParametro" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>
@@ -391,7 +401,7 @@
         <td class="tdl" colspan="2" valign="top">Consolidadas usuario</td>
         <td class="tdr" colspan="2"><asp:TextBox runat="server" ID="TConsolidadasUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
     </tr>
-    <tr>
+    <tr class="altrow">
         <td class="tdl" colspan="2" valign="top">Consolidadas centro de servicio</td>
         <td class="tdr" colspan="2"><asp:TextBox runat="server" ID="TConsolidadasCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
     </tr>
@@ -399,7 +409,7 @@
         <td class="tdl" colspan="2" valign="top">Usuario</td>
         <td class="tdr" colspan="2"><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
     </tr>
-    <tr>
+    <tr class="altrow">
         <td class="tdl tdb" colspan="2" valign="top">Centro de servicio</td>
         <td class="tdr tdb" colspan="2"><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
     </tr>

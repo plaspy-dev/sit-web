@@ -111,8 +111,14 @@
                                     </ItemTemplate>
                                 </asp:Repeater>
                             </span>
-                            <li id="lguardar" class="ui-state-default ui-corner-top" style="margin-right: 1px;" ><asp:HyperLink ID="HGuardar" runat="server" Visible="false">Guardar</asp:HyperLink></li>
-                            <li id="limprimir" class="ui-state-default ui-corner-top" style="margin-right: 1px;" ><asp:HyperLink ID="HImprimir" runat="server" Visible="false">Imprimir</asp:HyperLink></li>
+                            <li id="lguardar" class="ui-state-default ui-corner-top" style="margin-right: 1px;" >
+                                <asp:LinkButton runat="server" ID="LGuardar" CausesValidation="false" 
+                                    Text="Guardar" Visible="false" CssClass="m_save" onclick="LGuardar_Click"></asp:LinkButton>
+                                <asp:HyperLink ID="HGuardar" runat="server" Visible="false" CssClass="m_save">Guardar</asp:HyperLink></li>
+                            <li id="limprimir" class="ui-state-default ui-corner-top" style="margin-right: 1px;" >
+                                <asp:LinkButton runat="server" ID="LImprimir" CausesValidation="false" 
+                                    Text="Imprimir" Visible="false" CssClass="m_print" onclick="LImprimir_Click"></asp:LinkButton>
+                                <asp:HyperLink ID="HImprimir" runat="server" Visible="false" CssClass="m_print">Imprimir</asp:HyperLink></li>
                             <li class="ui-state-default ui-corner-top" style="margin-right: 1px;" >
                                 <asp:HyperLink ID="HContrasena" runat="server" NavigateUrl="~/contrasena.aspx">Contraseña</asp:HyperLink>
                             </li>
@@ -122,6 +128,10 @@
                          </ul>
                         </div>
                 </ContentTemplate>
+                <Triggers>
+                    <asp:PostBackTrigger ControlID="LGuardar" />
+                    <asp:PostBackTrigger ControlID="LImprimir" />
+                </Triggers>
                 </asp:UpdatePanel>
         </td>
         </tr>

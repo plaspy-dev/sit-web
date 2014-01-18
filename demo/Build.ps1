@@ -15,6 +15,20 @@ Get-ChildItem -LiteralPath $siteSource -Force | Where-Object {
 if (Test-Path -LiteralPath (Join-Path $siteSource 'Bin')) {
     Copy-Item -LiteralPath (Join-Path $siteSource 'Bin') -Destination (Join-Path $site 'Bin') -Recurse
 }
+$package = $env:SIT_ITEXTSHARP_PACKAGE
+if ([string]::IsNullOrWhiteSpace($package)) {
+    $package = Join-Path $target 'itextsharp.5.4.4.nupkg'
+    Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/itextsharp/5.4.4/itextsharp.5.4.4.nupkg' -OutFile $package
+}
+$dependency = Join-Path $target 'itextsharp'
+[IO.Compression.ZipFile]::ExtractToDirectory($package, $dependency)
+$pdfLibrary = Join-Path $dependency 'lib/itextsharp.dll'
+if ((Get-FileHash -LiteralPath $pdfLibrary -Algorithm SHA256).Hash.ToLowerInvariant() -ne
+    '128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3') {
+    throw 'The package does not match the archived iTextSharp binary.'
+}
+Copy-Item -LiteralPath $pdfLibrary -Destination (Join-Path $site 'Bin')
+
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Web.config.example') -Destination (Join-Path $site 'Web.config') -Force
 $library = Join-Path $target 'componentes'
 $references = Join-Path $library 'references'

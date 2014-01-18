@@ -276,7 +276,7 @@ public partial class sit_envio : System.Web.UI.Page
         if (reparado && cac.szReservado.Length > 0)
         { // es un CAC y tambien ya esta reparado.
             using (CConector conector = new CConector()) {
-                string resultado= conector.QueryString(string.Format("SELECT 1 FROM partes WHERE ods={0} AND autorizado=2 LIMIT 1", Query.GetValor(ViewState["ods"].ToString())));
+                string resultado= conector.QueryString(string.Format("SELECT 1 FROM partes WHERE ods={0} AND autorizado=1 LIMIT 1", Query.GetValor(ViewState["ods"].ToString())));
                 if (resultado == "1")
                 {
                     RFactura.Enabled = RValor.Enabled = true;
@@ -313,6 +313,33 @@ public partial class sit_envio : System.Web.UI.Page
         RDestino.Visible =
             REnviadoPor.Visible =
             REnvio.Visible = cac.szReservado.Length != 0;
+
+
+        // listo ahora habilitamos segun el privilegio del usuario
+        UpdateDropDown(usuario, DDestino);
+        UpdateDropDown(usuario, DEnviadoPor);
+        UpdateDropDown(usuario, DRetorno);
+        UpdateDropDown(usuario, DDevueltoPor);
+        UpdateDropDown(usuario, DEntregadoPor);
+        UpdateDropDown(usuario, DStatus);
+        UpdateDropDown(usuario, DObservaciones);
+        UpdateTextBox(usuario, TGuiaEnvio);
+        UpdateTextBox(usuario, TGuiaDevol);
+        UpdateTextBox(usuario, TEnvio);
+        UpdateTextBox(usuario, TRegreso);
+        UpdateTextBox(usuario, TLlegada);
+        UpdateTextBox(usuario, TDevolucion);
+        UpdateTextBox(usuario, TEntrega);        
+    }
+
+    protected void UpdateDropDown(Usuario usuario, DropDownList drop) {
+        if (drop.Enabled)
+            drop.Enabled = usuario.CanUpdate() || drop.SelectedValue.Length==0;
+    }
+
+    protected void UpdateTextBox(Usuario usuario, TextBox text) {
+        if (text.Enabled)
+            text.Enabled = usuario.CanUpdate() || text.Text.Length == 0;
     }
 
     protected void BBuscar_Clicked(object sender, EventArgs e)
@@ -334,9 +361,6 @@ public partial class sit_envio : System.Web.UI.Page
         Validate();
         if (!IsValid)
             return;
-
-        LMensaje.Text = "Valido";
-        return;
 
         using (CConector conector = new CConector())
         {
@@ -388,8 +412,8 @@ public partial class sit_envio : System.Web.UI.Page
 
     protected void UpdateValidators() {
 
-        DTVEnvio.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"]);
-        DTVLlegada.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text);
+        DTVEnvio.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
+        DTVLlegada.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TEnvio.Text);
         DTVDevolucion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text);
         DTVRegreso.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text);
         DTVEntrega.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text, TRegreso.Text);
@@ -429,9 +453,6 @@ public partial class sit_envio : System.Web.UI.Page
             LMensaje.Text = "Por favor seleccione un tipo de correción.";
             return;
         }
-
-        LMensaje.Text = "Es valido";
-        return;
 
         using (CConector conector = new CConector())
         {
@@ -519,7 +540,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["iddomicilio"])) {
 
-                query = new Query("seguimiento_telefonico");
+                query = new Query("seguimiento_domicilio");
 
                 query["status"] = DStatus.SelectedValue;
                 query["status_obs"] = DObservaciones.SelectedValue;
@@ -539,6 +560,7 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             conector.Commit();
+            ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
     }
@@ -807,9 +829,6 @@ public partial class sit_envio : System.Web.UI.Page
         Validate();
         if (!IsValid)
             return;
-
-        LMensaje.Text = "Es valido";
-        return;
 
         using (CConector conector = new CConector())
         {

@@ -15,3 +15,29 @@ body {
 	font-size: 20px;
 	font-weight: bold;
 }
+.subtitulo {
+	font-size: 15px;
+	font-weight: bold;
+}
+
+@page { 
+	size: Letter landscape; 
+	margin: 1cm;
+}
+
+#bl {
+	position: fixed;
+	bottom: 0;
+}
+
+#bc {
+	position: fixed;
+	text-align: center;
+	width: 100%;
+    bottom: 0;
+}
+#br {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+}

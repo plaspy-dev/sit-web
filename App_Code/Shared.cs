@@ -12,8 +12,11 @@ using MySql.Data.MySqlClient;
 public class Shared
 {
     public enum Tipos {
+        Marcas=6,
         EstadoFinal=14,
+        DiasFestivos=17,
         ParametrosEstadoFinal=21,
+        Historico=22,
         EstadoIntermedio=25,
     };
 
@@ -33,6 +36,22 @@ public class Shared
 	{
         nReservado = 0;
 	}
+
+    public static DateTime QuitarDiasHabiles(int dias) {
+
+        return QuitarDiasHabiles(DateTime.Now, dias);
+    }
+
+    public static DateTime QuitarDiasHabiles(DateTime fecha, int dias) {
+
+        List<Shared> festivos= Shared.Get(Shared.Tipos.DiasFestivos);
+        for (int i = 0; i < dias; i++) {
+            if (fecha.DayOfWeek==DayOfWeek.Sunday || festivos.Exists(x => x.Nombre == fecha.ToShortDateString())) 
+                i--;
+            fecha= fecha.AddDays(-1);
+        }
+        return fecha;
+    }
 
     public static void Remove(string id)
     {

@@ -99,6 +99,29 @@
                 event.preventDefault();
             }
         });
+
+
+        if (typeof (urlprint) !== 'undefined') {
+            var copia = true;
+            $("#<%= PImprimir.ClientID %>").dialog({
+                modal: true,
+                buttons: {
+                    "Aceptar": function() {
+                        window.open(urlprint);
+                        if (copia) {
+                            copia = false;
+                            $("#smimprimir").text("¿Desea realizar la impresión de la ODS (Copia al usuario)?");
+                        } else $(this).dialog('close');
+                    }
+                    , "Cancelar": function() {
+                        if (copia) {
+                            copia = false;
+                            $("#smimprimir").text("¿Desea realizar la impresión de la ODS (Copia al usuario)?");
+                        } else $(this).dialog('close');
+                    }
+                }
+            });
+        }
     });
     $inicio(function() {
 
@@ -481,7 +504,7 @@
     <tr>
         <td>Domicilio</td>
         <td><asp:DropDownList ID="DDomicilio" runat="server">
-                    <asp:ListItem Text="Sin confirmar"></asp:ListItem>
+                    <asp:ListItem Text="Sin confirmar" Value=""></asp:ListItem>
                     <asp:ListItem Text="Acepta" Value="1"></asp:ListItem>
                     <asp:ListItem Text="No acepta" Value="0"></asp:ListItem>
                 </asp:DropDownList></td>
@@ -524,4 +547,7 @@
     </tr>
 </table>
 <uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
+<asp:Panel runat="server" ID="PImprimir" title="Imprimir" CssClass="hide">
+<span id="smimprimir">¿Desea realizar la impresión de la ODS (Copia SIT Web)?</span>
+</asp:Panel>
 </asp:Content>

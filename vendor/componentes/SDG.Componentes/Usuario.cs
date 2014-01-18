@@ -10,6 +10,16 @@ namespace SDG.Componentes;
 
 public class Usuario
 {
+	public enum Permisos
+	{
+		Read = 1,
+		Print = 2,
+		Insert = 4,
+		Update = 8,
+		Delete = 0x10,
+		Admin = 0x20
+	}
+
 	private static bool bHeaderCache;
 
 	private static bool bGetKey;
@@ -193,7 +203,7 @@ public class Usuario
 		{
 			return true;
 		}
-		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 0x20) == 32;
+		return (GetPermisos(HttpContext.Current.Request.Url.AbsolutePath) & 2) == 32;
 	}
 
 	public virtual bool CanAccess()

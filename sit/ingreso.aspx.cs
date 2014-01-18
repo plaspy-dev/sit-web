@@ -219,6 +219,11 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
         }
         ClientScript.RegisterStartupScript(typeof(string), "excluyentes", ViewState["garantia"].ToString(), true);
+        if (Session["odsprint"] != null)
+        {
+            ClientScript.RegisterStartupScript(typeof(string), "urlprint", "var urlprint='" + ResolveClientUrl("~/imprimir/ods.ashx?ods=" + Session["odsprint"].ToString()) + "';", true);
+            Session["odsprint"] = null;
+        }
     }
 
     protected void DCAC_SelectedIndexChanged(object sender, EventArgs e)
@@ -333,28 +338,68 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (!IsValid) 
             return;
 
-        if (ViewState["enlaboratorio"] != null) {
-            LMensaje.Text = "Este teléfono se encuentra actualmente en servicio técnico. ODS " + ViewState["enlaboratorio"].ToString();
-            return;
-        }
-
         if (!UCCorreccion.IsValid()) {
             LMensaje.Text = "Por favor seleccione un tipo de correción.";
             return;
         }
 
-        LMensaje.Text = "valido";
-        return;
         using (CConector conector = new CConector())
         {
             // validamos primero el imei que se encuentre en la lista
             if (conector.QueryString("SELECT MAX(r) FROM "
                 + " (SELECT " + Query.GetValor(TImei.Text.Replace("IMEI:", "")) + " REGEXP CONCAT('^',REPLACE(nombre,'*','.*'),'$') AS r FROM shared "
                 + " WHERE nReservado=28 AND (szReservado IS NULL OR szReservado!=-1) "
-                + " AND shared.parametro1=" + Query.GetValor(DModelo.SelectedValue) + ") AS t") == "0") {
-                    LMensaje.Text = "Por favor ingrese un IMEI para el modelo valido.";
-                    TImei.Focus();
-                    return;
+                + " AND shared.parametro1=" + Query.GetValor(DModelo.SelectedValue) + ") AS t") == "0")
+            {
+                LMensaje.Text = "Por favor ingrese un IMEI para el modelo valido.";
+                TImei.Focus();
+                return;
+            }
+
+            // verificamos que no se encuentre en servicio tecnico
+            MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso"
+                                        + ",IF((cac.szReservado IS NOT NULL AND fechas.salidafinal IS NULL) OR (cac.szReservado IS NULL AND movimiento.llegadaf IS NULL), NULL, 1) AS salida"
+                                        + " FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id)"
+                                        + " LEFT JOIN empleados ON (empleados.id=fechas.id)"
+                                        + " LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)"
+                                        + " LEFT JOIN movimiento ON (movimiento.id=fechas.id)"
+                                        + "  WHERE telefono.esn=" + Query.GetValor(TImei.Text) + ")");
+
+            MenuItem padre = new MenuItem("", null, null, "#");
+
+            if (string.IsNullOrEmpty((string)ViewState["ods"]))
+            {
+                if (reader != null)
+                {
+                    while (reader.Read())
+                    {
+                        MenuItem item = new MenuItem(reader["id"].ToString() + " " + Query.GetFromMySQLDate(reader["ingreso"]));
+                        item.Target = "_blank";
+                        item.NavigateUrl = Request.Url.AbsolutePath + "?ods=" + reader["id"].ToString();
+                        padre.ChildItems.Add(item);
+                        if (reader["salida"] == DBNull.Value)
+                        { // no ha salido del laboratorio
+
+                            ViewState["enlaboratorio"] = reader["id"].ToString();
+                            ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "enlaboratorio", "alert('Este teléfono se encuentra actualmente en servicio técnico. ODS " + ViewState["enlaboratorio"].ToString() + "');", true);
+                        }
+                    }
+                }
+            }
+
+            if (ViewState["enlaboratorio"] != null)
+            {
+                LMensaje.Text = "Este teléfono se encuentra actualmente en servicio técnico. ODS " + ViewState["enlaboratorio"].ToString();
+
+                // llenamos los telefonos pendientes
+                padre.Text = padre.ChildItems.Count + " Ingreso";
+                if (padre.ChildItems.Count != 1)
+                    padre.Text += "s";
+                MReingresos.Visible = padre.ChildItems.Count > 0;
+                if (padre.ChildItems.Count != 0)
+                    MReingresos.Items.Add(padre);
+
+                return;
             }
 
             conector.StartTransaction();
@@ -385,6 +430,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     LMensaje.Text= conector.GetLastError();
                     return;
                 }
+                id = res.ToString();
             } else {
                 if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
                     LMensaje.Text= conector.GetLastError();
@@ -535,6 +581,9 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
             
             conector.Commit();
+            if(string.IsNullOrEmpty((string) ViewState["ods"])) 
+                Session["odsprint"] = id;
+            ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
     }
@@ -651,7 +700,13 @@ public partial class sit_ingreso : System.Web.UI.Page
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso,fechas.salidafinal AS salida FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE telefono.esn=" + Query.GetValor(TImei.Text) + ")");
+                MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso"
+                                        + ",IF((cac.szReservado IS NOT NULL AND fechas.salidafinal IS NULL) OR (cac.szReservado IS NULL AND movimiento.llegadaf IS NULL), NULL, 1) AS salida"
+                                        + " FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id)"
+                                        + " LEFT JOIN empleados ON (empleados.id=fechas.id)"
+                                        + " LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)"
+                                        + " LEFT JOIN movimiento ON (movimiento.id=fechas.id)"
+                                        + "  WHERE telefono.esn=" + Query.GetValor(TImei.Text) + ")");
                 if (reader != null)
                 {
                     while (reader.Read())
