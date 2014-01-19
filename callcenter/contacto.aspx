@@ -244,10 +244,10 @@
                             ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                             DeleteCommand="UPDATE seguimiento_telefonico SET ultimo=NULL WHERE ods=@ods AND id!=@id ORDER BY id DESC LIMIT 1; DELETE FROM seguimiento_telefonico WHERE id=@id;"
                             SelectCommand="SELECT seguimiento_telefonico.id,seguimiento_telefonico.fecha
-                                ,usuariocc.nombre,seguimiento_telefonico.contactado,seguimiento_telefonico.observaciones
+                                ,usuarios.nombre,seguimiento_telefonico.contactado,seguimiento_telefonico.observaciones
                                 ,respuesta.nombre AS respuesta
                                 FROM seguimiento_telefonico
-                                LEFT JOIN usuariocc ON (usuariocc.id=seguimiento_telefonico.contactadopor)
+                                LEFT JOIN usuarios ON (usuarios.id=seguimiento_telefonico.contactadopor)
                                 LEFT JOIN shared AS respuesta ON (respuesta.id=seguimiento_telefonico.estado)
                                 WHERE seguimiento_telefonico.ods=@ods
                                 ORDER BY seguimiento_telefonico.fecha DESC" 

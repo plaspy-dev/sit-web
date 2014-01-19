@@ -44,7 +44,7 @@ public partial class modificaciones : System.Web.UI.UserControl
         {
             Query query = new Query("modificacionesweb");
 
-            query["usuario"] = "usuariocc.nombre";
+            query["usuario"] = "usuarios.nombre";
             query["fecha"] = "modificacionesweb.fecha";
             string url = HttpContext.Current.Request.Url.AbsolutePath.Replace(HttpContext.Current.Request.ApplicationPath, "~");
             string condicion = "modificacionesweb.id=" + Query.GetValor(IdModificacion);
@@ -52,7 +52,7 @@ public partial class modificaciones : System.Web.UI.UserControl
             condicion += " AND modificacionesweb.url=" + Query.GetValor(url);
             condicion += " ORDER BY modificacionesweb.fecha";
 
-            MySqlDataReader reader = conector.Query(query.GetSelect(condicion, "LEFT JOIN usuariocc ON (usuariocc.id=modificacionesweb.usuario)"));
+            MySqlDataReader reader = conector.Query(query.GetSelect(condicion, "LEFT JOIN usuarios ON (usuarios.id=modificacionesweb.usuario)"));
             if (reader != null)
             {
                 PModificaciones.Visible = false;

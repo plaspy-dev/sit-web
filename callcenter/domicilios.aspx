@@ -134,7 +134,7 @@
                         ,seguimiento_domicilio.observaciones AS obs
                         FROM seguimiento_domicilio
                         LEFT JOIN seguimiento_telefonico ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
-                        LEFT JOIN usuariocc AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
+                        LEFT JOIN usuarios AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
                         LEFT JOIN empleados ON (empleados.id=seguimiento_telefonico.ods)
                         LEFT JOIN fechas ON (fechas.id=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)

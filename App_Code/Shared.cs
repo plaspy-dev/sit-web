@@ -12,12 +12,34 @@ using MySql.Data.MySqlClient;
 public class Shared
 {
     public enum Tipos {
+        Ciudades=1,
+        Sucursales=5,
         Marcas=6,
+        Sintomas=7,
+        CodigosReparacion=8,
+        EstadoInspeccionFisica=9,
+        InspeccionFisica=10,
+        Garantia=11,
+        Problemas=12,
+        Modelos = 13,
         EstadoFinal=14,
         DiasFestivos=17,
+        TipoSeedStock=18,
+        TipoRepuestos=19,
+        ModeloCompatibles=20,
         ParametrosEstadoFinal=21,
         Historico=22,
         EstadoIntermedio=25,
+        Memoria=26,
+        Regionales=27,
+        Inconsistencias=31,
+        DiagnosticoFueraGarantia=32,
+        ParametrosCambioDeServicio=33,
+        ParametrosFacturados=34,
+        TipoCorrecciones=35,
+        DomicilioObservaciones=36,
+        DomicilioStatus=37,
+        MotivoNoPrestamo=38,
     };
 
     public static string CAC_ABIERTO="6599";
@@ -122,7 +144,7 @@ public class Shared
                         if (reader["parametro1"] != DBNull.Value)
                             item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                         if (reader["parametro2"] != DBNull.Value)
-                            item.parametro1 = Convert.ToInt32(reader["parametro2"]);
+                            item.parametro2 = Convert.ToInt32(reader["parametro2"]);
                         item.nReservado = Convert.ToInt32(reader["nReservado"]);
                         lista.Add(item);
                     }
@@ -161,7 +183,7 @@ public class Shared
                     if(reader["parametro1"]!=DBNull.Value)
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)
-                        item.parametro1 = Convert.ToInt32(reader["parametro2"]);
+                        item.parametro2 = Convert.ToInt32(reader["parametro2"]);
                     item.nReservado = Convert.ToInt32(reader["nReservado"]);
                 }
             }

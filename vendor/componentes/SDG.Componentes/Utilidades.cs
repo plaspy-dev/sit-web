@@ -54,6 +54,16 @@ public class Utilidades
 		return -1;
 	}
 
+	public static TableCell GetGridCell(GridView grid, string columna, int fila)
+	{
+		return grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)];
+	}
+
+	public static string GetGridCellText(GridView grid, string columna, int fila)
+	{
+		return HttpUtility.HtmlDecode(grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)].Text).Trim();
+	}
+
 	public static int GetRowsCount(GridView grid, Label label)
 	{
 		int rowsCount = GetRowsCount(grid);
