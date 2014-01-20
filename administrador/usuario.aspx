@@ -1,8 +1,16 @@
 ﻿<%@ Page Title="Usuarios" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="usuario.aspx.cs" Inherits="administrador_usuario" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<link rel="Stylesheet" type="text/css" href="../css/jquery.multiselect.css" />
+<script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.multiselect.min.js"></script>
 <script type="text/javascript">
     $(function() {
+        $("#<%= LCACs.ClientID %>").multiselect({
+            noneSelectedText: "(Ninguno)",
+            checkAllText: "Todos",
+            uncheckAllText: "Ninguno",
+            selectedText: "# seleccionados"
+        });
         $("#<%= CTodosLosDias.ClientID %>").change(function() {
             $("#tdia").toggle(!$(this).is(':checked'));
         }).change();
@@ -11,27 +19,6 @@
             var desde = $(hasta).parent().prev().children();
             $(".desde").val(desde.val());
             $(".hasta").val(hasta.val());
-            return false;
-        });
-        $("#<%= BCACs.ClientID %>").click(function() {
-            addDialog("#<%= PCACs.ClientID %>", "#dCACs", true);
-            $("#<%= BCancelarR.ClientID %>").click(function() {
-                $("#dCACs").dialog('close');
-                return false;
-            });
-            return false;
-        });
-        // los cacs adicionales
-        $("#<%= TCACs.ClientID %>").attr('readonly', true);
-        $("#<%= BAgregar.ClientID %>").click(function() {
-            $("#dCACs").dialog('close');
-            var resultado = "";
-            $("#dCACs input:checkbox:checked").each(function() {
-                if (resultado.length > 0)
-                    resultado += ",";
-                resultado += $("label[for='"+$(this).attr('id')+"']").text();
-            });
-            $("#<%= TCACs.ClientID %>").val(resultado);
             return false;
         });
     });
@@ -64,7 +51,7 @@
             <td><asp:TextBox runat="server" ID="TDocumento"></asp:TextBox></td>
         </tr>
         <tr>
-            <td>CAC<asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC."  InitialValue="0"
+            <td>CAC Principal<asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC."  InitialValue="0"
 	ID="RequiredFieldValidator3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
@@ -77,8 +64,9 @@
             </asp:SqlDataSource></td>
         </tr>
         <tr>
-            <td>Adicionales</td>
-            <td><asp:TextBox runat="server" ID="TCACs"></asp:TextBox>&nbsp;<asp:Button runat="server" ID="BCACs" Text="..." CausesValidation="false" /></td>
+            <td>CACs Adicionales</td>
+            <td><asp:ListBox ID="LCACs" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox></td>
         </tr>
         <tr>
             <td>
@@ -229,37 +217,5 @@
                         ORDER BY usuarios.nombre" 
                  DeleteCommand="UPDATE usuarios SET estado=-1 WHERE id=@id">
     </asp:SqlDataSource>
-    <asp:Panel runat="server" ID="PCACs">
-    <div id="dCACs" title="CACs" class="hide">
-        <table>
-            <tr>
-                <td>
-                    <asp:GridView ID="GCACs" runat="server" AutoGenerateColumns="False" DataSourceID="SCAC" DataKeyNames="id"
-                            EmptyDataText="No se encontraron CACs" ShowHeader="false" OnRowDataBound="GCACs_RowDataBound">
-                        <RowStyle CssClass="GridRow"></RowStyle>
-                        <FooterStyle CssClass="GridFooter"></FooterStyle>
-                        <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
-                        <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                        <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
-                        <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
-                        <Columns>
-                            <asp:TemplateField HeaderText="Repuesto" ItemStyle-Wrap="false">
-                                <ItemTemplate>
-                                    <asp:CheckBox runat="server" ID="CR" Text='<%# Eval("nombre") %>' Checked="false" />
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                        </Columns>
-                    </asp:GridView>
-                </td>
-            </tr>
-            <tr>
-                <td align="right">
-                    <asp:Button runat="server" ID="BAgregar" Text="Agregar" CausesValidation="false" />
-                    <asp:Button runat="server" ID="BCancelarR" Text="Cancelar" CausesValidation="false" />
-                </td>
-            </tr>
-        </table>
-    </div>
-</asp:Panel>
 </asp:Content>
 

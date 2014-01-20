@@ -129,7 +129,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
                 IdCAC = reader["$empleadossucursalId$"].ToString();
                 if(!usuario.CanUpdate() && DateTime.Now.DayOfWeek==DayOfWeek.Sunday
                     && usuario["cac"] != Shared.CAC_ABIERTO && usuario["cac"] != IdCAC)
-                    throw new HttpException(404, "Page not found."); // verificamos que el usuario sea del cac
+                    throw new HttpException(403, "Forbidden"); // verificamos que el usuario sea del cac
                 
                 szContenido = ReplaceIfIsEmpty(reader, szContenido, "$empleadoscodigotecnico$", "|____|____|____|____|");
 
@@ -346,6 +346,10 @@ public class ods : IHttpHandler,IRequiresSessionState {
 
             szContenido = szContenido.Replace("$claseAcepto$", bSalida || !bReparacion ? "" : "hide");
             szContenido = szContenido.Replace("$claseRecibido$", bSalida || bReparacion ? "" : "hide");
+            
+            szContenido = szContenido.Replace("$szUsuario$", usuario.GetNombre());
+            szContenido = szContenido.Replace("$szCodigo$", "ODS FMT-SAU-001-2352");
+            szContenido = szContenido.Replace("$szFechaActual$", DateTime.Now.ToString());
 
             // verificamos cual es el numero de impresion
             string copia=conector.QueryString("SELECT COUNT(*) FROM impresion WHERE ods=" + Query.GetValor(ods));

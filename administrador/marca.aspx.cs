@@ -11,21 +11,33 @@ public partial class administrador_marca : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        if (!IsPostBack) { 
+        if (!IsPostBack) {
+            if (!string.IsNullOrEmpty(Request.QueryString["m"])) {
+                LMarcas.DataBind();
 
+                ListItem item= LMarcas.Items.FindByValue(Request.QueryString["m"]);
+                if (item != null)
+                {
+                    item.Selected = true;
+                    PTabsContenido.Visible =
+                        PTab.Visible = true;
+                    Shared marca = Shared.Get(LMarcas.SelectedValue);
+                    TNombre.Text = marca.Nombre;
+                    TIMEI.Text = marca.Descripcion.Split('?')[0];
+                    TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
+                    TPropiedades.Text = marca.szReservado;
+                    CFactura.Checked = marca.parametro1 == 1;
+
+                    ((ing)Master).SetModificacion(LMarcas.SelectedValue);
+                }
+            }
         }
+        GetMascara();
     }
+
     protected void LMarcas_SelectedIndexChanged(object sender, EventArgs e)
     {
-        PTab.Visible = true;
-        Shared marca= Shared.Get(LMarcas.SelectedValue);
-        TNombre.Text= marca.Nombre;
-        TIMEI.Text = marca.Descripcion.Split('?')[0];
-        TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
-        TPropiedades.Text = marca.szReservado;
-        CFactura.Checked = marca.parametro1==1;
-
-        ((ing)Master).SetModificacion(LMarcas.SelectedValue);
+        Response.Redirect(Request.Url.AbsolutePath + "?m=" + LMarcas.SelectedValue);
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -46,6 +58,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             if (string.IsNullOrEmpty(id))
             {
+                query["nReservado"] = ((int)Shared.Tipos.Marcas).ToString();
                 int res= conector.QueryMod(query.GetInsert(), true);
                 if (res == -1) {
                     LMensaje.Text = conector.GetLastError();
@@ -94,6 +107,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             if (string.IsNullOrEmpty(id))
             {
+                query["nReservado"] = ((int)Shared.Tipos.Modelos).ToString();
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
@@ -162,6 +176,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             if (string.IsNullOrEmpty(id))
             {
+                query["nReservado"] = ((int)Shared.Tipos.Sintomas).ToString();
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
@@ -189,6 +204,37 @@ public partial class administrador_marca : System.Web.UI.Page
             BCancelarS_Click(sender, e);
         }
     }
+
+    protected void GetMascara() { 
+
+        List<string> mascaras = new List<string>();
+        string elementos = "";
+        string mascara = Shared.ReplaceMask(TIMEI.Text, ref mascaras);
+        elementos += " $('#" + TProbarIMEI.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+        
+        mascara = Shared.ReplaceMask(TEstadoFinal.Text, ref mascaras);
+        elementos += " $('#" + TProbarEstadoFinal.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+
+        mascara = Shared.ReplaceMask(TPropiedades.Text, ref mascaras);
+        elementos += " $('#" + TProbarPropiedades.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+
+        mascara = Shared.ReplaceMask(TEParametros.Text, ref mascaras);
+        elementos += " $('#" + TEPruebaParametros.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+
+        string extension = "";
+        for (int i = 0; i < mascaras.Count; i++)
+        {
+            if (extension.Length != 0)
+                extension += ",";
+            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i].ToLower() + "', cardinality: 1, casing: 'upper' } ";
+        }
+
+        if (extension.Length > 0)
+            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
+
+        ScriptManager.RegisterClientScriptBlock(LMensaje, typeof(string), "mascaras", "$(function() { " + extension + elementos + " });", true);
+    }
+
     protected void BCancelarS_Click(object sender, EventArgs e)
     {
         GSintomas.SelectedIndex = -1;
@@ -230,6 +276,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             if (string.IsNullOrEmpty(id))
             {
+                query["nReservado"] = ((int)Shared.Tipos.CodigosReparacion).ToString();
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
@@ -301,6 +348,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             if (string.IsNullOrEmpty(id))
             {
+                query["nReservado"] = ((int)Shared.Tipos.ParametrosEstadoFinal).ToString();
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
@@ -344,52 +392,194 @@ public partial class administrador_marca : System.Web.UI.Page
         TEParametros.Text = info.Descripcion;
         CEFactura.Checked = info.parametro1.ToString() == "1";
     }
-    // ubicaciones
-    protected void BAceptarU_Click(object sender, EventArgs e)
-    {
-        if (!IsValid)
-            return;
-    }
-    protected void BCancelarU_Click(object sender, EventArgs e)
-    {
-    }
-    protected void GUbicaciones_SelectedIndexChanged(object sender, EventArgs e)
-    {
-    }
     // repuestos
     protected void BAceptarR_Click(object sender, EventArgs e)
     {
+        LMensaje.Text = "";
         if (!IsValid)
             return;
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            Query query = new Query("shared");
+            string id = (string)ViewState["repuesto"];
+
+            query["nombre"] = DModelos.SelectedValue;
+            query["descripcion"] = DRepuesto.SelectedValue;
+            query["extra"] = DObligatorio.SelectedValue;
+
+            if (string.IsNullOrEmpty(id))
+            {
+                query["nReservado"] = ((int)Shared.Tipos.RepuestosObligatorios).ToString();
+                int res = conector.QueryMod(query.GetInsert(), true);
+                if (res == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+                id = res.ToString();
+            }
+            else
+            {
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
+            if (conector.InsertModificacionWeb(LMarcas.SelectedValue) == -1)
+                return;
+
+            conector.Commit();
+            Shared.Remove(id);
+            Shared.Remove(Shared.Tipos.RepuestosObligatorios);
+            LMensaje.Text = DModelos.SelectedItem.Text + " editado.";
+            GRepuestos.DataBind();
+            BCancelarR_Click(sender, e);
+        }
     }
+
     protected void BCancelarR_Click(object sender, EventArgs e)
     {
+        GRepuestos.SelectedIndex = -1;
+        ViewState["repuesto"] = null;
+        DModelos.SelectedIndex = 0;
+        DObligatorio.SelectedIndex = 0;
+        DRepuesto.SelectedIndex = 0;
+        DObligatorio.DataBind();
+        DRepuesto.DataBind();
     }
+
     protected void GRepuestos_SelectedIndexChanged(object sender, EventArgs e)
     {
+        Shared info = Shared.Get(GRepuestos.DataKeys[GRepuestos.SelectedIndex].Value.ToString());
+        ViewState["repuesto"] = info.Id;
+        Utilidades.SelectInDropDown(DModelos, info.Nombre);
+        DRepuesto.DataBind();
+        Utilidades.SelectInDropDown(DRepuesto, info.Descripcion);
+        DObligatorio.DataBind();
+        Utilidades.SelectInDropDown(DObligatorio, info.Extra);
     }
     // colores
     protected void BAceptarL_Click(object sender, EventArgs e)
     {
+        LMensaje.Text = "";
         if (!IsValid)
             return;
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            Query query = new Query("shared");
+            string id = (string)ViewState["color"];
+
+            query["nombre"] = DCModelo.SelectedValue;
+            query["descripcion"] = TColor.Text;
+
+            if (string.IsNullOrEmpty(id))
+            {
+                query["nReservado"] = ((int)Shared.Tipos.Colores).ToString();
+                int res = conector.QueryMod(query.GetInsert(), true);
+                if (res == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+                id = res.ToString();
+            }
+            else
+            {
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
+            if (conector.InsertModificacionWeb(LMarcas.SelectedValue) == -1)
+                return;
+
+            conector.Commit();
+            Shared.Remove(id);
+            Shared.Remove(Shared.Tipos.Colores);
+            LMensaje.Text = DCModelo.SelectedItem.Text + " editado.";
+            GColores.DataBind();
+            BCancelarL_Click(sender, e);
+        }
     }
     protected void BCancelarL_Click(object sender, EventArgs e)
     {
+        GColores.SelectedIndex = -1;
+        ViewState["color"] = null;
+        DCModelo.SelectedIndex = 0;
+        TColor.Text = "";
     }
     protected void GColores_SelectedIndexChanged(object sender, EventArgs e)
     {
+        Shared info = Shared.Get(GColores.DataKeys[GColores.SelectedIndex].Value.ToString());
+        ViewState["color"] = info.Id;
+        Utilidades.SelectInDropDown(DCModelo, info.Nombre);
+        TColor.Text = info.Descripcion;
     }
     // imeis
     protected void BAceptarI_Click(object sender, EventArgs e)
     {
         if (!IsValid)
             return;
+        LMensaje.Text = "";
+        if (!IsValid)
+            return;
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            Query query = new Query("shared");
+            string id = (string)ViewState["imei"];
+
+            query["nombre"] = TIMEI2.Text;
+            query["parametro1"] = DIModelo.SelectedValue;
+
+            if (string.IsNullOrEmpty(id))
+            {
+                query["nReservado"] = ((int)Shared.Tipos.Imeis).ToString();
+                int res = conector.QueryMod(query.GetInsert(), true);
+                if (res == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+                id = res.ToString();
+            }
+            else
+            {
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
+            if (conector.InsertModificacionWeb(LMarcas.SelectedValue) == -1)
+                return;
+
+            conector.Commit();
+            Shared.Remove(id);
+            Shared.Remove(Shared.Tipos.Imeis);
+            LMensaje.Text = DIModelo.SelectedItem.Text + " editado.";
+            GIMEIs.DataBind();
+            BCancelarI_Click(sender, e);
+        }
     }
+
     protected void BCancelarI_Click(object sender, EventArgs e)
     {
+        GIMEIs.SelectedIndex = -1;
+        ViewState["imei"] = null;
+        DIModelo.SelectedIndex = 0;
+        TIMEI2.Text = "";
     }
+
     protected void GIMEIs_SelectedIndexChanged(object sender, EventArgs e)
     {
+        Shared info = Shared.Get(GIMEIs.DataKeys[GIMEIs.SelectedIndex].Value.ToString());
+        ViewState["imei"] = info.Id;
+        Utilidades.SelectInDropDown(DIModelo, info.parametro1);
+        TIMEI2.Text = info.Nombre;
     }
 }

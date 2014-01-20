@@ -83,10 +83,8 @@ public partial class sit_reparacion : System.Web.UI.Page
                             TUsuario.Text = reader["observacionUsuario"].ToString();
                             TCentro.Text = reader["observacionFinal"].ToString();
                         } else {
-                            TConsolidadasUsuario.Text = reader["observacionUsuario"].ToString();
-                            TConsolidadasCentro.Text = reader["observacionFinal"].ToString();
-                            TConsolidadasUsuario.ReadOnly = 
-                            TConsolidadasCentro.ReadOnly = true;
+                            LConsolidadasUsuario.Text = reader["observacionUsuario"].ToString();
+                            LConsolidadasCentro.Text = reader["observacionFinal"].ToString();
                         }
 
                         query = new Query("fechas");
@@ -379,13 +377,13 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             if (!usuario.CanUpdate())
             {
-                if (TConsolidadasCentro.Text.Length != 0)
-                    szCentro = TConsolidadasCentro.Text + "\r\n" + szCentro;
-                if (TConsolidadasUsuario.Text.Length != 0)
-                    szUsuario = TConsolidadasUsuario.Text + "\r\n" + szUsuario;
-            } 
-            query["observacionFinal"] = szCentro;
-            query["observacionUsuario"] = szUsuario;
+                if (LConsolidadasCentro.Text.Length != 0)
+                    szCentro = LConsolidadasCentro.Text + "\r\n" + szCentro;
+                if (LConsolidadasUsuario.Text.Length != 0)
+                    szUsuario = LConsolidadasUsuario.Text + "\r\n" + szUsuario;
+            }
+            query["observacionFinal"] = szCentro.ToUpper();
+            query["observacionUsuario"] = szUsuario.ToUpper();
 
             if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
                 LMensaje.Text = conector.GetLastError();

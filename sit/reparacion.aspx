@@ -5,6 +5,10 @@
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 <style type="text/css">
+input[type="text"],textarea
+{
+    text-transform: uppercase;
+}
 .tabla 
 {
     border-collapse: collapse;
@@ -181,7 +185,7 @@
                                                         FROM items 
                                                         WHERE (costo IS NULL OR costo!=1) 
                                                         AND nReservado=@marca 
-                                                        AND (szReservado=@modelo OR szReservado LIKE CONCAT('%,',@modelo,',%') OR szReservado LIKE CONCAT(@modelo,',%') OR szReservado LIKE CONCAT('%,',@modelo))  
+                                                        AND FIND_IN_SET(@modelo,szReservado)!=0
                                                         ORDER BY nombre)
                                                         UNION (SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM items WHERE id=@repuesto)
                                                         ">
@@ -398,20 +402,26 @@
         <td colspan="4" class="GridHeader">Observaciones</td>
     </tr>
     <tr>
-        <td class="tdl" colspan="2" valign="top">Consolidadas usuario</td>
-        <td class="tdr" colspan="2"><asp:TextBox runat="server" ID="TConsolidadasUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
-    </tr>
-    <tr class="altrow">
-        <td class="tdl" colspan="2" valign="top">Consolidadas centro de servicio</td>
-        <td class="tdr" colspan="2"><asp:TextBox runat="server" ID="TConsolidadasCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
-    </tr>
-    <tr>
-        <td class="tdl" colspan="2" valign="top">Usuario</td>
-        <td class="tdr" colspan="2"><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
-    </tr>
-    <tr class="altrow">
-        <td class="tdl tdb" colspan="2" valign="top">Centro de servicio</td>
-        <td class="tdr tdb" colspan="2"><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+        <td colspan="4" class="tdl tdr tdb">
+            <table width="100%">
+                <tr>
+                    <td valign="top">Consolidadas usuario</td>
+                    <td><asp:Label runat="server" ID="LConsolidadasUsuario"></asp:Label></td>
+                </tr>
+                <tr class="altrow">
+                    <td valign="top" width=1 nowrap=nowrap>Consolidadas centro de servicio</td>
+                    <td><asp:Label runat="server" ID="LConsolidadasCentro"></asp:Label></td>
+                </tr>
+                <tr>
+                    <td valign="top">Usuario</td>
+                    <td><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+                </tr>
+                <tr class="altrow">
+                    <td valign="top">Centro de servicio</td>
+                    <td><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+                </tr>
+            </table>
+        </td>
     </tr>
     <tr>
         <td colspan="4">

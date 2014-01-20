@@ -5,6 +5,10 @@
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 <style type="text/css">
+input[type="text"],textarea
+{
+    text-transform: uppercase;
+}
 .inpeccion 
 {
     font-size: 11px;

@@ -18,6 +18,7 @@ SIT Web is the browser application for a technical support team. A service order
 - Sign in as an operator before using pages that require an account.
 - Look up existing records from the searches screen.
 - Use service-order pages to access records of equipment received for diagnosis or repair.
+- Open the warehouse and replacement-parts pages to review the records used by service staff.
 - Use the administration pages to review settings and the access assigned to operators.
 
 ### Requirements
@@ -59,7 +60,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-01-19.
+This snapshot records the changes retained for 2014-01-20.
 
 ### Contributing
 
@@ -89,6 +90,7 @@ SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegad
 - Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
 - Busca registros existentes desde la pantalla de consultas.
 - Accede a las órdenes de servicio que registran equipos recibidos para diagnóstico o reparación.
+- Abre las pantallas de almacén y repuestos para consultar los registros que usa el personal de servicio.
 - Usa las pantallas de administración para revisar la configuración y los accesos de los operadores.
 
 ### Requisitos
@@ -130,7 +132,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-01-19.
+Este corte conserva los cambios registrados el 2014-01-20.
 
 ### Contribuir
 

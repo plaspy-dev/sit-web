@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Globalization;
 using System.Web.UI;
@@ -273,7 +274,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + extension + " $('#" + TImei.ClientID + "').inputmask('" + imei + "', {clearMaskOnLostFocus:false}); });", true);
         ScriptManager.RegisterClientScriptBlock(PFactura, typeof(string), "factura", "$(function() { $('#" + TFactura.ClientID + "').inputmask('" + factura + "'); });", true);
         
-        RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(parametros[1].Trim());
+        RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
             ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { $('#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false}); });", true);
         else TPropiedades.Text = "";
@@ -343,18 +344,35 @@ public partial class sit_ingreso : System.Web.UI.Page
             return;
         }
 
-        using (CConector conector = new CConector())
-        {
-            // validamos primero el imei que se encuentre en la lista
-            if (conector.QueryString("SELECT MAX(r) FROM "
-                + " (SELECT " + Query.GetValor(TImei.Text.Replace("IMEI:", "")) + " REGEXP CONCAT('^',REPLACE(nombre,'*','.*'),'$') AS r FROM shared "
-                + " WHERE nReservado=28 AND (szReservado IS NULL OR szReservado!=-1) "
-                + " AND shared.parametro1=" + Query.GetValor(DModelo.SelectedValue) + ") AS t") == "0")
+        // validamos primero el imei que se encuentre en la lista
+        List<Shared> imeis = Shared.Get(Shared.Tipos.Imeis).Where(x => x.parametro1.ToString() == DModelo.SelectedValue).ToList();
+        if(imeis.Count>0) {
+            bool coincide = false;
+            foreach (Shared imei in imeis)
             {
+                Regex regex = new Regex("^IMEI:" + imei.Nombre.Replace("*", ".*") + "$", RegexOptions.IgnoreCase);
+                if (regex.IsMatch(TImei.Text))
+                {
+                    coincide = true;
+                    break;
+                }
+            }
+            if (!coincide) {
                 LMensaje.Text = "Por favor ingrese un IMEI para el modelo valido.";
                 TImei.Focus();
                 return;
             }
+        }
+
+        using (CConector conector = new CConector())
+        {
+            /*if (conector.QueryString("SELECT MAX(r) FROM "
+                + " (SELECT " + Query.GetValor(TImei.Text.Replace("IMEI:", "")) + " REGEXP CONCAT('^',REPLACE(nombre,'*','.*'),'$') AS r FROM shared "
+                + " WHERE nReservado=28 AND (szReservado IS NULL OR szReservado!=-1) "
+                + " AND shared.parametro1=" + Query.GetValor(DModelo.SelectedValue) + ") AS t") == "0")
+            {
+                
+            }*/
 
             // verificamos que no se encuentre en servicio tecnico
             MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso"
@@ -410,7 +428,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             query["factura"]=TFactura.Text;
             query["valorf"]=TValor.Text.Replace("$", "").Replace(",", "");
-            query["observaciones"]=TObservaciones.Text;
+            query["observaciones"] = TObservaciones.Text.ToUpper();
             query["usuario"]=TDocumento.Text;
             query["domicilio"]=DDomicilio.SelectedValue;
 
@@ -461,10 +479,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             query = new Query("clienteods");
 
             query["documento"] = TDocumento.Text;
-            tablausuario["telefono"] = query["telefono"] = TTelefono.Text;
-            tablausuario["direccion"] = query["direccion"] = TDireccion.Text;
-            tablausuario["email"] = query["email"] = TEmail.Text;
-            tablausuario["nombre"] = query["nombre"] = TNombre.Text;
+            tablausuario["telefono"] = query["telefono"] = TTelefono.Text.ToUpper();
+            tablausuario["direccion"] = query["direccion"] = TDireccion.Text.ToUpper();
+            tablausuario["email"] = query["email"] = TEmail.Text.ToUpper();
+            tablausuario["nombre"] = query["nombre"] = TNombre.Text.ToUpper();
                 
             if(string.IsNullOrEmpty((string) ViewState["ods"])) {
                 query["ods"]=id;
@@ -557,8 +575,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             query["problema"]=problema.ToString();
             query["memoria"]=DMemoria.SelectedValue;
             query["inconsistencia"]=DIncosistencias.SelectedValue;
-            query["observaciones"]=TInconsistencias.Text;
-            query["observacionesUsuario"]=TComentarios.Text;
+            query["observaciones"] = TInconsistencias.Text.ToUpper();
+            query["observacionesUsuario"] = TComentarios.Text.ToUpper();
 
             if(string.IsNullOrEmpty((string) ViewState["ods"])) {
                 query["id"]=id;

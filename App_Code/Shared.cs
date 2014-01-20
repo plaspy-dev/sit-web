@@ -32,6 +32,9 @@ public class Shared
         EstadoIntermedio=25,
         Memoria=26,
         Regionales=27,
+        Imeis=28,
+        RepuestosObligatorios=29,
+        Colores=30,
         Inconsistencias=31,
         DiagnosticoFueraGarantia=32,
         ParametrosCambioDeServicio=33,
@@ -78,6 +81,11 @@ public class Shared
     public static void Remove(string id)
     {
         Cache.Remove("sh_" + id);
+    }
+
+    public static void RemoveConfiguracion(string nombre)
+    {
+        Cache.Remove("shc_" + nombre);
     }
 
     public static Shared GetConfiguracion(string nombre) {
@@ -130,7 +138,7 @@ public class Shared
                 query += "parametro2";
                 query += "extra";
                 
-                MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1)"));
+                MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre"));
                 if (reader != null)
                 {
                     while (reader.Read())

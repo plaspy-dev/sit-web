@@ -97,13 +97,12 @@ public partial class administrador_usuario : System.Web.UI.Page
                 foreach (string cac in reader["descripcion"].ToString().Split(',')) {
                     if (cac != DCAC.SelectedValue)
                     {
-                        if (TCACs.Text.Length > 0)
-                            TCACs.Text += ",";
-                        TCACs.Text += Shared.Get(cac).Nombre;
+                        ListItem item= LCACs.Items.FindByValue(cac);
+                        if (item != null)
+                            item.Selected = true;
                     }
                 }
             }
-            GCACs.DataBind();
 
             List<Horario> horario = new List<Horario>();
             for (int i = 0; i < 7; i++)
@@ -161,14 +160,13 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             // los cacs adicionales
             string cacs = DCAC.SelectedValue;
-            foreach (GridViewRow row in GCACs.Rows)
+            foreach (ListItem item in LCACs.Items)
             {
-                CheckBox check = (CheckBox)row.FindControl("CR");
-                if (check.Checked)
+                if (item.Selected && item.Value!=DCAC.SelectedValue)
                 {
                     if (cacs.Length > 0)
                         cacs += ",";
-                    cacs += GCACs.DataKeys[row.RowIndex].Value.ToString();
+                    cacs += item.Value;
                 }
             }
 
@@ -245,21 +243,5 @@ public partial class administrador_usuario : System.Web.UI.Page
     protected void BCancelar_Click(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath);
-    }
-
-    protected void GCACs_RowDataBound(object sender, GridViewRowEventArgs e)
-    {
-        if (e.Row.RowIndex != -1)
-        {
-            string[] valores = TCACs.Text.Split(',');
-            for (int i = 0; i < valores.Length; i++)
-            {
-                CheckBox check = (CheckBox)e.Row.FindControl("CR");
-                if (check.Text == valores[i])
-                {
-                    check.Checked = true;
-                }
-            }
-        }
     }
 }

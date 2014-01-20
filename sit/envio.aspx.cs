@@ -373,8 +373,8 @@ public partial class sit_envio : System.Web.UI.Page
             query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"] = DEnviadoPor.SelectedValue;
             query["devueltopor"] = DDevueltoPor.SelectedValue;
-            query["guia"] = TGuiaEnvio.Text;
-            query["guiaf"] = TGuiaDevol.Text;
+            query["guia"] = TGuiaEnvio.Text.ToUpper();
+            query["guiaf"] = TGuiaDevol.Text.ToUpper();
             query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
@@ -468,7 +468,7 @@ public partial class sit_envio : System.Web.UI.Page
             string temp=TObservaciones.Text;
             if(LObservaciones.Text.Length>=0)
                 temp= LObservaciones.Text+"\r\n" + temp;
-            query["observacionesEnvio"]=temp;
+            query["observacionesEnvio"] = temp.ToUpper();
 
             if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
 
@@ -500,11 +500,10 @@ public partial class sit_envio : System.Web.UI.Page
 
             query = new Query("descripcion");
             query["inconsistencia"]= DIncosistencias.SelectedValue;
-            query["observaciones"]=TInconsistencias.Text;
+            query["observaciones"]=TInconsistencias.Text.ToUpper();
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-
                 LMensaje.Text = conector.GetLastError();
                 return;
             }
@@ -515,8 +514,8 @@ public partial class sit_envio : System.Web.UI.Page
             query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"]= DEnviadoPor.SelectedValue;
             query["devueltopor"]= DDevueltoPor.SelectedValue;
-            query["guia"]= TGuiaEnvio.Text;
-            query["guiaf"]= TGuiaDevol.Text;
+            query["guia"] = TGuiaEnvio.Text.ToUpper();
+            query["guiaf"] = TGuiaDevol.Text.ToUpper();
             query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
@@ -545,7 +544,7 @@ public partial class sit_envio : System.Web.UI.Page
                 query["status"] = DStatus.SelectedValue;
                 query["status_obs"] = DObservaciones.SelectedValue;
 
-                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                if (conector.QueryMod(query.GetUpdate("seguimiento=" + Query.GetValor(id))) == -1)
                 {
                     LMensaje.Text = conector.GetLastError();
                     return;
@@ -844,9 +843,9 @@ public partial class sit_envio : System.Web.UI.Page
             if(DDevueltoPor.Enabled)
                 query["devueltopor"] = DDevueltoPor.SelectedValue;
             if(TGuiaEnvio.Enabled)
-                query["guia"] = TGuiaEnvio.Text;
+                query["guia"] = TGuiaEnvio.Text.ToUpper();
             if(TGuiaDevol.Enabled)
-                query["guiaf"] = TGuiaDevol.Text;
+                query["guiaf"] = TGuiaDevol.Text.ToUpper();
             if(TEnvio.Enabled)
                 query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             if(TLlegada.Enabled)

@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="Marcas" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="marca.aspx.cs" Inherits="administrador_marca" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 <style type="text/css">
     #tmarcas 
     {
@@ -13,7 +14,13 @@
 </style>
 <script type="text/javascript">
     $(function() {
-    $("#tmarcas").tabs();
+        $("#tmarcas").tabs();
+    });
+    $inicio(function() {
+        $("#<%= TIMEI2.ClientID %>,#<%= TProbarIMEI2.ClientID %>").change(function() {
+            var patt = new RegExp("^" + $("#<%= TIMEI2.ClientID %>").val().split("*").join(".*") + "$", "gi");
+            $("#resultado").text(patt.exec($("#<%= TProbarIMEI2.ClientID %>").val())==null ? "No valido" : "Valido");
+        }).change();
     });
 </script>
 </asp:Content>
@@ -22,7 +29,7 @@
     <tr>
         <td valign="top">
             <asp:ListBox ID="LMarcas" runat="server" DataSourceID="SMarcas" 
-                DataTextField="nombre" DataValueField="id" Height="450px" AutoPostBack="true" 
+                DataTextField="nombre" DataValueField="id" Height="320px" AutoPostBack="true" 
                 onselectedindexchanged="LMarcas_SelectedIndexChanged">
             </asp:ListBox>
             <asp:SqlDataSource ID="SMarcas" runat="server" 
@@ -40,7 +47,6 @@
                     <li><a href="#tsintoma">Sintomas</a></li>
                     <li><a href="#tcodigos">Códigos de reparación</a></li>
                     <li><a href="#testadosf">Estados finales</a></li>
-                    <li><a href="#tubicacion">Ubicaciones</a></li>
                     <li><a href="#trepuestos">Repuestos obligatorios</a></li>
                     <li><a href="#tcolores">Colores</a></li>
                     <li><a href="#timeis">IMEIs</a></li>
@@ -57,7 +63,7 @@
                                 </tr>
                                 <tr>
                                     <td>IMEI</td>
-                                    <td><asp:TextBox runat="server" ID="TIMEI"></asp:TextBox></td>
+                                    <td><asp:TextBox runat="server" ID="TIMEI" AutoPostBack="true"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Probar</td>
@@ -65,7 +71,7 @@
                                 </tr>
                                 <tr>
                                     <td>Estado final</td>
-                                    <td><asp:TextBox runat="server" ID="TEstadoFinal"></asp:TextBox></td>
+                                    <td><asp:TextBox runat="server" ID="TEstadoFinal" AutoPostBack="true"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Probar</td>
@@ -73,7 +79,7 @@
                                 </tr>
                                 <tr>
                                     <td>Propiedades</td>
-                                    <td><asp:TextBox runat="server" ID="TPropiedades"></asp:TextBox></td>
+                                    <td><asp:TextBox runat="server" ID="TPropiedades" AutoPostBack="true"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Probar</td>
@@ -96,7 +102,8 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="tmodelo">
+                <asp:PlaceHolder runat="server" ID="PTabsContenido" Visible="false">
+                <div class="hide" id="tmodelo">
                     <asp:UpdatePanel runat="server" ID="o" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -166,7 +173,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="tsintoma">
+                <div class="hide" id="tsintoma">
                     <asp:UpdatePanel runat="server" ID="s" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -224,7 +231,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="tcodigos">
+                <div class="hide" id="tcodigos">
                     <asp:UpdatePanel runat="server" ID="c" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -308,7 +315,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="testadosf">
+                <div class="hide" id="testadosf">
                     <asp:UpdatePanel runat="server" ID="e" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -322,7 +329,7 @@
                                 </tr>
                                 <tr>
                                     <td>Parametros</td>
-                                    <td><asp:TextBox runat="server" ID="TEParametros"></asp:TextBox></td>
+                                    <td><asp:TextBox runat="server" ID="TEParametros" AutoPostBack="true"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Probar</td>
@@ -380,54 +387,234 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="tubicacion">
-                    <asp:UpdatePanel runat="server" ID="u" UpdateMode="Conditional">
-                        <ContentTemplate>
-                            <table>
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                </tr>
-                            </table>
-                        </ContentTemplate>
-                    </asp:UpdatePanel>
-                </div>
-                <div id="trepuestos">
+                <div class="hide" id="trepuestos">
                     <asp:UpdatePanel runat="server" ID="r" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
                                 <tr>
-                                    <td></td>
-                                    <td></td>
+                                    <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DModelos" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="repuestos"
+	ID="RequiredFieldValidator6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" 
+                                            DataTextField="nombre" DataValueField="id" AutoPostBack="true">
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SModelo" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND parametro1=@marca AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
+                                    <td>Repuesto<asp:RequiredFieldValidator ControlToValidate="DRepuesto" ErrorMessage="Por favor seleccione un modelo."  ValidationGroup="repuestos"
+	ID="RequiredFieldValidator7" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo" 
+                                            DataTextField="nombre" DataValueField="id">
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SRepuesto" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                                            FROM items 
+                                                            WHERE (costo IS NULL OR costo!=1) 
+                                                            AND nReservado=@marca 
+                                                            AND FIND_IN_SET(@modelo,szReservado)!=0
+                                                            ORDER BY nombre">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                                <asp:ControlParameter ControlID="DModelos" Name="modelo" PropertyName="SelectedValue" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
+                                    <td>Obligatorio<asp:RequiredFieldValidator ControlToValidate="DObligatorio" ErrorMessage="Por favor seleccione un repuesto."  ValidationGroup="repuestos"
+	ID="RequiredFieldValidator8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DObligatorio" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo" 
+                                            DataTextField="nombre" DataValueField="id">
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SObligatorio" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                                            FROM items 
+                                                            WHERE (costo IS NULL OR costo!=1) 
+                                                            AND nReservado=@marca 
+                                                            AND FIND_IN_SET(@modelo,szReservado)!=0
+                                                            ORDER BY nombre">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                                <asp:ControlParameter ControlID="DModelos" Name="modelo" PropertyName="SelectedValue" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="repuestos" /></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarR" Text="Aceptar" ValidationGroup="repuestos" onclick="BAceptarR_Click" /> 
+                                        <asp:Button runat="server" ID="BCancelarR" CausesValidation="false" Text="Cancelar" onclick="BCancelarR_Click" /></td>
                                 </tr>
                             </table>
+                            <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" 
+                                DataSourceID="SRepuestos" EmptyDataText="No se encontraron repuestos" 
+                                DataKeyNames="id" AllowSorting="true" 
+                                onselectedindexchanged="GRepuestos_SelectedIndexChanged">
+                                <RowStyle CssClass="GridRow"></RowStyle>
+                                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                <Columns>
+		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                    <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Repuesto" DataField="repuesto" SortExpression="repuesto" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Obligatorio" DataField="obligatorio" SortExpression="obligatorio" ItemStyle-Wrap="false" />
+                                </Columns>
+                            </asp:GridView>
+                                <asp:SqlDataSource ID="SRepuestos" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
+                                    SelectCommand="SELECT shared.id
+                                        ,modelo.nombre AS modelo
+                                        ,repuesto.nombre AS repuesto
+                                        ,obligatorio.nombre AS obligatorio
+                                        FROM shared 
+                                        LEFT JOIN shared AS modelo ON (modelo.id=shared.nombre)
+                                        LEFT JOIN items AS repuesto ON (repuesto.id=shared.descripcion)
+                                        LEFT JOIN items AS obligatorio ON (obligatorio.id=shared.extra)
+                                        WHERE shared.nReservado=29 AND shared.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">
+                                    <SelectParameters>
+                                        <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="tcolores">
+                <div class="hide" id="tcolores">
                     <asp:UpdatePanel runat="server" ID="l" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
                                 <tr>
-                                    <td></td>
-                                    <td></td>
+                                    <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DCModelo" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="colores"
+	ID="RequiredFieldValidator9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DCModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" 
+                                            DataTextField="nombre" DataValueField="id">
+                                        </asp:DropDownList></td>
+                                </tr>
+                                <tr>
+                                    <td>Color<asp:RequiredFieldValidator ControlToValidate="TColor" ErrorMessage="Por favor ingrese un color." ValidationGroup="colores"
+	ID="RequiredFieldValidator10" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:TextBox runat="server" ID="TColor"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="colores" /></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarL" Text="Aceptar" ValidationGroup="colores" onclick="BAceptarL_Click" /> 
+                                        <asp:Button runat="server" ID="BCancelarL" CausesValidation="false" Text="Cancelar" onclick="BCancelarL_Click" /></td>
                                 </tr>
                             </table>
+                            <asp:GridView ID="GColores" runat="server" AutoGenerateColumns="False" 
+                                DataSourceID="SColores" EmptyDataText="No se encontraron colores" 
+                                DataKeyNames="id" AllowSorting="true" 
+                                onselectedindexchanged="GColores_SelectedIndexChanged">
+                                <RowStyle CssClass="GridRow"></RowStyle>
+                                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                <Columns>
+		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                    <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Color" DataField="color" SortExpression="color" ItemStyle-Wrap="false" />
+                                </Columns>
+                            </asp:GridView>
+                                <asp:SqlDataSource ID="SColores" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
+                                    SelectCommand="SELECT shared.id
+                                        ,modelo.nombre AS modelo
+                                        ,shared.descripcion AS color
+                                        FROM shared 
+                                        LEFT JOIN shared AS modelo ON (modelo.id=shared.nombre)
+                                        WHERE shared.nReservado=30 AND shared.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">
+                                    <SelectParameters>
+                                        <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div id="timeis">
+                <div class="hide" id="timeis">
                     <asp:UpdatePanel runat="server" ID="i" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
                                 <tr>
-                                    <td></td>
-                                    <td></td>
+                                    <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DIModelo" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="imei"
+	ID="RequiredFieldValidator11" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DIModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id">
+                                        </asp:DropDownList></td>
+                                </tr>
+                                <tr>
+                                    <td>Patrón IMEI<asp:RequiredFieldValidator ControlToValidate="TIMEI2" ErrorMessage="Por favor ingrese un patrón." ValidationGroup="imei"
+	ID="RequiredFieldValidator12" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:TextBox runat="server" ID="TIMEI2"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Probar</td>
+                                    <td><asp:TextBox runat="server" ID="TProbarIMEI2"></asp:TextBox></td>
+                                    <td id="resultado"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="imei" /></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarI" Text="Aceptar" ValidationGroup="imei" onclick="BAceptarI_Click" /> 
+                                        <asp:Button runat="server" ID="BCancelarI" CausesValidation="false" Text="Cancelar" onclick="BCancelarI_Click" /></td>
                                 </tr>
                             </table>
+                            <asp:GridView ID="GIMEIs" runat="server" AutoGenerateColumns="False" 
+                                DataSourceID="SIMEIs" EmptyDataText="No se encontraron imeis" 
+                                DataKeyNames="id" AllowSorting="true" 
+                                onselectedindexchanged="GIMEIs_SelectedIndexChanged">
+                                <RowStyle CssClass="GridRow"></RowStyle>
+                                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                <Columns>
+		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                    <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Patrón" DataField="patron" SortExpression="patron" ItemStyle-Wrap="false" />
+                                </Columns>
+                            </asp:GridView>
+                                <asp:SqlDataSource ID="SIMEIs" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
+                                    SelectCommand="SELECT shared.id
+                                        ,modelo.nombre AS modelo
+                                        ,shared.nombre AS patron
+                                        FROM shared 
+                                        LEFT JOIN shared AS modelo ON (modelo.id=shared.parametro1)
+                                        WHERE shared.nReservado=28 AND modelo.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">
+                                    <SelectParameters>
+                                        <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
+                </asp:PlaceHolder>
             </div>
             <asp:UpdatePanel runat="server" UpdateMode="Always">
                 <ContentTemplate>

@@ -1,0 +1,217 @@
+﻿<%@ Page Title="Repuestos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="repuestos.aspx.cs" Inherits="administrador_repuestos" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<link rel="Stylesheet" type="text/css" href="../css/jquery.multiselect.css" />
+<script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.multiselect.min.js"></script>
+<style type="text/css">
+.d
+{
+    width: 400px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+</style>
+<script type="text/javascript">
+    $inicio(function() {
+        $("#<%= LRepuestos.ClientID %>,#<%= LModelos.ClientID %>").multiselect({
+            noneSelectedText: "(Ninguno)",
+            checkAllText: "Todos",
+            uncheckAllText: "Ninguno",
+            selectedText: "# seleccionados"
+        });
+    });
+</script>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <table>
+        <tr>
+            <td valign="top">
+                <asp:TreeView ID="TrModelos" runat="server" ImageSet="Arrows" 
+                    OnTreeNodePopulate="PopulateNode">
+                    <ParentNodeStyle Font-Bold="False" />
+                    <HoverNodeStyle Font-Underline="True" ForeColor="#5555DD" />
+                    <SelectedNodeStyle Font-Underline="True" ForeColor="#5555DD" HorizontalPadding="0px" VerticalPadding="0px" />
+                    <NodeStyle/>
+                </asp:TreeView>
+            </td>
+            <asp:PlaceHolder runat="server" ID="PRepuesto" Visible="false">
+            <td valign="top">
+                <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                <table>
+                    <tr>
+                        <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." 
+	ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td>Descripción<asp:RequiredFieldValidator ControlToValidate="TDescripcion" ErrorMessage="Por favor ingrese una descripción." 
+	ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td><asp:TextBox runat="server" ID="TDescripcion"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td>Código</td>
+                        <td><asp:TextBox runat="server" ID="TCodigo"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td>Valor<asp:RegularExpressionValidator ControlToValidate="TValor" ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RDecimal" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero decimal." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+                        <td><asp:TextBox runat="server" ID="TValor" CssClass="dinero"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td>Ubicación</td>
+                        <td><asp:TextBox runat="server" ID="TUbicacion"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td>Modelos</td>
+                        <td>
+                        <asp:ListBox ID="LModelos" runat="server" DataSourceID="SModelos" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+                            DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox>
+                            <asp:SqlDataSource ID="SModelos" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND parametro1=@marca AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                                <SelectParameters>
+                                    <asp:Parameter Name="marca" />
+                                </SelectParameters>
+                            </asp:SqlDataSource></td>
+                    </tr>
+                    <tr>
+                        <td>Repuestos compatibles</td>
+                        <td>
+                            <asp:ListBox ID="LRepuestos" runat="server" DataSourceID="SRepuestoC" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox>
+                                <asp:SqlDataSource ID="SRepuestoC" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    SelectCommand="SELECT id, nombre
+                                            FROM items 
+                                            WHERE 
+                                            szReservado!=-1
+                                            AND nReservado=@marca
+                                            ORDER BY nombre">
+                                    <SelectParameters>
+                                        <asp:Parameter Name="marca" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td>
+                            <div style="max-height: 200px; overflow: auto;">
+                                <asp:GridView ID="GCodigoCCT" runat="server" AutoGenerateColumns="False" DataSourceID="SCodigoCCT" DataKeyNames="id">
+                                    <RowStyle CssClass="GridRow"></RowStyle>
+                                    <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                    <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                    <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                    <Columns>
+                                        <asp:BoundField DataField="modelo" HeaderText="Modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
+                                        <asp:TemplateField HeaderText="Código CCT">
+                                            <ItemTemplate>
+                                                <asp:TextBox runat="server" ID="C" Text='<%# Eval("codigo").ToString() %>'></asp:TextBox>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                    </Columns>
+                                </asp:GridView>
+                                <asp:SqlDataSource ID="SCodigoCCT" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    SelectCommand="SELECT id, nombre AS modelo, codigocct.codigo
+                                            FROM shared 
+                                            LEFT JOIN codigocct ON (codigocct.item=@item AND codigocct.modelo=shared.id)
+                                            WHERE FIND_IN_SET(id,@modelos) 
+                                            ORDER BY modelo">
+                                    <SelectParameters>
+                                        <asp:Parameter Name="item" />
+                                        <asp:Parameter Name="modelos" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td><asp:CheckBox runat="server" ID="COculto" Text="Oculto" /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label><asp:ValidationSummary runat="server" /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" align="right">
+                            <asp:Button runat="server" ID="BAceptar" Text="Aceptar" 
+                                onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" ID="BCancelar" Text="Cancelar" 
+                                CausesValidation="false" onclick="BCancelar_Click" />
+                        </td>
+                    </tr>
+                </table>
+                <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" 
+                    DataSourceID="SRepuestos" EmptyDataText="No se encontraron repuestos" 
+                    AllowSorting="true" DataKeyNames="id" AllowPaging="true" PageSize="50"
+                    onselectedindexchanged="GRepuestos_SelectedIndexChanged">
+                    <RowStyle CssClass="GridRow"></RowStyle>
+                    <FooterStyle CssClass="GridFooter"></FooterStyle>
+                    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                    <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                    <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                    <Columns>
+		                <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                        <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" 
+                            ItemStyle-Wrap="false" >
+<ItemStyle Wrap="False"></ItemStyle>
+                        </asp:BoundField>
+                        <asp:BoundField DataField="codigo" HeaderText="Código" SortExpression="codigo" 
+                            ItemStyle-Wrap="false" >
+<ItemStyle Wrap="False"></ItemStyle>
+                        </asp:BoundField>
+                        <asp:TemplateField HeaderText="Descripción" SortExpression="descripcion">
+                            <ItemTemplate>
+                                <div class="d"><%# Eval("descripcion") %></div>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" 
+                            DataFormatString="{0:C0}" ItemStyle-HorizontalAlign="Right" 
+                            ItemStyle-Wrap="false" >
+<ItemStyle HorizontalAlign="Right" Wrap="False"></ItemStyle>
+                        </asp:BoundField>
+                        <asp:BoundField DataField="ubicacion" HeaderText="Ubicación" 
+                            SortExpression="ubicacion" ItemStyle-Wrap="false" >
+<ItemStyle Wrap="False"></ItemStyle>
+                        </asp:BoundField>
+                        <asp:TemplateField HeaderText="Oculto" SortExpression="costo" ItemStyle-HorizontalAlign="Right">
+                            <ItemTemplate>
+                                <asp:CheckBox runat="server" ID="C" Enabled="false" Checked='<%# Eval("costo").ToString()=="1" %>' />
+                            </ItemTemplate>
+
+<ItemStyle HorizontalAlign="Right"></ItemStyle>
+                        </asp:TemplateField>
+                    </Columns>
+                </asp:GridView>
+                    <asp:SqlDataSource ID="SRepuestos" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        DeleteCommand="UPDATE items SET szReservado='-1' WHERE id=@id;"
+                        SelectCommand="SELECT id, nombre 
+                                ,codigo,descripcion,valor,ubicacion,costo
+                                FROM items 
+                                WHERE 
+                                -- (costo IS NULL OR costo!=1) 
+                                szReservado!=-1
+                                AND (nReservado=@marca OR FIND_IN_SET(@marca,szReservado)!=0)
+                                ORDER BY nombre">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="TrModelos" Name="marca" PropertyName="SelectedValue" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                    </ContentTemplate>
+                </asp:UpdatePanel>
+            </td>
+            </asp:PlaceHolder>
+        </tr>
+    </table>
+</asp:Content>
