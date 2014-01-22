@@ -20,6 +20,10 @@ input[type="text"],textarea
 #<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
+    function Obligatorio(repuesto, obligatorio) {
+        this.repuesto = repuesto;
+        this.obligatorio = obligatorio;
+    }
     function onValidate_Reparacion(sender, args) {
         args.IsValid = false;
         $(".sintoma").each(function() {
@@ -67,7 +71,7 @@ input[type="text"],textarea
             return false;
         });
         $(".sintoma").change(function() {
-            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).val() != "" && estadoFinal);
+            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
             var showLine = true;
             $("#<%= GReparacion.ClientID %> tr").each(function() {
                 if ($(this).find(".sintoma").val() == "") {
@@ -82,12 +86,34 @@ input[type="text"],textarea
             });
         }).change();
         $("#<%= GReparacion.ClientID %> input:checkbox").change(updatTotal);
+        $(".reparacion").change(function() {
+            enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
+        }).change();
         $(".repuesto").change(function() {
             var valor = 0;
             if ($(this).val() != "")
                 valor = repuestos[$(this).val()];
             $(this).parent().parent().find(".lv").text(currencyFormatted(valor));
             updatTotal();
+            $(this).parent().parent().find(".sintoma").change();
+            for (var i in ob) {
+                if (ob[i].repuesto == $(this).val()) {
+                    var found = false;
+                    $(".repuesto").each(function() {
+                        if ($(this).val() == ob[i].obligatorio)
+                            found = true;
+                    });
+                    if (!found) {
+                        var added= false;
+                        $(".sintoma").each(function() {
+                            if (!added && $(this).val() == "") {
+                                $(this).parent().parent().find(".repuesto").val(ob[i].obligatorio).change();
+                                added = true;
+                            }
+                        });
+                    }
+                }
+            }
         }).change();
     });
 </script>
@@ -132,13 +158,14 @@ input[type="text"],textarea
                                     <asp:CheckBox runat="server" ID="CA" Checked='<%# Eval("Autoriza") %>' />
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Sintoma">
+                            <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
                                     <asp:HiddenField runat="server" ID="HS" Value='<%# Eval("IdSintoma") %>' Visible="false" />
                                     <asp:DropDownList ID="DSintoma" runat="server" DataSourceID="SSintoma" CssClass="anchomaxcombo sintoma" AppendDataBoundItems="true"
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdSintoma") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                    </asp:DropDownList>
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DSintoma" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
+	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SSintoma" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
@@ -154,7 +181,7 @@ input[type="text"],textarea
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
                                     <asp:HiddenField runat="server" ID="HR" Value='<%# Eval("IdReparacion") %>' Visible="false" />
-                                    <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="anchomaxcombo" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="reparacion anchomaxcombo" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdReparacion") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DReparacion" ErrorMessage="Por favor seleccione una reparación." ID="RReparacion" CssClass="vreparacion" Enabled="false"

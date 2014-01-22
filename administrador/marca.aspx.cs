@@ -13,6 +13,25 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         if (!IsPostBack) {
             if (!string.IsNullOrEmpty(Request.QueryString["m"])) {
+
+                CUsuario usuario= (CUsuario)Usuario.GetInstance();
+                BAceptar.Enabled =
+                    BAceptarC.Enabled =
+                    BAceptarE.Enabled =
+                    BAceptarI.Enabled =
+                    BAceptarL.Enabled =
+                    BAceptarM.Enabled =
+                    BAceptarR.Enabled =
+                    BAceptarS.Enabled = usuario.CanInsert();
+
+                GModelos.Columns[1].Visible =
+                    GSintomas.Columns[1].Visible =
+                    GCodigos.Columns[1].Visible =
+                    GEstados.Columns[1].Visible =
+                    GRepuestos.Columns[1].Visible =
+                    GColores.Columns[1].Visible =
+                    GIMEIs.Columns[1].Visible = usuario.CanDelete();
+
                 LMarcas.DataBind();
 
                 ListItem item= LMarcas.Items.FindByValue(Request.QueryString["m"]);
@@ -144,6 +163,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TReferencia.Text = 
         TValor.Text = "";
         COculto.Checked = false;
+        BAceptarM.Enabled = Usuario.GetInstance().CanInsert();
     }
 
     protected void GModelos_SelectedIndexChanged(object sender, EventArgs e)
@@ -154,6 +174,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TReferencia.Text = info.Descripcion;
         TValor.Text = info.Extra;
         COculto.Checked = info.szReservado == "-2";
+        BAceptarM.Enabled = Usuario.GetInstance().CanUpdate();
     }
 
     // sintomas
@@ -242,6 +263,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TSintoma.Text =
             TDescripcion2.Text =
             TDescripcion.Text = "";
+        BAceptarS.Enabled = Usuario.GetInstance().CanInsert();
     }
     protected void GSintomas_SelectedIndexChanged(object sender, EventArgs e) {
         Shared info = Shared.Get(GSintomas.DataKeys[GSintomas.SelectedIndex].Value.ToString());
@@ -249,6 +271,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TSintoma.Text = info.Nombre;
         TDescripcion.Text = info.Descripcion;
         TDescripcion2.Text = info.Extra;
+        BAceptarS.Enabled = Usuario.GetInstance().CanUpdate();
     }
 
     // codigos
@@ -314,6 +337,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TCCodigo.Text = 
         TCNivel.Text = "";
         DCEstadoF.SelectedIndex = 0;
+        BAceptarC.Enabled = Usuario.GetInstance().CanInsert();
     }
 
     protected void GCodigos_SelectedIndexChanged(object sender, EventArgs e)
@@ -328,6 +352,7 @@ public partial class administrador_marca : System.Web.UI.Page
         DCEstadoF.SelectedIndex = 0;
         if(info.parametro2.HasValue)
             Utilidades.SelectInDropDown(DCEstadoF, info.parametro2.Value);
+        BAceptarC.Enabled = Usuario.GetInstance().CanUpdate();
     }
     // estadof
     protected void BAceptarE_Click(object sender, EventArgs e)
@@ -383,6 +408,7 @@ public partial class administrador_marca : System.Web.UI.Page
         DEEstadoF.SelectedIndex=0;
         TEParametros.Text = "";
         CEFactura.Checked = false;
+        BAceptarE.Enabled = Usuario.GetInstance().CanInsert();
     }
     protected void GEstados_SelectedIndexChanged(object sender, EventArgs e)
     {
@@ -391,6 +417,7 @@ public partial class administrador_marca : System.Web.UI.Page
         Utilidades.SelectInDropDown(DEEstadoF, info.Nombre);
         TEParametros.Text = info.Descripcion;
         CEFactura.Checked = info.parametro1.ToString() == "1";
+        BAceptarE.Enabled = Usuario.GetInstance().CanUpdate();
     }
     // repuestos
     protected void BAceptarR_Click(object sender, EventArgs e)
@@ -411,6 +438,7 @@ public partial class administrador_marca : System.Web.UI.Page
             if (string.IsNullOrEmpty(id))
             {
                 query["nReservado"] = ((int)Shared.Tipos.RepuestosObligatorios).ToString();
+                query["parametro1"] = LMarcas.SelectedValue;
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
@@ -448,6 +476,7 @@ public partial class administrador_marca : System.Web.UI.Page
         DRepuesto.SelectedIndex = 0;
         DObligatorio.DataBind();
         DRepuesto.DataBind();
+        BAceptarR.Enabled = Usuario.GetInstance().CanInsert();
     }
 
     protected void GRepuestos_SelectedIndexChanged(object sender, EventArgs e)
@@ -459,6 +488,7 @@ public partial class administrador_marca : System.Web.UI.Page
         Utilidades.SelectInDropDown(DRepuesto, info.Descripcion);
         DObligatorio.DataBind();
         Utilidades.SelectInDropDown(DObligatorio, info.Extra);
+        BAceptarR.Enabled = Usuario.GetInstance().CanUpdate();
     }
     // colores
     protected void BAceptarL_Click(object sender, EventArgs e)
@@ -477,6 +507,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             if (string.IsNullOrEmpty(id))
             {
+                query["parametro1"] = LMarcas.SelectedValue;
                 query["nReservado"] = ((int)Shared.Tipos.Colores).ToString();
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
@@ -511,6 +542,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["color"] = null;
         DCModelo.SelectedIndex = 0;
         TColor.Text = "";
+        BAceptarL.Enabled = Usuario.GetInstance().CanInsert();
     }
     protected void GColores_SelectedIndexChanged(object sender, EventArgs e)
     {
@@ -518,6 +550,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["color"] = info.Id;
         Utilidades.SelectInDropDown(DCModelo, info.Nombre);
         TColor.Text = info.Descripcion;
+        BAceptarL.Enabled = Usuario.GetInstance().CanUpdate();
     }
     // imeis
     protected void BAceptarI_Click(object sender, EventArgs e)
@@ -573,6 +606,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["imei"] = null;
         DIModelo.SelectedIndex = 0;
         TIMEI2.Text = "";
+        BAceptarI.Enabled = Usuario.GetInstance().CanInsert();
     }
 
     protected void GIMEIs_SelectedIndexChanged(object sender, EventArgs e)
@@ -581,5 +615,6 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["imei"] = info.Id;
         Utilidades.SelectInDropDown(DIModelo, info.parametro1);
         TIMEI2.Text = info.Nombre;
+        BAceptarI.Enabled = Usuario.GetInstance().CanUpdate();
     }
 }

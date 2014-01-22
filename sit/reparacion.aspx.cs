@@ -121,6 +121,13 @@ public partial class sit_reparacion : System.Web.UI.Page
                             Shared modelo= Shared.Get(HModelo.Value);
                             HMarca.Value = modelo.parametro1.ToString();
                             LModelo.Text = modelo.Nombre;
+
+                            List<Shared> obligatorios= Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
+                            string szObligatorios= "var ob= new Array();";
+                            foreach(Shared obligatorio in obligatorios) {
+                                szObligatorios += string.Format("ob.push(new Obligatorio({0},{1}));", obligatorio.Descripcion, obligatorio.Extra);
+                            }
+                            ViewState["obligatorio"] = szObligatorios;
                         }
 
                         query = new Query("empleados");
@@ -235,7 +242,8 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
                         }
                         ViewState["repuestos"]=valores;
-                        BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length==0);
+                        if(BAceptar.Enabled)
+                            BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length==0);
                     }
                 }
             }
@@ -246,6 +254,8 @@ public partial class sit_reparacion : System.Web.UI.Page
         // los valores de los repuestos
         if(ViewState["repuestos"]!=null)
             ClientScript.RegisterClientScriptBlock(typeof(string), "repuestos", ViewState["repuestos"].ToString(), true);
+        if(ViewState["obligatorio"]!=null)
+            ClientScript.RegisterClientScriptBlock(typeof(string), "obligatorio", ViewState["obligatorio"].ToString(), true);
     }
 
     protected void UpdateReparacion(List<Reparacion> reparacion) {
@@ -295,8 +305,12 @@ public partial class sit_reparacion : System.Web.UI.Page
         // agregamos la reparacion
         for (int i = 0; i < GReparacion.Rows.Count; i++) {
             DropDownList dsintoma = (DropDownList)GReparacion.Rows[i].FindControl("DSintoma");
+            DropDownList drepuesto = (DropDownList)GReparacion.Rows[i].FindControl("DRepuesto");
+            DropDownList dreparacion = (DropDownList)GReparacion.Rows[i].FindControl("DReparacion");
             RequiredFieldValidator val = (RequiredFieldValidator)GReparacion.Rows[i].FindControl("RReparacion");
-            val.Enabled = dsintoma.SelectedValue!="" && estado.nReservado == (int)Shared.Tipos.EstadoFinal;
+            val.Enabled = drepuesto.SelectedValue!="" || (dsintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
+            val = (RequiredFieldValidator)GReparacion.Rows[i].FindControl("RSintoma");
+            val.Enabled = dreparacion.SelectedValue != "";
         }
     }
 
@@ -331,11 +345,8 @@ public partial class sit_reparacion : System.Web.UI.Page
     protected void BAceptar_Click(object sender, EventArgs e)
     {
         LMensaje.Text = "";
-        UpdateValidators();
-        Validate();
-        if (!IsValid)
-            return;
-
+        // repuestos validos
+        List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
         for (int i = 0; i < GReparacion.Rows.Count; i++)
         {
             // revisamos que los codigos de reparacion no obliguen ningun estado final.
@@ -349,7 +360,45 @@ public partial class sit_reparacion : System.Web.UI.Page
                     return;
                 }
             }
+
+            // revisamos los repuestos obligatorios
+            DropDownList dpartes = (DropDownList)GReparacion.Rows[i].FindControl("DRepuesto");
+            foreach (Shared obligatorio in obligatorios)
+            {
+                if (dpartes.SelectedValue == obligatorio.Descripcion)
+                {
+                    bool found = false;
+                    for (int j = 0; j < GReparacion.Rows.Count; j++)
+                    {
+                        DropDownList drep = (DropDownList)GReparacion.Rows[j].FindControl("DRepuesto");
+                        if (drep.SelectedValue == obligatorio.Extra)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    // agregamos el repuesto.
+                    if (!found)
+                    {
+                        for (int j = 0; j < GReparacion.Rows.Count; j++)
+                        {
+                            DropDownList dsintoma = (DropDownList)GReparacion.Rows[j].FindControl("DSintoma");
+                            if (dsintoma.SelectedValue == "")
+                            {
+                                Utilidades.SelectInDropDown((DropDownList)GReparacion.Rows[j].FindControl("DRepuesto"), obligatorio.Extra);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
         }
+
+
+        UpdateValidators();
+        Validate();
+        if (!IsValid)
+            return;
 
         if (TPropiedades.Text.ToLower().IndexOf(ViewState["imei"].ToString())!=-1) {
             LMensaje.Text = "El " + ViewState["imei"].ToString().ToUpper() + ", es el mismo del ingreso.";
@@ -614,6 +663,28 @@ public partial class sit_reparacion : System.Web.UI.Page
         DEstado_SelectedIndexChanged(sender, e);
         if (!IsValid)
             return;
+
+        // primero verificamos los repuestos obligatorios.
+        List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
+        for (int i = 0; i < GRepuestos.Rows.Count; i++)
+        {
+            CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("CR");
+            if (check.Checked)
+            {
+                foreach (Shared repuesto in obligatorios) {
+                    if (Repuesto.Get(repuesto.Descripcion).Nombre == GRepuestos.DataKeys[i].Value.ToString()) {
+                        string obligatorio = Repuesto.Get(repuesto.Extra).Nombre;
+                        foreach (GridViewRow item in GRepuestos.Rows) {
+                            if(obligatorio== GRepuestos.DataKeys[item.RowIndex].Value.ToString()) {
+                                ((CheckBox)item.FindControl("CR")).Checked=true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         TPropiedades.Text = "";
         for (int i = 0; i < GRepuestos.Rows.Count; i++)
         {
@@ -622,7 +693,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             {
                 if (TPropiedades.Text.Length > 0)
                     TPropiedades.Text += ",";
-                TPropiedades.Text+=GRepuestos.DataKeys[i].Value.ToString();
+                TPropiedades.Text += GRepuestos.DataKeys[i].Value.ToString();
             }
         }
     }

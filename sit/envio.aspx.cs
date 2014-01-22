@@ -544,7 +544,7 @@ public partial class sit_envio : System.Web.UI.Page
                 query["status"] = DStatus.SelectedValue;
                 query["status_obs"] = DObservaciones.SelectedValue;
 
-                if (conector.QueryMod(query.GetUpdate("seguimiento=" + Query.GetValor(id))) == -1)
+                if (conector.QueryMod(query.GetUpdate("seguimiento=" + Query.GetValor(ViewState["iddomicilio"].ToString()))) == -1)
                 {
                     LMensaje.Text = conector.GetLastError();
                     return;

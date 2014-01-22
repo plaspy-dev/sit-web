@@ -19,8 +19,8 @@ function addDialog(szPanel, szDialog, showclosebutton) {
             open: function(event, ui) { if (!showclosebutton) $(".ui-dialog-titlebar-close").hide(); setTimeout("$('" + szDialog + " :input:first').focus();", 100); }
         });
         if (szPanel != null) {
-            $(szDialog).parent().prev().appendTo(jQuery(szPanel));
-            $(szDialog).parent().appendTo(jQuery(szPanel));
+            $(".ui-widget-overlay").appendTo($(szPanel));
+            $(szDialog).parent().appendTo($(szPanel));
         }
         $(szDialog + " :submit").button();
         $(szDialog + " :button").button();

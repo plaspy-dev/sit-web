@@ -57,33 +57,39 @@ public class Consulta
 
         public static List<Variable> Get() {
 
-            List<Variable> variables= new List<Variable>();
-            XmlDocument xDoc = new XmlDocument();
-            xDoc.Load(HttpContext.Current.Server.MapPath("~/variables2.xml"));
-
-            foreach (XmlNode child in xDoc.ChildNodes)
+            List<Variable> variables = (List<Variable>)HttpRuntime.Cache.Get("variables");
+            if (variables == null)
             {
-                if (child.Name == "variables2")
+                variables = new List<Variable>();
+                XmlDocument xDoc = new XmlDocument();
+                xDoc.Load(HttpContext.Current.Server.MapPath("~/variables2.xml"));
+
+                foreach (XmlNode child in xDoc.ChildNodes)
                 {
-                    foreach (XmlNode tablas in child.ChildNodes)
+                    if (child.Name == "variables2")
                     {
-                        string sintaxis = "";
-                        foreach (XmlNode vars in tablas.ChildNodes)
+                        foreach (XmlNode tablas in child.ChildNodes)
                         {
-                            switch (vars.Name.ToLower()) {
-                                case "titulo":
-                                    break;
-                                case "sintaxis":
-                                    sintaxis = vars.InnerText;
-                                    break;
-                                default:
-                                    Variable info = new Variable("$" + tablas.Name + "." + vars.Name, sintaxis,vars.ChildNodes);
-                                    variables.Add(info);
-                                    break;
+                            string sintaxis = "";
+                            foreach (XmlNode vars in tablas.ChildNodes)
+                            {
+                                switch (vars.Name.ToLower())
+                                {
+                                    case "titulo":
+                                        break;
+                                    case "sintaxis":
+                                        sintaxis = vars.InnerText;
+                                        break;
+                                    default:
+                                        Variable info = new Variable("$" + tablas.Name + "." + vars.Name, sintaxis, vars.ChildNodes);
+                                        variables.Add(info);
+                                        break;
+                                }
                             }
                         }
                     }
                 }
+                HttpRuntime.Cache.Insert("variables", variables, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
             }
             return variables;
         }
@@ -221,24 +227,35 @@ public class Consulta
     }
     
     public static List<Consulta> GetConsultas() {
-        
-        List<Consulta> consultas= new List<Consulta>();
-        int pos = 0;
-        foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/"), "*.xml"))
+
+        List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("consultas");
+        if (consultas == null)
         {
-            consultas.Add(new Consulta(ruta, pos));
-            pos++;
+            consultas = new List<Consulta>();
+            int pos = 0;
+            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/"), "*.xml"))
+            {
+                consultas.Add(new Consulta(ruta, pos));
+                pos++;
+            }
+            HttpRuntime.Cache.Insert("consultas", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
         return consultas;
     }
 
     public static List<Consulta> GetClaims() {
-        List<Consulta> consultas = new List<Consulta>();
-        int pos = 0;
-        foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/claims/"), "*.xml"))
+
+        List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("claims");
+        if (consultas == null)
         {
-            consultas.Add(new Consulta(ruta, pos));
-            pos++;
+            consultas = new List<Consulta>();
+            int pos = 0;
+            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/claims/"), "*.xml"))
+            {
+                consultas.Add(new Consulta(ruta, pos));
+                pos++;
+            }
+            HttpRuntime.Cache.Insert("claims", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
         return consultas;
     }

@@ -60,7 +60,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-01-20.
+This snapshot records the changes retained for 2014-01-22.
 
 ### Contributing
 
@@ -132,7 +132,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-01-20.
+Este corte conserva los cambios registrados el 2014-01-22.
 
 ### Contribuir
 

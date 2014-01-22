@@ -17,6 +17,15 @@ public partial class ing : System.Web.UI.MasterPage
     {
         // CUsuario.CheckVariables();
         CUsuario usuario = (CUsuario)Usuario.GetUsuario();
+        if (usuario.GetForceURL().Length != 0)
+        {
+            CURLs url = new CURLs(usuario.GetForceURL().ToLower(), "", "");
+            if (HttpContext.Current.Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
+            {// es la misma
+                Response.Redirect(usuario.GetForceURL());
+                return;
+            }
+        }
 
         if (Session["szMensaje"] != null)
         {

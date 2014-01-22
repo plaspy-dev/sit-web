@@ -5,15 +5,67 @@ using System.Web;
 using System.Configuration;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
-/// <summary>
-/// Descripción breve de CUsuario
-/// </summary>
+using System.Globalization;
+
 public class CUsuario : Usuario
 {
+    [Serializable]
+    public class Horario
+    {
+        public int Dia { get; set; }
+        public int nDesde { get; set; }
+        public int nHasta { get; set; }
+        public string Desde
+        {
+            get { return nDesde.ToString("00") + ":00"; }
+            set
+            {
+                try { nDesde = Convert.ToInt32(value); } catch { }
+            }
+        }
+        public string Hasta
+        {
+            get { return nHasta.ToString("00") + ":00"; }
+            set
+            {
+                try { nHasta = Convert.ToInt32(value); } catch { }
+            }
+        }
+        public bool Activo { get; set; }
+        public string NombreDia
+        {
+            get
+            {
+                return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(CultureInfo.CurrentCulture.DateTimeFormat.DayNames[Dia]);
+            }
+        }
+
+        public Horario(int dia)
+        {
+            Dia = dia;
+            Activo = true;
+            nHasta = 0;
+            nDesde = 0;
+        }
+
+        public Horario(int dia, string desde, string hasta)
+        {
+
+            Dia = dia;
+            try { nDesde = Convert.ToInt32(desde); } catch { }
+            try { nHasta = Convert.ToInt32(hasta); } catch { }
+            Activo = true;
+        }
+    }
+
     public enum Grupos
     {
+        Digitadores= 2,
         Tecnicos=3,
     };
+
+    protected List<Horario> horario=null;
+
     public CUsuario() {}
 
     public CUsuario(string id, string nombre, int grupo, string login) : base (id, nombre, grupo, login)
@@ -39,6 +91,26 @@ public class CUsuario : Usuario
         Cache.Remove("un_" + id);
     }
 
+    public bool HorarioHabil() {
+
+        if (horario == null)
+            return true;
+        DateTime ahora = DateTime.Now;
+        List<Horario> dias = horario.Where(x => x.Dia == (int)ahora.DayOfWeek
+            && x.nDesde <= ahora.Hour && x.nHasta >= ahora.Hour).ToList();
+        return dias.Count > 0;
+    }
+
+    public override bool CanAccess() {
+
+        // esta en su horario habil.
+        if (HorarioHabil())
+            return base.CanAccess();
+        if (HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/inicio.aspx")
+            return true;
+        return false;
+    }
+
     public static string GetNombre(string id) {
         
         if (string.IsNullOrEmpty(id))
@@ -59,7 +131,7 @@ public class CUsuario : Usuario
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL AND vigencia>DATE(SYSDATE())");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
@@ -67,19 +139,32 @@ public class CUsuario : Usuario
 
                     CUsuario pUsuario = new CUsuario(id, reader["nombre"].ToString(), grupo, usuario);
                     pUsuario["cac"] = reader["descripcion"].ToString();
+                    if (reader["ucambio"] == DBNull.Value)
+                        pUsuario.SetForceURL("~/contrasena.aspx?m=1");
+                    else {
+                        try {
+                            int expira= Convert.ToInt32(reader["expira"]);
+                            if (expira > 0)
+                            {
+                                DateTime ucambio = (DateTime)reader["ucambio"];
+                                if (ucambio.AddDays(expira) < DateTime.Now)
+                                    pUsuario.SetForceURL("~/contrasena.aspx?m=1");
+                            }
+                        } catch{}
+                    }
 
                     CConector.SetCookie("usuario", usuario);
                     Cache.Remove("iiu" + pUsuario.m_szLogin.ToLower());
 
                     // obtenemos la fecha de ingreso
-                    conector.QueryMod("UPDATE usuarios SET acceso=SYSDATE() WHERE id=" + id);
+                    conector.QueryMod("UPDATE usuarios SET acceso=SYSDATE() WHERE id=" + Query.GetValor(id));
                     reader = conector.Query("SELECT acceso FROM usuarios WHERE id=" + Query.GetValor(id) + " AND (estado IS NULL OR estado!=-1)");
                     if (reader != null && reader.Read())
                         CConector.SetCookie("contrasena", Crypt.Encriptar3DES(passwd, GetKeyPassword((DateTime)reader["acceso"])), DateTime.Now.AddDays(2));
 
                     if (grupo > 0)
                     {
-                        reader = conector.Query("SELECT url,permiso FROM permisoscc WHERE grupo='" + grupo + "'");
+                        reader = conector.Query("SELECT url,permiso FROM permisoscc WHERE grupo=" + Query.GetValor(grupo.ToString()));
                         if (reader != null)
                         {
                             while (reader.Read())
@@ -92,6 +177,23 @@ public class CUsuario : Usuario
                         /*pUsuario.AddPermiso("__no__", "logo", "~/img/logo.ashx", 1);
                         pUsuario.AddPermiso("__no__", "formato", "~/formatos/formato.ashx", 1);
                         pUsuario.AddPermiso("__no__", "formato", "~/webservices/servicios.asmx", 1);*/
+                    }
+
+                    Query query = new Query("usuariosh");
+
+                    query += "dia";
+                    query += "entrada";
+                    query += "salida";
+
+                    reader = conector.Query(query.GetSelect("usuario=" + Query.GetValor(pUsuario.GetID())));
+                    if (reader != null)
+                    {
+                        while (reader.Read())
+                        {
+                            if (pUsuario.horario == null)
+                                pUsuario.horario = new List<Horario>();
+                            pUsuario.horario.Add(new Horario(Convert.ToInt32(reader["dia"]), reader["entrada"].ToString(), reader["salida"].ToString()));
+                        }
                     }
                     return pUsuario;
                 }

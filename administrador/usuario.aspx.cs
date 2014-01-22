@@ -12,39 +12,6 @@ using System.Configuration;
 
 public partial class administrador_usuario : System.Web.UI.Page
 {
-    [Serializable]
-    public class Horario
-    {
-        public int Dia { get; set; }
-        public string Desde { get; set; }
-        public string Hasta { get; set; }
-        public bool Activo { get; set; }
-        public string NombreDia
-        {
-            get
-            {
-                return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(CultureInfo.CurrentCulture.DateTimeFormat.DayNames[Dia]);
-            }
-        }
-
-        public Horario(int dia)
-        {
-            Dia = dia;
-            Activo = true;
-            Desde = "00:00";
-            Hasta = "23:59";
-        }
-
-        public Horario(int dia, string desde, string hasta)
-        {
-
-            Dia = dia;
-            Desde = desde;
-            Hasta = hasta;
-            Activo = true;
-        }
-    }
-
     protected void Page_Load(object sender, EventArgs e)
     {
         if(!IsPostBack) {
@@ -57,9 +24,9 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             TExpira.Text = DateTime.Now.AddDays(90).ToShortDateString();
 
-            List<Horario> horario = new List<Horario>();
+            List<CUsuario.Horario> horario = new List<CUsuario.Horario>();
             for (int i = 0; i < 7; i++)
-                horario.Add(new Horario(i));
+                horario.Add(new CUsuario.Horario(i));
 
             RHorario.DataSource = horario;
             RHorario.DataBind();
@@ -92,6 +59,8 @@ public partial class administrador_usuario : System.Web.UI.Page
                 TDocumento.Text = reader["documento"].ToString();
                 TDiasExpiracion.Text = reader["expira"].ToString();
                 CExpira.Checked = TDiasExpiracion.Text.Length > 0 && TDiasExpiracion.Text != "0";
+                if (!CExpira.Checked)
+                    TDiasExpiracion.Text = "30";
                 CArchivo.Checked = reader["archivo"].ToString() == "1";
                 CEquipo.Checked= reader["nuevo_computador"].ToString() == "1";
                 foreach (string cac in reader["descripcion"].ToString().Split(',')) {
@@ -104,10 +73,10 @@ public partial class administrador_usuario : System.Web.UI.Page
                 }
             }
 
-            List<Horario> horario = new List<Horario>();
+            List<CUsuario.Horario> horario = new List<CUsuario.Horario>();
             for (int i = 0; i < 7; i++)
             {
-                Horario info = new Horario(i);
+                CUsuario.Horario info = new CUsuario.Horario(i);
                 info.Activo = false;
                 horario.Add(info);
             }
@@ -126,10 +95,10 @@ public partial class administrador_usuario : System.Web.UI.Page
                 while (reader.Read()) {
                     
                     CTodosLosDias.Checked = false;
-                    Horario info = horario[Convert.ToInt32(reader["dia"])];
+                    CUsuario.Horario info = horario[Convert.ToInt32(reader["dia"])];
                     info.Activo = true;
-                    info.Desde = reader["entrada"].ToString().PadLeft(2,'0') + ":00";
-                    info.Hasta = reader["salida"].ToString().PadLeft(2, '0') + ":00";
+                    info.Desde = reader["entrada"].ToString();
+                    info.Hasta = reader["salida"].ToString();
                 }
             }
 

@@ -11,6 +11,8 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
+            BAceptar.Enabled = Usuario.GetInstance().CanUpdate();
+
             TMin.Text = Shared.GetConfiguracion("celular").szReservado;
             TDocumento.Text = Shared.GetConfiguracion("documento").szReservado;
             TBateria.Text = Shared.GetConfiguracion("bateria").szReservado;
@@ -80,5 +82,13 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
             extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
 
         ScriptManager.RegisterClientScriptBlock(TProbarFactura, typeof(string), "mascaras", "$(function() { " + extension + elementos + " });", true);
+    }
+
+    protected void BRecargar_Click(object sender, EventArgs e)
+    {
+        HttpRuntime.Cache.Remove("variables");
+        HttpRuntime.Cache.Remove("consultas");
+        HttpRuntime.Cache.Remove("claims");
+        LMensaje.Text = "Consultas recargadas exitosamente.";
     }
 }

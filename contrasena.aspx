@@ -74,6 +74,9 @@
                     <asp:CompareValidator ID="CompareValidator1" runat="server" ControlToCompare="m_EContrasena"
                     ControlToValidate="m_EConfirmar" Display="Dynamic" ErrorMessage="Las contraseñas no coinciden"
                     SetFocusOnError="True"></asp:CompareValidator>
+                    <asp:CompareValidator ID="CAntigua" runat="server" ControlToCompare="m_EActual"
+                    ControlToValidate="m_EContrasena" Display="Dynamic" ErrorMessage="La nueva contraseñas no puede ser igual a la anterior"
+                    SetFocusOnError="True" Operator="NotEqual"></asp:CompareValidator>
                     <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="m_EConfirmar"
                         Display="Dynamic" ErrorMessage="Por favor confirme la contraseña" SetFocusOnError="True"></asp:RequiredFieldValidator>
                     <div id="pswd_info">

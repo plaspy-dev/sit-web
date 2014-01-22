@@ -13,6 +13,9 @@ public partial class contrasena : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if(!IsPostBack) {
+            m_EActual.Focus();
+            if (Request.QueryString["m"] == "1")
+                LMensaje.Text = "Su contraseña ha expirado.";
         }
     }
     protected void m_BCambiar_Click(object sender, EventArgs e)
@@ -27,7 +30,6 @@ public partial class contrasena : System.Web.UI.Page
             String id = conector.QueryString("SELECT id FROM usuarios WHERE id='" + usuario.GetID() + "' AND contrasena=PASSWORD(" + Query.GetValor(m_EActual.Text) + ")");
             if (id.Length == 0)
             {
-
                 m_EActual.Focus();
                 LMensaje.Text = "Contraseña actual incorrecta.";
                 System.Threading.Thread.Sleep(3000);
@@ -35,6 +37,7 @@ public partial class contrasena : System.Web.UI.Page
             else
             {
                 query.AddCampo("contrasena", "PASSWORD(" + Query.GetValor(m_EConfirmar.Text) + ")", false);
+                query["ucambio"] = "SYSDATE()";
                 if (conector.QueryMod(query.GetUpdate("id=" + usuario.GetID())) == -1)
                 {
                     LMensaje.Text = conector.GetLastError();
@@ -42,7 +45,7 @@ public partial class contrasena : System.Web.UI.Page
                 else
                 {
                     Usuario.Validate(usuario.GetLogin(), m_EConfirmar.Text);
-                    LMensaje.Text = "Contraseña cambiada exitosamente.";
+                    ((ing)Master).SetResultado("Contraseña cambiada exitosamente.", "~/inicio.aspx");
                 }
             }
         }

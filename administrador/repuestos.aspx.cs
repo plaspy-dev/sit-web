@@ -12,6 +12,10 @@ public partial class administrador_repuestos : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
+            
+            BAceptar.Enabled = Usuario.GetInstance().CanInsert();
+            GRepuestos.Columns[1].Visible = Usuario.GetInstance().CanDelete();
+
             List<Shared> marcas= Shared.Get(Shared.Tipos.Marcas);
             List<Shared> modelos = Shared.Get(Shared.Tipos.Modelos).Where(x=>x.Id==Request.QueryString["m"]).ToList();
             Shared modelo = null;
@@ -104,6 +108,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 }
                 COculto.Checked= reader["costo"].ToString()=="1";
                 ((ing)Master).SetModificacion(ViewState["id"].ToString());
+                BAceptar.Enabled = Usuario.GetInstance().CanUpdate();
             }
         }
     }
