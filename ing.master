@@ -1,6 +1,7 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="ing.master.cs" Inherits="ing" %>
 <%@ Register src="~/propiedades/modificaciones.ascx" TagName="modificaciones" TagPrefix="uc1" %>
 <%@ Register src="~/propiedades/sit.ascx" TagName="modsit" TagPrefix="uc1" %>
+<%@ Register src="chat/chat.ascx" tagname="chat" tagprefix="uc1" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
@@ -270,5 +271,6 @@
     </script>
     <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/FixFocus.js"></script>
+    <uc1:chat ID="Chat" runat="server" />
 </body>
 </html>

@@ -29,6 +29,8 @@ The build uses the ASP.NET compiler supplied with .NET Framework 4.8. Run the in
 
 ### Build and run
 
+Pull `mysql:5.7.44` with `docker pull mysql:5.7.44`. Run `python demo/run-classic-demo.py` on Windows with PowerShell, Docker and IIS Express. The recipe builds this cut and verifies sign-in, the protected home page and one fictional device in MySQL.
+
 Open PowerShell 7 from the repository and choose a new output directory outside the checkout.
 
 ```powershell
@@ -41,15 +43,15 @@ Build this cut first. Configure the local IIS application with fictional equipme
 
 ### Verification
 
-The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
+The local build passed. The functional test requires a separate run.
 
 ### Project structure
 
 - Service-order site, beta, contact-center or mobile pages · `sit/`.
 - Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `propiedades/`.
 - Shared server code and page controls · `App_Code/`.
-- Integration references and service endpoints · `amdocs/`, `webservices/`.
-- Error pages, conversations and document or image output · `error/`, `imprimir/`.
+- Integration references and service endpoints · `amdocs/`, `App_WebReferences/`, `webservices/`.
+- Error pages, conversations and document or image output · `chat/`, `error/`, `imprimir/`.
 - Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`, `js/`.
@@ -60,7 +62,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-01-22.
+This snapshot records the changes retained for 2014-01-24.
 
 ### Contributing
 
@@ -101,6 +103,8 @@ La compilación usa el compilador ASP.NET de .NET Framework 4.8. Ejecuta en Wind
 
 ### Compilar y ejecutar
 
+Descarga `mysql:5.7.44` con `docker pull mysql:5.7.44`. Ejecuta `python demo/run-classic-demo.py` en Windows con PowerShell, Docker e IIS Express. La receta compila el corte y verifica el ingreso, la portada protegida y un equipo ficticio en MySQL.
+
 Abre PowerShell 7 desde el repositorio y elige una carpeta de salida nueva fuera de la copia de Git.
 
 ```powershell
@@ -113,15 +117,15 @@ Compila este corte primero. Configura la aplicación local de IIS con equipos y 
 
 ### Verificación
 
-La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
+La compilación local terminó correctamente. La prueba de funcionamiento requiere una ejecución aparte.
 
 ### Estructura del proyecto
 
 - Páginas de órdenes, beta, centro de contacto o sitio móvil · `sit/`.
 - Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `propiedades/`.
 - Código de servidor y controles de página compartidos · `App_Code/`.
-- Referencias de integración y servicios web · `amdocs/`, `webservices/`.
-- Páginas de error, conversaciones y salida de documentos o imágenes · `error/`, `imprimir/`.
+- Referencias de integración y servicios web · `amdocs/`, `App_WebReferences/`, `webservices/`.
+- Páginas de error, conversaciones y salida de documentos o imágenes · `chat/`, `error/`, `imprimir/`.
 - Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`, `js/`.
@@ -132,7 +136,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-01-22.
+Este corte conserva los cambios registrados el 2014-01-24.
 
 ### Contribuir
 

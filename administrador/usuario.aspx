@@ -105,6 +105,23 @@
             <td><asp:CheckBox runat="server" ID="CEquipo" Text="Permitir registrar un nuevo equipo."/></td>
         </tr>
         <tr>
+            <td></td>
+            <td>
+                <asp:GridView ID="GEquipos" runat="server" AutoGenerateColumns="False">
+                <RowStyle CssClass="GridRow"></RowStyle>
+                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                <Columns>
+		            <asp:BoundField DataField="OSFull" HeaderText="Sistema operativo" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
+		            <asp:BoundField DataField="BrowserFull" HeaderText="Navegador" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
+                </Columns>
+                </asp:GridView>
+            </td>
+        </tr>
+        <tr>
             <td>
                 Contraseña<asp:RequiredFieldValidator ID="RContrasena" runat="server" 
                     ControlToValidate="TContrasena" Display="Dynamic" 

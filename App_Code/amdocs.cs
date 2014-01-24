@@ -11,31 +11,10 @@ using MySql.Data.MySqlClient;
 /// </summary>
 [WebService(Namespace = "http://org-21.example.test/")]
 [WebServiceBinding(ConformsTo = WsiProfiles.BasicProfile1_1)]
-
 // Para permitir que se llame a este servicio web desde un script, usando ASP.NET AJAX, quite la marca de comentario de la línea siguiente. 
 [System.Web.Script.Services.ScriptService]
 public class amdocs : System.Web.Services.WebService {
 
-    [Serializable]
-    public class FlexibleAttributeVO {
-        public string FlexAttrName { get; set; }
-        public string FlexAttriValue { get; set; }
-    }
-    [Serializable]
-    public class AdditionalAttributeVO
-    {
-        public string AttrName { get; set; }
-        public string AttriValue { get; set; }
-    }
-    [Serializable]
-    public class ResponseCreateCase {
-        public string ExternalTicketId { get; set; }
-        public string ExtenalTicketSystemName { get; set;}
-        public ResponseCreateCase(string id) {
-            ExternalTicketId = id;
-            ExtenalTicketSystemName = "SIT";
-        }
-    }
     public amdocs () {
         //Eliminar la marca de comentario de la línea siguiente si utiliza los componentes diseñados 
         //InitializeComponent(); 
@@ -72,6 +51,10 @@ public class amdocs : System.Web.Services.WebService {
 
         using(CConector conector= new CConector()) {
             if (conector.QueryMod(query.GetInsert()) == -1) {
+                /*BusinessExceptionFault exception = new BusinessExceptionFault { 
+                    errorCode= "500", errorMsg=conector.GetLastError()
+                };
+                throw new FaultException<BusinessExceptionFault>(exception);*/
                 throw new Exception(conector.GetLastError());
             }
         }
@@ -166,12 +149,12 @@ public class amdocs : System.Web.Services.WebService {
         }
     }
 
-    public class ResponseCheckResource {
+    /*public class ResponseCheckResource {
         public DateTime? WarrantyExtensionDate { get; set; }
         public string Make { get; set; }
         public string Model { get; set; }
         public int TotalRepairmentTime { get; set; }
-    }
+    }*/
 
     [WebMethod]
     public ResponseCheckResource CheckResource(string TypeDevice, string Value)

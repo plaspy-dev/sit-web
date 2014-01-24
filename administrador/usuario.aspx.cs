@@ -110,6 +110,9 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             RHorario.DataSource = horario;
             RHorario.DataBind();
+
+            GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
+            GEquipos.DataBind();
         }
 
         ((ing)Master).SetModificacion(ViewState["id"].ToString());

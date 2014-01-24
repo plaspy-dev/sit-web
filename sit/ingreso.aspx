@@ -128,9 +128,13 @@ input[type="text"],textarea
         }
     });
     $inicio(function() {
-
         $("#inconsistencias").toggle($("#<%= TInconsistencias.ClientID %>").length == 1);
         $("#factura").toggle($("#<%= TFactura.ClientID %>").length == 1);
+        $("#<%= TPropiedades.ClientID %>").focus(function() {
+            $(this).removeAttr("type").prop('type', 'text');
+        }).focusout(function() {
+            $(this).removeAttr("type").prop('type', 'password');
+        });
         $("#<%= TFactura.ClientID %>").change(function() {
             enableValidator($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
         }).change();
@@ -550,6 +554,59 @@ input[type="text"],textarea
                 onclick="BCancelar_Click" /></td>
     </tr>
 </table>
+<asp:PlaceHolder runat="server" ID="PConfirmar">
+<script type="text/javascript">
+    $(function() {
+        var boton = $(".corregir");
+        boton.after('<input type="button" id="corbut" value="' + boton.val() + '" />').hide();
+        $("#corbut").click(function() {
+            // primero validemos la pagina antes de mostrar el dialogo.
+            if (Page_ClientValidate()) {
+                if ($("#<%= TPropiedades.ClientID %>").val().length == 0) { // hacemos el clic normal.
+                    $("#corbut").hide();
+                    boton.click();
+                    return false;
+                } else {
+                    $("#<%= TConfirmar.ClientID %>").val("");
+                    enableValidator($("#<%= CConfirmar.ClientID %>")[0], true);
+                    enableValidator($("#<%= RConfirmar.ClientID %>")[0], true);
+                    addDialog('#dPConfirmar', '#dConfirmar', true);
+                    $("#dConfirmar").on("dialogclose", function(event, ui) {
+                        enableValidator($("#<%= CConfirmar.ClientID %>")[0], false);
+                        enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
+                    });
+                }
+            }
+        });
+        $("#BCAceptar").click(function() {
+            if (!Page_ClientValidate())
+                return false;
+            $("#corbut").hide();
+            $("#dConfirmar").dialog('close');
+            boton.click();
+            return false;
+        });
+        $("#BCCancelar").click(function() {
+            $("#dConfirmar").dialog('close');
+            return false;
+        });
+    });
+</script>
+<div id="dPConfirmar">
+<div id="dConfirmar" title="Confirmar propiedades" class="hide">
+<asp:TextBox runat="server" ID="TConfirmar"></asp:TextBox><br />
+<asp:CompareValidator ID="CConfirmar" runat="server" ControlToCompare="TPropiedades" Enabled="false"
+                    ControlToValidate="TConfirmar" Display="Dynamic" ErrorMessage="Las propiedades no coinciden"
+                    SetFocusOnError="True"></asp:CompareValidator>
+<asp:RequiredFieldValidator ControlToValidate="TConfirmar" ErrorMessage="Por favor ingrese un valor." Enabled="false"
+	ID="RConfirmar" runat="server" Display="Dynamic" SetFocusOnError="true"></asp:RequiredFieldValidator>
+<div align="right">
+<button id="BCAceptar">Aceptar</button>
+<button id="BCCancelar">Cancelar</button>
+</div>
+</div>
+</div>
+</asp:PlaceHolder>
 <uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
 <asp:Panel runat="server" ID="PImprimir" title="Imprimir" CssClass="hide">
 <span id="smimprimir">¿Desea realizar la impresión de la ODS (Copia SIT Web)?</span>

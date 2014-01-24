@@ -98,6 +98,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         BAceptar.Enabled = usuario.CanUpdate();
                         BEliminar.Visible = usuario.CanDelete();
                         UCCorreccion.Visible = usuario.CanUpdate();
+                        PConfirmar.Visible = false;
 
                         ViewState["ods"]= 
                             TODS.Text= reader["numero"].ToString();
@@ -123,6 +124,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         if (reader != null && reader.Read())
                         {
                             TFecha.Text = Query.GetFromMySQLDate(reader["ingreso"], true);
+                            DTVFecha.Visible = !usuario.CanUpdate();
                         }
 
                         query = new Query("clienteods");
@@ -276,13 +278,14 @@ public partial class sit_ingreso : System.Web.UI.Page
         
         RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
-            ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { $('#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false}); });", true);
+            ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { $('#" + TConfirmar.ClientID + ",#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false, onBeforePaste: function (pastedValue) { return ''; }}); });", true);
         else TPropiedades.Text = "";
     }
     
     public void UpdateValidators()
     {
         // actualizamos el estado de la fecha de compra.
+        DTVFecha.MinumunValue = DateTime.Now;
         RCompra.Enabled = false;
         RFactura.Enabled = false;
         for (int i = 0; i < CCondicionIngreso.Items.Count; i++)
@@ -329,6 +332,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             TInconsistencias.Text = 
                 DIncosistencias.SelectedValue = "";
         }
+        if (string.IsNullOrEmpty((string)ViewState["ods"])) {
+            RConfirmar.Enabled = true;
+            CConfirmar.Enabled = true;
+        }
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -336,6 +343,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         LMensaje.Text = "";
         UpdateValidators();
         Validate();
+        RConfirmar.Enabled = false;
+        CConfirmar.Enabled = false;
         if (!IsValid) 
             return;
 
@@ -364,16 +373,11 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
         }
 
+        /*LMensaje.Text = "es valido";
+        return;*/
+
         using (CConector conector = new CConector())
         {
-            /*if (conector.QueryString("SELECT MAX(r) FROM "
-                + " (SELECT " + Query.GetValor(TImei.Text.Replace("IMEI:", "")) + " REGEXP CONCAT('^',REPLACE(nombre,'*','.*'),'$') AS r FROM shared "
-                + " WHERE nReservado=28 AND (szReservado IS NULL OR szReservado!=-1) "
-                + " AND shared.parametro1=" + Query.GetValor(DModelo.SelectedValue) + ") AS t") == "0")
-            {
-                
-            }*/
-
             // verificamos que no se encuentre en servicio tecnico
             MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso"
                                         + ",IF((cac.szReservado IS NOT NULL AND fechas.salidafinal IS NULL) OR (cac.szReservado IS NULL AND movimiento.llegadaf IS NULL), NULL, 1) AS salida"

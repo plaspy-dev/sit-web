@@ -101,10 +101,15 @@ public class CUsuario : Usuario
         return dias.Count > 0;
     }
 
+    public bool EquipoRegistrado() {
+
+        return UsuarioEquipo.EquipoRegistrado(GetID());
+    }
+
     public override bool CanAccess() {
 
         // esta en su horario habil.
-        if (HorarioHabil())
+        if (HorarioHabil() && EquipoRegistrado())
             return base.CanAccess();
         if (HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/inicio.aspx")
             return true;
@@ -131,7 +136,7 @@ public class CUsuario : Usuario
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL AND vigencia>DATE(SYSDATE())");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL AND vigencia>DATE(SYSDATE())");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
@@ -157,7 +162,8 @@ public class CUsuario : Usuario
                     Cache.Remove("iiu" + pUsuario.m_szLogin.ToLower());
 
                     // obtenemos la fecha de ingreso
-                    conector.QueryMod("UPDATE usuarios SET acceso=SYSDATE() WHERE id=" + Query.GetValor(id));
+                    UsuarioEquipo.UpdateUsuario(pUsuario.GetID(), reader["nuevo_computador"].ToString()=="1");
+                    conector.QueryMod("UPDATE usuarios SET acceso=SYSDATE(),nuevo_computador=NULL WHERE id=" + Query.GetValor(id));
                     reader = conector.Query("SELECT acceso FROM usuarios WHERE id=" + Query.GetValor(id) + " AND (estado IS NULL OR estado!=-1)");
                     if (reader != null && reader.Read())
                         CConector.SetCookie("contrasena", Crypt.Encriptar3DES(passwd, GetKeyPassword((DateTime)reader["acceso"])), DateTime.Now.AddDays(2));
