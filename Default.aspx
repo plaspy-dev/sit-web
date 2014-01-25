@@ -1,6 +1,15 @@
 ﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/MasterPage.master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="_Default" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<script type="text/javascript">
+    // limpiamos el chat del usuario.
+    try {
+        localStorage.removeItem("chats");
+        localStorage.removeItem("chat_numero");
+        localStorage.removeItem("chat_minimized");
+        localStorage.removeItem("chat_open");
+    } catch {}
+</script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table width="100%" border="0">

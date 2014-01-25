@@ -130,6 +130,20 @@ public class CUsuario : Usuario
         return nombre;
     }
 
+    public static string GetIdUsuario(string nombre)
+    {
+        if (string.IsNullOrEmpty(nombre))
+            return "";
+        string id = (string)Cache.Get("un_" + nombre);
+        if (string.IsNullOrEmpty(id))
+        {
+            using (CConector conector = new CConector())
+                id = conector.QueryString("SELECT id FROM usuarios WHERE nombre=" + Query.GetValor(nombre));
+            Cache.Set("un_" + nombre, id);
+        }
+        return id;
+    }
+
     override protected Usuario ValidateUser(string usuario, string passwd)
     {
         if (passwd.Length > 0 && usuario.Length > 0)

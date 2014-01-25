@@ -18,15 +18,17 @@ public class chat : System.Web.Services.WebService {
         public string u { get; set; }
         public string m { get; set; }
         public string i { get; set; }
+        public string t { get; set; }
         public c() { }
         public c(string id) {
             i = id;
         }
-        public c(string id, string usuario, string mensaje)
+        public c(string id, string usuario, string mensaje, string para)
         {
             i = id;
             u = usuario;
             m = mensaje;
+            t = para;
         }
     }
     public chat () {
@@ -54,12 +56,16 @@ public class chat : System.Web.Services.WebService {
                 query += "digitador";
                 query += "texto";
                 query += "id";
+                query += "para";
                 MySqlDataReader reader = conector.Query(query.GetSelect("id>" + Query.GetValor(i) + " AND reservado IS NULL"));
                 if (reader != null)
                 {
                     while (reader.Read())
                     {
-                        chat.Add(new c(reader["id"].ToString(), CUsuario.GetNombre(reader["digitador"].ToString()), reader["texto"].ToString()));
+                        chat.Add(new c(reader["id"].ToString()
+                            , CUsuario.GetNombre(reader["digitador"].ToString())
+                            , reader["texto"].ToString()
+                            , CUsuario.GetNombre(reader["para"].ToString())));
                     }
                 }
             }
@@ -68,7 +74,7 @@ public class chat : System.Web.Services.WebService {
     }
 
     [WebMethod(EnableSession = true)]
-    public void sm(string msg) {
+    public void sm(string msg, string t) {
 
         Usuario usuario = Usuario.GetInstance(false);
         if (usuario == null)
@@ -80,9 +86,10 @@ public class chat : System.Web.Services.WebService {
         {
             Query query = new Query("chat2");
 
-            // query["fecha"] = "SYSDATE()";
+            query["fecha"] = "SYSDATE()";
             query["digitador"]= usuario.GetID();
             query["texto"]= msg;
+            query["para"] = CUsuario.GetIdUsuario(t);
 
             conector.QueryMod(query.GetInsert());
         }
