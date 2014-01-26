@@ -304,7 +304,7 @@ public class Usuario
 				HttpContext.Current.Response.End();
 			}
 		}
-		else if (!usuario.CanAccess())
+		else if (redirect && !usuario.CanAccess())
 		{
 			usuario.Redirect();
 		}

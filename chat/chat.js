@@ -8,6 +8,9 @@ var chat_main = null;
 
 
 $(function() {
+    // contactos
+    $(".ichat").parent().pageslide({ direction: "left" });
+    // el chat
     var open_chats = localStorage.chat_open ? JSON.parse(localStorage.chat_open) : null;
     var minimized_chats = localStorage.chat_minimized ? JSON.parse(localStorage.chat_minimized) : new Array();
     
@@ -20,7 +23,7 @@ $(function() {
     });
     var chats = localStorage.chats == null ? new Array() : JSON.parse(localStorage.chats);
     for (var i in chats)
-        chat_main.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m);
+        chat_main.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m, chats[i].s);
     for (var i in open_chats) {
         onChatNew(open_chats[i].split("_").join(" "), minimized_chats.indexOf(open_chats[i]) != -1);
     }
@@ -31,13 +34,13 @@ var wc = new WindowController();wc.masterDidChange = function () {
     chat_Idtimeout=-1;
     if(this.isMaster)
         chat_Idtimeout= setTimeout(function() { getChat(); }, chat_timeout);
-    /*if(typeof(chat_main)!=="undefined")
+    /*if(typeof(chat_main)!=="undefined" && chat_main!=null)
         chat_main.chatbox("option", "boxManager").addMsg("sistema", this.isMaster ? 'I am master' : 'I am a slave');*/
-};wc.masterDidChange();wc.recivedMessage=function(data) {    if(data.mutex_mensaje==mutex_mensaje)        return;    addMessage(chat_main, data.u, data.m, false);
+};wc.masterDidChange();wc.recivedMessage=function(data) {    if(data.mutex_mensaje==mutex_mensaje)        return;    addMessage(chat_main, data.u, data.m, data.s, false);
     if (data.t == chat_usuario) { // es para este usuario
-        addMessage(onChatNew(data.u, false), data.u, data.m, true);
+        addMessage(onChatNew(data.u, false), data.u, data.m,data.s, true);
     } else if (data.u == chat_usuario && data.t != "") {
-        onChatNew(data.t, false).chatbox("option", "boxManager").addMsg(data.u, data.m);
+        onChatNew(data.t, false).chatbox("option", "boxManager").addMsg(data.u, data.m, data.s);
     }};
 wc.openChat=function(data) {
     onChatNew(data.usuario, false).chatbox("option", "minimize", false);
@@ -53,9 +56,9 @@ wc.closeChat= function(data) {
     $("#" + data.id).chatbox("option", "close", true);
     mutex_close=false;
 };
-        
-function addMessage(chatbox, usuario, mensaje, bounce) {
-    chatbox.chatbox("option", "boxManager").addMsg(usuario, mensaje, bounce);
+
+function addMessage(chatbox, usuario, mensaje, tooltip, bounce) {
+    chatbox.chatbox("option", "boxManager").addMsg(usuario, mensaje, tooltip,bounce);
     if(chatbox.chatbox("option", "minimized")) {
         var total= localStorage[chatbox.attr("id")] ? parseInt(localStorage[chatbox.attr("id")]): 0;
         if(wc.isMaster) {
@@ -80,9 +83,9 @@ function onChatNew(usuario, minimized) {
         var chats = localStorage.chats == null ? new Array() : JSON.parse(localStorage.chats);
         for (var i in chats) {
             if (chats[i].u == usuario && chats[i].t == chat_usuario) {
-                chatbox.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m);
+                chatbox.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m, chats[i].s);
             } else if (chats[i].u == chat_usuario && chats[i].t==usuario) {
-                chatbox.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m);
+                chatbox.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m, chats[i].s);
             }
         }
     }

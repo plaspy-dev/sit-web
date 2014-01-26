@@ -88,7 +88,10 @@ public class CUsuario : Usuario
     }
 
     public static void RemoveNombre(string id) {
+        
         Cache.Remove("un_" + id);
+        Cache.Remove("uc_" + id);
+        UsuarioEquipo.Remove(id);
     }
 
     public bool HorarioHabil() {
@@ -113,7 +116,24 @@ public class CUsuario : Usuario
             return base.CanAccess();
         if (HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/inicio.aspx")
             return true;
+        if (HttpContext.Current.Request.Url.AbsolutePath.Contains(".asmx"))
+            return true;
         return false;
+    }
+
+    public static string GetCACUsuario(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+            return "";
+        string nombre = (string)Cache.Get("uc_" + id);
+        if (string.IsNullOrEmpty(nombre))
+        {
+            using (CConector conector = new CConector())
+                nombre = conector.QueryString("SELECT descripcion FROM usuarios WHERE id=" + id);
+            nombre = Shared.Get(nombre.Split(',')[0]).Nombre;
+            Cache.Set("uc_" + id, nombre);
+        }
+        return nombre;
     }
 
     public static string GetNombre(string id) {

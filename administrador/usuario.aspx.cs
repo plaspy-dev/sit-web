@@ -209,6 +209,13 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             conector.Commit();
             CUsuario.RemoveNombre(id);
+
+            query = new Query("chat_status");
+
+            query["nombre"] = TNombres.Text;
+            query["cac"] = DCAC.SelectedItem.Text;
+            conector.QueryMod(query.GetUpdate("usuario=" + id));
+
             ((ing)Master).SetResultado(mensaje);
         }
     }

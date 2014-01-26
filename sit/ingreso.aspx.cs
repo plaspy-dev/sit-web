@@ -71,7 +71,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
             }
 
-            Utilidades.SelectInDropDown(DCAC, usuario["cac"]);
+            Utilidades.SelectInDropDown(DCAC, usuario["cac"].Split(',')[0]);
             DCAC.Enabled = usuario.CanUpdate() || DateTime.Now.DayOfWeek== DayOfWeek.Sunday || usuario["cac"]==Shared.CAC_ABIERTO;
             Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
             DRecibidoPor.Enabled = usuario.CanUpdate();

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Web.UI;
 using System.Web.Services;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
@@ -19,16 +20,18 @@ public class chat : System.Web.Services.WebService {
         public string m { get; set; }
         public string i { get; set; }
         public string t { get; set; }
+        public string s { get; set; }
         public c() { }
         public c(string id) {
             i = id;
         }
-        public c(string id, string usuario, string mensaje, string para)
+        public c(string id, string usuario, string mensaje, string para, string sucursal)
         {
             i = id;
             u = usuario;
             m = mensaje;
             t = para;
+            s = sucursal;
         }
     }
     public chat () {
@@ -44,6 +47,7 @@ public class chat : System.Web.Services.WebService {
             System.Threading.Thread.Sleep(3000);
             return null;
         }
+
         List<c> chat= new List<c>();
         using (CConector conector = new CConector()) {
 
@@ -65,9 +69,28 @@ public class chat : System.Web.Services.WebService {
                         chat.Add(new c(reader["id"].ToString()
                             , CUsuario.GetNombre(reader["digitador"].ToString())
                             , reader["texto"].ToString()
-                            , CUsuario.GetNombre(reader["para"].ToString())));
+                            , CUsuario.GetNombre(reader["para"].ToString())
+                            , CUsuario.GetCACUsuario(reader["digitador"].ToString())
+                            ));
                     }
                 }
+            }
+
+            // actualizamos el status del chat.
+            query = new Query("chat_status");
+            query["fecha"] = "SYSDATE()";
+
+            string id = conector.QueryString(query.GetSelect("usuario=" + usuario.GetID()));
+            if (string.IsNullOrEmpty(id))
+            {
+                query["usuario"] = usuario.GetID();
+                query["nombre"] = usuario.GetNombre();
+                query["cac"] = Shared.Get(usuario["cac"].Split(',')[0]).Nombre;
+                conector.QueryMod(query.GetInsert());
+            }
+            else
+            {
+                conector.QueryMod(query.GetUpdate("usuario=" + usuario.GetID()));
             }
         }
         return chat;
@@ -84,6 +107,19 @@ public class chat : System.Web.Services.WebService {
         }
         using (CConector conector = new CConector())
         {
+            char[] delimiterChars = { ' ', ',', '.', ':', '\t' };
+            Control control = new Control();
+
+            msg=HttpUtility.HtmlEncode(msg);
+            foreach(string texto in msg.Split(delimiterChars)) {
+                try
+                {
+                    int numero = Convert.ToInt32(texto);
+                    if (numero < 100000000)
+                        msg = msg.Replace(texto, string.Format("<a href='{0}?ods={1}' target='_blank'>{1}</a>", control.ResolveUrl("~/sit/ingreso.aspx"), numero));
+                } catch { }
+            }
+
             Query query = new Query("chat2");
 
             query["fecha"] = "SYSDATE()";

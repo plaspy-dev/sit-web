@@ -163,7 +163,7 @@ input[type="text"],textarea
         </td>
         <td width=1><asp:TextBox runat="server" ID="TFecha" CssClass="fechahora"></asp:TextBox></td>
         <td width=1>CAC</td>
-        <td>
+        <td style="white-space:nowrap">
             <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
                 DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
             onselectedindexchanged="DCAC_SelectedIndexChanged">

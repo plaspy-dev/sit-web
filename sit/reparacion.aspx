@@ -123,7 +123,7 @@ input[type="text"],textarea
     <tr>
         <td width=1>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td width=1 nowrap=nowrap>
+        <td width=1 style="white-space:nowrap">
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
