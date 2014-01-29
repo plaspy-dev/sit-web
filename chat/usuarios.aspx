@@ -30,7 +30,7 @@
                 <Columns>
                     <asp:TemplateField HeaderText="Usuario" SortExpression="nombre" ItemStyle-Wrap="false" ItemStyle-Width="100%" HeaderStyle-HorizontalAlign="Left">
                         <ItemTemplate>
-                            <a title="<%# Eval("cac") %>" href='javascript:void(0);'><%# Eval("nombre") %></a>
+                            <a class="u" title="<%# Eval("cac") %>" href='javascript:void(0);'><%# Eval("nombre") %></a>
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:BoundField HeaderText="Hace" DataField="fecha" SortExpression="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />

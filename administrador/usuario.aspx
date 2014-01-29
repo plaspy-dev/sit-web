@@ -107,7 +107,8 @@
         <tr>
             <td></td>
             <td>
-                <asp:GridView ID="GEquipos" runat="server" AutoGenerateColumns="False">
+                <asp:GridView ID="GEquipos" runat="server" AutoGenerateColumns="False" 
+                    onrowdeleting="GEquipos_RowDeleting" DataKeyNames="autId">
                 <RowStyle CssClass="GridRow"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
                 <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -115,8 +116,11 @@
                 <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                 <Columns>
+                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
 		            <asp:BoundField DataField="OSFull" HeaderText="Sistema operativo" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
 		            <asp:BoundField DataField="BrowserFull" HeaderText="Navegador" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
+		            <asp:BoundField DataField="IP" HeaderText="IP" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
+		            <asp:BoundField DataField="Fecha" HeaderText="Último acceso" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
                 </Columns>
                 </asp:GridView>
             </td>

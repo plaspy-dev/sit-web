@@ -106,7 +106,7 @@ function getChat() {
     var numero = localStorage.chat_numero;
     if (numero == null)
         numero = 0;
-    chat_timeout *= 2;
+    chat_timeout += 1000; // aumenta un segundo con cada chat en blanco.
     $.ajax({
         url: chat_url + '/gm',
         data: "{ i: '" + numero + "' }",

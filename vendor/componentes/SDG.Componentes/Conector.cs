@@ -2,6 +2,7 @@ using System;
 using System.Configuration;
 using System.IO;
 using System.Reflection;
+using System.ServiceModel;
 using System.Text;
 using System.Web;
 using System.Web.UI;
@@ -124,7 +125,13 @@ public class Conector : IDisposable
 	public void ShowError(string error)
 	{
 		string text = DateTime.Now.ToString() + " Error[Conector] : ";
-		text = ((HttpContext.Current != null) ? (text + HttpContext.Current.Request.Url.ToString()) : (text + Path.GetFileName(Assembly.GetEntryAssembly().Location)));
+		try
+		{
+			text = ((HttpContext.Current != null) ? (text + HttpContext.Current.Request.Url.ToString()) : ((OperationContext.Current != null) ? (text + OperationContext.Current.IncomingMessageHeaders.To.ToString()) : (text + Path.GetFileName(Assembly.GetEntryAssembly().Location))));
+		}
+		catch
+		{
+		}
 		string text2 = text;
 		text = text2 + "\r\n" + m_szLastError + "\r\n" + m_szQuery;
 		Logs.WriteLog(text);
@@ -483,7 +490,7 @@ public class Conector : IDisposable
 			string text;
 			if (HttpContext.Current == null)
 			{
-				text = Path.GetFileName(Assembly.GetEntryAssembly().Location);
+				text = ((OperationContext.Current != null) ? OperationContext.Current.IncomingMessageHeaders.To.Host : Path.GetFileName(Assembly.GetEntryAssembly().Location));
 			}
 			else
 			{

@@ -223,4 +223,11 @@ public partial class administrador_usuario : System.Web.UI.Page
     {
         Response.Redirect(Request.Url.AbsolutePath);
     }
+    protected void GEquipos_RowDeleting(object sender, GridViewDeleteEventArgs e)
+    {
+        UsuarioEquipo.Remove(ViewState["id"].ToString(), GEquipos.DataKeys[e.RowIndex].Value.ToString());
+        GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
+        GEquipos.DataBind();
+        e.Cancel = true;
+    }
 }

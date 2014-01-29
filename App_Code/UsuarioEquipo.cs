@@ -11,6 +11,8 @@ public class UsuarioEquipo
     public string Usuario { get; set;}
     public string autId { get; set;}
     public string Browser { get; set;}
+    public string IP { get; set; }
+    public DateTime Fecha { get; set; }
     public string OS { get; set;}
     public string userAgent { get; set;}
     public string OSVersion { get; set; }
@@ -26,6 +28,8 @@ public class UsuarioEquipo
         // Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; WOW64; Trident/6.0)
         // chrome
         // Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/32.0.1700.76 Safari/537.36
+        // IE 11
+        // Mozilla/5.0 (Windows NT 6.3; WOW64; Trident/7.0; rv:11.0) like Gecko
 
         userAgent = useragent;
 
@@ -60,13 +64,14 @@ public class UsuarioEquipo
         else if (userAgent.Contains("MSIE"))
         {
             browser = "MSIE";
-        }
-        else
+        } else if(useragent.Contains("Trident")) {
+            browser="rv";
+        } else
         {
             browser = "Desconocido";
         }
         browser_version = GetVersion(userAgent, browser);
-        if (browser == "MSIE")
+        if (browser == "MSIE" || browser=="rv")
             browser = "Internet Explorer";
 
         string clientOsName = "";
@@ -141,6 +146,8 @@ public class UsuarioEquipo
                 query += "usuario";
                 query += "autId";
                 query += "userAgent";
+                query += "fecha";
+                query += "ip";
 
                 MySqlDataReader reader= conector.Query(query.GetSelect("usuario=" + usuario));
                 if (reader != null) {
@@ -149,6 +156,8 @@ public class UsuarioEquipo
                         UsuarioEquipo info = new UsuarioEquipo(reader["userAgent"].ToString());
                         info.Usuario= reader["usuario"].ToString();
                         info.autId = reader["autId"].ToString();
+                        info.IP = reader["ip"].ToString();
+                        info.Fecha = (DateTime)reader["fecha"];
                         equipos.Add(info);
                     }
                 }
@@ -156,6 +165,18 @@ public class UsuarioEquipo
             Cache.Set("usuario_equipo_" + usuario, equipos);
         }
         return equipos;
+    }
+
+    public static bool Remove(string usuario, string autId)
+    {
+        bool retorno=true;
+        using (CConector conector = new CConector()) {
+
+            if (conector.QueryMod(string.Format("DELETE FROM usuario_equipo WHERE usuario={0} AND autId={1}", Query.GetValor(usuario), Query.GetValor(autId))) == -1)
+                retorno = false;
+        }
+        Remove(usuario);
+        return retorno;
     }
 
     public static void Remove(string usuario) {
@@ -178,7 +199,7 @@ public class UsuarioEquipo
     {
         try
         {
-            return userAgent.Split(new[] { osName }, StringSplitOptions.None)[1].Split(new[] { ';', ')' })[0].Trim();
+            return userAgent.Split(new[] { osName }, StringSplitOptions.None)[1].Split(new[] { ';', ')' })[0].Trim(':', '/').Trim();
         }
         catch { }
         return "";
@@ -199,21 +220,21 @@ public class UsuarioEquipo
 
         using (CConector conector = new CConector())
         {
+            Query query = new Query("usuario_equipo");
+
+            query["userAgent"] = info.userAgent;
+            query["ip"] = HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"];
+            query["fecha"] = "SYSDATE()";
+
             if (equipos.Count > 0)
             {
-                if (info.userAgent != equipos[0].userAgent) {
-                    Query query = new Query("usuario_equipo");
-                    query["userAgent"] = info.userAgent;
-                    conector.QueryMod(query.GetUpdate("usuario=" + Query.GetValor(usuario) + " AND autId=" + Query.GetValor(autId)));
-                    Remove(usuario);
-                }
+                conector.QueryMod(query.GetUpdate("usuario=" + Query.GetValor(usuario) + " AND autId=" + Query.GetValor(autId)));
+                Remove(usuario);
+
                 return true;
             } else if (nuevo_equipo) {
-                Query query = new Query("usuario_equipo");
-
                 query["usuario"]=usuario;
                 query["autId"]= autId;
-                query["userAgent"]= info.userAgent;
 
                 conector.QueryMod(query.GetInsert());
                 Remove(usuario);
