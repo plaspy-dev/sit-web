@@ -47,10 +47,13 @@ public partial class callcenter_contacto : System.Web.UI.Page
         Validate("ods");
         if (!IsValid)
             return;
-        string entrega = "";
+        // string reparacion = "";
         string codigo = "";
         string estadointermedio = "";
         string entregadopor = "";
+        string marcaId = "";
+        string modeloId = "";
+        string pendientes="";
 
         using (CConector conector = new CConector())
         {
@@ -81,7 +84,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
             // esta es una 
 
-            reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT modelo.id AS modeloId,marca.id AS marcaId,modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 CUsuario usuario = (CUsuario)Usuario.GetUsuario();
@@ -89,15 +92,17 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LMarca.Text = reader["marca"].ToString();
                 LIMEI.Text = reader["imei"].ToString().Substring(5);
                 LMIN.Text = reader["MIN"].ToString();
-                LFCompra.Text = Conector.GetFromMySQLDate(reader["compra"]);
+                LFCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
+                marcaId = reader["marcaId"].ToString();
+                modeloId = reader["modeloId"].ToString();
             }
 
-            reader = conector.Query(parser.ParseQuery("SELECT ingreso,entrega FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LIngreso.Text = reader["ingreso"].ToString();
                 // LDevolucion.Text = reader["entrega"].ToString();
-                entrega = reader["entrega"].ToString();
+                // reparacion = reader["reparacion"].ToString();
             }
 
 
@@ -144,6 +149,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LNModelo.Text = reader["NModelo"].ToString();
                 LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
                 SEstado.SelectParameters["estado"].DefaultValue = reader["estadotmp"].ToString();
+                if(LEstadoFinal.Text.Length==0)
+                    pendientes = reader["pendiente"].ToString();
             }
 
             LSintomas.Text = "";
@@ -173,18 +180,21 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 + " LEFT JOIN shared AS reparacion ON (reparacion.id=partes.creparacion)"
                 + " LEFT JOIN items ON (items.id=partes.numeroparte)"
                 ));
-
+            Decimal valorrepuesto = 0;
             if (reader != null)
             {
                 while (reader.Read())
                 {
-                    Decimal valorrepuesto = 0;
+                    valorrepuesto = 0;
                     try
                     {
                         valorrepuesto = Convert.ToDecimal(reader["partesvalor"]);
-                        if (reader["partesautorizado"].ToString() == "1")
-                            totalfactura += valorrepuesto;
-                        totalcompleto += valorrepuesto;
+                        if (string.IsNullOrEmpty(pendientes))
+                        {
+                            if (reader["partesautorizado"].ToString() == "1")
+                                totalfactura += valorrepuesto;
+                            totalcompleto += valorrepuesto;
+                        }
                     }
                     catch { }
                     bool found = false;
@@ -199,14 +209,14 @@ public partial class callcenter_contacto : System.Web.UI.Page
                     if (!found)
                         sintomas.Add(reader["partesdsintoma"].ToString());
 
-                    string reparacion = reader["partesdreparacion"].ToString();
-                    int pos = reparacion.LastIndexOf("?");
+                    string PartesReparacion = reader["partesdreparacion"].ToString();
+                    int pos = PartesReparacion.LastIndexOf("?");
                     if (pos != -1)
-                        reparacion = reparacion.Substring(0, pos);
+                        PartesReparacion = PartesReparacion.Substring(0, pos);
                     found = false;
                     for (int i = 0; i < reparaciones.Count; i++)
                     {
-                        if (reparaciones[i].ToString() == reparacion)
+                        if (reparaciones[i].ToString() == PartesReparacion)
                         {
                             found = true;
                             break;
@@ -214,11 +224,11 @@ public partial class callcenter_contacto : System.Web.UI.Page
                     }
                     if (!found)
                     {
-                        reparaciones.Add(reparacion);
+                        reparaciones.Add(PartesReparacion);
                     }
                     partes++;
 
-                    if (reader["partesdparte"].ToString().Length > 0)
+                    if (reader["partesdparte"].ToString().Length > 0 && string.IsNullOrEmpty(pendientes))
                     {
                         /*string nombre = "";
                         if (reader["partesdparte"].ToString().Length > 25)
@@ -234,6 +244,26 @@ public partial class callcenter_contacto : System.Web.UI.Page
                             LRepuestos.Text += reader["partesdparte"].ToString().Substring(0, 25) + "...";
                         else LRepuestos.Text += reader["partesdparte"].ToString();
                         LValorRepuestos.Text+= string.Format("{0:C0}", valorrepuesto);*/
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(pendientes))
+            {
+                // repuestos pendientes
+                reader = conector.Query(string.Format("SELECT descripcion AS nombre,valor"
+                            + " FROM items "
+                            + " WHERE (costo IS NULL OR costo!=1) "
+                            + " AND nReservado={0}"
+                            + " AND (szReservado={1} OR szReservado LIKE CONCAT('%,',{1},',%') OR szReservado LIKE CONCAT({1},',%') OR szReservado LIKE CONCAT('%,',{1}))  "
+                            + " AND (nombre={2} OR {2} LIKE CONCAT('%,',nombre,',%') OR {2} LIKE CONCAT(nombre,',%') OR {2} LIKE CONCAT('%,',nombre))  "
+                            + " ORDER BY nombre;", marcaId, modeloId, Query.GetValor(pendientes)));
+                if (reader != null) {
+                    while (reader.Read()) {
+                        valorrepuesto = 0;
+                        try { valorrepuesto=Convert.ToDecimal(reader["valor"]); } catch { }
+                        repuestos.Add(new Repuestos(reader["nombre"].ToString(), valorrepuesto));
+                        totalcompleto += valorrepuesto;
                     }
                 }
             }
@@ -336,9 +366,9 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
             if (reservar)
             {
-
+                Usuario usuario = Usuario.GetInstance();
                 ViewState["reservada"] = true;
-                query["agente"] = Usuario.GetInstance().GetID();
+                query["agente"] = usuario.GetID();
                 query["fecha"] = "SYSDATE()";
                 query["estado"] = "";
 
@@ -351,12 +381,12 @@ public partial class callcenter_contacto : System.Web.UI.Page
                     query["ods"] = TODS.Text;
                     conector.Query(query.GetInsert());
                 }
-
+                if (!usuario.CanAdmin() && usuario.CanInsert() && string.IsNullOrEmpty((string)Cache["forceurl_" + usuario.GetID()]))
+                    Cache["forceurl_" + usuario.GetID()] = "~/callcenter/contacto.aspx?ods=" + TODS.Text;
             }
-
             ((ing)Master).SetModificacion(TODS.Text);
         }
-
+        ViewState["reservada"] = true;
         // ViewState["ods"] =TODS.Text;
 
         ViewState["ods"] =
@@ -474,7 +504,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if(string.IsNullOrEmpty(AgregarDomicilio(conector)))
                 return;
             conector.Commit();
-            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
+            Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
+            ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");
         }
     }
 
@@ -523,7 +554,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
 
             conector.Commit();
-            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
+            Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
+            ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");
         }
     }
 
@@ -546,7 +578,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
 
             conector.Commit();
-            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
+            Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
+            ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");
         }
     }
 

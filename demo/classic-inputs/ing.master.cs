@@ -153,10 +153,16 @@ public partial class ing : System.Web.UI.MasterPage
             LAlerta.Text = mensaje;
         else Session["szAlerta"] = mensaje;
     }
+
     public void SetResultado(String titulo)
     {
+        SetResultado(titulo, Request.Url.AbsolutePath);
+    }
+
+    public void SetResultado(String titulo, string url)
+    {
         Session["szMensaje"] = titulo;
-        Response.Redirect(Request.Url.AbsolutePath);
+        Response.Redirect(url);
     }
 
     protected void OnAlerta_Click(object sender, EventArgs e) {

@@ -1,3 +1,5 @@
+using System.Globalization;
+using MySql.Data.Types;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -10,6 +12,40 @@ namespace SDG.Componentes;
 [Serializable]
 public class Query
 {
+	public static DateTime GetFromMySQLDate(string fecha)
+	{
+		try
+		{
+			return DateTime.ParseExact(fecha, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+		}
+		catch
+		{
+		}
+		return DateTime.MinValue;
+	}
+
+	public static string GetFromMySQLDate(object fecha, bool horas)
+	{
+		try
+		{
+			DateTime dateTime = ((typeof(MySqlDateTime) != fecha.GetType()) ? ((DateTime)fecha) : ((MySqlDateTime)fecha).GetDateTime());
+			if (horas)
+			{
+				return dateTime.ToShortDateString() + " " + dateTime.Hour.ToString("00") + ":" + dateTime.Minute.ToString("00");
+			}
+			return dateTime.ToShortDateString();
+		}
+		catch
+		{
+		}
+		return "";
+	}
+
+	public static string GetFromMySQLDate(object fecha)
+	{
+		return GetFromMySQLDate(fecha, horas: false);
+	}
+
 	private static bool bGetKey;
 
 	protected string m_szTabla;

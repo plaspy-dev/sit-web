@@ -15,7 +15,7 @@
             if (sel.length > 0) {
                 $(this).children("td").each(function(ind) {
                     $(this).click(function() {
-                        window.open($(this).parent().find("a").attr("href"));
+                        window.location= $(this).parent().find("a").attr("href");
                         return false;
                     });
                 });
@@ -37,7 +37,7 @@
     <table>
         <tr>
             <td>CAC</td>
-            <td>Estado final</td>
+            <td><asp:Label runat="server" ID="LEstado">Estado final</asp:Label></td>
             <td></td>
         </tr>
         <tr>
@@ -77,7 +77,7 @@
         <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
         <Columns>
-            <asp:HyperLinkField DataNavigateUrlFormatString="~/callcenter/contacto.aspx?ods={0}" DataNavigateUrlFields="numero" DataTextField="numero" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" Target="_blank" />
+            <asp:HyperLinkField DataNavigateUrlFormatString="~/callcenter/contacto.aspx?ods={0}" DataNavigateUrlFields="numero" DataTextField="numero" HeaderText="ODS" ItemStyle-HorizontalAlign="Right" />
             <asp:BoundField HeaderText="Último Contacto" DataField="contacto" SortExpression="contacto" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
             <asp:BoundField HeaderText="Último resultado" DataField="resultado" SortExpression="resultado" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ingreso" DataField="ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
@@ -101,7 +101,7 @@
                     ,seguimiento_telefonico.fecha AS contacto
                     ,resultado.nombre AS resultado
                     FROM 
-					(
+					( -- telefonos sin seguimiento telefonico
 					(SELECT fechas.id,fechas.ingreso AS fecha 
 					        FROM fechas
 					        LEFT JOIN empleados ON (empleados.id=fechas.id)
@@ -113,9 +113,9 @@
 					        fechas.salidafinal IS NULL -- no se ha entregado
 					        AND fechas.ingreso>'2013-08-01 00:00:00'
 							AND (
-							    (fechas.entrega IS NOT NULL -- se ha verificado
+							    (fechas.reparacion IS NOT NULL -- se ha reparado
 							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) -- esta en la ciudad de original
-							    OR (fechas.entrega IS NULL -- no se ha verificado
+							    OR (fechas.reparacion IS NULL -- no se ha reparado
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) -- es un presupuesto
 							)
 							AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
@@ -125,7 +125,7 @@
 							AND seguimiento_telefonico_en_proceso.ods IS NULL
 							AND NOT EXISTS (SELECT seguimiento_telefonico.id FROM seguimiento_telefonico WHERE ods=fechas.id) -- no se ha realizado contacto telefonico
 							ORDER BY fechas.ingreso 
-					LIMIT 40) UNION (
+					LIMIT 40) UNION ( -- telefonos con seguimiento telefonico
 					    SELECT seguimiento_telefonico.ods,seguimiento_telefonico.fecha 
 					    FROM seguimiento_telefonico
 					    LEFT JOIN shared ON (shared.id=seguimiento_telefonico.estado)
@@ -136,8 +136,10 @@
 					    LEFT JOIN seguimiento_telefonico_en_proceso ON (seguimiento_telefonico_en_proceso.ods=fechas.id)
 					    WHERE 
 					    seguimiento_telefonico.ultimo IS NULL
-					    AND fechas.salidafinal IS NULL -- no se ha entregado
-					    AND fechas.entrega IS NOT NULL -- se ha verificado
+					    AND fechas.salidafinal IS NULL -- no se ha entregado			    
+					    AND (fechas.reparacion IS NOT NULL -- se ha reparado
+							OR (fechas.reparacion IS NULL -- no se ha reparado
+							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)) -- es un presupuesto
 					    AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
 					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
 					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados)) OR SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados)) -- filtro de estado final

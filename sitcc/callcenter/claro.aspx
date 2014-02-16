@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="claro.aspx.cs" Inherits="callcenter_claro" %>
+﻿<%@ Page Title="Claro" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="claro.aspx.cs" Inherits="callcenter_claro" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
