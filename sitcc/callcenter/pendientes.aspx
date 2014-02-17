@@ -59,7 +59,7 @@
                 <asp:SqlDataSource ID="SEstado" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id AS id, nombre FROM shared WHERE nReservado IN (14,25) AND id IN (@estados) AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                    SelectCommand="SELECT id AS id, nombre FROM shared WHERE nReservado IN (14,25) AND id IN (@estados) AND id IN (@usuario_estados) AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
                 </asp:SqlDataSource>
             </td>
             <td>
@@ -120,7 +120,7 @@
 							)
 							AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
 						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
-						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados)) OR SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados))
+						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados)))
 							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs
 							AND seguimiento_telefonico_en_proceso.ods IS NULL
 							AND NOT EXISTS (SELECT seguimiento_telefonico.id FROM seguimiento_telefonico WHERE ods=fechas.id) -- no se ha realizado contacto telefonico
@@ -142,7 +142,7 @@
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)) -- es un presupuesto
 					    AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
 					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
-					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados)) OR SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados)) -- filtro de estado final
+					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) -- filtro de estado final
 					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs
 					    AND seguimiento_telefonico_en_proceso.ods IS NULL
 					    AND shared.parametro1&1!=1

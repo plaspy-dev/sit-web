@@ -259,6 +259,8 @@
             <asp:BoundField HeaderText="CAC" DataField="cac" SortExpression="cac" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="CAC Actual" DataField="cacactual" SortExpression="cacactual" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Estado intermedio" DataField="estadointermedio" SortExpression="estadointermedio" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Estado final" DataField="estadofinal" SortExpression="estadofinal" ItemStyle-Wrap="false" />
             <asp:TemplateField HeaderText="Domicilio" SortExpression="domicilio" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false">
                 <ItemTemplate>
                     <asp:LinkButton ID="LinkButton1" runat="server" CommandName="domicilio" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("domicilio") %>'></asp:LinkButton>
@@ -294,6 +296,8 @@
                         ,seguimiento_domicilio.fecha AS domicilio
                         ,seguimiento_pqr.motivo AS pqr
                         ,mensajero.nombre AS mensajero
+                        ,EstadoIntermedio.nombre AS estadointermedio
+                        ,estadofinal.nombre AS estadofinal
                         ,IF(movimiento.envio IS NOT NULL AND movimiento.llegada IS NULL,cacactual.nombre,'') AS cacactual
                         ,COUNT(s.id) AS total
                         FROM seguimiento_telefonico
@@ -309,6 +313,9 @@
                         LEFT JOIN shared AS mensajero ON (seguimiento_domicilio.mensajero=mensajero.id)
                         LEFT JOIN movimiento ON (movimiento.id=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cacactual ON (cacactual.id=movimiento.ciudad)
+                        LEFT JOIN descripcion ON (descripcion.id=ods.numero)
+                        LEFT JOIN shared AS estadofinal ON (estadofinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))
+                        LEFT JOIN shared AS EstadoIntermedio ON (EstadoIntermedio.id=descripcion.estado)
                         WHERE 
                         seguimiento_telefonico.fecha BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y %H:%i') AND STR_TO_DATE(@hasta, '%d/%m/%Y %H:%i')
                         AND (@resultado=0 OR @resultado=seguimiento_telefonico.estado)
