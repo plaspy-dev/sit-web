@@ -41,11 +41,11 @@ public class DateTimeValidator : CustomValidator
 		base.OnPreRender(e);
 		if (!MaximunValue.HasValue && !MinumunValue.HasValue)
 		{
-			throw new Exception("No se ha definido ningun valor para MinumunValue o MaximunValue");
+			throw new Exception("No se ha definido ningun valor para MinumunValue o MaximunValue (" + ID + ")");
 		}
 		if (MinumunValue.HasValue && MaximunValue.HasValue && MaximunValue.Value < MinumunValue.Value)
 		{
-			throw new Exception("El valor MaximunValue no puede ser menor al MinumunValue");
+			throw new Exception("El valor MaximunValue no puede ser menor al MinumunValue (" + ID + ")");
 		}
 		if (MinumunValue.HasValue)
 		{
@@ -65,7 +65,7 @@ public class DateTimeValidator : CustomValidator
 	{
 		if (!MaximunValue.HasValue && !MinumunValue.HasValue)
 		{
-			throw new Exception("No se ha definido ningun valor para MinumunValue o MaximunValue");
+			throw new Exception("No se ha definido ningun valor para MinumunValue o MaximunValue (" + ID + ")");
 		}
 		try
 		{

@@ -41,6 +41,8 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
                     query += "fecha";
                     query += "mensajero";
                     query += "observaciones";
+                    query += "referencia";
+                    query += "transferencia";
 
                     MySqlDataReader reader = conector.Query(query.GetSelect("seguimiento=" + idSeguimiento));
                     if (reader != null && reader.Read())
@@ -53,9 +55,13 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
                         TTelefono.Text = reader["telefono"].ToString();
                         TFecha.Text = ((DateTime)reader["fecha"]).ToShortDateString() + " " + ((DateTime)reader["fecha"]).ToString("HH:mm");
                         TObservaciones.Text = reader["observaciones"].ToString();
-                        Utilidades.SelectInDropDown(DCiudad, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
+                        TReferencia.Text = reader["referencia"].ToString();
+                        Utilidades.SelectInDropDown(DCAC, reader["transferencia"]);
+                        RTransferencia.SelectedValue= DCAC.SelectedValue == "0" ? "1" : "0";
+
+                        Utilidades.SelectInDropDown(DCiudad, reader["ciudad"]);
                         DMensajero.DataBind();
-                        Utilidades.SelectInDropDown(DMensajero, reader["mensajero"], Shared.Get(reader["mensajero"].ToString()).Nombre);
+                        Utilidades.SelectInDropDown(DMensajero, reader["mensajero"]);
                         if (string.IsNullOrEmpty(ods))
                             ods = conector.QueryString("SELECT ods FROM seguimiento_telefonico WHERE id=" + idSeguimiento);
                         ViewState["ods"] = ods;
@@ -66,24 +72,6 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
         PDomicilio.Visible = true;
         ScriptManager.RegisterStartupScript(PDomicilio, typeof(String), "id", "ShowCallendar('" + (ViewState["idSeguimiento"] == null ? "Temporal" : ViewState["idSeguimiento"].ToString()) + "');", true);
     }
-
-    /*public static string ReplaceContenido(ControlCollection controles, string contenido)
-    {
-        for (int i = 0; i < controles.Count; i++)
-        {
-            if (controles[i].Controls.Count > 0
-                && (controles[i].GetType() != typeof(GridView))
-                && (controles[i].GetType() != typeof(CheckBoxList))
-                )
-            {
-                contenido = ReplaceContenido(controles[i].Controls, contenido);
-            }
-            string valor = controles[i].ClientID;
-            string id = "<%= " + controles[i].ID + ".ClientID %>";
-            contenido = contenido.Replace(id, valor);
-        }
-        return contenido;
-    }*/
 
     public void Hide()
     {
@@ -138,10 +126,12 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
         query["barrio"] = TBarrio.Text.ToUpper();
         query["ciudad"] = DCiudad.SelectedValue;
         query["telefono"] = TTelefono.Text.ToUpper();
-        query["observaciones"] = TObservaciones.Text.ToUpper();
+        query["observaciones"] = TObservaciones.Text.   ToUpper();
         query["fecha"] = Query.GetMySQLDateFormat(TFecha.Text, true);
         query["mensajero"] = DMensajero.SelectedValue;
         query["seguimiento"] = idSeguimiento;
+        query["referencia"] = TReferencia.Text.ToUpper();
+        query["transferencia"] = RTransferencia.SelectedValue=="0" ? DCAC.SelectedValue : "";
 
         if (conector.QueryMod(query.GetInsert()) == -1)
         {

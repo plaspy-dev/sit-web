@@ -30,7 +30,7 @@ public partial class sit_envio : System.Web.UI.Page
                 DTVEnvio.MaximunValue =
                 DTVRegreso.MaximunValue =
                 DTVLlegada.MaximunValue =
-                DTVDevolucion.MaximunValue = DateTime.Now;
+                DTVDevolucion.MaximunValue = DateTime.Now.AddMinutes(5);
 
             TGuiaDevol.MaxLength = TGuiaEnvio.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("guia").szReservado);
             RFGuiaDevol.ValidationExpression = RFGuiaEnvio.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("guia").szReservado);
@@ -46,16 +46,16 @@ public partial class sit_envio : System.Web.UI.Page
             {
                 if (extension.Length != 0)
                     extension += ",";
-                extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i].ToLower() + "', cardinality: 1, casing: 'upper' } ";
+                extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
             }
 
             if (extension.Length > 0)
                 extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-            ViewState["factura"]= "$(function() { " + extension + " $('.factura').inputmask('" + factura + "'); });";
+            ViewState["factura"] = "$(function() { setTimeout(function() { " + extension + " $('.factura').inputmask('" + factura + "');},100); });";
 
             SDevuelve.SelectParameters["usuario"].DefaultValue = 
             SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? "0" : usuario.GetID();
-            SEntrega.SelectParameters["cac"].DefaultValue = usuario["cac"];
+            SEntrega.SelectParameters["cac"].DefaultValue = usuario.GetCaCPrincipal();
 
             using (CConector conector = new CConector())
             {
@@ -411,6 +411,12 @@ public partial class sit_envio : System.Web.UI.Page
     }
 
     protected void UpdateValidators() {
+
+        DTVEntrega.MaximunValue =
+                DTVEnvio.MaximunValue =
+                DTVRegreso.MaximunValue =
+                DTVLlegada.MaximunValue =
+                DTVDevolucion.MaximunValue = DateTime.Now;
 
         DTVEnvio.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
         DTVLlegada.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TEnvio.Text);

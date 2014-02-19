@@ -64,7 +64,7 @@
                 <asp:SqlDataSource ID="SCAC" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado IS NOT NULL AND szReservado!=-1 ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado IS NOT NULL AND szReservado!=-1 AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 </asp:SqlDataSource> 
             </td>
             <td>
@@ -93,6 +93,150 @@
             </td>
         </tr>
     </table>
+    <asp:Panel runat="server" ID="PGrafica" Visible="false"> 
+        <style type="text/css">
+            .zoomb
+            {
+                position: absolute;
+                display: none;
+                z-index: 1;
+                padding-left: 30px;
+            }
+        </style>
+        <script type="text/javascript" src="https://www.google.com/jsapi"></script>
+        <script type="text/javascript">
+                var chart = null;
+                var zoom_factor=2;
+                function setTotalView() {
+                    
+                    zoom_factor=2;
+                    if(chart.getDataTable().getNumberOfRows()<3) {
+                        if(chart.getDataTable().getNumberOfRows()<2)
+                            zoom_factor=1;
+                        setDetailView();
+                        $(".zoomb").hide();
+                        return;
+                    }
+                    var options = chart.getOptions();
+                    options.hAxis.viewWindow.max = chart.getDataTable().getNumberOfRows()<20 ? chart.getDataTable().getNumberOfRows() : 20;
+                    options.hAxis.showTextEvery = parseInt(options.hAxis.viewWindow.max/3);
+                    options.hAxis.viewWindow.min = 0;
+                    $(".zoomb").hide();
+                    chart.setView({
+                      'columns': [0, chart.getDataTable().getNumberOfColumns()-1]
+                    });
+                    chart.draw();
+                  }
+
+                    var selectedPointOld=null;
+                  function setDetailView() {
+                  
+                    if(zoom_factor<=0) {
+                        zoom_factor=0;
+                        return;
+                    }
+                    zoom_factor--;
+                    var options = chart.getOptions();
+                    var selectedPoint = chart.getChart().getSelection()[0];
+                    if(!selectedPoint)
+                        selectedPoint =selectedPointOld;
+                    selectedPointOld= selectedPoint;
+                    var center = selectedPoint ? selectedPoint.row : (chart.getDataTable().getNumberOfRows()<2 ? 0 : 1);
+                    options.hAxis.viewWindow.min = center - zoom_factor;
+                    options.hAxis.viewWindow.max = center + zoom_factor+1;
+                    options.hAxis.showTextEvery = 1;
+                    var columnas= new Array();
+			// corrige bug del mono con el signo menor que
+                    for(var i=0; i<=chart.getDataTable().getNumberOfColumns()-2;i++)
+                        columnas.push(i);
+                    chart.setView({
+                      'columns': columnas
+                    });
+                    chart.draw();
+                    $(".zoomb").show();
+                    chart.draw();
+                  }
+      
+                google.load("visualization", "1", { packages: ["corechart"] });
+                google.setOnLoadCallback(drawChart);
+                function drawChart() {
+                    var data = google.visualization.arrayToDataTable([
+                      ['Contactado por', 'Llamadas']<asp:Repeater runat="server" ID="RDigitador" DataSourceID="SDigitador"><ItemTemplate>,['<%# Eval("nombre") %>', <%# Eval("total") %>]</ItemTemplate></asp:Repeater>
+                    ]);
+                    chart = new google.visualization.PieChart(document.getElementById('dDigitador'));
+                    chart.draw(data, { title: 'Contactado por','chartArea': {width: '100%', height: '90%'}});
+                    
+                    chart = new google.visualization.ChartWrapper({
+                      chartType: 'ColumnChart',
+                      containerId: 'dResultado',
+                      dataTable: [<asp:Literal runat="server" ID="LEstados"></asp:Literal>],
+                      options: {
+                        hAxis: {
+                          viewWindow: {}
+                        },
+                        animation: {
+                          'duration': 1000,
+                          'easing': 'in'
+                        }
+                        ,chartArea: {left:30,top:20,width: '75%', height: '80%'}
+                      }
+                    });
+                    chart.draw();
+                    
+                    $("#zatras").click(function() {
+                        setTotalView();
+                        return false;
+                      });
+                      $("#zoomin").click(function() {
+                        setDetailView();
+                        return false;
+                      });
+                      $("#zoomout").click(function() {
+                        zoom_factor+=2;
+                        setDetailView();
+                        return false;
+                      });
+                    
+                    setTotalView();
+                    google.visualization.events.addListener(chart, 'select', setDetailView);
+                }
+        </script>
+        <asp:SqlDataSource ID="SDigitador" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT contactadopor.id, contactadopor.nombre,COUNT(seguimiento_telefonico.id) AS total
+                        FROM seguimiento_telefonico
+                        LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
+                        LEFT JOIN usuariocc AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
+                        LEFT JOIN empleados ON (empleados.id=seguimiento_telefonico.ods)
+                        LEFT JOIN ods ON (ods.numero=seguimiento_telefonico.ods)
+                        LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
+                        WHERE 
+                        seguimiento_telefonico.fecha BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y %H:%i') AND STR_TO_DATE(@hasta, '%d/%m/%Y %H:%i')
+                        AND (@resultado=0 OR @resultado=seguimiento_telefonico.estado)
+                        AND (@usuario=0 OR @usuario=seguimiento_telefonico.contactadopor)
+                        AND (@mensajero=0 OR @mensajero=seguimiento_domicilio.mensajero)
+                        AND (@ciudad=0 OR @ciudad=ods.ciudad)
+                        AND (@cac=0 OR @cac=empleados.sucursal)
+                        GROUP BY contactadopor.id
+                        ORDER BY total DESC">
+                 <SelectParameters>
+                    <asp:ControlParameter ControlID="TDesde" Name="desde" PropertyName="Text" />
+                    <asp:ControlParameter ControlID="THasta" Name="hasta" PropertyName="Text" />
+                    <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
+                    <asp:ControlParameter ControlID="DCiudad" Name="ciudad" PropertyName="SelectedValue" />
+                    <asp:ControlParameter ControlID="DMensajero" Name="mensajero" PropertyName="SelectedValue" />
+                    <asp:ControlParameter ControlID="DUsuario" Name="usuario" PropertyName="SelectedValue" />
+                    <asp:ControlParameter ControlID="DResultado" Name="resultado" PropertyName="SelectedValue" />
+                 </SelectParameters>
+        </asp:SqlDataSource>
+        <table>
+            <tr>
+                <td><div id="dDigitador" style="width: 400px; height: 300px;"></div></td>
+                <td><div class="zoomb"><button id="zatras">Atras</button><button id="zoomin">+</button><button id="zoomout">-</button></div><div id="dResultado" style="width: 700px; height: 300px;"></div></td>
+            </tr>
+        </table>
+    </asp:Panel>
     <asp:UpdatePanel runat="server">
     <ContentTemplate>
     <asp:GridView ID="GResultados" runat="server" DataSourceID="SResultados" Visible="false"
@@ -116,6 +260,8 @@
             <asp:BoundField HeaderText="CAC" DataField="cac" SortExpression="cac" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="CAC Actual" DataField="cacactual" SortExpression="cacactual" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Estado intermedio" DataField="estadointermedio" SortExpression="estadointermedio" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Estado final" DataField="estadofinal" SortExpression="estadofinal" ItemStyle-Wrap="false" />
             <asp:TemplateField HeaderText="Domicilio" SortExpression="domicilio" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false">
                 <ItemTemplate>
                     <asp:LinkButton ID="LinkButton1" runat="server" CommandName="domicilio" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("domicilio") %>'></asp:LinkButton>
@@ -151,6 +297,8 @@
                         ,seguimiento_domicilio.fecha AS domicilio
                         ,seguimiento_pqr.motivo AS pqr
                         ,mensajero.nombre AS mensajero
+                        ,EstadoIntermedio.nombre AS estadointermedio
+                        ,estadofinal.nombre AS estadofinal
                         ,IF(movimiento.envio IS NOT NULL AND movimiento.llegada IS NULL,cacactual.nombre,'') AS cacactual
                         ,COUNT(s.id) AS total
                         FROM seguimiento_telefonico
@@ -166,6 +314,9 @@
                         LEFT JOIN shared AS mensajero ON (seguimiento_domicilio.mensajero=mensajero.id)
                         LEFT JOIN movimiento ON (movimiento.id=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cacactual ON (cacactual.id=movimiento.ciudad)
+                        LEFT JOIN descripcion ON (descripcion.id=ods.numero)
+                        LEFT JOIN shared AS estadofinal ON (estadofinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))
+                        LEFT JOIN shared AS EstadoIntermedio ON (EstadoIntermedio.id=descripcion.estado)
                         WHERE 
                         seguimiento_telefonico.fecha BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y %H:%i') AND STR_TO_DATE(@hasta, '%d/%m/%Y %H:%i')
                         AND (@resultado=0 OR @resultado=seguimiento_telefonico.estado)

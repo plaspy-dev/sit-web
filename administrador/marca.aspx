@@ -1,7 +1,6 @@
 ﻿<%@ Page Title="Marcas" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="marca.aspx.cs" Inherits="administrador_marca" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 <style type="text/css">
     #tmarcas 
     {
@@ -400,7 +399,7 @@
                                         <asp:SqlDataSource ID="SModelo" runat="server" 
                                             ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                             ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND parametro1=@marca AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND parametro1=@marca AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
                                             <SelectParameters>
                                                 <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
                                             </SelectParameters>

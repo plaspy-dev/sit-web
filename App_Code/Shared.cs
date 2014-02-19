@@ -281,7 +281,9 @@ public class Shared
             if (final == -1)
                 break;
             string valor = mascara.Substring(inicio, final - inicio + 1);
-            mascaras.Add(valor);
+            string mask= valor.Trim();
+            mask = mask.Substring(1, mask.Length - 2);
+            mascaras.Add("[" + mask.ToLower() + mask.ToUpper() + "]");
             mascara = mascara.Replace(valor, Convert.ToChar(mascaras.Count - 1 + 97).ToString());
         }
         return mascara;

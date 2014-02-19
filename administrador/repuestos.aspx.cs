@@ -62,7 +62,6 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 tmodelo.Select();
             e.Node.ChildNodes.Add(tmodelo);
         }
-        
     }
 
     protected void GRepuestos_SelectedIndexChanged(object sender, EventArgs e)
@@ -119,11 +118,32 @@ public partial class administrador_repuestos : System.Web.UI.Page
         if (!IsValid)
             return;
 
+        string id = (string)ViewState["id"];
         using (CConector conector = new CConector())
         {
-            conector.StartTransaction();
+            string existe = string.Format("SELECT id FROM items WHERE szReservado!=-1 AND nombre={0}", Query.GetValor(TNombre.Text));
+            if (!string.IsNullOrEmpty(id)) 
+                existe += " AND id!=" + Query.GetValor(id);
+            existe = conector.QueryString(existe);
+            if (existe.Length != 0) {
+                LMensaje.Text = "El repuesto '" + TNombre.Text + "' ya existe.";
+                return;
+            }
 
-            string id = (string)ViewState["id"];
+            if (TCodigo.Text.Length > 0)
+            {
+                existe = string.Format("SELECT id FROM items WHERE szReservado!=-1 AND codigo={0}", Query.GetValor(TCodigo.Text));
+                if (!string.IsNullOrEmpty(id))
+                    existe += " AND id!=" + Query.GetValor(id);
+                existe = conector.QueryString(existe);
+                if (existe.Length != 0)
+                {
+                    LMensaje.Text = "El repuesto con código '" + TCodigo.Text + "' ya existe.";
+                    return;
+                }
+            }
+
+            conector.StartTransaction();
 
             Query query = new Query("items");
 

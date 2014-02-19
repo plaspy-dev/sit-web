@@ -41,7 +41,7 @@ public class chat : System.Web.Services.WebService {
 
     [WebMethod(EnableSession=true)]
     public List<c> gm(string i) {
-        Usuario usuario= Usuario.GetInstance(false);
+        CUsuario usuario= (CUsuario)Usuario.GetInstance(false);
         if (usuario == null)
         {
             System.Threading.Thread.Sleep(3000);
@@ -85,7 +85,7 @@ public class chat : System.Web.Services.WebService {
             {
                 query["usuario"] = usuario.GetID();
                 query["nombre"] = usuario.GetNombre();
-                query["cac"] = Shared.Get(usuario["cac"].Split(',')[0]).Nombre;
+                query["cac"] = Shared.Get(usuario.GetCaCPrincipal()).Nombre;
                 conector.QueryMod(query.GetInsert());
             }
             else

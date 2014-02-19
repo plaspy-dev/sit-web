@@ -39,7 +39,7 @@
             <asp:SqlDataSource ID="SModelos" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND szReservado!='-1' ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND szReservado NOT IN ('-1','-2') ORDER BY nombre">
             </asp:SqlDataSource>
         </td>
         <td><asp:Button runat="server" ID="BRepuestos" Text="Buscar" 

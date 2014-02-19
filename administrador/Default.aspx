@@ -34,7 +34,7 @@
                 <asp:SqlDataSource ID="SModelo" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado!='-1') ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
                 </asp:SqlDataSource>
               </td>
             <td>
@@ -52,7 +52,7 @@
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado IS NULL ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado AND (extra IS NULL OR extra!=-1) IS NULL ORDER BY nombre">
             </asp:SqlDataSource></td>
           </tr>
           </asp:PlaceHolder>

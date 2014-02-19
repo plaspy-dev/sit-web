@@ -76,6 +76,27 @@ function obs() {
     return retorno;
 }
 
+function lpad(n, width, z) {
+    z = z || '0';
+    n = n + '';
+    return n.length >= width ? n : new Array(width - n.length + 1).join(z) + n;
+}
+function dateFormat(fecha) {
+
+    return lpad(fecha.getDate(), 2)
+    + "/" + lpad(fecha.getMonth(), 2)
+    + "/" + fecha.getFullYear();
+}
+
+function dateTimeFormat(fecha) {
+
+    return lpad(fecha.getDate(), 2)
+    + "/" + lpad(fecha.getMonth()+1, 2)
+    + "/" + fecha.getFullYear()
+    + " " + lpad(fecha.getHours())
+    + ":" + lpad(fecha.getMinutes());
+}
+
 function inicio() {
 
     // todos los campos hora
@@ -90,18 +111,18 @@ function inicio() {
     // $(".fecha").datepicker({ onSelect: function() { } });
     $.datepicker.setDefaults($.datepicker.regional["es"]);
     // $(".fecha").datepicker({ onSelect: function() { } });
-    $(".fecha").datepicker({ onSelect: function() { } });
-    $(".fechahora").datetimepicker({ onSelect: function() { } });
-    $(".hora").timepicker({ onSelect: function() { } });
+    $(".fecha:not(.rfecha)").datepicker({ onSelect: function() { } }).inputmask('date', { "onincomplete": function() { if ($(this).val() != "") $(this).val(dateFormat(new Date())); } }).addClass("rfecha");
+    $(".fechahora:not(.rfechahora)").datetimepicker({ onSelect: function() { } }).inputmask('datetime', { "onincomplete": function() { if ($(this).val() != "") $(this).val(dateTimeFormat(new Date())); } }).addClass("rfechahora");
+    $(".hora:not(.rhora)").timepicker({ onSelect: function() { } }).addClass("rhora");
 
     // todos los campos entero
-    $('.entero').autoNumeric('init', { vMin: 0, mDec: 0, aSep: '' });
+    $('.entero:not(.rentero)').autoNumeric('init', { vMin: 0, mDec: 0, aSep: '' }).addClass("rentero");
 
     // todos los reales
-    $('.float').autoNumeric('init', { vMin: 0, aSep: '', mDec:8,aPad:false });
+    $('.float:not(.rfloat)').autoNumeric('init', { vMin: 0, aSep: '', mDec: 8, aPad: false }).addClass("rfloat");
 
     // dinero
-    $('.dinero').autoNumeric('init', { vMin: 0, aSign: '$', aPad: false });
+    $('.dinero:not(.rdinero)').autoNumeric('init', { vMin: 0, aSign: '$', aPad: false }).addClass("rdinero");
 
     $('img[src*="menubg.jpg"]').hover(function() {
         $(this).attr("src", $(this).attr("src").replace("menubg", "menuover"));
@@ -265,6 +286,8 @@ function enableValidator(elemento, estado) {
     } catch (e) { }
 }
 function luhnChk(luhn) {
+    if (luhn == "000000000000000")
+        return true;
     var len = luhn.length,
         mul = 0,
         prodArr = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [0, 2, 4, 6, 8, 1, 3, 5, 7, 9]],

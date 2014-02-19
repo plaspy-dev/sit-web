@@ -1,6 +1,5 @@
 ﻿<%@ Page Title="Configuración" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="configuracionSIT.aspx.cs" Inherits="administrador_configuracionSIT" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table>

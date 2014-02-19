@@ -366,9 +366,9 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
             if (reservar)
             {
-
+                Usuario usuario = Usuario.GetInstance();
                 ViewState["reservada"] = true;
-                query["agente"] = Usuario.GetInstance().GetID();
+                query["agente"] = usuario.GetID();
                 query["fecha"] = "SYSDATE()";
                 query["estado"] = "";
 
@@ -381,12 +381,12 @@ public partial class callcenter_contacto : System.Web.UI.Page
                     query["ods"] = TODS.Text;
                     conector.Query(query.GetInsert());
                 }
-
+                if (!usuario.CanAdmin() && usuario.CanInsert() && string.IsNullOrEmpty((string)Cache["forceurl_" + usuario.GetID()]))
+                    Cache["forceurl_" + usuario.GetID()] = "~/callcenter/contacto.aspx?ods=" + TODS.Text;
             }
-
             ((ing)Master).SetModificacion(TODS.Text);
         }
-
+        ViewState["reservada"] = true;
         // ViewState["ods"] =TODS.Text;
 
         ViewState["ods"] =
@@ -504,7 +504,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if(string.IsNullOrEmpty(AgregarDomicilio(conector)))
                 return;
             conector.Commit();
-            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
+            Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
+            ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");
         }
     }
 
@@ -553,7 +554,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
 
             conector.Commit();
-            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
+            Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
+            ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");
         }
     }
 
@@ -576,7 +578,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
 
             conector.Commit();
-            Response.Redirect(Utilidades.GetUrl(Request.Url.ToString(), "m=Seguimiento agregado"));
+            Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
+            ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");
         }
     }
 

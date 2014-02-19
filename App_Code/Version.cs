@@ -8,5 +8,5 @@ using System.Web;
 /// </summary>
 public class Version
 {
-    public static string Number { get { return "1.12 Beta"; } }
+    public static string Number { get { return "1.13 Beta"; } }
 }

@@ -73,7 +73,7 @@
                 <asp:SqlDataSource ID="SCAC" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 </asp:SqlDataSource></td>
             <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="anchomaxcombo hide"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">

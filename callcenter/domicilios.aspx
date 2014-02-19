@@ -58,7 +58,7 @@
                 <asp:SqlDataSource ID="SCAC" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado IS NOT NULL AND szReservado!=-1 ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado IS NOT NULL AND szReservado!=-1 AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 </asp:SqlDataSource> 
             </td>
             <td>
@@ -104,6 +104,8 @@
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Barrio" DataField="barrio" SortExpression="barrio" />
             <asp:BoundField HeaderText="Dirección" DataField="direccion" SortExpression="direccion" />
+            <asp:BoundField HeaderText="Referencia" DataField="referencia" SortExpression="referencia" />
+            <asp:BoundField HeaderText="Transferencia" DataField="transferencia" SortExpression="transferencia" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Observaciones domicilio" DataField="obs" SortExpression="obs" />
             <asp:BoundField HeaderText="Mensajero" DataField="mensajero" SortExpression="mensajero" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Entrega" DataField="salidaFinal" SortExpression="salidaFinal" ItemStyle-Wrap="false" />
@@ -132,6 +134,8 @@
                         ,seguimiento_domicilio.barrio
                         ,seguimiento_domicilio.direccion
                         ,seguimiento_domicilio.observaciones AS obs
+                        ,seguimiento_domicilio.referencia
+                        ,transferencia.nombre AS transferencia
                         FROM seguimiento_domicilio
                         LEFT JOIN seguimiento_telefonico ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
                         LEFT JOIN usuarios AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
@@ -139,6 +143,7 @@
                         LEFT JOIN fechas ON (fechas.id=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
                         LEFT JOIN shared AS ciudad ON (ciudad.id=seguimiento_domicilio.ciudad)
+                        LEFT JOIN shared AS transferencia ON (transferencia.id=seguimiento_domicilio.transferencia)
                         LEFT JOIN seguimiento_telefonico AS s ON (s.ods=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS mensajero ON (seguimiento_domicilio.mensajero=mensajero.id)
                         WHERE 

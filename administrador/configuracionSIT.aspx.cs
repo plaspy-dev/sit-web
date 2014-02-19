@@ -68,14 +68,14 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
         List<string> mascaras = new List<string>();
         string elementos = "";
         string mascara = Shared.ReplaceMask(TFactura.Text, ref mascaras);
-        elementos += " $('#" + TProbarFactura.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+        elementos += " setTimeout(function() { $('#" + TProbarFactura.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false}); }, 100);";
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
         {
             if (extension.Length != 0)
                 extension += ",";
-            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i].ToLower() + "', cardinality: 1, casing: 'upper' } ";
+            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
         }
 
         if (extension.Length > 0)

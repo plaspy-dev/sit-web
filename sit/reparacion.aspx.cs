@@ -53,9 +53,9 @@ public partial class sit_reparacion : System.Web.UI.Page
             if(usuario.CanUpdate())
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
 
-            DTVAutorizacion.MaximunValue = DateTime.Now;
-            DTVReparacion.MaximunValue = DateTime.Now;
-            DTVRevision.MaximunValue = DateTime.Now;
+            DTVAutorizacion.MaximunValue =
+            DTVReparacion.MaximunValue = 
+            DTVRevision.MaximunValue = DateTime.Now.AddMinutes(5);
 
             STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
 
@@ -103,7 +103,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
                             TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
 
-                            DTVRevision.Enabled= RRevision.Enabled= TRevision.Enabled = usuario.CanUpdate() || TRevision.Text.Length == 0;
+                            DTVRevision.Enabled = RRevision.Enabled = TRevision.Enabled = usuario.CanUpdate() || TRevision.Text.Length == 0;
                             DTVAutorizacion.Enabled = TAutorizacion.Enabled = usuario.CanUpdate() || TAutorizacion.Text.Length == 0;
 
                             UpdateValidators();
@@ -145,11 +145,10 @@ public partial class sit_reparacion : System.Web.UI.Page
                             ViewState["digitador"] = reader["digitadorf"].ToString();
 
                             if(BAceptar.Enabled) {
-                                BAceptar.Enabled= usuario.CanUpdate() || usuario["cac"]==Shared.CAC_INTERNO || usuario["cac"]==reader["sucursal"].ToString();
+                                BAceptar.Enabled = usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString();
                                 if (!BAceptar.Enabled) { 
-                                    string []cacs= usuario["cac"].Split(',');
-                                    for (int i = 0; i < cacs.Length; i++) {
-                                        if (cacs[i] == reader["sucursal"].ToString()) {
+                                    foreach(string cac in usuario["cac"].Split(',')) {
+                                        if (cac == reader["sucursal"].ToString()) {
                                             BAceptar.Enabled = true;
                                             break;
                                         }
@@ -242,6 +241,13 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
                         }
                         ViewState["repuestos"]=valores;
+
+                        // quitamos los validadores para los usuarios que pueden editar.
+                        if (RRevision.Enabled)
+                            RRevision.Enabled = !usuario.CanUpdate();
+                        RTecnico.Enabled = !usuario.CanUpdate();
+                        REstado.Enabled = !usuario.CanUpdate();
+
                         if(BAceptar.Enabled)
                             BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length==0);
                     }
@@ -263,7 +269,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
         for (int i = reparacion.Count; i < 10; i++)
             reparacion.Add(new Reparacion(reparacion.Count)); // agregamos uno en blanco
-        GReparacion.DataSource = reparacion;
+        GReparacion.DataSource = reparacion.Where(x=> x.Eliminado==false);
         GReparacion.DataBind();
         LTotal.Text = string.Format("{0:C0}", reparacion.Where(x=> !x.Eliminado && x.Autoriza).Sum(x => x.Valor));
         ViewState["partes"] = reparacion;
@@ -292,7 +298,11 @@ public partial class sit_reparacion : System.Web.UI.Page
     }
 
     public void UpdateValidators() {
-        
+
+        DTVAutorizacion.MaximunValue =
+            DTVReparacion.MaximunValue =
+            DTVRevision.MaximunValue = DateTime.Now;
+
         Shared estado = Shared.Get(DEstado.SelectedValue);
         RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1; // es un estado final que exige cambio modelo y parametro.
 
@@ -400,7 +410,7 @@ public partial class sit_reparacion : System.Web.UI.Page
         if (!IsValid)
             return;
 
-        if (TPropiedades.Text.ToLower().IndexOf(ViewState["imei"].ToString())!=-1) {
+        if (DEstado.SelectedItem.Text.ToLower()!="facturado" && TPropiedades.Text.ToLower().IndexOf(ViewState["imei"].ToString())!=-1) {
             LMensaje.Text = "El " + ViewState["imei"].ToString().ToUpper() + ", es el mismo del ingreso.";
             return;
         }
@@ -565,9 +575,13 @@ public partial class sit_reparacion : System.Web.UI.Page
             estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
 
         // es un estado intermedio.
+        RRevision.Enabled= estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
+
         PRepuestos.Visible =
         BRepuestos.Visible = 
             estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && estado.parametro1 == 1;
+
+        CReparacion.Enabled = DEstado.SelectedValue != "";
 
         if (string.IsNullOrEmpty(estado.Nombre))
             estado.Nombre = "";
@@ -614,12 +628,12 @@ public partial class sit_reparacion : System.Web.UI.Page
         {
             if (extension.Length != 0)
                 extension += ",";
-            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i].ToLower() + "', cardinality: 1, casing: 'upper' } ";
+            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
         }
 
         if (extension.Length > 0)
             extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-        ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension + " $('#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false}); ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); });", true);
+        ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension + " setTimeout(function() { $('#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false});},100); ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); });", true);
     }
 
     public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)

@@ -14,6 +14,7 @@ public partial class administrador_usuario : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        SEstado.SelectCommand = SEstado.SelectCommand.Replace("@estados", Configuracion.GetEstados());
         if(!IsPostBack) {
             TNombres.Focus();
             CUsuario usuario = (CUsuario) Usuario.GetUsuario();
@@ -35,13 +36,23 @@ public partial class administrador_usuario : System.Web.UI.Page
     protected void GUsuarios_SelectedIndexChanged(object sender, EventArgs e)
     {
         RContrasena.Enabled = false;
-        ViewState["id"]= GUsuarios.SelectedDataKey.Value.ToString();
+        ViewState["id"]= GUsuarios.SelectedDataKey.Values["id"].ToString();
         CConector.SelectInComboText(DGrupos, Utilidades.GetGridCellText(GUsuarios, "Grupo", GUsuarios.SelectedIndex));
         CConector.SelectInComboText(DCAC, Utilidades.GetGridCellText(GUsuarios, "CAC", GUsuarios.SelectedIndex));
         TNombres.Text = Utilidades.GetGridCellText(GUsuarios, "Nombres", GUsuarios.SelectedIndex);
         TUsuario.Text = Utilidades.GetGridCellText(GUsuarios, "Usuario", GUsuarios.SelectedIndex);
         TExpira.Text = Utilidades.GetGridCellText(GUsuarios, "Expira", GUsuarios.SelectedIndex);
         CCambiar.Checked = Utilidades.GetGridCellText(GUsuarios, "Cambio contraseña", GUsuarios.SelectedIndex).Length==0;
+
+        string temp = GUsuarios.SelectedDataKey.Values["estados"].ToString();
+        string[] estados = null;
+        if (!string.IsNullOrEmpty(temp))
+            estados = temp.Split(',');
+        foreach (ListItem item in CEstado.Items)
+        {
+            if (estados == null || estados.Contains(item.Value))
+                item.Selected = true;
+        }
 
         using (CConector conector = new CConector()) {
 
@@ -149,9 +160,18 @@ public partial class administrador_usuario : System.Web.UI.Page
             query["expira"] = CExpira.Checked ? TDiasExpiracion.Text : "";
             query["archivo"] = CArchivo.Checked ? "1" : "";
             query["nuevo_computador"] = CEquipo.Checked ? "1" : "";
+            query["vigencia"]= Query.GetMySQLDateFormat(TExpira.Text);
             query["descripcion"]= cacs;
             if (CCambiar.Checked)
                 query["ucambio"] = "";
+
+            string estados = "0";
+            foreach (ListItem item in CEstado.Items)
+            {
+                if (item.Selected)
+                    estados += "," + item.Value;
+            }
+            query["estados"] = estados;
 
             if (TContrasena.Text.Length > 0)
                 query.AddCampo("contrasena", "PASSWORD(" + Query.GetValor(TContrasena.Text) + ")", false);
@@ -218,6 +238,9 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             ((ing)Master).SetResultado(mensaje);
         }
+    }
+    protected void BFiltrar_Click(object sender, EventArgs e) {
+        BFiltrar.Text= (DCAC.SelectedIndex>0 || DGrupos.SelectedIndex>0) ? "Filtrado" : "Filtrar";
     }
     protected void BCancelar_Click(object sender, EventArgs e)
     {

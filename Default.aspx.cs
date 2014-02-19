@@ -16,6 +16,7 @@ public partial class _Default : System.Web.UI.Page
             string end = Request.QueryString["end"];
             if (end == "1")
             {
+                CUsuario.LogOut();
                 CConector.SetCookie("contrasena","");
                 Session.RemoveAll();
                 Response.Redirect("~/");

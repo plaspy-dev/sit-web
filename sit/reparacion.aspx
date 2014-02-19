@@ -3,7 +3,6 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -17,7 +16,7 @@ input[type="text"],textarea
 {
     padding: 1px;
 }
-#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
     function Obligatorio(repuesto, obligatorio) {
@@ -136,9 +135,18 @@ input[type="text"],textarea
     </tr>
     <asp:PlaceHolder runat="server" ID="PDatos" Visible="false">
     <tr>
-        <td colspan="4">&nbsp;<asp:CustomValidator ID="CReparacion" runat="server" ControlToValidate="" ErrorMessage="Por favor ingrese por lo menos un sintoma." 
-                    ClientValidationFunction="onValidate_Reparacion" OnServerValidate="OnValidate_Reparacion"
-                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator><asp:HiddenField runat="server" ID="HMarca" /><asp:HiddenField runat="server" ID="HModelo" /></td>
+        <td colspan="4">&nbsp;
+            <asp:UpdatePanel runat="server" ID="UReparacion" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:CustomValidator ID="CReparacion" runat="server" ControlToValidate="" ErrorMessage="Por favor ingrese por lo menos un sintoma." 
+                        ClientValidationFunction="onValidate_Reparacion" OnServerValidate="OnValidate_Reparacion"
+                        Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+            <asp:HiddenField runat="server" ID="HMarca" /><asp:HiddenField runat="server" ID="HModelo" /></td>
     </tr>
     <tr>
         <td colspan="4">
@@ -235,8 +243,16 @@ input[type="text"],textarea
         <td colspan="4" align="right">Total: <asp:Label runat="server" ID="LTotal"></asp:Label></td>
     </tr>
     <tr>
-        <td>Revisión<asp:RequiredFieldValidator ControlToValidate="TRevision" ErrorMessage="Por favor ingrese una fecha de revisión." ID="RRevision" 
-	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVRevision" ControlToValidate="TRevision" ErrorMessage="Por favor ingrese una fecha valida." 
+        <td>Revisión
+        <asp:UpdatePanel runat="server" ID="URevision" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="TRevision" ErrorMessage="Por favor ingrese una fecha de revisión." ID="RRevision" 
+	                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel><sdg:DateTimeValidator runat="server" ID="DTVRevision" ControlToValidate="TRevision" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
         <td>Autorización<sdg:DateTimeValidator runat="server" ID="DTVAutorizacion" ControlToValidate="TAutorizacion" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
@@ -324,6 +340,7 @@ input[type="text"],textarea
                     </table>
                     <asp:Panel runat="server" ID="PRepuestos" Visible="false">
                         <div id="dRepuestos" title="Repuestos" class="hide">
+                            <div style="overflow: scroll; max-height: 400px; max-width: 600px;">
                             <table>
                                 <tr>
                                     <td>
@@ -350,13 +367,12 @@ input[type="text"],textarea
                                         ClientValidationFunction="onValidate_Pendientes" OnServerValidate="OnValidate_Pendientes" ValidationGroup="pendientes"
                                         Display="Dynamic" SetFocusOnError="true"></asp:CustomValidator></td>
                                 </tr>
-                                <tr>
-                                    <td align="right">
-                                        <asp:Button runat="server" ID="BAgregar" Text="Agregar" ValidationGroup="pendientes" OnClick="BAgregar_OnClicked" />
-                                        <asp:Button runat="server" ID="BCancelarR" Text="Cancelar" CausesValidation="false" />
-                                    </td>
-                                </tr>
                             </table>
+                            </div>
+                            <div style="text-align: right; max-width: 600px;">
+                                <asp:Button runat="server" ID="BAgregar" Text="Agregar" ValidationGroup="pendientes" OnClick="BAgregar_OnClicked" />
+                                <asp:Button runat="server" ID="BCancelarR" Text="Cancelar" CausesValidation="false" />
+                            </div>
                             <asp:SqlDataSource ID="SRepuestos" runat="server" 
                                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
@@ -416,7 +432,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SModelo" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado!='-1') ORDER BY nombre">
+                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
                     </asp:SqlDataSource>
                 </ContentTemplate>
                 <Triggers>

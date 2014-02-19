@@ -10,9 +10,27 @@ public partial class callcenter_pendientes : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        SEstado.SelectCommand= SEstado.SelectCommand.Replace("@estados", Configuracion.GetEstados());
-        SResultados.SelectCommand = SResultados.SelectCommand.Replace("@estados", Configuracion.GetEstados());
+        ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+        string estados = usuario["estados"];
+        if (string.IsNullOrEmpty(estados))
+            estados = Configuracion.GetEstados();
+
+        SEstado.SelectCommand = SEstado.SelectCommand.Replace("@estados", Configuracion.GetEstados()).Replace("@usuario_estados", estados);
+        SResultados.SelectCommand = SResultados.SelectCommand.Replace("@estados", Configuracion.GetEstados()).Replace("@usuario_estados", estados);
         if (!IsPostBack) {
+            
+            ((ing)Master).SetPrintFile("pendientes.html", true);
+            if (((ing)Master).RestoreState())
+            {
+                // quitamos el limite de 40 resultados
+                SResultados.SelectCommand = SResultados.SelectCommand.Replace("LIMIT 40", "");
+            }
+
+            Utilidades.GetGridColumn(GResultados, "Estado intermedio").Visible=
+                Utilidades.GetGridColumn(GResultados, "Estado final").Visible =
+            LEstado.Visible=
+            DEstado.Visible= usuario.CanAdmin();
             DEstado.DataBind();
             BBuscar_Click(sender, e);
         }
@@ -53,5 +71,10 @@ public partial class callcenter_pendientes : System.Web.UI.Page
             else totalreal = total.ToString();
         }
         LTotal.Text = string.Format("{0} de {1} Resultado{2}", total, totalreal, totalreal == "1" ? "" : "s");
+    }
+
+    protected void OnImprimir(object sender, EventArgs e)
+    {
+        PrintEventArgs print = (PrintEventArgs)e;
     }
 }

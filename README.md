@@ -29,8 +29,6 @@ The build uses the ASP.NET compiler supplied with .NET Framework 4.8. Run the in
 
 ### Build and run
 
-Pull `mysql:5.7.44` with `docker pull mysql:5.7.44`. Run `python demo/run-classic-demo.py` on Windows with PowerShell, Docker and IIS Express. The recipe builds this cut and verifies sign-in, the protected home page and one fictional device in MySQL.
-
 Open PowerShell 7 from the repository and choose a new output directory outside the checkout.
 
 ```powershell
@@ -43,7 +41,7 @@ Build this cut first. Configure the local IIS application with fictional equipme
 
 ### Verification
 
-The local build passed. The functional test requires a separate run.
+The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
 
 ### Project structure
 
@@ -62,7 +60,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-01-29.
+This snapshot records the changes retained for 2014-02-19.
 
 ### Contributing
 
@@ -103,8 +101,6 @@ La compilación usa el compilador ASP.NET de .NET Framework 4.8. Ejecuta en Wind
 
 ### Compilar y ejecutar
 
-Descarga `mysql:5.7.44` con `docker pull mysql:5.7.44`. Ejecuta `python demo/run-classic-demo.py` en Windows con PowerShell, Docker e IIS Express. La receta compila el corte y verifica el ingreso, la portada protegida y un equipo ficticio en MySQL.
-
 Abre PowerShell 7 desde el repositorio y elige una carpeta de salida nueva fuera de la copia de Git.
 
 ```powershell
@@ -117,7 +113,7 @@ Compila este corte primero. Configura la aplicación local de IIS con equipos y 
 
 ### Verificación
 
-La compilación local terminó correctamente. La prueba de funcionamiento requiere una ejecución aparte.
+La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
 
 ### Estructura del proyecto
 
@@ -136,7 +132,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-01-29.
+Este corte conserva los cambios registrados el 2014-02-19.
 
 ### Contribuir
 
@@ -152,9 +148,9 @@ El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conse
 
 ## Login setup / Configuración de ingreso
 
-Set `SIT_WEB_SESSION_KEY_2` in the IIS process before signing in. Use an independent session key for each installation.
+This edition matches the submitted password using its historical MySQL password function.
 
-Define `SIT_WEB_SESSION_KEY_2` en el proceso de IIS antes de iniciar sesión. Usa una clave propia para cada instalación.
+Esta edición comprueba la contraseña que se escribe mediante la función histórica de MySQL.
 
 ## Recovered local build / Compilación local recuperada
 
@@ -165,3 +161,9 @@ El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -Fil
 The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary hash. Set `SIT_ITEXTSHARP_PACKAGE` to a downloaded copy of the same package for an offline build.
 
 La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.
+
+## Local view state / Estado de la vista local
+
+Define `SIT_WEB_STATE_KEY` in the IIS process before opening or saving a link that carries form state. Use eight ASCII characters generated for your installation. The scripted local demo supplies its own fictional value.
+
+Define `SIT_WEB_STATE_KEY` en el proceso de IIS antes de abrir o guardar un enlace que conserva el estado del formulario. Usa ocho caracteres ASCII generados para tu instalación. La demo automatizada usa un valor ficticio propio.

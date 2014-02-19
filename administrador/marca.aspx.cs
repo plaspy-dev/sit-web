@@ -231,23 +231,23 @@ public partial class administrador_marca : System.Web.UI.Page
         List<string> mascaras = new List<string>();
         string elementos = "";
         string mascara = Shared.ReplaceMask(TIMEI.Text, ref mascaras);
-        elementos += " $('#" + TProbarIMEI.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+        elementos += " setTimeout(function() { $('#" + TProbarIMEI.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
         
         mascara = Shared.ReplaceMask(TEstadoFinal.Text, ref mascaras);
-        elementos += " $('#" + TProbarEstadoFinal.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+        elementos += " setTimeout(function() { $('#" + TProbarEstadoFinal.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
 
         mascara = Shared.ReplaceMask(TPropiedades.Text, ref mascaras);
-        elementos += " $('#" + TProbarPropiedades.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+        elementos += " setTimeout(function() { $('#" + TProbarPropiedades.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
 
         mascara = Shared.ReplaceMask(TEParametros.Text, ref mascaras);
-        elementos += " $('#" + TEPruebaParametros.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});";
+        elementos += " setTimeout(function() { $('#" + TEPruebaParametros.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
         {
             if (extension.Length != 0)
                 extension += ",";
-            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i].ToLower() + "', cardinality: 1, casing: 'upper' } ";
+            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
         }
 
         if (extension.Length > 0)
@@ -472,10 +472,10 @@ public partial class administrador_marca : System.Web.UI.Page
         GRepuestos.SelectedIndex = -1;
         ViewState["repuesto"] = null;
         DModelos.SelectedIndex = 0;
-        DObligatorio.SelectedIndex = 0;
-        DRepuesto.SelectedIndex = 0;
         DObligatorio.DataBind();
+        try { DObligatorio.SelectedIndex = 0; } catch { }
         DRepuesto.DataBind();
+        try { DRepuesto.SelectedIndex = 0; } catch {}
         BAceptarR.Enabled = Usuario.GetInstance().CanInsert();
     }
 

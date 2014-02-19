@@ -8,6 +8,15 @@
 </style>
 <script type="text/javascript">
     function ShowCallendar(idEvento) {
+        $("#<%= DCAC.ClientID %>").change(function() {
+            if ($(this).val() == "0")
+                $("#<%= RTransferencia.ClientID %>_0").prop("checked", true);
+            else $("#<%= RTransferencia.ClientID %>_1").prop("checked", true);
+        });
+        $("#<%= RTransferencia.ClientID %>_0").change(function() {
+            if($(this).prop("checked"))
+                $("#<%= DCAC.ClientID %>").val("0");
+        });
         $("#bAgenda").click(function() {
             if ($("#tAgenda").is(":visible")) {
                 $("#tAgenda").hide();
@@ -155,6 +164,38 @@
                             <asp:ControlParameter ControlID="DCiudad" Name="ciudad" PropertyName="SelectedValue" />
                         </SelectParameters>
                     </asp:SqlDataSource>
+                </td>
+            </tr>
+            <tr>
+                <td>Punto de referencia</td>
+                <td><asp:TextBox runat="server" ID="TReferencia" CssClass="mayus"></asp:TextBox></td>
+                <td>Transferencia<asp:CompareValidator ID="CTrans" runat="server" SetFocusOnError="true" Display="Dynamic" ControlToValidate="RTransferencia" 
+                            ControlToCompare="DCAC" Operator="NotEqual" ValidationGroup="domicilio" ErrorMessage="Por favor seleccione un CAC">*</asp:CompareValidator>
+                            <asp:RequiredFieldValidator ControlToValidate="RTransferencia" ErrorMessage="Por favor seleccione una transferencia." 
+	                                ID="RTrans" runat="server" Display="Dynamic" ValidationGroup="domicilio" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                </td>
+                <td>
+                <table cellpadding="0" cellspacing=0>
+                    <tr>
+                        <td>
+                            <asp:RadioButtonList runat="server" ID="RTransferencia" RepeatColumns="2">
+                                <asp:ListItem Text="No" Value="1"></asp:ListItem>
+                                <asp:ListItem Text="Sí" Value="0"></asp:ListItem>
+                            </asp:RadioButtonList>
+                        </td>
+                        <td>
+                            <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true"
+                                DataTextField="nombre" DataValueField="id">
+                                <asp:ListItem Text="(Ninguno)" Value="0"></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:SqlDataSource ID="SCAC" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado IS NOT NULL AND szReservado!=-1 ORDER BY nombre">
+                            </asp:SqlDataSource>
+                        </td>
+                    </tr>
+                </table>
                 </td>
             </tr>
             <tr>

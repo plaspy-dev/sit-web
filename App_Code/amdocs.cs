@@ -25,8 +25,12 @@ public class amdocs : System.Web.Services.WebService {
         , string ContactPhoneNumber, List<string> CaseTypeLevels, string Notes, DateTime CreationDate, string AgentId, string Market
         , string AffiliateId, List<FlexibleAttributeVO> FlexibleAttributes, List<AdditionalAttributeVO> AdditionalAttributes)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CreateRepairCase");
-        Logs.WriteLog(Serializar.SerializeXML(CaseTypeLevels, false));
+        Logs.WriteLog(DateTime.Now.ToString() + ":  CreateRepairCaseOld");
+
+        return new amdocs2().CreateRepairCase(CaseId, Priority, Status, ProductLine, ContactFirstName, ContactLastName, ContactPhoneNumber, CaseTypeLevels
+            , Notes, CreationDate, AgentId, Market, AffiliateId, FlexibleAttributes, AdditionalAttributes);
+
+        /*Logs.WriteLog(Serializar.SerializeXML(CaseTypeLevels, false));
         Logs.WriteLog(Serializar.SerializeXML(FlexibleAttributes, false));
         Logs.WriteLog(Serializar.SerializeXML(AdditionalAttributes, false));
 
@@ -54,20 +58,22 @@ public class amdocs : System.Web.Services.WebService {
                 /*BusinessExceptionFault exception = new BusinessExceptionFault { 
                     errorCode= "500", errorMsg=conector.GetLastError()
                 };
-                throw new FaultException<BusinessExceptionFault>(exception);*/
+                throw new FaultException<BusinessExceptionFault>(exception);
                 throw new Exception(conector.GetLastError());
             }
         }
 
-        return new ResponseCreateCase(CaseId);
+        return new ResponseCreateCase(CaseId);*/
     }
 
     [WebMethod]
     public void UpdateTicket(string CaseId, string ExternalTicketId, string SystemName, string OldStatusDescription, string CaseStatus, string AgentId, DateTime UpdateDate
         , string Market, string AffiliateId, List<FlexibleAttributeVO> FlexibleAttribute)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  UpdateTicket");
-        Logs.WriteLog(Serializar.SerializeXML(FlexibleAttribute, false));
+        Logs.WriteLog(DateTime.Now.ToString() + ":  UpdateTicketOld");
+        new amdocs2().UpdateTicket(CaseId, ExternalTicketId, SystemName, OldStatusDescription, CaseStatus, AgentId, UpdateDate, Market, AffiliateId, FlexibleAttribute);
+
+        /*Logs.WriteLog(Serializar.SerializeXML(FlexibleAttribute, false));
 
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
@@ -88,17 +94,19 @@ public class amdocs : System.Web.Services.WebService {
             {
                 throw new Exception(conector.GetLastError());
             }
-        }
+        }*/
     }
 
     [WebMethod]
     public void AddNotesToTicket(string CaseId,string ExternalTicketId,string SystemName,string Notes,string AgentId,string Market,string AffiliateId)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  AddNotesToTicket");
+        Logs.WriteLog(DateTime.Now.ToString() + ":  AddNotesToTicketOld");
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
 
-        Query query = new Query("amdocs_case");
+        new amdocs2().AddNotesToTicket(CaseId, ExternalTicketId, SystemName, Notes, AgentId, Market, AffiliateId);
+
+        /*Query query = new Query("amdocs_case");
 
         query["id"] = CaseId;
         query.AddCampo("notas", "CONCAT(notas,'\r\n'," + Query.GetValor(Notes) + ")",false);
@@ -112,15 +120,16 @@ public class amdocs : System.Web.Services.WebService {
             {
                 throw new Exception(conector.GetLastError());
             }
-        }
+        }*/
     }
 
     [WebMethod]
     public void CloseTicket(string CaseId,string ExternalTicketId,string SystemName,string OldStatus,string NewStatus,string Notes,string ResolutionCode1
         ,string ResolutionCode2,string AgentId,List<string> CaseTypeLevels,string Market,string AffiliateId,DateTime CloseDate)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CloseTicket");
-        Logs.WriteLog(Serializar.SerializeXML(CaseTypeLevels, false));
+        Logs.WriteLog(DateTime.Now.ToString() + ":  CloseTicketOld");
+        new amdocs2().CloseTicket(CaseId, ExternalTicketId, SystemName, OldStatus, NewStatus, Notes, ResolutionCode1, ResolutionCode2, AgentId, CaseTypeLevels, Market, AffiliateId, CloseDate);
+        /*Logs.WriteLog(Serializar.SerializeXML(CaseTypeLevels, false));
 
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
@@ -146,7 +155,7 @@ public class amdocs : System.Web.Services.WebService {
             {
                 throw new Exception(conector.GetLastError());
             }
-        }
+        }*/
     }
 
     /*public class ResponseCheckResource {
@@ -159,9 +168,10 @@ public class amdocs : System.Web.Services.WebService {
     [WebMethod]
     public ResponseCheckResource CheckResource(string TypeDevice, string Value)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResource");
+        Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResourceOld");
+        return new amdocs2().CheckResource(TypeDevice, Value);
 
-        ResponseCheckResource respuesta = new ResponseCheckResource();
+        /*ResponseCheckResource respuesta = new ResponseCheckResource();
         respuesta.WarrantyExtensionDate = null;
 
         Query query = new Query("telefono");
@@ -199,7 +209,7 @@ public class amdocs : System.Web.Services.WebService {
                 }
             }
         }
-        return respuesta;
+        return respuesta;*/
     }
 }
 

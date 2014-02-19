@@ -1,10 +1,11 @@
 body {
 	font-family: Verdana, Arial, Helvetica, sans-serif;
 	font-size: 11px;
+	margin: 0;
 }
 @page { 
-	size: Letter landscape; 
-	margin: 1cm;
+	size: Letter portrait; 
+	margin: 0.5cm;
 }
 .encabezado {
 	background-color: #D6DEE7;
@@ -61,5 +62,6 @@ label {
 	position: fixed;
 	text-align: center;
 	width: 100%;
+	white-space: nowrap;
     top: 0;
 }

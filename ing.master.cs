@@ -27,6 +27,16 @@ public partial class ing : System.Web.UI.MasterPage
             }
         }
 
+        if (!string.IsNullOrEmpty((string)Cache["forceurl_" + usuario.GetID()]))
+        {
+            CURLs url = new CURLs(Cache["forceurl_" + usuario.GetID()].ToString(), "", "");
+            if (HttpContext.Current.Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
+            {// es la misma
+                Response.Redirect(Cache["forceurl_" + usuario.GetID()].ToString());
+                return;
+            }
+        }
+
         if (Session["szMensaje"] != null)
         {
             LPagina.Text += " " + Session["szMensaje"].ToString();
@@ -86,7 +96,7 @@ public partial class ing : System.Web.UI.MasterPage
         try
         {
             if (!string.IsNullOrEmpty(Request.QueryString["ss"]))
-                return Utilidades.RestoreState(c.Controls, Crypt.DesencriptarDES(Request.QueryString["ss"], System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
+                return Utilidades.RestoreState(c.Controls, Crypt.DesencriptarDES(Request.QueryString["ss"], System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
         } catch {}
         return false;
     }
@@ -98,8 +108,8 @@ public partial class ing : System.Web.UI.MasterPage
         HGuardar.NavigateUrl += Request.Url.Query.Length == 0 ? "?e=1" : "&e=1";
 
         if(savestate) {
-            HImprimir.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
-            HGuardar.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
+            HImprimir.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
+            HGuardar.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
         }
 
         ViewState["printfile"] = archivo;

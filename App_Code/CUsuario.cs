@@ -65,12 +65,35 @@ public class CUsuario : Usuario
     };
 
     protected List<Horario> horario=null;
+    public DateTime? CuentaExpira {get;set;}
+    public DateTime? ContrasenaExpira { get; set;}
+    public int CuentaExpiraEn { 
+        get {
+            if (CuentaExpira.HasValue) {
+                return (CuentaExpira.Value - DateTime.Now).Days;
+            }
+            return int.MaxValue;
+        } 
+    }
+    public int ContrasenaExpiraEn {
+        get {
+            if (ContrasenaExpira.HasValue) {
+                return (ContrasenaExpira.Value - DateTime.Now).Days;
+            }
+            return int.MaxValue;
+        }
+    }
 
     public CUsuario() {}
 
     public CUsuario(string id, string nombre, int grupo, string login) : base (id, nombre, grupo, login)
 	{
 	}
+
+    public string GetCaCPrincipal() {
+
+        return this["cac"].Split(',')[0];
+    }
 
     public static string GetKeyPassword(DateTime fecha)
     {
@@ -170,7 +193,7 @@ public class CUsuario : Usuario
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL AND vigencia>DATE(SYSDATE())");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL AND vigencia>DATE(SYSDATE())");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
@@ -178,18 +201,14 @@ public class CUsuario : Usuario
 
                     CUsuario pUsuario = new CUsuario(id, reader["nombre"].ToString(), grupo, usuario);
                     pUsuario["cac"] = reader["descripcion"].ToString();
-                    if (reader["ucambio"] == DBNull.Value)
+                    pUsuario["estados"] = reader["estados"].ToString();
+                    pUsuario["archivo"] = reader["archivo"].ToString();
+
+                    try { pUsuario.CuentaExpira= (DateTime)reader["vigencia"]; } catch {}
+                    try { pUsuario.ContrasenaExpira=((DateTime)reader["ucambio"]).AddDays(Convert.ToInt32(reader["expira"])); } catch {}
+                    if (reader["ucambio"] == DBNull.Value || pUsuario.ContrasenaExpiraEn<0) // nunca la ha cambiado o ya expiro
+                    {
                         pUsuario.SetForceURL("~/contrasena.aspx?m=1");
-                    else {
-                        try {
-                            int expira= Convert.ToInt32(reader["expira"]);
-                            if (expira > 0)
-                            {
-                                DateTime ucambio = (DateTime)reader["ucambio"];
-                                if (ucambio.AddDays(expira) < DateTime.Now)
-                                    pUsuario.SetForceURL("~/contrasena.aspx?m=1");
-                            }
-                        } catch{}
                     }
 
                     CConector.SetCookie("usuario", usuario);
@@ -214,8 +233,9 @@ public class CUsuario : Usuario
                         }
                         // agregmos los permisos extras
                         pUsuario.AddPermiso("__no__", "Contraseña", "~/contrasena.aspx", 1);
-                        /*pUsuario.AddPermiso("__no__", "logo", "~/img/logo.ashx", 1);
-                        pUsuario.AddPermiso("__no__", "formato", "~/formatos/formato.ashx", 1);
+                        if (pUsuario["archivo"]=="1")
+                            pUsuario.AddPermiso("__no__", "archivo", "~/sit/archivo.ashx", 1);
+                        /*pUsuario.AddPermiso("__no__", "formato", "~/formatos/formato.ashx", 1);
                         pUsuario.AddPermiso("__no__", "formato", "~/webservices/servicios.asmx", 1);*/
                     }
 
@@ -258,5 +278,16 @@ public class CUsuario : Usuario
         }
         catch { }
         return null;
+    }
+
+    public static void LogOut() {
+
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance(false);
+        if (usuario != null) {
+
+            using (CConector conector = new CConector()) {
+                conector.QueryMod(new Query("chat_status").GetDelete("usuario=" + usuario.GetID()));
+            }
+        }
     }
 }

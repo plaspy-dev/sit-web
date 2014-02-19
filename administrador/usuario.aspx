@@ -60,7 +60,7 @@
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado!=-1 ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado!=-1 AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
             </asp:SqlDataSource></td>
         </tr>
         <tr>
@@ -85,7 +85,18 @@
             </td>
         </tr>
         <tr>
-            <td>Expira</td>
+            <td valign="top" class="tdl tdt tdb">Estados Call Center</td>
+            <td class="tdr tdt tdb"><asp:CheckBoxList runat="server" ID="CEstado" DataSourceID="SEstado" DataValueField="id" DataTextField="nombre">
+                </asp:CheckBoxList>
+                <asp:SqlDataSource ID="SEstado" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id AS id, nombre FROM shared WHERE nReservado IN (14,25) AND (szReservado IS NULL OR szReservado!=-1) AND id IN (@estados) ORDER BY nombre">
+                </asp:SqlDataSource></td>
+        </tr>        
+        <tr>
+            <td>Expira<asp:RequiredFieldValidator ControlToValidate="TExpira" ErrorMessage="Por favor ingrese una fecha de expiración de la cuenta." 
+	ID="RequiredFieldValidator6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td><asp:TextBox runat="server" ID="TExpira" CssClass="fecha"></asp:TextBox></td>
         </tr>
         <tr>
@@ -199,13 +210,14 @@
             <td>
             </td>
             <td align="right" nowrap="nowrap">
+                <asp:Button ID="BFiltrar" runat="server" Text="Filtrar" OnClick="BFiltrar_Click" CausesValidation="false" />
                 <asp:Button ID="BAceptar" runat="server" Text="Aceptar" onclick="BAceptar_Click" />
                 <asp:Button ID="BCancelar" runat="server" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" />
             </td>
         </tr>
     </table>
     <asp:GridView ID="GUsuarios" runat="server" DataSourceID="SUsuarios" 
-        DataKeyNames="id" AutoGenerateColumns="false" 
+        DataKeyNames="id,estados" AutoGenerateColumns="false" 
         onselectedindexchanged="GUsuarios_SelectedIndexChanged" 
         AllowSorting="True" >
         <RowStyle CssClass="GridRow"></RowStyle>
@@ -230,13 +242,21 @@
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT usuarios.id AS id,usuarios.nombre AS nombre,usuarios.login AS usuario,IFNULL(grupocc.nombre,'Administrador') AS grupo,usuarios.acceso AS ingreso 
-                        ,cac.nombre AS cac,usuarios.ucambio,usuarios.vigencia,usuarios.fcreacion
+                        ,cac.nombre AS cac,usuarios.ucambio,usuarios.vigencia,usuarios.fcreacion,usuarios.estados
                         FROM usuarios 
                         LEFT JOIN grupocc ON (usuarios.grupo=grupocc.id) 
                         LEFT JOIN shared AS cac ON (cac.id=usuarios.descripcion)
-                        WHERE usuarios.estado IS NULL OR usuarios.estado!=-1 
+                        WHERE (usuarios.estado IS NULL OR usuarios.estado!=-1)
+                        AND (
+                            (@cac=0 OR @cac=usuarios.descripcion)
+                            AND (@grupo=-1 OR @grupo=usuarios.grupo)
+                        )
                         ORDER BY usuarios.nombre" 
                  DeleteCommand="UPDATE usuarios SET estado=-1 WHERE id=@id">
+                 <SelectParameters>
+                    <asp:ControlParameter ControlID="DGrupos" PropertyName="SelectedValue" Name="grupo" />
+                    <asp:ControlParameter ControlID="DCAC" PropertyName="SelectedValue" Name="cac" />
+                 </SelectParameters>
     </asp:SqlDataSource>
 </asp:Content>
 

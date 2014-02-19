@@ -3,7 +3,6 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -36,7 +35,7 @@ input[type="text"],textarea
     display: inline;
     padding-top: 4px;
 }
-#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
     function onValidate_Problemas(sender, args) {
@@ -142,7 +141,7 @@ input[type="text"],textarea
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<table class="tabla">
+    <table class="tabla">
     <tr>
         <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
@@ -171,7 +170,7 @@ input[type="text"],textarea
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
             </asp:SqlDataSource>
             <asp:UpdatePanel ID="UCiudad" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
@@ -280,21 +279,37 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td class="tdr"></td>
+        <td class="tdr">
+            <asp:Menu runat="server" ID="MArchivos" Visible="false">
+                <DynamicHoverStyle CssClass="GridAltRow"/>
+                <DynamicMenuItemStyle  CssClass="GridRow" />
+            </asp:Menu>
+        </td>
     </tr>
     <tr class="altrow">
-        <td class="tdl">Modelo</td>
+        <td class="tdl">Modelo<asp:RequiredFieldValidator ControlToValidate="DModelo" ErrorMessage="Por favor seleccione un modelo." 
+                                    ID="RModelo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td><asp:DropDownList ID="DModelo" runat="server" DataSourceID="SModelo" 
                 AutoPostBack="true" CssClass="modelo"
-                    DataTextField="nombre" DataValueField="id"
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"
                 onselectedindexchanged="DModelo_SelectedIndexChanged">
+                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SModelo" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado!='-1') ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
                 </asp:SqlDataSource></td>
-        <td>Color</td>
+        <td>Color
+        <asp:UpdatePanel runat="server" ID="UVColor" UpdateMode="Conditional">
+            <ContentTemplate>
+                <asp:RequiredFieldValidator ControlToValidate="DColor" ErrorMessage="Por favor seleccione un color." 
+	                ID="RColor" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	        </ContentTemplate>
+            <Triggers>
+                <asp:AsyncPostBackTrigger ControlID="DModelo" />
+            </Triggers>
+        </asp:UpdatePanel></td>
         <td>
             <asp:UpdatePanel runat="server" ID="UColor" UpdateMode="Conditional">
                 <ContentTemplate>
@@ -304,7 +319,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SColor" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id, descripcion FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre">
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS descripcion) UNION (SELECT id, descripcion FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre)">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="DModelo" Name="modelo" PropertyName="SelectedValue" />
                         </SelectParameters>
@@ -414,10 +429,10 @@ input[type="text"],textarea
         <td class="tdb"><asp:TextBox runat="server" ID="TCompra" CssClass="fecha"></asp:TextBox></td>
         <td class="tdb tdl" nowrap="nowrap">Serial Batería<asp:RegularExpressionValidator ID="RSerialBateria" ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería valido." 
 		        Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería." 
-	            ID="RBateria" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	            ID="RBateria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
         <td class="tdb"><asp:TextBox runat="server" ID="TSerialBateria"></asp:TextBox><br /></td>
         <td class="tdb">Memoria<asp:RequiredFieldValidator ControlToValidate="DMemoria" ErrorMessage="Por favor seleccione una memoria." 
-	            ID="RMemoria" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	            ID="RMemoria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
         <td class="tdb tdr">
             <asp:DropDownList ID="DMemoria" runat="server" DataSourceID="SMemoria" AppendDataBoundItems="true" 
                 DataTextField="nombre" DataValueField="id">
