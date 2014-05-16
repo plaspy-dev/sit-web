@@ -14,7 +14,7 @@ public partial class administrador_usuario : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        SEstado.SelectCommand = SEstado.SelectCommand.Replace("@estados", Configuracion.GetEstados());
+        SEstadosCall.SelectCommand = SEstadosCall.SelectCommand.Replace("@estados", Configuracion.GetEstados());
         if(!IsPostBack) {
             TNombres.Focus();
             CUsuario usuario = (CUsuario) Usuario.GetUsuario();
@@ -31,102 +31,133 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             RHorario.DataSource = horario;
             RHorario.DataBind();
+
+            if (!string.IsNullOrEmpty(Request.QueryString["uid"])) {
+
+
+                using (CConector conector = new CConector())
+                {
+
+                    Query query = new Query("usuarios");
+
+                    query += "id";
+                    query += "grupo";
+                    query += "nombre";
+                    query += "login";
+                    query += "vigencia";
+                    query += "ucambio";
+                    query += "documento";
+                    query += "expira";
+                    query += "archivo";
+                    query += "nuevo_computador";
+                    query += "descripcion";
+                    query += "estados";
+                    query += "marcas";
+
+                    MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["uid"])));
+                    if (reader != null && reader.Read())
+                    {
+                        BAceptar.Enabled = usuario.CanUpdate();
+                        RContrasena.Enabled = false;
+                        ViewState["id"] = reader["id"].ToString();
+
+                        DGrupos.DataBind();
+                        Utilidades.SelectInDropDown(DGrupos, reader["grupo"]);
+                        Utilidades.SelectInDropDown(DCAC, reader["descripcion"].ToString().Split(',')[0]);
+                        TNombres.Text = reader["nombre"].ToString();
+                        TUsuario.Text = reader["login"].ToString();
+                        TExpira.Text = Query.GetFromMySQLDate(reader["vigencia"]);
+                        CCambiar.Checked = reader["ucambio"].ToString().Length==0;
+
+                        string temp = reader["estados"].ToString();
+                        string[] estados = null;
+                        if (!string.IsNullOrEmpty(temp))
+                            estados = temp.Split(',');
+
+                        LEstadosCall.DataBind();
+                        foreach (ListItem item in LEstadosCall.Items)
+                        {
+                            if (estados == null || estados.Contains(item.Value))
+                                item.Selected = true;
+                        }
+
+                        string[] marcas = reader["marcas"].ToString().Split(',');
+                        LMarcas.DataBind();
+                        foreach (ListItem item in LMarcas.Items) {
+                            item.Selected = marcas.Contains(item.Value);
+                        }
+
+                        TDocumento.Text = reader["documento"].ToString();
+                        TDiasExpiracion.Text = reader["expira"].ToString();
+                        CExpira.Checked = TDiasExpiracion.Text.Length > 0 && TDiasExpiracion.Text != "0";
+                        if (!CExpira.Checked)
+                            TDiasExpiracion.Text = "30";
+                        CArchivo.Checked = reader["archivo"].ToString() == "1";
+                        CEquipo.Checked = reader["nuevo_computador"].ToString() == "1";
+                        
+                        LCACs.DataBind();
+                        foreach (string cac in reader["descripcion"].ToString().Split(','))
+                        {
+                            if (cac != DCAC.SelectedValue)
+                            {
+                                ListItem item = LCACs.Items.FindByValue(cac);
+                                if (item != null)
+                                    item.Selected = true;
+                            }
+                        }
+                    }
+
+                    horario = new List<CUsuario.Horario>();
+                    for (int i = 0; i < 7; i++)
+                    {
+                        CUsuario.Horario info = new CUsuario.Horario(i);
+                        info.Activo = false;
+                        horario.Add(info);
+                    }
+
+                    CTodosLosDias.Checked = true;
+
+
+                    query = new Query("usuariosh");
+
+                    query += "dia";
+                    query += "entrada";
+                    query += "salida";
+
+                    reader = conector.Query(query.GetSelect("usuario=" + Query.GetValor(ViewState["id"].ToString())));
+                    if (reader != null)
+                    {
+                        while (reader.Read())
+                        {
+
+                            CTodosLosDias.Checked = false;
+                            CUsuario.Horario info = horario[Convert.ToInt32(reader["dia"])];
+                            info.Activo = true;
+                            info.Desde = reader["entrada"].ToString();
+                            info.Hasta = reader["salida"].ToString();
+                        }
+                    }
+
+                    if (CTodosLosDias.Checked)
+                    {
+                        for (int i = 0; i < 7; i++)
+                            horario[i].Activo = true;
+                    }
+
+                    RHorario.DataSource = horario;
+                    RHorario.DataBind();
+
+                    GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
+                    GEquipos.DataBind();
+                }
+
+                ((ing)Master).SetModificacion(ViewState["id"].ToString());
+            }
         }
     }
     protected void GUsuarios_SelectedIndexChanged(object sender, EventArgs e)
     {
-        RContrasena.Enabled = false;
-        ViewState["id"]= GUsuarios.SelectedDataKey.Values["id"].ToString();
-        CConector.SelectInComboText(DGrupos, Utilidades.GetGridCellText(GUsuarios, "Grupo", GUsuarios.SelectedIndex));
-        CConector.SelectInComboText(DCAC, Utilidades.GetGridCellText(GUsuarios, "CAC", GUsuarios.SelectedIndex));
-        TNombres.Text = Utilidades.GetGridCellText(GUsuarios, "Nombres", GUsuarios.SelectedIndex);
-        TUsuario.Text = Utilidades.GetGridCellText(GUsuarios, "Usuario", GUsuarios.SelectedIndex);
-        TExpira.Text = Utilidades.GetGridCellText(GUsuarios, "Expira", GUsuarios.SelectedIndex);
-        CCambiar.Checked = Utilidades.GetGridCellText(GUsuarios, "Cambio contraseña", GUsuarios.SelectedIndex).Length==0;
-
-        string temp = GUsuarios.SelectedDataKey.Values["estados"].ToString();
-        string[] estados = null;
-        if (!string.IsNullOrEmpty(temp))
-            estados = temp.Split(',');
-        foreach (ListItem item in CEstado.Items)
-        {
-            if (estados == null || estados.Contains(item.Value))
-                item.Selected = true;
-        }
-
-        using (CConector conector = new CConector()) {
-
-            Query query = new Query("usuarios");
-            
-            query += "documento";
-            query += "expira";
-            query += "archivo";
-            query += "nuevo_computador";
-            query += "descripcion";
-
-            MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(ViewState["id"].ToString())));
-            if (reader != null && reader.Read()) {
-
-                TDocumento.Text = reader["documento"].ToString();
-                TDiasExpiracion.Text = reader["expira"].ToString();
-                CExpira.Checked = TDiasExpiracion.Text.Length > 0 && TDiasExpiracion.Text != "0";
-                if (!CExpira.Checked)
-                    TDiasExpiracion.Text = "30";
-                CArchivo.Checked = reader["archivo"].ToString() == "1";
-                CEquipo.Checked= reader["nuevo_computador"].ToString() == "1";
-                foreach (string cac in reader["descripcion"].ToString().Split(',')) {
-                    if (cac != DCAC.SelectedValue)
-                    {
-                        ListItem item= LCACs.Items.FindByValue(cac);
-                        if (item != null)
-                            item.Selected = true;
-                    }
-                }
-            }
-
-            List<CUsuario.Horario> horario = new List<CUsuario.Horario>();
-            for (int i = 0; i < 7; i++)
-            {
-                CUsuario.Horario info = new CUsuario.Horario(i);
-                info.Activo = false;
-                horario.Add(info);
-            }
-
-            CTodosLosDias.Checked = true;
-
-
-            query = new Query("usuariosh");
-            
-            query += "dia";
-            query += "entrada";
-            query += "salida";
-
-            reader = conector.Query(query.GetSelect("usuario=" + Query.GetValor(ViewState["id"].ToString())));
-            if (reader != null) {
-                while (reader.Read()) {
-                    
-                    CTodosLosDias.Checked = false;
-                    CUsuario.Horario info = horario[Convert.ToInt32(reader["dia"])];
-                    info.Activo = true;
-                    info.Desde = reader["entrada"].ToString();
-                    info.Hasta = reader["salida"].ToString();
-                }
-            }
-
-            if (CTodosLosDias.Checked)
-            {
-                for (int i = 0; i < 7; i++)
-                    horario[i].Activo = true;
-            }
-
-            RHorario.DataSource = horario;
-            RHorario.DataBind();
-
-            GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
-            GEquipos.DataBind();
-        }
-
-        ((ing)Master).SetModificacion(ViewState["id"].ToString());
+        Response.Redirect(Utilidades.GetUrl(Request.Url.AbsolutePath, "uid=" + GUsuarios.SelectedDataKey.Values["id"].ToString()));
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -166,12 +197,25 @@ public partial class administrador_usuario : System.Web.UI.Page
                 query["ucambio"] = "";
 
             string estados = "0";
-            foreach (ListItem item in CEstado.Items)
+            bool todos = true;
+            foreach (ListItem item in LEstadosCall.Items)
             {
                 if (item.Selected)
                     estados += "," + item.Value;
+                else todos = false;
             }
-            query["estados"] = estados;
+            query["estados"] = todos ? "" : estados;
+
+            string marcas = "";
+            foreach (ListItem item in LMarcas.Items) {
+
+                if (item.Selected) {
+                    if (marcas.Length != 0)
+                        marcas += ",";
+                    marcas += item.Value;
+                }
+            }
+            query["marcas"] = marcas;
 
             if (TContrasena.Text.Length > 0)
                 query.AddCampo("contrasena", "PASSWORD(" + Query.GetValor(TContrasena.Text) + ")", false);
@@ -228,7 +272,9 @@ public partial class administrador_usuario : System.Web.UI.Page
 
 
             conector.Commit();
+            
             CUsuario.RemoveNombre(id);
+            Cache.Remove("forceurl_" + id); // eliminamos la url obligatoria del usuario.
 
             query = new Query("chat_status");
 
@@ -252,5 +298,14 @@ public partial class administrador_usuario : System.Web.UI.Page
         GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
         GEquipos.DataBind();
         e.Cancel = true;
+    }
+    protected void GUsuarios_RowDataBound(object sender, GridViewRowEventArgs e)
+    {
+        foreach (GridViewRow row in GUsuarios.Rows) {
+            if (GUsuarios.DataKeys[row.RowIndex].Values["id"].ToString() == Request.QueryString["uid"]) {
+                GUsuarios.SelectedIndex= row.RowIndex;
+                break;
+            }
+        }
     }
 }

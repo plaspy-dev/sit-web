@@ -11,6 +11,8 @@ using SDG.Web.UI.WebControls;
 
 public partial class sit_reparacion : System.Web.UI.Page
 {
+    public const int MaxLenPropiedades=84;
+
     [Serializable]
     public class Reparacion {
         public int Id { get; set; }
@@ -55,7 +57,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             DTVAutorizacion.MaximunValue =
             DTVReparacion.MaximunValue = 
-            DTVRevision.MaximunValue = DateTime.Now.AddMinutes(5);
+            DTVRevision.MaximunValue = DateTime.Now;
 
             STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
 
@@ -63,13 +65,14 @@ public partial class sit_reparacion : System.Web.UI.Page
             {
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
+                    TablasH tablas = new TablasH();
                     Query query = new Query("ods");
                     
                     query+="numero";
                     query += "observacionFinal";
                     query += "observacionUsuario";
 
-                    MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])));
+                    MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])),Request.QueryString["ods"]));
                     if (reader != null && reader.Read())
                     {
                         PDatos.Visible = true;
@@ -95,7 +98,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         query += "autorizacion";
                         query += "entrega";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             ViewState["ingreso"] = Shared.GetMaximunDateTime(reader["ingreso"], usuario.CanUpdate() ? DateTime.MinValue : Shared.QuitarDiasHabiles(3));
@@ -113,7 +116,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         query += "modelo";
                         query += "esn";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             ViewState["imei"] = reader["esn"].ToString().ToLower();
@@ -137,7 +140,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         query += "digitadorf";
                         query += "verificadopor";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             if(!Conector.SelectInComboText(DTecnico, CUsuario.GetNombre(reader["tecnico"].ToString())))
@@ -167,7 +170,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         query += "digitadorEstado";
                         query += "fechaEstado";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             string[] estado = reader["PropiedadesEx"].ToString().Split('?');
@@ -184,7 +187,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             }
 
                             Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
-                            Utilidades.SelectInDropDown(DModelo, reader["nuevo_modelo"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
+                            UCModelo.IdModelo= reader["nuevo_modelo"].ToString();
 
                             LEstadoI.Text = Shared.Get(reader["estado"].ToString()).Nombre;
                             LPropiedades.Text = reader["pendiente"].ToString();
@@ -200,7 +203,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         
                         query += "enviof";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                         }
@@ -216,7 +219,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         query += "numeroparte";
                         query += "ubicacion";
 
-                        reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null)
                         {
                             while(reader.Read()) {
@@ -482,18 +485,25 @@ public partial class sit_reparacion : System.Web.UI.Page
                 if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
                 { // es un estado final
                     query["PropiedadesEx"] = DEstado.SelectedValue + "?" + TPropiedades.Text;
-                } else {
+                }
+                else
+                {
                     query["estado"] = DEstado.SelectedValue;
                     query["pendiente"] = TPropiedades.Text;
 
-                    if (Shared.Get(DEstado.SelectedValue).nReservado==(int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString()!=DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
+                    if (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
                     {
                         query["digitadorEstado"] = usuario.GetID();
                         query["fechaEstado"] = "SYSDATE()";
                     }
                 }
+            } else {
+                query["estado"] = "";
+                query["pendiente"] = "";
+                query["digitadorEstado"] = "";
+                query["fechaEstado"] = "";
             }
-            query["nuevo_modelo"]= DModelo.SelectedValue;
+            query["nuevo_modelo"]= UCModelo.IdModelo;
             query["parametroefinal"]= DParametro.SelectedValue;
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
@@ -551,6 +561,13 @@ public partial class sit_reparacion : System.Web.UI.Page
                     return;
             }
 
+            // actualizamos las tablas de la ODS
+            if (!ODS.Update(conector, id))
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+
             conector.Commit();
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
@@ -571,7 +588,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
         // es un estado final
         DParametro.Visible =
-            DModelo.Visible=
+            UCModelo.Visible= 
             estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
 
         // es un estado intermedio.
@@ -633,7 +650,10 @@ public partial class sit_reparacion : System.Web.UI.Page
 
         if (extension.Length > 0)
             extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-        ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension + " setTimeout(function() { $('#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false});},100); ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); });", true);
+        TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
+        ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension 
+            + Shared.GetJavaScriptInputMask(TPropiedades, propiedades,false) + 
+            " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });", true);
     }
 
     public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)

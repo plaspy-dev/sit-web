@@ -15,4 +15,9 @@ public class CConector : Conector
         : base(ConfigurationManager.ConnectionStrings["MySQLConnectionString"].ConnectionString)
     {
     }
+
+    public CConector(bool amdocs) : base(amdocs ?
+        ConfigurationManager.ConnectionStrings["AmdocsConnect"].ConnectionString
+        : ConfigurationManager.ConnectionStrings["MySQLConnectionString"].ConnectionString) { 
+    }
 }

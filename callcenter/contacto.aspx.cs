@@ -24,6 +24,10 @@ public partial class callcenter_contacto : System.Web.UI.Page
     {
         UCDomicilio.BAceptarClicked += new EventHandler(BAceptarDomicilio_Click);
         UCPQR.BAceptarClicked += new EventHandler(BAceptarPQR_Click);
+
+        UCDomicilio.BCancelarClicked += new EventHandler(BCancelarDomicilio_Click);
+        UCPQR.BCancelarClicked += new EventHandler(BCancelarDomicilio_Click);
+        
         if (!IsPostBack)
         {
             Usuario usuario = Usuario.GetInstance();
@@ -47,17 +51,19 @@ public partial class callcenter_contacto : System.Web.UI.Page
         Validate("ods");
         if (!IsValid)
             return;
-        // string reparacion = "";
+        
+        bool devuelto = true;
         string codigo = "";
         string estadointermedio = "";
         string entregadopor = "";
         string marcaId = "";
         string modeloId = "";
         string pendientes="";
+        Usuario usuario = Usuario.GetInstance();
 
         using (CConector conector = new CConector())
         {
-            TablasH parser = new TablasH(conector);
+            TablasH parser = new TablasH();
 
             MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,ods.observacionUsuario,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
@@ -87,7 +93,6 @@ public partial class callcenter_contacto : System.Web.UI.Page
             reader = conector.Query(parser.ParseQuery("SELECT modelo.id AS modeloId,marca.id AS marcaId,modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
-                CUsuario usuario = (CUsuario)Usuario.GetUsuario();
                 LModelo.Text = reader["modelo"].ToString();
                 LMarca.Text = reader["marca"].ToString();
                 LIMEI.Text = reader["imei"].ToString().Substring(5);
@@ -97,12 +102,10 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 modeloId = reader["modeloId"].ToString();
             }
 
-            reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT ingreso FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LIngreso.Text = reader["ingreso"].ToString();
-                // LDevolucion.Text = reader["entrega"].ToString();
-                // reparacion = reader["reparacion"].ToString();
             }
 
 
@@ -117,9 +120,14 @@ public partial class callcenter_contacto : System.Web.UI.Page
             Query movimiento= new Query("movimiento");
 
             movimiento["cacactual"] = "IF(movimiento.envio IS NOT NULL AND movimiento.llegada IS NULL,cacactual.nombre,'')";
+            movimiento["envio"] = "movimiento.envio";
+            movimiento["llegada"] = "movimiento.llegada";
+
             reader = conector.Query(parser.ParseQuery(movimiento.GetSelect("movimiento.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared AS cacactual ON (cacactual.id=movimiento.ciudad)"), TODS.Text));
             if (reader != null && reader.Read()) {
                 LCACActual.Text = reader["cacactual"].ToString();
+                if(reader["envio"].ToString().Length!=0)
+                    devuelto= reader["llegada"].ToString().Length!=0;
             }
 
             Query descripcion = new Query("descripcion");
@@ -143,8 +151,6 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 if (reader["repuestos"].ToString() == "1")
                     estadointermedio += " : " + reader["pendiente"].ToString();
                 LEstadoFinal.Text = reader["estadof"].ToString();
-                /*if (reader["estadof"].ToString() != reader["argumentos"].ToString())
-                    LEstadoFinal.Text += "<br/>" + reader["argumentos"].ToString();*/
                 LNIMEI.Text = reader["NIMEI"].ToString();
                 LNModelo.Text = reader["NModelo"].ToString();
                 LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
@@ -319,14 +325,19 @@ public partial class callcenter_contacto : System.Web.UI.Page
             domicilio+="seguimiento_domicilio.ciudad";
             domicilio+="seguimiento_domicilio.telefono";
             domicilio+="seguimiento_domicilio.observaciones";
+            domicilio["status"]= "status.nombre";
 
             reader = conector.Query(domicilio.GetSelect("seguimiento_telefonico.ods=" + Query.GetValor(TODS.Text)
                                                             + " AND seguimiento_domicilio.seguimiento IS NOT NULL"
                                                             + " ORDER BY seguimiento_domicilio.fecha DESC"
                                                             + " LIMIT 1"
-                , "LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)"));
+                , @"LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
+                    LEFT JOIN shared AS status ON (status.id=seguimiento_domicilio.status)"));
             if (reader != null && reader.Read())
             {
+                SEstado.SelectParameters["domicilio"].DefaultValue = "1";
+                ViewState["rdomicilio"] = reader["status"].ToString();
+
                 UCDomicilio._TNombreContacto.Text= reader["contato"].ToString();
                 UCDomicilio._TDireccion.Text = reader["direccion"].ToString();
                 UCDomicilio._TBarrio.Text = reader["barrio"].ToString();
@@ -366,7 +377,6 @@ public partial class callcenter_contacto : System.Web.UI.Page
             }
             if (reservar)
             {
-                Usuario usuario = Usuario.GetInstance();
                 ViewState["reservada"] = true;
                 query["agente"] = usuario.GetID();
                 query["fecha"] = "SYSDATE()";
@@ -388,6 +398,30 @@ public partial class callcenter_contacto : System.Web.UI.Page
         }
         ViewState["reservada"] = true;
         // ViewState["ods"] =TODS.Text;
+
+        // bloqueamos las ODS que no esten en el estado solicitado por el Call Center
+        string estados = usuario["estados"];
+        if (string.IsNullOrEmpty(estados))
+            estados = Configuracion.GetEstados();
+        if (!estados.Split(',').Contains(SEstado.SelectParameters["estado"].DefaultValue))
+        {
+            Cache.Remove("forceurl_" + usuario.GetID());
+            BAgregar.Enabled = false;
+            PAlerta.Visible = true;
+            PAlertaInside.CssClass = "ui-state-error ui-corner-all";
+            LAlerta.Text = "ODS sin estado final o intermedio editable.";
+        }
+
+        // es un estado final y no ha sido devuelto.
+        Shared estado = Shared.Get(SEstado.SelectParameters["estado"].DefaultValue);
+        if (estado.nReservado == (int)Shared.Tipos.EstadoFinal && !devuelto) {
+
+            Cache.Remove("forceurl_" + usuario.GetID());
+            BAgregar.Enabled = false;
+            PAlerta.Visible = true;
+            PAlertaInside.CssClass = "ui-state-error ui-corner-all";
+            LAlerta.Text = "ODS no disponible.";
+        }
 
         ViewState["ods"] =
         SSeguimiento.SelectParameters["ods"].DefaultValue =
@@ -481,6 +515,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
     protected void BAgregar_Click(object sender, EventArgs e)
     {
+        LMensaje.Text = "";
         Shared item = Shared.Get(DEstado.SelectedValue == "" ? "0" : DEstado.SelectedValue.Split(';')[0]);
         if(item.parametro1!=null)
             RContactada.Enabled = (item.parametro1.Value & 64) == 64; // es requerida la persona obligatoria
@@ -490,13 +525,38 @@ public partial class callcenter_contacto : System.Web.UI.Page
             return;
 
         if ((item.parametro1.Value & 2) == 2) { // es un domicilio
+
+            // validamos que no se realicen mas de dos domicilios.
+            if (GSeguimiento.SelectedIndex == -1)
+            {
+                string resultadoantiguoDom = (string)ViewState["rdomicilio"];
+                if (resultadoantiguoDom == null)
+                    resultadoantiguoDom = "";
+                int total = 0;
+                for (int i = 0; i < GSeguimiento.Rows.Count; i++)
+                {
+                    TableCell cell = Utilidades.GetGridCell(GSeguimiento, "Respuesta", i);
+                    if (HttpUtility.HtmlDecode(cell.Text) == item.Nombre)
+                        total++;
+                }
+                if (total > 1 && resultadoantiguoDom.IndexOf("CENTRO DE PRUEBA SIT")==-1) // el ultimo agendamiento fue atribuible a CENTRO DE PRUEBA SIT
+                {
+                    LMensaje.Text = "Se ha alcanzado el máximo de agendamientos.";
+                    return;
+                }
+            }
+
+            BAgregar.Enabled = false;
             UCDomicilio.Show(GSeguimiento.SelectedIndex == -1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString(), ViewState["ods"].ToString());
             return;
         } else if ((item.parametro1.Value & 4) == 4)
         { // es una queja
+            BAgregar.Enabled = false;
             UCPQR.Show(GSeguimiento.SelectedIndex == -1 ? "" : GSeguimiento.SelectedDataKey.Value.ToString(), ViewState["ods"].ToString());
             return;
         }
+        if (sender == BVer) // esta viendo los elementos 
+            return;
         // la version estandar
         using (CConector conector = new CConector())
         {
@@ -549,7 +609,9 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
             if (!UCPQR.GuardarPQR(conector, id))
             {
+                UCPQR.Hide();
                 LMensaje.Text = conector.GetLastError();
+                BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
                 return;
             }
 
@@ -559,6 +621,11 @@ public partial class callcenter_contacto : System.Web.UI.Page
         }
     }
 
+    protected void BCancelarDomicilio_Click(object sender, EventArgs e)
+    {
+        BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
+    }
+
     protected void BAceptarDomicilio_Click(object sender, EventArgs e) {
         
         if (!IsValid)
@@ -566,6 +633,20 @@ public partial class callcenter_contacto : System.Web.UI.Page
         // la version estandar
         using (CConector conector = new CConector())
         {
+            string query = string.Format(@"SELECT seguimiento_telefonico.id 
+                                            FROM seguimiento_telefonico 
+                                            LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id) 
+                                            WHERE 
+                                            seguimiento_telefonico.ods={0}
+                                            AND DATE(seguimiento_domicilio.fecha)={1}", Query.GetValor(ViewState["ods"].ToString()), Query.GetValor(Query.GetMySQLDateFormat(UCDomicilio._TFecha.Text)));
+            if(GSeguimiento.SelectedIndex != -1) 
+                query+=" AND seguimiento_telefonico.id!=" + GSeguimiento.SelectedDataKey.Value.ToString();
+            if (!string.IsNullOrEmpty(conector.QueryString(query))) {
+                LMensaje.Text = "Ya existe un domicilio agendado con la fecha " + UCDomicilio._TFecha.Text.Split(' ')[0];
+                UCDomicilio.Hide();
+                BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
+                return;
+            }
             conector.StartTransaction();
             string id = AgregarDomicilio(conector);
             if (string.IsNullOrEmpty(id))
@@ -573,10 +654,11 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
             if (!UCDomicilio.GuardarDomicilio(conector, id))
             {
+                UCDomicilio.Hide();
                 LMensaje.Text = conector.GetLastError();
+                BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
                 return;
             }
-
             conector.Commit();
             Cache.Remove("forceurl_" + Usuario.GetInstance().GetID());
             ((ing)Master).SetResultado("Seguimiento agregado ODS " + TODS.Text, "~/callcenter/pendientes.aspx");

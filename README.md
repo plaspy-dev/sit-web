@@ -23,34 +23,28 @@ SIT Web is the browser application for a technical support team. A service order
 
 ### Requirements
 
-The standard build starts without a serial number or activation. The historical license check remains under `ENABLE_LICENSE_CHECK`. It is disabled in the default build.
-
-The build uses the ASP.NET compiler supplied with .NET Framework 4.8. Run the included PowerShell script on Windows and configure local IIS Express for execution. The archived Connector/NET assembly in the tree is the reference for the database client.
+The archived files do not identify the original .NET Framework or IIS revision.
 
 ### Build and run
 
-Open PowerShell 7 from the repository and choose a new output directory outside the checkout.
-
-```powershell
-pwsh -NoProfile -File demo/Build.ps1 -Output <output-directory>
-```
+Run `python demo/build-classic-core.py --output <new-folder>` in a Git checkout on Windows. The recipe requires Python 3, the .NET SDK, the .NET Framework 4.8 targeting pack and the ASP.NET compiler. It rebuilds the recovered shared library and restores iTextSharp 5.4.4 from NuGet. To use a previously downloaded package, set `SIT_ITEXTSHARP_PACKAGE` to its path. Configure the MySQL connection for your IIS test site and set `SIT_WEB_STATE_KEY` and any `SIT_WEB_SESSION_KEY` variables used by the edition in the IIS environment.
 
 ### Usage
 
-Build this cut first. Configure the local IIS application with fictional equipment and operator records before exercising a protected page.
+Review the retained pages and their code-behind in `.`. A runnable demo needs matching inputs and a fictional MySQL instance.
 
 ### Verification
 
-The local test built this edition and checked sign-in with a fictional operator. Other workflows require their own tests.
+The local trial opened the protected home page and recorded sign-in queries from a fictional shop account in disposable MySQL. The build keeps the original intake page in Git and sets it aside in the temporary site because the order SOAP proxy is unavailable. Its intake workflow still requires that dependency.
 
 ### Project structure
 
 - Service-order site, beta, contact-center or mobile pages · `sit/`.
-- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `propiedades/`.
+- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `fabricante/`.
 - Shared server code and page controls · `App_Code/`.
-- Integration references and service endpoints · `amdocs/`, `App_WebReferences/`, `webservices/`.
+- Integration references and service endpoints · `amdocs/`, `webservices/`.
 - Error pages, conversations and document or image output · `chat/`, `error/`, `imprimir/`.
-- Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
+- Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`, `js/`.
 
@@ -60,7 +54,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-02-19.
+This snapshot records the changes retained for 2014-05-16.
 
 ### Contributing
 
@@ -95,34 +89,28 @@ SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegad
 
 ### Requisitos
 
-La compilación normal inicia sin serial ni activación. La comprobación histórica queda bajo `ENABLE_LICENSE_CHECK` y está desactivada al compilar con la configuración normal.
-
-La compilación usa el compilador ASP.NET de .NET Framework 4.8. Ejecuta en Windows el script PowerShell incluido y configura IIS Express en local para iniciar el sitio. El ensamblado Connector/NET archivado en este árbol determina el cliente de la base de datos.
+Los archivos conservados no identifican las revisiones originales de .NET Framework ni de IIS.
 
 ### Compilar y ejecutar
 
-Abre PowerShell 7 desde el repositorio y elige una carpeta de salida nueva fuera de la copia de Git.
-
-```powershell
-pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>
-```
+Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en una copia Git en Windows. La receta requiere Python 3, el SDK de .NET, el paquete de destino .NET Framework 4.8 y el compilador ASP.NET. Recompila la biblioteca compartida recuperada y restaura iTextSharp 5.4.4 desde NuGet. Para usar un paquete previamente descargado, indica su ruta en `SIT_ITEXTSHARP_PACKAGE`. Configura la conexión MySQL del sitio de prueba y define `SIT_WEB_STATE_KEY` y las variables `SIT_WEB_SESSION_KEY` que use esta edición dentro del entorno de IIS.
 
 ### Uso
 
-Compila este corte primero. Configura la aplicación local de IIS con equipos y operadores ficticios antes de abrir una pantalla protegida.
+Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los insumos correspondientes y una instancia ficticia de MySQL.
 
 ### Verificación
 
-La prueba local compiló esta edición y comprobó el ingreso con una cuenta ficticia. Los demás recorridos requieren sus propias pruebas.
+La prueba local abrió la portada protegida y registró consultas de ingreso de una cuenta ficticia del taller en MySQL desechable. La receta conserva la pantalla de recepción original en Git y la aparta del sitio temporal porque falta el proxy SOAP de órdenes. Ese recorrido de recepción requiere la dependencia archivada.
 
 ### Estructura del proyecto
 
 - Páginas de órdenes, beta, centro de contacto o sitio móvil · `sit/`.
-- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `propiedades/`.
+- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `fabricante/`.
 - Código de servidor y controles de página compartidos · `App_Code/`.
-- Referencias de integración y servicios web · `amdocs/`, `App_WebReferences/`, `webservices/`.
+- Referencias de integración y servicios web · `amdocs/`, `webservices/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `chat/`, `error/`, `imprimir/`.
-- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`, `js/`.
 
@@ -132,7 +120,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-02-19.
+Este corte conserva los cambios registrados el 2014-05-16.
 
 ### Contribuir
 
@@ -151,19 +139,3 @@ El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conse
 This edition matches the submitted password using its historical MySQL password function.
 
 Esta edición comprueba la contraseña que se escribe mediante la función histórica de MySQL.
-
-## Recovered local build / Compilación local recuperada
-
-The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the original shared library with its own activation optional and uses the sample Web.config in the copy.
-
-El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia con la activación opcional y usa Web.config de ejemplo en la copia.
-
-The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary hash. Set `SIT_ITEXTSHARP_PACKAGE` to a downloaded copy of the same package for an offline build.
-
-La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.
-
-## Local view state / Estado de la vista local
-
-Define `SIT_WEB_STATE_KEY` in the IIS process before opening or saving a link that carries form state. Use eight ASCII characters generated for your installation. The scripted local demo supplies its own fictional value.
-
-Define `SIT_WEB_STATE_KEY` en el proceso de IIS antes de abrir o guardar un enlace que conserva el estado del formulario. Usa ocho caracteres ASCII generados para tu instalación. La demo automatizada usa un valor ficticio propio.

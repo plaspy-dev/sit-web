@@ -74,7 +74,7 @@
                 <asp:SqlDataSource ID="SUsuario" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT usuarios.id AS id,usuarios.nombre AS nombre FROM usuarios WHERE usuarios.estado IS NULL OR usuarios.estado!=-1 ORDER BY usuarios.nombre;">
+                    SelectCommand="SELECT usuarios.id AS id,usuarios.nombre AS nombre FROM usuarios WHERE usuarios.grupo IN (4121,4124) AND (usuarios.estado IS NULL OR usuarios.estado!=-1) ORDER BY usuarios.nombre;">
                 </asp:SqlDataSource>
             </td>
             <td>
@@ -207,7 +207,7 @@
                 SelectCommand="SELECT contactadopor.id, contactadopor.nombre,COUNT(seguimiento_telefonico.id) AS total
                         FROM seguimiento_telefonico
                         LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
-                        LEFT JOIN usuariocc AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
+                        LEFT JOIN usuarios AS contactadopor ON (contactadopor.id=seguimiento_telefonico.contactadopor)
                         LEFT JOIN empleados ON (empleados.id=seguimiento_telefonico.ods)
                         LEFT JOIN ods ON (ods.numero=seguimiento_telefonico.ods)
                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)

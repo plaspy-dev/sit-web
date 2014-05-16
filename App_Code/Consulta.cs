@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using SDG.Componentes;
+using System.Text.RegularExpressions;
 
 [Serializable]
 public class Consulta
@@ -52,7 +53,6 @@ public class Consulta
                         break;
                 }
             }
-            ParentJoin = ParentJoin;
         }
 
         public static List<Variable> Get() {
@@ -183,16 +183,20 @@ public class Consulta
     }
 
     protected void ParseQuery() {
+        
+        Regex regQuery = new Regex("[^a-zA-Z0-9 ]");
+
         List<Variable> variable= Variable.Get();
         List<string> joins = new List<string>();
         string variables = "";
         foreach (Columna columna in Columnas) {
             variables += "," + ParseField(variable, ref joins,columna.Valor)
-                        + " AS " + SDG.Componentes.Query.GetValor(columna.Titulo);
+                        + " AS " + 
+                        SDG.Componentes.Query.GetValor(regQuery.Replace(columna.Titulo.Normalize(NormalizationForm.FormD), ""));
         }
         FinalQuery = Query;
         foreach (string join in joins) {
-            if (join == null)
+            if (string.IsNullOrEmpty(join))
                 continue;
             if (!FinalQuery.Contains(join))
                 FinalQuery= FinalQuery.Replace("WHERE", " " + join + " WHERE");
@@ -225,7 +229,22 @@ public class Consulta
         Columnas.Add(columna);
         return columna;
     }
-    
+
+    public bool CheckPermisos(int permisos) {
+        try
+        {
+            int permiso=Convert.ToInt32(Atributos["permisos"]);
+            return (permiso&permisos)==permiso;
+        } catch { }
+        return true;
+    }
+
+    public static List<Consulta> GetConsultas(int permisos)
+    {
+        List<Consulta> consultas = GetConsultas().Where(x=> x.CheckPermisos(permisos)).ToList();
+        return consultas;
+    }
+
     public static List<Consulta> GetConsultas() {
 
         List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("consultas");
@@ -233,12 +252,12 @@ public class Consulta
         {
             consultas = new List<Consulta>();
             int pos = 0;
-            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/"), "*.xml"))
+            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/planillas/"), "*.xml"))
             {
                 consultas.Add(new Consulta(ruta, pos));
                 pos++;
             }
-            HttpRuntime.Cache.Insert("consultas", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
+            HttpRuntime.Cache.Insert("planillas", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
         return consultas;
     }
@@ -250,12 +269,29 @@ public class Consulta
         {
             consultas = new List<Consulta>();
             int pos = 0;
-            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/claims/"), "*.xml"))
+            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/claims/"), "*.xml"))
             {
                 consultas.Add(new Consulta(ruta, pos));
                 pos++;
             }
             HttpRuntime.Cache.Insert("claims", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
+        }
+        return consultas;
+    }
+
+    public static List<Consulta> GetFabricante() {
+
+        List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("fabricante");
+        if (consultas == null)
+        {
+            consultas = new List<Consulta>();
+            int pos = 0;
+            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/fabricante/"), "*.xml"))
+            {
+                consultas.Add(new Consulta(ruta, pos));
+                pos++;
+            }
+            HttpRuntime.Cache.Insert("fabricante", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
         return consultas;
     }

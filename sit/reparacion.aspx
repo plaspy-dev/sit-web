@@ -1,5 +1,6 @@
 ﻿<%@ Page Title="Reparación" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="reparacion.aspx.cs" Inherits="sit_reparacion" %>
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
@@ -15,6 +16,10 @@ input[type="text"],textarea
 .tabla td 
 {
     padding: 1px;
+}
+.sintoma,.reparacion,.repuesto 
+{
+    max-width: 250px;
 }
 #<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
@@ -48,6 +53,11 @@ input[type="text"],textarea
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
     $(function() {
+        setInterval(function() {
+            $("#<%= DTVAutorizacion.ClientID %>")[0].maximunValue = new Date();
+            $("#<%= DTVReparacion.ClientID %>")[0].maximunValue = new Date();
+            $("#<%= DTVRevision.ClientID %>")[0].maximunValue = new Date();
+        }, 5000);
         $(".autogrow")
             .autoGrow();
         $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators).datepicker({ onSelect: updateDateTimeValidators });
@@ -169,7 +179,7 @@ input[type="text"],textarea
                             <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
                                     <asp:HiddenField runat="server" ID="HS" Value='<%# Eval("IdSintoma") %>' Visible="false" />
-                                    <asp:DropDownList ID="DSintoma" runat="server" DataSourceID="SSintoma" CssClass="anchomaxcombo sintoma" AppendDataBoundItems="true"
+                                    <asp:DropDownList ID="DSintoma" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true"
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdSintoma") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DSintoma" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
@@ -189,7 +199,7 @@ input[type="text"],textarea
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
                                     <asp:HiddenField runat="server" ID="HR" Value='<%# Eval("IdReparacion") %>' Visible="false" />
-                                    <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="reparacion anchomaxcombo" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdReparacion") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DReparacion" ErrorMessage="Por favor seleccione una reparación." ID="RReparacion" CssClass="vreparacion" Enabled="false"
@@ -209,7 +219,7 @@ input[type="text"],textarea
                             <asp:TemplateField HeaderText="Número parte">
                                 <ItemTemplate>
                                     <asp:HiddenField runat="server" ID="HP" Value='<%# Eval("IdRepuesto") %>' Visible="false" />
-                                    <asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo repuesto" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdRepuesto") %>'>
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList>
@@ -314,7 +324,7 @@ input[type="text"],textarea
         </asp:UpdatePanel></td>
     </tr>
     <tr>
-        <td class="tdl"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AutoPostBack="true" AppendDataBoundItems="true"
+        <td class="tdl" valign="top"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AutoPostBack="true" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id" onselectedindexchanged="DEstado_SelectedIndexChanged">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -329,12 +339,12 @@ input[type="text"],textarea
                                 <asp:Parameter Name="fabricante" DefaultValue="0" />
                             </SelectParameters>
                 </asp:SqlDataSource></td>
-        <td class="tdr" colspan="3">
+        <td class="tdr" colspan="3" valign="top">
             <asp:UpdatePanel runat="server" ID="UPropiedades" UpdateMode="Conditional">
                 <ContentTemplate>
                     <table width="100%" cellpadding=1 cellspacing=1>
                         <tr>
-                            <td><asp:TextBox runat="server" ID="TPropiedades" Width="99%"></asp:TextBox></td>
+                            <td><asp:TextBox runat="server" ID="TPropiedades" Width="99%" TextMode="MultiLine" Rows="1" CssClass="autogrow"></asp:TextBox></td>
                             <td width=1><asp:Button runat="server" ID="BRepuestos" Text="..." CausesValidation="false" Visible="false" /></td>
                         </tr>
                     </table>
@@ -420,20 +430,12 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td>Nuevo modelo<asp:RequiredFieldValidator ControlToValidate="DModelo" ErrorMessage="Por favor seleccione un nuevo modelo." ID="RModelo" 
+        <td>Nuevo modelo<asp:RequiredFieldValidator ControlToValidate="UCModelo$TModeloID" ErrorMessage="Por favor ingrese un nuevo modelo." ID="RModelo" 
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td class="tdr">
             <asp:UpdatePanel runat="server" ID="UModelo" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo"
-                        DataTextField="nombre" DataValueField="id"  AppendDataBoundItems="true">
-                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                    </asp:DropDownList>
-                    <asp:SqlDataSource ID="SModelo" runat="server" 
-                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
-                    </asp:SqlDataSource>
+                    <uc1:Modelo ID="UCModelo" runat="server" CssClass="modelo" />
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="DEstado" />
@@ -452,7 +454,7 @@ input[type="text"],textarea
                     <td><asp:Label runat="server" ID="LConsolidadasUsuario"></asp:Label></td>
                 </tr>
                 <tr class="altrow">
-                    <td valign="top" width=1 nowrap=nowrap>Consolidadas centro de servicio</td>
+                    <td valign="top" width=1 class="nowrap">Consolidadas centro de servicio</td>
                     <td><asp:Label runat="server" ID="LConsolidadasCentro"></asp:Label></td>
                 </tr>
                 <tr>

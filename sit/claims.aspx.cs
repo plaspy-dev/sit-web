@@ -5,6 +5,8 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using System.Text.RegularExpressions;
+using System.Text;
 
 public partial class sit_claims : System.Web.UI.Page
 {
@@ -97,14 +99,15 @@ public partial class sit_claims : System.Web.UI.Page
 
         for (int i = 0; i < consulta.Columnas.Count; i++)
         {
+            Regex reg = new Regex("[^a-zA-Z0-9 ]");
             if (consulta.Columnas[i].Valor == "$ods.numero") // es el numero de la ODS
             {
                 HyperLinkField field = new HyperLinkField();
                 field.SortExpression =
-                    field.DataTextField =
-                    field.HeaderText = consulta.Columnas[i].Titulo;
+                    field.DataTextField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");    
+                field.HeaderText = consulta.Columnas[i].Titulo;
                 field.DataNavigateUrlFormatString = "~/sit/ingreso.aspx?ods={0}";
-                field.DataNavigateUrlFields = new string[] { consulta.Columnas[i].Titulo };
+                field.DataNavigateUrlFields = new string[] { field.DataTextField };
                 field.Target = "_blank";
                 field.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
                 GResultados.Columns.Add(field);
@@ -113,8 +116,8 @@ public partial class sit_claims : System.Web.UI.Page
             { // es otro campo cualquiera
                 BoundField bound = new BoundField();
                 bound.SortExpression =
-                    bound.DataField =
-                    bound.HeaderText = consulta.Columnas[i].Titulo;
+                    bound.DataField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");    
+                bound.HeaderText = consulta.Columnas[i].Titulo;
                 switch (consulta.Columnas[i].Tipo)
                 {
                     case Consulta.Columna.Tipos.Fecha:
@@ -147,13 +150,14 @@ public partial class sit_claims : System.Web.UI.Page
             SResultados.SelectCommand += GetCondiciones(consulta);
         } else {
             SResultados.SelectCommand += " claim=CONCAT(TRIM(@marca),'?',@claim)";
+            SResultados.SelectCommand = new TablasH().BuildFullQuery(SResultados.SelectCommand);
         }
-
-        if (LTotal.Text != SResultados.SelectCommand)
+        
+        /*if (LTotal.Text != SResultados.SelectCommand)
         {
             LTotal.Text = SResultados.SelectCommand;
             return;
-        }
+        }*/
 
         GResultados.Visible = true;
 
@@ -190,12 +194,20 @@ public partial class sit_claims : System.Web.UI.Page
             condiciones += string.Format(" AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN ({0}) ", estados);
 
         shared = Shared.Get(Shared.Tipos.Marcas);
+        string condicionmarcas = "";
         foreach (string marca in consulta.Atributos["marcas"].Split(','))
         {
             List<Shared> info = shared.Where(x => x.Nombre == marca).ToList();
             if (info.Count != 0)
-                condiciones += string.Format(" AND (telefono.modelo={0} OR shared.parametro1={0}) ", info[0].Id);
+            {
+                if (condicionmarcas.Length > 0)
+                    condicionmarcas += ",";
+                condicionmarcas += info[0].Id;
+            }
+                // condiciones += string.Format(" AND (telefono.modelo={0} OR shared.parametro1={0}) ", info[0].Id);
         }
+        if(condicionmarcas.Length>0)
+            condiciones += string.Format(" AND shared.parametro1 IN ({0}) ", condicionmarcas);
         return condiciones;
     }
 

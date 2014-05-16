@@ -20,17 +20,18 @@
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/main.js"></script>
     <script type="text/javascript">
         $(function() {
-            var tab = 0;
-            try {
-                tab = localStorage.dtab;
-            } catch (e) { }
-            $("#tabs").tabs({ active: tab
-                , activate: function(event, ui) {
-                    try {
-                        localStorage.dtab = $(this).tabs("option", "active");
-                    } catch (e) { }
-                }
+            $("#apropiedades").button().click(function() {
+                $("#dpropiedades").show('fold', {}, 500);
+                $(this).hide();
+                localStorage.sPropiedades = true;
+                return false;
+            }).toggle(localStorage.sPropiedades != "true");
+            $("#aHPropieades").click(function() {
+                $("#dpropiedades").hide('fold', {}, 500, function() { $("#apropiedades").show(); });
+                localStorage.sPropiedades = false;
+                return false;
             });
+            $("#dpropiedades").toggle(localStorage.sPropiedades == "true");
         });
         addFunctionToStart(function() {
             addDialog("#<%= PAlertas.ClientID %>", "#dAlertas", true);
@@ -40,9 +41,8 @@
             el = $("#lguardar");
             if (el.html().length == 0)
                 el.hide();
-            $("#<%= HGuardar.ClientID %>,#<%= HImprimir.ClientID %>").attr("target", "_blank");
+            $("#<%= HImprimir.ClientID %>").attr("target", "_blank");
             if ($("#<%= LAlerta.ClientID %>").text().length > 0) {
-
                 $("#dalerta")
                     .show()
                     .removeClass("hide")
@@ -64,17 +64,11 @@
     <form id="form1" runat="server" class="cxc" >
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release" LoadScriptsBeforeUI="false">
     </asp:ScriptManager>
-    <div id="contenedor">
-    <table class="cxc" border="0" id="tcxc" cellpadding=0 cellspacing=0>
-  <tr>
-    <td><table width="100%" border="0" id="tlogo" cellpadding=0 cellspacing=0>
-      <tr>
-        <td rowspan="2" width="12px">
-        <asp:ImageButton ID="ILogo" runat="server" CausesValidation="False" ImageUrl="~/imagenes/logo.png" Height="66" PostBackUrl="~/inicio.aspx" /></td>
-        <td align="right"><asp:Label runat="server" ID="LPagina" CssClass="titulo"></asp:Label></td>
-      </tr>
-      <tr>
-        <td align="left" valign="bottom">
+    <span class="dnombre">
+        <asp:Label runat="server" ID="LMensaje"></asp:Label>&nbsp;
+        <asp:Label runat="server" ID="LUsuario" CssClass="usuario"></asp:Label>
+    </span>
+    <span class="dpestana">
         <asp:UpdatePanel runat="server" ID="UProducto" UpdateMode="Conditional">
                 <ContentTemplate>
                 <asp:Panel runat="server" ID="PAlertas" Visible="false">
@@ -135,9 +129,14 @@
                     <asp:PostBackTrigger ControlID="LImprimir" />
                 </Triggers>
                 </asp:UpdatePanel>
-        </td>
-        </tr>
-      </table></td>
+    </span>
+    <span class="dpagina">
+        <asp:Label runat="server" ID="LPagina" CssClass="titulo"></asp:Label>
+    </span>
+    <div id="contenedor">
+    <table class="cxc" border="0" id="tcxc" cellpadding=0 cellspacing=0>
+  <tr>
+    <td><asp:ImageButton ID="ILogo" runat="server" CausesValidation="False" ImageUrl="~/imagenes/logo.png" Height="66" PostBackUrl="~/inicio.aspx" /></td>
   </tr>
   <tr>
     <td style="height:100%; min-height:100%; width: 100%" id="tdcxc">
@@ -151,46 +150,49 @@
         </tr>
       <tr>
         <td><asp:Image runat="server" ImageUrl="~/img/img/template_r1_c1.jpg" Width="51" Height="42" /></td>
-        <td width="100%" class="bg2" valign="top" align="right">
-        <table cellpadding=0 cellspacing=0>
-            <tr>
-                <td>
-                </td>
-                <td>
-                    <asp:Label runat="server" ID="LMensaje"></asp:Label>&nbsp;
-                    <asp:Label runat="server" ID="LUsuario" CssClass="usuario"></asp:Label>
-                </td>
-            </tr>
-        </table>
-        </td>
+        <td width="100%" class="bg2" valign="top" align="right"></td>
         <td><asp:Image runat="server" ImageUrl="~/img/img/template_r1_c3.jpg" Width="43" Height="42" /></td>
         <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="42" /></td>
       </tr>
       <tr>
         <td class="bg3"></td>
             <td class="bg4" valign="top">
-                <table>
+                <table width="100%">
                     <tr>
                         <td valign="top">
-                        <div id="tabs" style="min-width: 230px">
-                            <ul>
-                                <li><a href="#tabs-1">Navegador</a></li>
-                                <li><a href="#tabs-2">Propiedades</a></li>
-                            </ul>
-                            <div id="tabs-1" class="hide">
+                        <div class="ui-tabs ui-widget ui-widget-content ui-corner-all" style="min-width: 170px;">
+                            <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px;">
+                                Navegador
+                            </div>
+                            <div style="padding: 5px;">
                                 <asp:TreeView ID="TMenu" runat="server" EnableViewState="False" ExpandImageUrl="~/img/menubg.png" CollapseImageUrl="~/img/menubg.png">
                                     <SelectedNodeStyle CssClass="linkMenu linkMenuA" ImageUrl="~/img/menuover.png" />
                                     <NodeStyle CssClass="linkMenu" />
                                 </asp:TreeView>
                             </div>
-                            <div id="tabs-2" class="hide">
-                                <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server" Visible="false"/>
-                                <uc1:modsit ID="UCModSIT" runat="server" Visible="false"/>
-                            </div>
                         </div>
                         </td>
-                        <td valign="top"><asp:ContentPlaceHolder id="c" runat="server">
-                </asp:ContentPlaceHolder></td>
+                        <td valign="top" width="100%"><asp:ContentPlaceHolder id="c" runat="server"></asp:ContentPlaceHolder></td>
+                        <td valign="top" align="right">
+                            <asp:PlaceHolder runat="server" ID="PPropiedades" Visible="false">
+                                <a id="apropiedades" href="#" style="-ms-writing-mode: tb-rl;-webkit-writing-mode: vertical-rl;-moz-writing-mode: vertical-rl;-ms-writing-mode: vertical-rl;writing-mode: tb-rl;" class="hide">Propiedades</a>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <div id="dpropiedades" class="ui-tabs ui-widget ui-widget-content ui-corner-all hide">
+                                                <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px;">
+                                                    <a href="#" id="aHPropieades">Propiedades</a>
+                                                </div>
+                                                <div style="padding: 5px;">
+                                                    <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server" Visible="false"/>
+                                                    <uc1:modsit ID="UCModSIT" runat="server" Visible="false"/>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </asp:PlaceHolder>
+                        </td>
                     </tr>
                 </table>
           </td>
@@ -272,6 +274,6 @@
     </script>
     <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
     <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/FixFocus.js"></script>
-    <uc1:chat ID="Chat" runat="server" />
+    <uc1:chat ID="UCChat" runat="server" />
 </body>
 </html>

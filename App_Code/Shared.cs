@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using System.Web.UI.WebControls;
 
 /// <summary>
 /// Descripción breve de Shared
@@ -56,6 +57,7 @@ public class Shared
     public int? parametro1 { get; set; }
     public int? parametro2 { get; set; }
     public string Extra { get; set; }
+    public string szParametro1 { get; set; }
 
 	public Shared()
 	{
@@ -101,6 +103,7 @@ public class Shared
                 query += "nombre";
                 query += "descripcion";
                 query += "szReservado";
+                query += "szParametro1";
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=16 AND nombre=" + Query.GetValor(nombre)));
                 if (reader != null && reader.Read())
                 {
@@ -108,6 +111,7 @@ public class Shared
                     item.Id = reader["id"].ToString();
                     item.Descripcion = reader["descripcion"].ToString();
                     item.szReservado = reader["szReservado"].ToString();
+                    item.szParametro1 = reader["szParametro1"].ToString();
                 }
             }
             Cache.Set("shc_" + nombre, item);
@@ -136,6 +140,7 @@ public class Shared
                 query += "nReservado";
                 query += "parametro1";
                 query += "parametro2";
+                query += "szParametro1";
                 query += "extra";
                 
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre"));
@@ -154,6 +159,7 @@ public class Shared
                         if (reader["parametro2"] != DBNull.Value)
                             item.parametro2 = Convert.ToInt32(reader["parametro2"]);
                         item.nReservado = Convert.ToInt32(reader["nReservado"]);
+                        item.szParametro1 = reader["szParametro1"].ToString();
                         lista.Add(item);
                     }
                 }
@@ -179,6 +185,7 @@ public class Shared
                 query += "nReservado";
                 query += "parametro1";
                 query += "parametro2";
+                query += "szParametro1";
                 query += "extra";
 
                 MySqlDataReader reader= conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
@@ -188,6 +195,7 @@ public class Shared
                     item.Descripcion = reader["descripcion"].ToString();
                     item.szReservado = reader["szReservado"].ToString();
                     item.Extra = reader["extra"].ToString();
+                    item.szParametro1 = reader["szParametro1"].ToString();
                     if(reader["parametro1"]!=DBNull.Value)
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)
@@ -310,5 +318,33 @@ public class Shared
         //// If the final sum is divisible by 10, then the credit card number
         //   is valid. If it is not divisible by 10, the number is invalid.            
         return sumOfDigits % 10 == 0;
+    }
+
+    public static string GetJavaScriptInputMask(TextBox text, string mascara, bool clearOnKillFocus) {
+
+        text.Attributes["title"] = " ";
+        return "setTimeout(function() { $('#" 
+            + text.ClientID 
+            + "').inputmask('" 
+            + mascara 
+            + "', {" 
+            + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false," )
+            + "onBeforePaste: function (pastedValue) { return ''; }"
+            + ",onKeyValidation: function (result) { onChangeMask('#" 
+            + text.ClientID 
+            + "', '" 
+            + mascara.Replace("\\", "") 
+            + @"',result.pos); } })
+            .tooltip()
+            .focus(function() {
+                var pos= $(this).inputmask('getemptymask').indexOf('_');
+                if(pos!=-1)
+                    onChangeMask('#'+$(this).attr('id'), '" + mascara.Replace("\\", "") + @"', pos-1);
+            })
+            .focusout(function() {
+                $('.ui-tooltip').hide();
+                $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
+            }).focusout();
+            }, 100);";
     }
 }

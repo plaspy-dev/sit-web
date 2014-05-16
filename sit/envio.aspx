@@ -16,6 +16,7 @@ input[type="text"],textarea
 {
     padding: 1px;
 }
+#<%= UDVObs.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
     function updateDateTimeValidators() {
@@ -55,10 +56,33 @@ input[type="text"],textarea
         enableValidator($("#<%= RObservaciones.ClientID %>")[0], enabled);
         enableValidator($("#<%= REntregadoPor.ClientID %>")[0], enabled);
         enableValidator($("#<%= RRegreso.ClientID %>")[0], enabled && $("#<%= TEnvio.ClientID %>").val().length > 0);
+
+        // no tiene parametros de las observaciones
+        if (enabled) {
+            var option= $("#<%= DObservaciones.ClientID %> option");
+            enableValidator($("#<%= RObservaciones.ClientID %>")[0]
+                , option.length > 1 || (option.length > 0 && option.val()!="")
+            );
+        }
         
         enableValidator($("#<%= REntrega.ClientID %>")[0], $("#<%= DEntregadoPor.ClientID %>").val() != null && $("#<%= DEntregadoPor.ClientID %>").val().length > 0);
     }
+
+    $inicio(function() {
+        try {
+            updateDateTimeValidators();
+        } catch (e) {}
+    });
+
     $(function() {
+        setInterval(function() {
+            $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date();
+            $("#<%= DTVEnvio.ClientID %>")[0].maximunValue = new Date();
+            $("#<%= DTVRegreso.ClientID %>")[0].maximunValue = new Date();
+            $("#<%= DTVLlegada.ClientID %>")[0].maximunValue = new Date();
+            $("#<%= DTVDevolucion.ClientID %>")[0].maximunValue = new Date();
+        }, 5000);
+    
         $(".autogrow")
             .autoGrow();
 
@@ -109,17 +133,24 @@ input[type="text"],textarea
             $("#<%= DRetorno.ClientID %>").change();
             guiadevol = guiat;
         }).change();
+
+        $("#<%= DStatus.ClientID %>").change(function() {
+            if($("option:selected", this).text().toLowerCase()=="entregado")
+                $("#<%= DEntregadoPor.ClientID %>").val("<%= CUsuario.UsuarioDomicilio %>");
+            else if ($("#<%= DEntregadoPor.ClientID %>").val() == "<%= CUsuario.UsuarioDomicilio %>")
+                $("#<%= DEntregadoPor.ClientID %>").val("");
+        });
     });
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table class="tabla">
     <tr>
-        <td><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" 
+        <td class="nowrap"><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" CssClass="nowrap"
                 AutoPostBack="True" oncheckedchanged="CMultiple_CheckedChanged" /> ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RequiredFieldValidator ControlToValidate="TODSM" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODSM" Visible="false" runat="server" Display="Dynamic" ValidationGroup="odsm" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td nowrap=nowrap>
+        <td class="nowrap">
             <asp:PlaceHolder runat="server" ID="PODS">
                 <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                     <ContentTemplate>
@@ -149,7 +180,10 @@ input[type="text"],textarea
                         </tr>
                         <tr>
                             <td class="tdb tdr tdl">
-                                <asp:GridView ID="GMultiple" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontraron ODS" DataKeyNames="ODS,IdMov" Width="100%" ShowHeader="false">
+                                <asp:GridView ID="GMultiple" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontraron ODS" 
+                                        DataKeyNames="ODS,IdMov" Width="100%" ShowHeader="false"
+                                        OnRowDeleting="GMultiple_RowDeleting"
+                                        >
                                     <RowStyle CssClass="GridRow"></RowStyle>
                                     <FooterStyle CssClass="GridFooter"></FooterStyle>
                                     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -184,10 +218,14 @@ input[type="text"],textarea
                 <asp:SqlDataSource ID="SEntrega" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id OR descripcion=@cac) AND grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    SelectCommand="(SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id OR descripcion=@cac) AND grupo=2 AND estado IS NULL
+                                ) UNION (
+                                    SELECT nombre,id FROM usuarios WHERE id=@domicilio
+                                ) ORDER BY nombre;">
                     <SelectParameters>
                         <asp:Parameter Name="usuario" />
                         <asp:Parameter Name="cac" />
+                        <asp:Parameter Name="domicilio" DefaultValue="0" />
                     </SelectParameters>
                 </asp:SqlDataSource></td>
         <td width=1>Fecha<asp:RequiredFieldValidator ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha de entrega." ID="REntrega" 
@@ -205,9 +243,27 @@ input[type="text"],textarea
     <asp:PlaceHolder runat="server" ID="PStatus" Visible="false">
     <tr>
         <td class="tdl">Status<asp:RequiredFieldValidator ControlToValidate="DStatus" ErrorMessage="Por favor seleccione un status." ID="RStatus" 
-	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td><asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
-                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+	    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	    <td>Observaciones
+            <asp:UpdatePanel ID="UDVObs" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="DObservaciones" ErrorMessage="Por favor seleccione unas observaciones." ID="RObservaciones" 
+	                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	            </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DStatus" />
+                </Triggers>
+            </asp:UpdatePanel>
+	    </td>
+	    <td>Mensajero<asp:RequiredFieldValidator ControlToValidate="DMensajero" ErrorMessage="Por favor seleccione un mensajero." ID="RMensajero" 
+	    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td></td>
+        <td></td>
+        <td class="tdr"></td>
+    </tr>
+    <tr>
+        <td class="tdl"><asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SStatus" runat="server" 
@@ -215,17 +271,38 @@ input[type="text"],textarea
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=37 AND szReservado IS NULL ORDER BY nombre">
                 </asp:SqlDataSource></td>
-        <td>Observaciones<asp:RequiredFieldValidator ControlToValidate="DObservaciones" ErrorMessage="Por favor seleccione unas observaciones." ID="RObservaciones" 
-	        runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td><asp:DropDownList ID="DObservaciones" runat="server" DataSourceID="SObservaciones" CssClass="anchomaxcombo" 
-                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
-                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                </asp:DropDownList>
-                <asp:SqlDataSource ID="SObservaciones" runat="server" 
-                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=36 AND szReservado IS NULL ORDER BY nombre">
-                </asp:SqlDataSource></td>
+        <td>
+            <asp:UpdatePanel ID="UDObs" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DObservaciones" runat="server" DataSourceID="SObservaciones" CssClass="anchomaxcombo" 
+                        DataTextField="nombre" DataValueField="id">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SObservaciones" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="(SELECT NULL AS id,'(Ninguno)' AS nombre) UNION (SELECT id, nombre FROM shared WHERE nReservado=36 AND szReservado IS NULL AND parametro1=@status ORDER BY nombre)">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="DStatus" Name="status" PropertyName="SelectedValue" DefaultValue="0" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DStatus" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td><asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" DataTextField="nombre" DataValueField="id" CssClass="anchomaxcombo">
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SMensajero" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="(SELECT NULL AS id,'(Ninguno)' AS nombre) UNION (SELECT id, nombre FROM shared WHERE nReservado=10002 AND parametro1=@ciudad AND szReservado IS NULL ORDER BY nombre)">
+                <SelectParameters>
+                    <asp:Parameter Name="ciudad" DefaultValue="0" />
+                </SelectParameters>
+            </asp:SqlDataSource>
+        </td>
+        <td></td>
         <td></td>
         <td class="tdr"></td>
     </tr>

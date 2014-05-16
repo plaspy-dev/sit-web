@@ -45,14 +45,18 @@
           </tr>
           <asp:PlaceHolder runat="server" ID="PRegional" Visible="false">
           <tr>
-            <td>Regional</td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
+            <td><asp:Label runat="server" ID="LRegional" Text="Regional"></asp:Label></td>
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" AppendDataBoundItems="true"
                 DataTextField="nombre" DataValueField="id">
+                <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
             </asp:DropDownList>
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado AND (extra IS NULL OR extra!=-1) IS NULL ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=@nReservado AND szReservado IS NULL AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                <SelectParameters>
+                    <asp:Parameter Name="nReservado" DefaultValue="0" />
+                </SelectParameters>
             </asp:SqlDataSource></td>
           </tr>
           </asp:PlaceHolder>
@@ -121,7 +125,7 @@
                 Width="100%" AllowSorting="true"
                 DataKeyNames="id" DataSourceID="SResultados" 
                 onselectedindexchanged="GResultado_SelectedIndexChanged" 
-                onrowdatabound="GResultado_RowDataBound" >
+                onrowdatabound="GResultado_RowDataBound" Visible="true" >
                 <RowStyle CssClass="GridRow"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
                 <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -165,7 +169,7 @@
                         ,shared.parametro1
                         ,shared.szReservado
                         ,shared.extra
-                        ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional -- solo para estado final
+                        ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional
                         ,parametro1.nombre AS parametro1nombre
                         FROM shared 
                         LEFT JOIN shared AS parametro1 ON (parametro1.id=shared.parametro1)

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://updatecase.troubleticket.schema.amx.com" elementFormDefault="qualified" targetNamespace="http://updatecase.troubleticket.schema.amx.com" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation>
+    <xs:documentation>
+		Author: Jorge Enrique Garrido
+		email:
+		jorge.garridovergara@tcs.com
+		Date: 20/10/2013
+		Version: 1.1
+		Objective: The UpdateCase operation enables case details to be updated in the CRM database.
+		Changes: Jorge Garrido 20/10/2013 Modify DROP5
+		</xs:documentation>
+  </xs:annotation>
+  <xs:element name="UpdateCaseRequest" type="tns:UpdateCaseRequest" />
+  <xs:element name="UpdateCaseResponse" type="tns:UpdateCaseResponse" />
+  <xs:complexType name="UpdateCaseRequest">
+    <xs:sequence>
+      <xs:element minOccurs="1" name="caseID" type="xs:string" />
+      <xs:element minOccurs="0" name="externalTicketId" type="xs:string" />
+      <xs:element minOccurs="0" name="priority" type="xs:string" />
+      <xs:element minOccurs="1" name="oldStatus" type="xs:string" />
+      <xs:element minOccurs="1" name="newStatus" type="xs:string" />
+      <xs:element minOccurs="1" name="sourceSystem" type="xs:string" />
+      <xs:element minOccurs="0" name="updateDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="externalTicketDueDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="receivedDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="flexibleAttribute" type="tns:FlexibleAttributeVO" />
+      <xs:element minOccurs="0" name="agentID" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="UpdateCaseResponse">
+    <xs:sequence>
+      <xs:element minOccurs="1" name="status" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="FlexibleAttributeVO">
+    <xs:sequence>
+      <xs:element minOccurs="1" name="flexAttrName" type="xs:string" />
+      <xs:element minOccurs="1" name="flexAttriValue" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

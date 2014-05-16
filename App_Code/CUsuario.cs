@@ -58,6 +58,7 @@ public class CUsuario : Usuario
         }
     }
 
+    public const string UsuarioDomicilio = "20167";
     public enum Grupos
     {
         Digitadores= 2,
@@ -70,7 +71,7 @@ public class CUsuario : Usuario
     public int CuentaExpiraEn { 
         get {
             if (CuentaExpira.HasValue) {
-                return (CuentaExpira.Value - DateTime.Now).Days;
+                return (CuentaExpira.Value.AddDays(1) - DateTime.Now).Days;
             }
             return int.MaxValue;
         } 
@@ -89,6 +90,20 @@ public class CUsuario : Usuario
     public CUsuario(string id, string nombre, int grupo, string login) : base (id, nombre, grupo, login)
 	{
 	}
+
+    public bool CanAccessMark(string idMarca) {
+
+        if (CanAdmin())
+            return true;
+        string[] marcas = GetMarcas();
+        if (marcas != null) 
+            return marcas.Contains(idMarca);
+        return false;
+    }
+
+    public string[] GetMarcas() {
+        return string.IsNullOrEmpty(this["marcas"]) ? null : this["marcas"].Split(',');
+    }
 
     public string GetCaCPrincipal() {
 
@@ -129,11 +144,15 @@ public class CUsuario : Usuario
 
     public bool EquipoRegistrado() {
 
+        if (GetGrupo() == 0 || GetPermisosRaiz("~/App_Code/UsuarioEquipo.cs") > 0)
+            return true;
+#if DEBUG
+        return true;
+#endif
         return UsuarioEquipo.EquipoRegistrado(GetID());
     }
 
     public override bool CanAccess() {
-
         // esta en su horario habil.
         if (HorarioHabil() && EquipoRegistrado())
             return base.CanAccess();
@@ -187,13 +206,19 @@ public class CUsuario : Usuario
         return id;
     }
 
-    override protected Usuario ValidateUser(string usuario, string passwd)
+    override protected Usuario ValidateUser(string usuario, string passwd) {
+
+        bool expirado=false;
+        return ValidateUser(usuario, passwd, ref expirado);
+    }
+
+    public static Usuario ValidateUser(string usuario, string passwd, ref bool expirado)
     {
         if (passwd.Length > 0 && usuario.Length > 0)
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL AND vigencia>DATE(SYSDATE())");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
@@ -203,9 +228,17 @@ public class CUsuario : Usuario
                     pUsuario["cac"] = reader["descripcion"].ToString();
                     pUsuario["estados"] = reader["estados"].ToString();
                     pUsuario["archivo"] = reader["archivo"].ToString();
+                    pUsuario["marcas"] = reader["marcas"].ToString();
 
-                    try { pUsuario.CuentaExpira= (DateTime)reader["vigencia"]; } catch {}
-                    try { pUsuario.ContrasenaExpira=((DateTime)reader["ucambio"]).AddDays(Convert.ToInt32(reader["expira"])); } catch {}
+                    try { 
+                        pUsuario.CuentaExpira= (DateTime)reader["vigencia"];
+                        if (DateTime.Now > pUsuario.CuentaExpira.Value.AddSeconds(86399))
+                        {
+                            expirado = true;
+                            return null;
+                        }
+                    } catch {}
+                    try { if(reader["expira"].ToString()!="0") pUsuario.ContrasenaExpira=((DateTime)reader["ucambio"]).AddDays(Convert.ToInt32(reader["expira"])); } catch {}
                     if (reader["ucambio"] == DBNull.Value || pUsuario.ContrasenaExpiraEn<0) // nunca la ha cambiado o ya expiro
                     {
                         pUsuario.SetForceURL("~/contrasena.aspx?m=1");

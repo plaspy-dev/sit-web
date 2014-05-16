@@ -104,9 +104,20 @@
         
         $("#<%= TFecha.ClientID %>,#<%= TNombreContacto.ClientID %>,#<%= TDireccion.ClientID %>").change(updateEvent);
         var fechainicial = $("#<%= TFecha.ClientID %>").datetimepicker().datetimepicker('getDate');
-        if (fechainicial != null) {
-            $('#minical').fullCalendar('gotoDate', fechainicial);
+        if (fechainicial == null) {
+            fechainicial = new Date();
+            var dias = 1;
+            switch (new Date().getDay()) {
+                case 5:
+                    dias = 3;
+                    break;
+                case 6:
+                    dias = 2;
+                    break;
+            }
+            fechainicial.setDate(new Date().getDate() + dias);
         }
+        $('#minical').fullCalendar('gotoDate', fechainicial);
         addDialog("#<%= PDomicilio.ClientID %>", "#dDomicilio");
         $("#<%= DCiudad.ClientID %>, #<%= DMensajero.ClientID %>").change(function() {
             $('#minical').fullCalendar('refetchEvents');
@@ -154,7 +165,7 @@
                 <asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TFecha" ValidationGroup="domicilio" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator></td>
                 <td><asp:TextBox runat="server" ID="TFecha" CssClass="fechahora"></asp:TextBox></td>
                 <td>Mensajero<asp:RequiredFieldValidator ControlToValidate="DMensajero" ErrorMessage="Por favor seleccione un mensajero." ValidationGroup="domicilio" ID="RequiredFieldValidator8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                <td><asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" DataTextField="nombre" DataValueField="id">
+                <td><asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" DataTextField="nombre" DataValueField="id" CssClass="anchomaxcombo">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SMensajero" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 

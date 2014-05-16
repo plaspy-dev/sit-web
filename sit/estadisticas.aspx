@@ -77,7 +77,7 @@
                                         LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitador)
                                         WHERE
                                         @concepto=0
-                                        AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.digitacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         AND digitador.nombre=@selconcepto
                                         GROUP BY fecha
                                         ORDER BY fecha
@@ -89,7 +89,7 @@
                                         LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitadorf)
                                         WHERE
                                         @concepto=1
-                                        AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.reparacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         AND digitador.nombre=@selconcepto
                                         GROUP BY fecha
                                         ORDER BY fecha
@@ -101,7 +101,7 @@
                                         LEFT JOIN usuarios AS digitador ON (digitador.id=empleados.digitadorEnvio)
                                         WHERE
                                         @concepto=2
-                                        AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.digitacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         AND digitador.nombre=@selconcepto
                                         GROUP BY fecha
                                         ORDER BY fecha
@@ -113,7 +113,7 @@
                                         LEFT JOIN shared AS tecnico ON (tecnico.id=empleados.tecnico)
                                         WHERE
                                         @concepto=3
-                                        AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.reparacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         AND tecnico.nombre=@selconcepto
                                         GROUP BY fecha
                                         ORDER BY fecha
@@ -125,7 +125,7 @@
                                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
                                         WHERE
                                         @concepto=4
-                                        AND fechas.ingreso BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.ingreso) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         AND cac.nombre=@selconcepto
                                         GROUP BY fecha
                                         ORDER BY fecha
@@ -160,7 +160,7 @@
                 WHERE
                 @concepto=0
                 AND empleados.digitador IS NOT NULL
-                AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                AND DATE(fechas.digitacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
             ) UNION (
@@ -172,7 +172,7 @@
                 WHERE
                 @concepto=1
                 AND empleados.digitadorf IS NOT NULL
-                AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                AND DATE(fechas.reparacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
             ) UNION (
@@ -184,7 +184,7 @@
                 WHERE
                 @concepto=2
                 AND empleados.digitadorEnvio IS NOT NULL
-                AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                AND DATE(fechas.digitacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
             ) UNION (
@@ -196,7 +196,7 @@
                 WHERE
                 @concepto=3
                 AND empleados.tecnico IS NOT NULL
-                AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                AND DATE(fechas.reparacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
             ) UNION (
@@ -208,7 +208,7 @@
                 WHERE
                 @concepto=4
                 AND empleados.sucursal IS NOT NULL
-                AND fechas.ingreso BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                AND DATE(fechas.ingreso) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                 GROUP BY concepto
                 ORDER BY concepto
             ) ORDER BY total DESC
@@ -251,7 +251,7 @@
                                         WHERE
                                         @concepto=0
                                         AND empleados.digitador IS NOT NULL
-                                        AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.digitacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
                                     ) UNION (
@@ -264,7 +264,7 @@
                                         WHERE
                                         @concepto=1
                                         AND empleados.digitadorf IS NOT NULL
-                                        AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.reparacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
                                     ) UNION (
@@ -277,7 +277,7 @@
                                         WHERE
                                         @concepto=2
                                         AND empleados.digitadorEnvio IS NOT NULL
-                                        AND fechas.digitacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.digitacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
                                     ) UNION (
@@ -290,7 +290,7 @@
                                         WHERE
                                         @concepto=3
                                         AND empleados.tecnico IS NOT NULL
-                                        AND fechas.reparacion BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.reparacion) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
                                     ) UNION (
@@ -303,7 +303,7 @@
                                         WHERE
                                         @concepto=4
                                         AND empleados.sucursal IS NOT NULL
-                                        AND fechas.ingreso BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
+                                        AND DATE(fechas.ingreso) BETWEEN STR_TO_DATE(@desde, '%d/%m/%Y') AND STR_TO_DATE(@hasta, '%d/%m/%Y')
                                         GROUP BY concepto,fecha
                                         ORDER BY concepto,fecha
                                     )">

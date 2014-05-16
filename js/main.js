@@ -357,3 +357,14 @@ function getMaximunDateTime() {
     }
     return arguments[index];
 }
+
+// cuando cambia la mascara del control
+function onChangeMask(control, mascara, index) {
+    if (mascara.length < index + 2 || !$(control).is(":focus"))
+        return;
+    try {
+        $(control).tooltip("option", "content"
+                    , "Valores permitidos: " + $.inputmask.defaults.definitions[mascara.substring(index + 1, index + 2)].validator.replace("[", "").replace("]", ""))
+        .tooltip('open');
+    } catch (e) {}
+}

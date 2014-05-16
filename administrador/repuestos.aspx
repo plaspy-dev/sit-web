@@ -101,7 +101,7 @@
                         <td></td>
                         <td>
                             <div style="max-height: 200px; overflow: auto;">
-                                <asp:GridView ID="GCodigoCCT" runat="server" AutoGenerateColumns="False" DataSourceID="SCodigoCCT" DataKeyNames="id">
+                                <asp:GridView ID="GCodigoCCT" runat="server" AutoGenerateColumns="False" DataSourceID="SCodigoCCT" DataKeyNames="id" Visible="true">
                                     <RowStyle CssClass="GridRow"></RowStyle>
                                     <FooterStyle CssClass="GridFooter"></FooterStyle>
                                     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -151,7 +151,7 @@
                 <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" 
                     DataSourceID="SRepuestos" EmptyDataText="No se encontraron repuestos" 
                     AllowSorting="true" DataKeyNames="id" AllowPaging="true" PageSize="50"
-                    onselectedindexchanged="GRepuestos_SelectedIndexChanged">
+                    onselectedindexchanged="GRepuestos_SelectedIndexChanged" Visible="true">
                     <RowStyle CssClass="GridRow"></RowStyle>
                     <FooterStyle CssClass="GridFooter"></FooterStyle>
                     <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>

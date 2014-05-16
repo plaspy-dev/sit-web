@@ -8,6 +8,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using System.ServiceModel;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -15,9 +16,12 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         if (!IsPostBack) {
 
+#if DEBUG
+            PAmdocs.Visible = true;
+#endif                 
             TODS.Focus();
             DTVCompra.MaximunValue = 
-            DTVFecha.MaximunValue = DateTime.Now.AddMinutes(5);
+            DTVFecha.MaximunValue = DateTime.Now;
             DTVFecha.MinumunValue = DateTime.Now.AddDays(-1);
             // DTVCompra.MinumunValue = DateTime.Now.AddYears(-1);
 
@@ -36,7 +40,6 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             TFecha.Text = Query.GetFromMySQLDate(DateTime.Now, true);
             DCAC.DataBind();
-            DModelo.DataBind();
 
             CCondicionIngreso.DataBind();
             string excluyentes = "";
@@ -79,8 +82,9 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             using (CConector conector = new CConector()) {
 
-                if (!string.IsNullOrEmpty(Request.QueryString["ods"])) { 
+                if (!string.IsNullOrEmpty(Request.QueryString["ods"])) {
 
+                    TablasH tablas = new TablasH();
                     Query query= new Query("ods");
 
                     query += "numero";
@@ -91,7 +95,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 	                query+="usuario";
 	                query+="domicilio";
 
-                    MySqlDataReader reader= conector.Query(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])));
+                    MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                     if (reader != null && reader.Read()) {
 
                         DTVFecha.Enabled = !usuario.CanUpdate();
@@ -120,7 +124,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                         query = new Query("fechas");
                         query+= "ingreso";
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)),TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             TFecha.Text = Query.GetFromMySQLDate(reader["ingreso"], true);
@@ -134,7 +138,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "direccion";
                         query += "email";
                         query += "nombre";
-                        reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)),TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             TDocumento.Text = reader["documento"].ToString();
@@ -150,7 +154,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "recibidopor";
                         query += "digitador";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             Utilidades.SelectInDropDown(DCAC, reader["sucursal"], Shared.Get(reader["sucursal"].ToString()).Nombre);
@@ -166,11 +170,15 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "numero";
                         query += "compra";
                         query += "color";
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        query += "prestamo_motivo";
+                        query += "prestamo_imei";
+                        query += "prestamo_modelo";
+
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
-                            Utilidades.SelectInDropDown(DModelo, reader["modelo"], Shared.Get(reader["modelo"].ToString()).Nombre);
-                            DModelo_SelectedIndexChanged(sender, e);
+                            UCModelo.IdModelo=reader["modelo"].ToString();
+                            OnModelo_TextChanged(sender, e);
 
                             TImei.Text = reader["esn"].ToString();
                             TImei_TextChanged(sender, e);
@@ -178,6 +186,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TMin.Text = reader["numero"].ToString();
                             TCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
                             Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Nombre);
+                            Utilidades.SelectInDropDown(DMotivo, reader["prestamo_motivo"], Shared.Get(reader["prestamo_motivo"].ToString()).Nombre);
+                            DMotivo_SelectedIndexChanged(sender, e);
+                            UCModeloP.IdModelo= reader["prestamo_modelo"].ToString();
+                            OnModeloP_TextChanged(sender, e);
+                            TIMEIP.Text = reader["prestamo_imei"].ToString();
+                            ViewState["motivo_prestamo"]= DMotivo.SelectedValue;
                         }
 
                         query = new Query("descripcion");
@@ -188,7 +202,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "inconsistencia";
                         query += "observaciones";
                         query += "observacionesUsuario";
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             string fisica = reader["fisica"].ToString();
@@ -211,6 +225,32 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TInconsistencias.Text = reader["observaciones"].ToString();
                             TComentarios.Text = reader["observacionesUsuario"].ToString();
                         }
+
+                        query = new Query("amdocs_case");
+
+                        query += "id";
+                        query += "creacion";
+                        query += "apellido";
+                        query += "nombre";
+
+                        reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                        if (reader != null && reader.Read()) {
+
+                            DAmdocsCase.DataBind();
+                            ListItem item= new ListItem(reader["id"].ToString() 
+                                + "-"
+                                +reader["nombre"].ToString()
+                                + " "
+                                +reader["apellido"].ToString()
+                                + ". "
+                                +reader["creacion"].ToString()
+                                ,reader["id"].ToString());
+                            item.Selected = true;
+                            DAmdocsCase.Items.Add(item);
+                        }
+
+                        if (usuario.CanInsert() && !usuario.CanUpdate() && DMotivo.SelectedValue != "")
+                            BAceptar.Enabled = true;
 
                         try
                         {
@@ -246,7 +286,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     TODS.Text = conector.QueryString("SELECT MAX(numero)+1 FROM ods");
                     DCAC_SelectedIndexChanged(sender, e);
-                    DModelo_SelectedIndexChanged(sender, e);
+                    OnModelo_TextChanged(sender, e);
                 }
             }
         }
@@ -263,20 +303,49 @@ public partial class sit_ingreso : System.Web.UI.Page
         Shared cac = Shared.Get(DCAC.SelectedValue);
         LCiudad.Text = cac.Descripcion;
         PInconsistencias.Visible = cac.szReservado.Length == 0;
+        PPrestamo.Visible = cac.szReservado.Length != 0;
     }
 
-    protected void DModelo_SelectedIndexChanged(object sender, EventArgs e)
+    protected void DMotivo_SelectedIndexChanged(object sender, EventArgs e) {
+        PPrestamoM.Visible = DMotivo.SelectedValue == "";
+    }
+
+    protected void OnModeloP_TextChanged(object sender, EventArgs e)
     {
-        if (DModelo.SelectedValue == "")
+        if (UCModeloP.IdModelo == "")
+        {
+            TIMEIP.Text = "";
+            LMarcaP.Text = "";
+            return;
+        }
+
+        Shared modelo = Shared.Get(UCModeloP.IdModelo);
+        Shared marca = Shared.Get(modelo.parametro1.ToString());
+
+        LMarcaP.Text = "- " + marca.Nombre + " (" + modelo.Descripcion + ")";
+
+        string[] parametros = marca.Descripcion.Split('?');
+
+        RIMEIP.ValidationExpression = "^" + parametros[0] + "$";
+
+        List<string> mascaras = new List<string>();
+        string imei = Shared.ReplaceMask(parametros[0], ref mascaras);
+
+        ScriptManager.RegisterClientScriptBlock(UPrestamo, typeof(string), "imeip", "$(function() { " + Shared.GetJavaScriptInputMask(TIMEIP, imei, false) + " });", true);
+    }
+
+    protected void OnModelo_TextChanged(object sender, EventArgs e) {
+
+        if (UCModelo.IdModelo== "")
             return;
 
-        Shared modelo= Shared.Get(DModelo.SelectedValue);
+        Shared modelo = Shared.Get(UCModelo.IdModelo);
         Shared marca= Shared.Get(modelo.parametro1.ToString());
 
         PFactura.Visible = marca.parametro1 == 1;
         if (!PFactura.Visible)
             TFactura.Text = TValor.Text = "";
-        LMarca.Text = "Teléfono - " + marca.Nombre;
+        LMarca.Text = "Teléfono - " + marca.Nombre + " (" + modelo.Descripcion + ")";
         DColor.DataBind();
         RColor.Enabled= DColor.Enabled = DColor.Items.Count > 1;
         
@@ -305,12 +374,12 @@ public partial class sit_ingreso : System.Web.UI.Page
         // almacenamos la mascara temporalmente
         ViewState["mimei"] = imei;
 
-        ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + extension + " setTimeout(function() { $('#" + TImei.ClientID + "').inputmask('" + imei + "', {clearMaskOnLostFocus:false}); }, 100); });", true);
-        ScriptManager.RegisterClientScriptBlock(PFactura, typeof(string), "factura", "$(function() { setTimeout(function() { $('#" + TFactura.ClientID + "').inputmask('" + factura + "'); },100); });", true);
+        ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + extension + Shared.GetJavaScriptInputMask(TImei, imei, false) + " });", true);
+        ScriptManager.RegisterClientScriptBlock(PFactura, typeof(string), "factura", "$(function() { " + Shared.GetJavaScriptInputMask(TFactura, factura, true) + " });", true);
         
         RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
-            ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { setTimeout(function() { $('#" + TConfirmar.ClientID + ",#" + TPropiedades.ClientID + "').inputmask('" + propiedades + "', {clearMaskOnLostFocus:false, onBeforePaste: function (pastedValue) { return ''; }}); },100); });", true);
+            ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { " + Shared.GetJavaScriptInputMask(TPropiedades, propiedades, false) + Shared.GetJavaScriptInputMask(TConfirmar, propiedades, false) +" });", true);
         else TPropiedades.Text = "";
     }
     
@@ -387,7 +456,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
 
         // validamos primero el imei que se encuentre en la lista
-        List<Shared> imeis = Shared.Get(Shared.Tipos.Imeis).Where(x => x.parametro1.ToString() == DModelo.SelectedValue).ToList();
+        List<Shared> imeis = Shared.Get(Shared.Tipos.Imeis).Where(x => x.parametro1.ToString() == UCModelo.IdModelo).ToList();
         if(imeis.Count>0) {
             bool coincide = false;
             foreach (Shared imei in imeis)
@@ -463,82 +532,38 @@ public partial class sit_ingreso : System.Web.UI.Page
             Query query = new Query("ods");
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
 
-            query["factura"]=TFactura.Text;
-            query["valorf"]=TValor.Text.Replace("$", "").Replace(",", "");
-            query["observaciones"] = TObservaciones.Text.ToUpper();
-            query["usuario"]=TDocumento.Text;
-            query["domicilio"]=DDomicilio.SelectedValue;
-
-            int datos = 0;
-
-            for (int i = 0; i < CCondicionIngreso.Items.Count; i++)
+            if (usuario.CanInsert() && !usuario.CanUpdate() && !string.IsNullOrEmpty(id)) // solo modificamos el prestamo.
             {
-                if(CCondicionIngreso.Items[i].Selected) {
-                    datos+=Convert.ToInt32(CCondicionIngreso.Items[i].Value.Split('_')[2]);
-                }
-            }
-            query["datos"]=datos.ToString();
+                query = new Query("telefono");
 
-            if(string.IsNullOrEmpty(id)) {
-                int res= conector.QueryMod(query.GetInsert(), true);
-                if(res==-1) {
-                    LMensaje.Text= conector.GetLastError();
+                query["prestamo_motivo"] = PPrestamo.Visible ? DMotivo.SelectedValue : "";
+                query["prestamo_imei"] = (PPrestamo.Visible && PPrestamoM.Visible) ? TIMEIP.Text : "";
+                query["prestamo_modelo"] = (PPrestamo.Visible && PPrestamoM.Visible) ? UCModeloP.IdModelo : "";
+                if(ViewState["motivo_prestamo"].ToString()!=DMotivo.SelectedValue) // cambiamos la fecha prestamo
+                    query["prestamo_fecha"] = (PPrestamo.Visible && PPrestamoM.Visible) ? "SYSDATE()" : "";
+
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
                     return;
                 }
-                id = res.ToString();
-            } else {
-                if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
-                    LMensaje.Text= conector.GetLastError();
+
+                query = new Query("fechas");
+
+                query["digitacion"] = "SYSDATE()";
+                query["lastAccess"] = "SYSDATE()";
+
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
                     return;
                 }
-            }
 
-            query = new Query("fechas");
-                    
-            query["ingreso"]= Query.GetMySQLDateFormat(TFecha.Text, true);
-            query["digitacion"] = "SYSDATE()";
-            query["lastAccess"] = "SYSDATE()";
+                query = new Query("empleados");
 
-            if(string.IsNullOrEmpty((string) ViewState["ods"])) {
-                query["id"]=id;
-                if(conector.QueryMod(query.GetInsert())==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            } else {
-                if(conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string) ViewState["ods"])))==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            }
+                query["digitador"] = usuario.GetID();
 
-            Query tablausuario = new Query("usuario");
-            query = new Query("clienteods");
-
-            query["documento"] = TDocumento.Text;
-            tablausuario["telefono"] = query["telefono"] = TTelefono.Text.ToUpper();
-            tablausuario["direccion"] = query["direccion"] = TDireccion.Text.ToUpper();
-            tablausuario["email"] = query["email"] = TEmail.Text.ToUpper();
-            tablausuario["nombre"] = query["nombre"] = TNombre.Text.ToUpper();
-                
-            if(string.IsNullOrEmpty((string) ViewState["ods"])) {
-                query["ods"]=id;
-                if(conector.QueryMod(query.GetInsert())==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            } else {
-                if(conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor((string) ViewState["ods"])))==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            }
-
-            // agregamos al usuario a la tabla temporal de usuarios. 
-            if (conector.QueryString("SELECT 1 FROM usuario WHERE NoDocumento=" + Query.GetValor(TDocumento.Text)).Length == 0)
-            {
-                tablausuario["NoDocumento"] = TDocumento.Text;
-                if (conector.QueryMod(tablausuario.GetInsert()) == -1)
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                 {
                     LMensaje.Text = conector.GetLastError();
                     return;
@@ -546,93 +571,270 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
             else
             {
-                if (conector.QueryMod(tablausuario.GetUpdate("NoDocumento=" + Query.GetValor(TDocumento.Text))) == -1)
+
+                query["factura"] = TFactura.Text;
+                query["valorf"] = TValor.Text.Replace("$", "").Replace(",", "");
+                query["observaciones"] = TObservaciones.Text.ToUpper();
+                query["usuario"] = TDocumento.Text;
+                query["domicilio"] = DDomicilio.SelectedValue;
+
+                int datos = 0;
+
+                for (int i = 0; i < CCondicionIngreso.Items.Count; i++)
+                {
+                    if (CCondicionIngreso.Items[i].Selected)
+                    {
+                        datos += Convert.ToInt32(CCondicionIngreso.Items[i].Value.Split('_')[2]);
+                    }
+                }
+                query["datos"] = datos.ToString();
+
+                if (string.IsNullOrEmpty(id))
+                {
+                    int res = conector.QueryMod(query.GetInsert(), true);
+                    if (res == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                    id = res.ToString();
+                }
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                query = new Query("fechas");
+
+                query["ingreso"] = Query.GetMySQLDateFormat(TFecha.Text, true);
+                query["digitacion"] = "SYSDATE()";
+                query["lastAccess"] = "SYSDATE()";
+
+                if (string.IsNullOrEmpty((string)ViewState["ods"]))
+                {
+                    query["id"] = id;
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                Query tablausuario = new Query("usuario");
+                query = new Query("clienteods");
+
+                query["documento"] = TDocumento.Text;
+                tablausuario["telefono"] = query["telefono"] = TTelefono.Text.ToUpper();
+                tablausuario["direccion"] = query["direccion"] = TDireccion.Text.ToUpper();
+                tablausuario["email"] = query["email"] = TEmail.Text.ToUpper();
+                tablausuario["nombre"] = query["nombre"] = TNombre.Text.ToUpper();
+
+                if (string.IsNullOrEmpty((string)ViewState["ods"]))
+                {
+                    query["ods"] = id;
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                // agregamos al usuario a la tabla temporal de usuarios. 
+                if (conector.QueryString("SELECT 1 FROM usuario WHERE NoDocumento=" + Query.GetValor(TDocumento.Text)).Length == 0)
+                {
+                    tablausuario["NoDocumento"] = TDocumento.Text;
+                    if (conector.QueryMod(tablausuario.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (conector.QueryMod(tablausuario.GetUpdate("NoDocumento=" + Query.GetValor(TDocumento.Text))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                query = new Query("empleados");
+
+                query["sucursal"] = DCAC.SelectedValue;
+                query["recibidopor"] = DRecibidoPor.SelectedValue;
+                query["digitador"] = usuario.GetID();
+
+                if (string.IsNullOrEmpty((string)ViewState["ods"]))
+                {
+                    query["id"] = id;
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                query = new Query("telefono");
+                query["modelo"] = UCModelo.IdModelo;
+                query["esn"] = TImei.Text;
+                query["propiedades"] = TPropiedades.Text;
+                query["numero"] = TMin.Text;
+                query["compra"] = Query.GetMySQLDateFormat(TCompra.Text);
+                query["color"] = DColor.SelectedValue;
+                query["prestamo_motivo"] = PPrestamo.Visible ? DMotivo.SelectedValue : "";
+                query["prestamo_imei"] = (PPrestamo.Visible && PPrestamoM.Visible) ? TIMEIP.Text : "";
+                query["prestamo_modelo"] = (PPrestamo.Visible && PPrestamoM.Visible) ? UCModeloP.IdModelo : "";
+
+                if (string.IsNullOrEmpty((string)ViewState["ods"]))
+                {
+                    query["id"] = id;
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                query = new Query("descripcion");
+                string fisica = "";
+                for (int i = 0; i < DInspeccion.Items.Count; i++)
+                {
+                    DropDownList drop = (DropDownList)DInspeccion.Items[i].FindControl("DValor");
+                    fisica += (char)Convert.ToInt32(drop.SelectedValue);
+                }
+
+                int problema = 0;
+                for (int i = 0; i < CProblemas.Items.Count; i++)
+                {
+                    if (CProblemas.Items[i].Selected)
+                        problema += Convert.ToInt32(CProblemas.Items[i].Value);
+                }
+
+                query["fisica"] = fisica;
+                query["serial"] = TSerialBateria.Text;
+                query["problema"] = problema.ToString();
+                query["memoria"] = DMemoria.SelectedValue;
+                query["inconsistencia"] = DIncosistencias.SelectedValue;
+                query["observaciones"] = TInconsistencias.Text.ToUpper();
+                query["observacionesUsuario"] = TComentarios.Text.ToUpper();
+
+                if (string.IsNullOrEmpty((string)ViewState["ods"]))
+                {
+                    query["id"] = id;
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+                }
+
+                // actualizamos la tabla de amdocs
+                query = new Query("amdocs_case");
+                query["ods"] = "";
+
+                if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(id)))==-1)
                 {
                     LMensaje.Text = conector.GetLastError();
                     return;
                 }
+
+                if (DAmdocsCase.SelectedValue != "")
+                {
+                    query["ods"] = id;
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(DAmdocsCase.SelectedValue))) == -1)
+                    {
+                        LMensaje.Text = conector.GetLastError();
+                        return;
+                    }
+
+                    // Actualizacion del caso de amdocs
+                    Amdocs.UpdateCase.UpdateCaseClient up = new Amdocs.UpdateCase.UpdateCaseClient();
+                    Amdocs.UpdateCase.UpdateCaseRequest request = new Amdocs.UpdateCase.UpdateCaseRequest();
+
+                    request.externalTicketId = DAmdocsCase.SelectedValue;
+                    request.caseID = DAmdocsCase.SelectedValue;
+                    request.updateDate = new DateTime();
+                    request.oldStatus = "Ingresado";
+                    request.newStatus = "En revisión";
+                    request.receivedDate = DateTime.Parse(TFecha.Text);
+                    request.sourceSystem = "SIT";
+                    request.updateDate = DateTime.Now;
+
+                    try
+                    {
+                        up.UpdateCase(request);
+                    }
+                    catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
+                    {
+                        LMensaje.Text = ex.Detail.errorMsg;
+                        return;
+                    } catch (FaultException<Amdocs.UpdateCase.DataNotFoundException> ex) {
+                        LMensaje.Text = ex.Detail.errorMsg;
+                        return;
+                    }  catch (Exception ex)
+                    {
+                        LMensaje.Text = ex.ToString();
+                        return;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
+                {
+                    LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
+                    if (LMensaje.Text.Length != 0) // salio un error en la inserccion
+                        return;
+                }
             }
             
-            query = new Query("empleados");
-
-            query["sucursal"]=DCAC.SelectedValue;
-            query["recibidopor"]=DRecibidoPor.SelectedValue;
-            query["digitador"]=usuario.GetID();
-
-            if(string.IsNullOrEmpty((string) ViewState["ods"])) {
-                query["id"]=id;
-                if(conector.QueryMod(query.GetInsert())==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            } else {
-                if(conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string) ViewState["ods"])))==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            }
-
-            query = new Query("telefono");
-            query["modelo"]=DModelo.SelectedValue;
-            query["esn"]=TImei.Text;
-            query["propiedades"]=TPropiedades.Text;
-            query["numero"]=TMin.Text;
-            query["compra"]=Query.GetMySQLDateFormat(TCompra.Text);
-            query["color"]=DColor.SelectedValue;
-
-            if(string.IsNullOrEmpty((string) ViewState["ods"])) {
-                query["id"]=id;
-                if(conector.QueryMod(query.GetInsert())==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            } else {
-                if(conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string) ViewState["ods"])))==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            }
-
-            query = new Query("descripcion");
-            string fisica="";
-            for (int i = 0; i < DInspeccion.Items.Count; i++) {
-                DropDownList drop= (DropDownList)DInspeccion.Items[i].FindControl("DValor");
-                fisica+=(char)Convert.ToInt32(drop.SelectedValue);
-            }
-
-            int problema= 0;
-            for (int i = 0; i < CProblemas.Items.Count; i++)
+            // actualizamos las tablas de la ODS
+            if (!ODS.Update(conector, id))
             {
-                if(CProblemas.Items[i].Selected)
-                    problema+= Convert.ToInt32(CProblemas.Items[i].Value);
-            }
-
-            query["fisica"]=fisica;
-            query["serial"]=TSerialBateria.Text;
-            query["problema"]=problema.ToString();
-            query["memoria"]=DMemoria.SelectedValue;
-            query["inconsistencia"]=DIncosistencias.SelectedValue;
-            query["observaciones"] = TInconsistencias.Text.ToUpper();
-            query["observacionesUsuario"] = TComentarios.Text.ToUpper();
-
-            if(string.IsNullOrEmpty((string) ViewState["ods"])) {
-                query["id"]=id;
-                if(conector.QueryMod(query.GetInsert())==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            } else {
-                if(conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string) ViewState["ods"])))==-1) {
-                    LMensaje.Text= conector.GetLastError();
-                    return;
-                }
-            }
-
-            if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
-            {
-                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
-                if (LMensaje.Text.Length != 0) // salio un error en la inserccion
-                    return;
+                LMensaje.Text = conector.GetLastError();
+                return;
             }
             
             conector.Commit();
@@ -736,6 +938,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                 return;
             }
 
+            // actualizamos las tablas de la ODS
+            if (!ODS.Update(conector, id)) {
+                LMensaje.Text = conector.GetLastError();
+                return;
+            }
+
             conector.Commit();
             ((ing)Master).SetResultado("Orden de servicio " + id + " eliminada.");
         }
@@ -749,7 +957,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
         ViewState["enlaboratorio"] = null;
         // colocamos la mascara
-        ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { setTimeout(function() { $('#" + TImei.ClientID + "').inputmask('" + ViewState["mimei"].ToString() + "', {clearMaskOnLostFocus:false}); },100); });", true);
+        ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + Shared.GetJavaScriptInputMask(TImei, ViewState["mimei"].ToString(), false) + " });", true);
 
         if (TImei.Text.IndexOf("_")==-1) // esta completo no esta parcial.
         {
@@ -830,6 +1038,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
         }
     }
+
     public void OnValidate_IMEI(object sender, ServerValidateEventArgs args)
     {
         args.IsValid = Shared.LuhnChk(args.Value.Replace("IMEI:",""));

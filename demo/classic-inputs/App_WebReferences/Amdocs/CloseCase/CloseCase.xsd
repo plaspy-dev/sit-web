@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://closecase.troubleticket.schema.amx.com" elementFormDefault="qualified" targetNamespace="http://closecase.troubleticket.schema.amx.com" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:annotation>
+    <xs:documentation>
+			Author: Jorge Enrique Garrido
+			email:jorge.garridovergara@tcs.com
+			Date: 20/10/2013
+			Version: 1.1
+			Objective: The CreateCase operation will enable external systems to create cases in the CRM database.
+			Changes: Jorge Garrido 20/10/2013 Modify DROP5(Faults and name conventions)
+		</xs:documentation>
+  </xs:annotation>
+  <xs:element name="CloseCaseRequest" type="tns:CloseCaseRequest" />
+  <xs:element name="CloseCaseResponse" type="tns:CloseCaseResponse" />
+  <xs:complexType name="CloseCaseRequest">
+    <xs:sequence>
+      <xs:element minOccurs="1" name="caseId" type="xs:string" />
+      <xs:element minOccurs="0" name="notes" type="xs:string" />
+      <xs:element minOccurs="0" name="oldStatus" type="xs:string" />
+      <xs:element minOccurs="1" name="newStatus" type="xs:string" />
+      <xs:element minOccurs="1" name="sourceSystem" type="xs:string" />
+      <xs:element minOccurs="1" name="resolutionCode1" type="xs:string" />
+      <xs:element minOccurs="1" name="resolutionCode2" type="xs:string" />
+      <xs:element minOccurs="0" name="updateDateTime" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="agentId" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="CloseCaseResponse">
+    <xs:sequence>
+      <xs:element minOccurs="1" name="status" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

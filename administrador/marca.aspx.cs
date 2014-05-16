@@ -123,6 +123,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["szReservado"] = COculto.Checked ? "-2" : LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
             query["extra"] = TValor.Text.Replace("$", "").Replace(",", "");
+            query["szParametro1"] = TRPrestamo.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -161,6 +162,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["modelo"] = null;
         TModelo.Text = 
         TReferencia.Text = 
+        TRPrestamo.Text=
         TValor.Text = "";
         COculto.Checked = false;
         BAceptarM.Enabled = Usuario.GetInstance().CanInsert();
@@ -172,6 +174,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["modelo"] = info.Id;
         TModelo.Text = info.Nombre;
         TReferencia.Text = info.Descripcion;
+        TRPrestamo.Text = info.szParametro1;
         TValor.Text = info.Extra;
         COculto.Checked = info.szReservado == "-2";
         BAceptarM.Enabled = Usuario.GetInstance().CanUpdate();
@@ -231,16 +234,16 @@ public partial class administrador_marca : System.Web.UI.Page
         List<string> mascaras = new List<string>();
         string elementos = "";
         string mascara = Shared.ReplaceMask(TIMEI.Text, ref mascaras);
-        elementos += " setTimeout(function() { $('#" + TProbarIMEI.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
+        elementos += Shared.GetJavaScriptInputMask(TProbarIMEI, mascara,false);
         
         mascara = Shared.ReplaceMask(TEstadoFinal.Text, ref mascaras);
-        elementos += " setTimeout(function() { $('#" + TProbarEstadoFinal.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
+        elementos += Shared.GetJavaScriptInputMask(TProbarEstadoFinal,mascara,false);
 
         mascara = Shared.ReplaceMask(TPropiedades.Text, ref mascaras);
-        elementos += " setTimeout(function() { $('#" + TProbarPropiedades.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
+        elementos += Shared.GetJavaScriptInputMask(TProbarPropiedades,mascara,false);
 
         mascara = Shared.ReplaceMask(TEParametros.Text, ref mascaras);
-        elementos += " setTimeout(function() { $('#" + TEPruebaParametros.ClientID + "').inputmask('" + mascara + "', {clearMaskOnLostFocus:false});},100);";
+        elementos += Shared.GetJavaScriptInputMask(TEPruebaParametros,mascara,false);
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)

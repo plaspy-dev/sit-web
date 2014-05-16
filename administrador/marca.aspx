@@ -108,12 +108,16 @@
                             <table>
                                 <tr>
                                     <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TModelo" ValidationGroup="modelo" ErrorMessage="Por favor ingrese un nombre." 
-	ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="RModelo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:TextBox runat="server" ID="TModelo"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Referencia comercial</td>
                                     <td><asp:TextBox runat="server" ID="TReferencia"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Referencia prestamo</td>
+                                    <td><asp:TextBox runat="server" ID="TRPrestamo"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Valor<asp:RegularExpressionValidator ControlToValidate="TValor" ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RDecimal" runat="server" 
@@ -149,6 +153,7 @@
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Modelo" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Referencia comercial" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Referencia prestamo" DataField="prestamo" SortExpression="prestamo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Valor" DataField="valor" SortExpression="valor" DataFormatString="{0:C0}" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:TemplateField HeaderText="Oculto" SortExpression="oculto">
                                         <ItemTemplate>
@@ -164,6 +169,7 @@
                                     SelectCommand="SELECT id, nombre,descripcion 
                                         ,CAST(extra AS UNSIGNED) AS valor
                                         ,szReservado='-2' AS oculto
+                                        ,szParametro1 AS prestamo
                                         FROM shared WHERE nReservado=13 AND parametro1=@marca AND szReservado!=-1 ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />

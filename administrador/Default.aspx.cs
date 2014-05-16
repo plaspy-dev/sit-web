@@ -127,6 +127,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     regional.Visible=
                     PRegional.Visible = true;
                     regional.HeaderText = "Regional";
+                    SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.Sucursales).ToString();
                     break;
                 case (int)Shared.Tipos.Sucursales:
                     Utilidades.GetGridColumn(GResultado, "Código").Visible =
@@ -138,6 +139,19 @@ public partial class administrador_Default : System.Web.UI.Page
                     TDescripcion.Visible = false;
                     Utilidades.GetGridColumn(GResultado, "Descripción").HeaderText =
                         LDescripcion.Text= "Ciudad";
+                    break;
+                case (int)Shared.Tipos.DomicilioStatus:
+                    Utilidades.GetGridColumn(GResultado, "Necesita1").Visible = 
+                    CNecesita.Visible = true;
+                    CNecesita.Text = "Cierra el domicilio";
+                    Utilidades.GetGridColumn(GResultado, "Necesita1").HeaderText = "Cierra el domicilio";
+                    break;
+                case (int)Shared.Tipos.DomicilioObservaciones:
+                    LRegional.Text = "Status";
+                    Utilidades.GetGridColumn(GResultado, "Parametro1").Visible =
+                        PRegional.Visible= true;
+                    Utilidades.GetGridColumn(GResultado, "Parametro1").HeaderText = "Status";
+                    SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.DomicilioStatus).ToString();
                     break;
 
             }
@@ -246,6 +260,12 @@ public partial class administrador_Default : System.Web.UI.Page
             case (int)Shared.Tipos.ModeloCompatibles:
                 Conector.SelectInComboText(DModelo, Utilidades.GetGridCellText(GResultado, "Nombre", GResultado.SelectedIndex));
                 Conector.SelectInComboText(DReemplazo, Utilidades.GetGridCellText(GResultado, "Reemplazo", GResultado.SelectedIndex));
+                break;
+            case (int)Shared.Tipos.DomicilioStatus:
+                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;
+                break;
+            case (int)Shared.Tipos.DomicilioObservaciones:
+                Conector.SelectInComboText(DCAC, Utilidades.GetGridCellText(GResultado, "Status", GResultado.SelectedIndex));
                 break;
         }
         ((ing)Master).SetModificacion(HId.Value);

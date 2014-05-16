@@ -105,7 +105,7 @@
                 <td colspan="2" class="ui-widget-header" width="50%" align="center">Teléfono</td>
             </tr>
             <tr class="a">
-                <td nowrap=nowrap class="tdl">Fecha de ingreso</td>
+                <td class="tdl nowrap">Fecha de ingreso</td>
                 <td>
                     <asp:Label ID="LIngreso" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -146,7 +146,7 @@
                 <td colspan="4" class="ui-widget-header" align="center">Reparación</td>
             </tr>
             <tr class="a">
-                <td nowrap=nowrap class="tdl">Falla usuario</td>
+                <td class="tdl nowrap">Falla usuario</td>
                 <td class="tdr" colspan="3">
                     <asp:Label ID="LFallas" runat="server" Font-Bold="True"></asp:Label>
                 </td>
@@ -272,13 +272,16 @@
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                         SelectCommand="SELECT CAST(CONCAT(id,';',parametro1) AS CHAR) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
-                                        AND (extra IS NULL OR extra=@estado) ORDER BY nombre">
+                                        AND (extra IS NULL OR extra=@estado) 
+                                        AND (@domicilio=1 OR (parametro1&128)!=128)
+                                        ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:Parameter Name="estado" DefaultValue="0" />
+                                            <asp:Parameter Name="domicilio" DefaultValue="0" />
                                         </SelectParameters>
                     </asp:SqlDataSource>
                 </td>
-                <td nowrap=nowrap>Persona contactada<asp:RequiredFieldValidator ControlToValidate="TContactada" ErrorMessage="Por favor ingrese una persona contactada." ID="RContactada" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                <td class="nowrap">Persona contactada<asp:RequiredFieldValidator ControlToValidate="TContactada" ErrorMessage="Por favor ingrese una persona contactada." ID="RContactada" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                 <td class="tdr"><asp:TextBox CssClass="mayus" runat="server" ID="TContactada"></asp:TextBox></td>
             </tr>
             <tr>

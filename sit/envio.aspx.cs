@@ -30,7 +30,7 @@ public partial class sit_envio : System.Web.UI.Page
                 DTVEnvio.MaximunValue =
                 DTVRegreso.MaximunValue =
                 DTVLlegada.MaximunValue =
-                DTVDevolucion.MaximunValue = DateTime.Now.AddMinutes(5);
+                DTVDevolucion.MaximunValue = DateTime.Now;
 
             TGuiaDevol.MaxLength = TGuiaEnvio.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("guia").szReservado);
             RFGuiaDevol.ValidationExpression = RFGuiaEnvio.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("guia").szReservado);
@@ -62,6 +62,7 @@ public partial class sit_envio : System.Web.UI.Page
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
                     Query query = new Query("ods");
+                    TablasH tablas= new TablasH();
 
                     query += "numero";
                     query += "factura";
@@ -70,7 +71,7 @@ public partial class sit_envio : System.Web.UI.Page
                     query += "valorf2";
                     query += "observacionesEnvio";
 
-                    MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])));
+                    MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                     if (reader != null && reader.Read())
                     {
                         PMultiple.Visible=
@@ -100,7 +101,7 @@ public partial class sit_envio : System.Web.UI.Page
                         query += "reparacion";
                         query += "salidafinal";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             ViewState["ingreso"] = reader["ingreso"];
@@ -118,7 +119,7 @@ public partial class sit_envio : System.Web.UI.Page
                         query += "entregadopor";
                         query += "digitadorEnvio";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             Utilidades.SelectInDropDown(DEntregadoPor, reader["entregadopor"], CUsuario.GetNombre(reader["entregadopor"].ToString()));
@@ -129,7 +130,7 @@ public partial class sit_envio : System.Web.UI.Page
                         query = new Query("descripcion");
                         query+= "inconsistencia";
                         query += "observaciones";
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             TInconsistencias.Text = reader["observaciones"].ToString();
@@ -150,7 +151,7 @@ public partial class sit_envio : System.Web.UI.Page
                         query += "llegada";
                         query += "llegadaf";
 
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             ViewState["id"] = reader["id"].ToString();
@@ -176,7 +177,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                         query = new Query("telefono");
                         query += "modelo";
-                        reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])));
+                        reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                         if (reader != null && reader.Read())
                         {
                             LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
@@ -184,16 +185,31 @@ public partial class sit_envio : System.Web.UI.Page
 
                         PDomicilio.Visible = GDomicilio.Rows.Count > 0;
                         int agendamiento= Utilidades.GetGridColumnIndex(GDomicilio, "Agendamiento");
-                        for (int i = 0; i < GDomicilio.Rows.Count; i++) {
+                        if (ViewState["cac"]!=null) {
+                            Shared cac= (Shared)ViewState["cac"];
+                            List<Shared> ciudades= Shared.Get(Shared.Tipos.Ciudades);
+                            Shared ciudad= ciudades.Find(x => x.Nombre == cac.Descripcion);
+                            if (ciudad != null) 
+                                SMensajero.SelectParameters["ciudad"].DefaultValue = ciudad.Id;
+                        }
 
-                            if (GDomicilio.Rows[i].Cells[agendamiento].Text.Length != 0) {
+                        for (int i = GDomicilio.Rows.Count-1; i >= 0; i--)
+                        {
+                            if (!string.IsNullOrEmpty(HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[agendamiento].Text).Trim())) {
 
+                                SEntrega.SelectParameters["domicilio"].DefaultValue = CUsuario.UsuarioDomicilio;
                                 string texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Status")].Text).Trim();
-                                if (texto.Length == 0 || usuario.CanUpdate()) {
-                                    ViewState["iddomicilio"] = GDomicilio.DataKeys[i].Value.ToString();
-                                    PStatus.Visible = true;
-                                }
+
+                                ViewState["iddomicilio"] = GDomicilio.DataKeys[i].Value.ToString();
+                                PStatus.Visible = true;
+                                DObservaciones.Enabled=
+                                DMensajero.Enabled = 
+                                DStatus.Enabled = string.IsNullOrEmpty(texto) ? usuario.CanInsert() : usuario.CanUpdate();
+
                                 Conector.SelectInComboText(DStatus, texto);
+                                Conector.SelectInComboText(DMensajero, HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Mensajero")].Text).Trim());
+                                if (DMensajero.Enabled && !usuario.CanUpdate())
+                                    DMensajero.SelectedValue = "";
                                 texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Observaciones")].Text).Trim();
                                 Conector.SelectInComboText(DObservaciones, texto);
                             }
@@ -273,7 +289,7 @@ public partial class sit_envio : System.Web.UI.Page
             RRegreso.Visible =
             reparado;
 
-        if (reparado && cac.szReservado.Length > 0)
+        if (reparado && cac.szReservado.Length > 0 && !string.IsNullOrEmpty((string)ViewState["ods"]))
         { // es un CAC y tambien ya esta reparado.
             using (CConector conector = new CConector()) {
                 string resultado= conector.QueryString(string.Format("SELECT 1 FROM partes WHERE ods={0} AND autorizado=1 LIMIT 1", Query.GetValor(ViewState["ods"].ToString())));
@@ -322,6 +338,7 @@ public partial class sit_envio : System.Web.UI.Page
         UpdateDropDown(usuario, DDevueltoPor);
         UpdateDropDown(usuario, DEntregadoPor);
         UpdateDropDown(usuario, DStatus);
+        UpdateDropDown(usuario, DMensajero);
         UpdateDropDown(usuario, DObservaciones);
         UpdateTextBox(usuario, TGuiaEnvio);
         UpdateTextBox(usuario, TGuiaDevol);
@@ -440,9 +457,14 @@ public partial class sit_envio : System.Web.UI.Page
         RDevolucion.Enabled = TRegreso.Text.Length > 0 || DRetorno.SelectedValue!="" || DDevueltoPor.SelectedValue!="" || TGuiaDevol.Text.Length>0;
 
         RRegreso.Enabled = TEntrega.Text.Length > 0 && TEnvio.Text.Length>0;
+        RMensajero.Enabled= 
         RStatus.Enabled=
             RObservaciones.Enabled=
             REntregadoPor.Enabled = TEntrega.Text.Length > 0;
+
+        // no tiene parametros de las observaciones
+        if(RObservaciones.Enabled)
+            RObservaciones.Enabled = DObservaciones.Items.Count > 1 || (DObservaciones.Items.Count > 0 && DObservaciones.Items[0].Value!="");
         REntrega.Enabled = DEntregadoPor.SelectedValue != "";
     }
 
@@ -458,6 +480,21 @@ public partial class sit_envio : System.Web.UI.Page
         {
             LMensaje.Text = "Por favor seleccione un tipo de correción.";
             return;
+        }
+
+        // verificamos que se escoja el usuario domicilio.
+        if(DStatus.SelectedIndex!=-1) {
+            if(DStatus.SelectedItem.Text.ToLower()=="entregado") {
+                if(DEntregadoPor.SelectedValue!=CUsuario.UsuarioDomicilio) {
+                    LMensaje.Text="Por favor seleccione una persona que entrega valida (" + CUsuario.GetNombre(CUsuario.UsuarioDomicilio) + ").";
+                    return;
+                }
+            } else {
+                if(DEntregadoPor.SelectedValue==CUsuario.UsuarioDomicilio) {
+                    LMensaje.Text = "Por favor seleccione una persona que entrega valida, diferente a " + CUsuario.GetNombre(CUsuario.UsuarioDomicilio) + ".";
+                    return;
+                }
+            }
         }
 
         using (CConector conector = new CConector())
@@ -549,6 +586,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                 query["status"] = DStatus.SelectedValue;
                 query["status_obs"] = DObservaciones.SelectedValue;
+                query["mensajero"] = DMensajero.SelectedValue;
 
                 if (conector.QueryMod(query.GetUpdate("seguimiento=" + Query.GetValor(ViewState["iddomicilio"].ToString()))) == -1)
                 {
@@ -562,6 +600,12 @@ public partial class sit_envio : System.Web.UI.Page
                 LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
                 if (LMensaje.Text.Length != 0) // salio un error en la inserccion
                     return;
+            }
+
+            if (!ODS.UpdateDomicilio(conector, id))
+            {
+                LMensaje.Text = conector.GetLastError();
+                return;
             }
 
             conector.Commit();
@@ -898,6 +942,12 @@ public partial class sit_envio : System.Web.UI.Page
                     LMensaje.Text = conector.GetLastError();
                     return;
                 }
+
+                if (!ODS.UpdateDomicilio(conector, odss[i].ODS))
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
             }
 
             conector.Commit();
@@ -919,5 +969,22 @@ public partial class sit_envio : System.Web.UI.Page
         if (CMultiple.Checked)
             TODSM.Focus();
         else TODS.Focus();
+    }
+
+    protected void GMultiple_RowDeleting(object sender, GridViewDeleteEventArgs e)
+    {
+        e.Cancel = true;
+        List<MultipleODS> odss = (List<MultipleODS>)ViewState["multiple"];
+        if (odss == null)
+            odss = new List<MultipleODS>();
+
+        odss.RemoveAll(x => x.ODS == GMultiple.DataKeys[e.RowIndex].Values["ODS"].ToString());
+
+        if (odss.Count == 0)
+            BCancelar_Click(sender, e);
+
+        GMultiple.DataSource = odss;
+        GMultiple.DataBind();
+        ViewState["multiple"] = odss;
     }
 }
