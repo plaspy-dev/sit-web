@@ -38,10 +38,6 @@
       "6a57722e15dfb67f899d5730558fdf14423cb096eca0a8648aa3bf5dba3f407f"
     ],
     [
-      "App_Code/CTablaSQL.cs",
-      "c30cf7b23b626e9225afeefa1714a708fc47e70fa0b06fd61f5cd6b764c18c27"
-    ],
-    [
       "App_Code/CUsuario.cs",
       "7ef83a9a0d5244a8433c583b221198aa779f147feb0cdc8a8bb21c2d50349d91"
     ],
@@ -210,14 +206,6 @@
       "64c098081a2f15ab164add6c723108f240bc12aa0b92fe9a2034c77820368b3a"
     ],
     [
-      "almacen.aspx.cs",
-      "ca0e5d2e4fa1522809e5cf66ac9538d05423e23a97dc91987379aecb70fb82f7"
-    ],
-    [
-      "archivos.aspx.cs",
-      "0bead9f03533793c4b29ba595499baf5313daebcab3a7da3a50d7b3b8b15de27"
-    ],
-    [
       "busquedas.aspx.cs",
       "481097a0c1c0e082c82a802cf106b2d49dc2a11e970a1e9a35436e0869849a25"
     ],
@@ -286,10 +274,6 @@
       "f1f956a6a409e64d12966c73852bf59e9fac6fae1dab1de84426da60af73f279"
     ],
     [
-      "excel.aspx.cs",
-      "ecf7e7f7995b8ef621def5d8c36357eb8174e183acb11ecc63ffec875eb72252"
-    ],
-    [
       "fabricante/almacen.aspx",
       "4abca53e718dc1b1ca8de729f032ad69ed0c7e4cac67645eb975cd9392eadfb1"
     ],
@@ -320,10 +304,6 @@
     [
       "imprimir/ods.ashx",
       "c9d9994f2c5024f58f03e51bbdf8ad75513ad12a7664304fe259ebf2888c98d5"
-    ],
-    [
-      "informes.aspx.cs",
-      "12ebc92b8b1eebe0dfe893e299cd288ba9d809cab429ff133190f0dc62819c60"
     ],
     [
       "ing.master.cs",
@@ -392,10 +372,6 @@
     [
       "sit/prestamos.aspx.cs",
       "900d52dee900e89b24fe8a026a668652850b133b1e23c68ffcfa390fa99a6ace"
-    ],
-    [
-      "txt.aspx.cs",
-      "b33b050ed7a219d532bad79e8a02bbde2bd043c3948ab27cd1672a5ca3de14c0"
     ]
   ]
 }

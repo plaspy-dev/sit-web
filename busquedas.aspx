@@ -1,4 +1,4 @@
-ï»¿<%@ Page Title="Busquedas" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="busquedas.aspx.cs" Inherits="busquedas" %>
+<%@ Page Title="Busquedas" Language="C#" MasterPageFile="~/ingreso.master" AutoEventWireup="true" CodeFile="busquedas.aspx.cs" Inherits="busquedas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 
@@ -17,7 +17,7 @@
     <tr class="GridRow">
         <td></td>
         <td>
-            <asp:CheckBox ID="CBusquedaCompleta" runat="server" Text="Buscar en el histÃ³rico" />
+            <asp:CheckBox ID="CBusquedaCompleta" runat="server" Text="Buscar en el histórico" />
         </td>
         <td></td>
     </tr>
@@ -28,7 +28,7 @@
                 onclick="BBuscar_Click" /></td>
     </tr>
     <tr class="GridRow">
-        <td>NÃºmero de documento</td>
+        <td>Número de documento</td>
         <td><asp:TextBox runat="server" ID="TDocumento"></asp:TextBox></td>
         <td><asp:Button runat="server" ID="BDocumento" Text="Buscar" 
                 ValidationGroup="documento" onclick="BDocumento_Click" /></td>
@@ -83,7 +83,7 @@
                 Display="Dynamic" SetFocusOnError="True" ValidationGroup="imei"></asp:RequiredFieldValidator>
             <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
                 ValidationGroup="imei" ID="RegularExpressionValidator1" 
-            runat="server" ErrorMessage="Por favor ingrese mÃ­nimo 10 dÃ­gitos" 
+            runat="server" ErrorMessage="Por favor ingrese mínimo 10 dígitos" 
                 ControlToValidate="TIMEI" ValidationExpression="\d{10}.*"></asp:RegularExpressionValidator>
         
         <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" 
@@ -91,7 +91,7 @@
                 Display="Dynamic" SetFocusOnError="True" ValidationGroup="documento"></asp:RequiredFieldValidator>                
         <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
                 ValidationGroup="documento" ID="RegularExpressionValidator2" 
-                runat="server" ErrorMessage="Por favor ingrese mÃ­nimo 5 dÃ­gitos" 
+                runat="server" ErrorMessage="Por favor ingrese mínimo 5 dígitos" 
                 ControlToValidate="TDocumento" ValidationExpression="\d{5}.*"></asp:RegularExpressionValidator>
                 
         <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" 
@@ -99,7 +99,7 @@
                 Display="Dynamic" SetFocusOnError="True" ValidationGroup="min"></asp:RequiredFieldValidator>
         <asp:RegularExpressionValidator Display="Dynamic" SetFocusOnError="true" 
                 ValidationGroup="min" ID="RegularExpressionValidator3" 
-            runat="server" ErrorMessage="Por favor ingrese mÃ­nimo 6 dÃ­gitos" 
+            runat="server" ErrorMessage="Por favor ingrese mínimo 6 dígitos" 
                 ControlToValidate="TMIN" ValidationExpression="\d{6}.*"></asp:RegularExpressionValidator>
                 
         <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" 
@@ -122,7 +122,7 @@
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
         <asp:BoundField DataField="Propiedades" HeaderText="IMEI Ingreso" SortExpression="Propiedades" />
         <asp:BoundField DataField="efinal" HeaderText="Estado final" SortExpression="efinal" />
-        <asp:BoundField DataField="parametros" HeaderText="ParÃ¡metros estado final" SortExpression="parametros" />
+        <asp:BoundField DataField="parametros" HeaderText="Parámetros estado final" SortExpression="parametros" />
     </Columns>
 </asp:GridView>
     <asp:SqlDataSource ID="SIMEI" runat="server" 
@@ -190,11 +190,11 @@
         <asp:BoundField DataField="IMEI ingreso" HeaderText="IMEI ingreso" SortExpression="IMEI ingreso" />
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
         <asp:BoundField DataField="falla" HeaderText="Falla (Reportada por usuario)" SortExpression="falla" />
-        <asp:BoundField DataField="sintomas" HeaderText="Falla Encontrada por el TÃ©cnico" SortExpression="sintomas" />
-        <asp:BoundField DataField="Observacionesrs" HeaderText="Observaciones reparaciÃ³n (CENTRO DE PRUEBA SIT)" SortExpression="Observacionesrs" />
-        <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparaciÃ³n (Cliente)" SortExpression="Observacionesrc" />
+        <asp:BoundField DataField="sintomas" HeaderText="Falla Encontrada por el Técnico" SortExpression="sintomas" />
+        <asp:BoundField DataField="Observacionesrs" HeaderText="Observaciones reparación (CENTRO DE PRUEBA SIT)" SortExpression="Observacionesrs" />
+        <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparación (Cliente)" SortExpression="Observacionesrc" />
         <asp:BoundField DataField="Nuevo IMEI" HeaderText="Nuevo IMEI" SortExpression="Nuevo IMEI" />
-        <asp:BoundField DataField="reparacion" HeaderText="ReparaciÃ³n" SortExpression="reparacion" DataFormatString="{0:d}" />
+        <asp:BoundField DataField="reparacion" HeaderText="Reparación" SortExpression="reparacion" DataFormatString="{0:d}" />
         <asp:BoundField DataField="entrega" HeaderText="Entrega" SortExpression="entrega" DataFormatString="{0:d}" />
     </Columns>
 </asp:GridView>
@@ -262,8 +262,8 @@
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
-        <asp:BoundField DataField="codigo" HeaderText="CÃ³digo fabricante" SortExpression="codigo"/>
-        <asp:BoundField DataField="descripcion" HeaderText="DescripciÃ³n" SortExpression="descripcion"/>
+        <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
+        <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion"/>
         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:c}" ItemStyle-Wrap="false"/>
     </Columns>
 </asp:GridView>
@@ -293,8 +293,8 @@
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
-        <asp:BoundField DataField="codigo" HeaderText="CÃ³digo fabricante" SortExpression="codigo"/>
-        <asp:BoundField DataField="descripcion" HeaderText="DescripciÃ³n" SortExpression="descripcion"/>
+        <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
+        <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion"/>
         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:c}" ItemStyle-Wrap="false"/>
     </Columns>
 </asp:GridView>
