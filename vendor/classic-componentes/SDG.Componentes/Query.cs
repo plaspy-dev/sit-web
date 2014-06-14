@@ -312,6 +312,51 @@ public class Query
 		return GetFromMySQLDate(fecha, horas: false);
 	}
 
+	public static string TryGetCurrency(string valor)
+	{
+		try
+		{
+			if (!string.IsNullOrEmpty(valor))
+			{
+				return decimal.Parse(valor, NumberStyles.Currency).ToString(CultureInfo.InvariantCulture);
+			}
+		}
+		catch
+		{
+		}
+		return "";
+	}
+
+	public static string TryGetDouble(string valor)
+	{
+		try
+		{
+			if (!string.IsNullOrEmpty(valor))
+			{
+				return Convert.ToDouble(valor).ToString(CultureInfo.InvariantCulture);
+			}
+		}
+		catch
+		{
+		}
+		return "";
+	}
+
+	public static string TryGetInt(string valor)
+	{
+		try
+		{
+			if (!string.IsNullOrEmpty(valor))
+			{
+				return Convert.ToInt32(valor).ToString();
+			}
+		}
+		catch
+		{
+		}
+		return "";
+	}
+
 	private static bool GetKey()
 	{
 #if ENABLE_LICENSE_CHECK

@@ -2,10 +2,10 @@
 
 | Component / Componente | Author / Autor | Origin / Origen | Notice / Aviso | Path / Ruta | SHA-256 |
 | --- | --- | --- | --- | --- | --- |
-| BeITMemcached.dll | BeIT | Archive 31 / Respaldo 31 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/BeITMemcached.dll` | `423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c` |
-| Newtonsoft.Json.dll | James Newton-King and contributors | Archive 31 / Respaldo 31 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Newtonsoft.Json.dll` | `4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61` |
-| itextsharp.xmlworker.dll | iText XML Worker authors | Archive 31 / Respaldo 31 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/itextsharp.xmlworker.dll` | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
-| mysql.data.dll | Oracle and contributors | Archive 31 / Respaldo 31 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/mysql.data.dll` | `86525a33e425f2afbd00cbaedaa0135bb69145db51a042b65b0c46b1b5dbeb81` |
+| BeITMemcached.dll | BeIT | Archive 17 / Respaldo 17 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/BeITMemcached.dll` | `423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c` |
+| Newtonsoft.Json.dll | James Newton-King and contributors | Archive 17 / Respaldo 17 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Newtonsoft.Json.dll` | `4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61` |
+| itextsharp.xmlworker.dll | iText XML Worker authors | Archive 17 / Respaldo 17 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/itextsharp.xmlworker.dll` | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
+| mysql.data.dll | Oracle and contributors | Archive 17 / Respaldo 17 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/mysql.data.dll` | `86525a33e425f2afbd00cbaedaa0135bb69145db51a042b65b0c46b1b5dbeb81` |
 | iTextSharp | iText authors | [NuGet 5.4.4](https://www.nuget.org/packages/iTextSharp/5.4.4) | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `Bin/itextsharp.dll` (build output / salida de compilación) | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
 
 ## Web libraries / Bibliotecas web

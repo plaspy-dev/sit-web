@@ -16,7 +16,7 @@ input[type="text"],textarea
 {
     padding: 1px;
 }
-#<%= UDVObs.ClientID %> { display: inline; }
+#<%= UDVObs.ClientID %>,#<%= UDCom.ClientID %>,#<%= UDMen.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
     function updateDateTimeValidators() {
@@ -255,15 +255,23 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
 	    </td>
-	    <td>Mensajero<asp:RequiredFieldValidator ControlToValidate="DMensajero" ErrorMessage="Por favor seleccione un mensajero." ID="RMensajero" 
-	    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	    <td>Mensajero
+	        <asp:UpdatePanel ID="UDMen" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="DMensajero" ErrorMessage="Por favor seleccione un mensajero." ID="RMensajero" 
+                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DStatus" />
+                </Triggers>
+            </asp:UpdatePanel>
         <td></td>
         <td></td>
         <td class="tdr"></td>
     </tr>
     <tr>
         <td class="tdl"><asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
-                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true">
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DStatus_SelectedIndexChanged">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SStatus" runat="server" 
@@ -306,16 +314,33 @@ input[type="text"],textarea
         <td></td>
         <td class="tdr"></td>
     </tr>
+    <tr>
+        <td class="tdl">Comentarios
+            <asp:UpdatePanel ID="UDCom" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="TComentarios" ErrorMessage="Por favor ingrese unos comentarios." ID="RComentarios" 
+	                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	            </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DStatus" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="5" class="tdr">
+            <asp:TextBox runat="server" ID="TComentarios" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox>
+            <asp:RequiredFieldValidator 
+        </td>
+    </tr>
     </asp:PlaceHolder>
     <tr>
         <td colspan="6" class="tdl tdr">
             <asp:GridView ID="GDomicilio" runat="server" AutoGenerateColumns="False" DataSourceID="SDomicilio" EmptyDataText="No se encontraron domicilios" DataKeyNames="id" Width="100%">
-                <RowStyle CssClass="GridRow"></RowStyle>
+                <RowStyle CssClass="GridRow" Font-Size="9px"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
                 <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
-                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                <HeaderStyle CssClass="GridHeader" ForeColor="White" Font-Size="9px"></HeaderStyle>
+                <AlternatingRowStyle CssClass="GridAltRow" Font-Size="9px"></AlternatingRowStyle>
                 <Columns>
                     <asp:BoundField DataField="fecha" HeaderText="Fecha" DataFormatString="{0:d} {0:hh:mm}" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="resultado" HeaderText="Resultado" ItemStyle-Wrap="false" />
@@ -323,6 +348,7 @@ input[type="text"],textarea
                     <asp:BoundField DataField="mensajero" HeaderText="Mensajero" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="status" HeaderText="Status" />
                     <asp:BoundField DataField="obs" HeaderText="Observaciones" />
+                    <asp:BoundField DataField="observaciones_entrega" HeaderText="Comentarios" />
                 </Columns>
             </asp:GridView>
             <asp:SqlDataSource ID="SDomicilio" runat="server" 
@@ -336,6 +362,7 @@ input[type="text"],textarea
                             ,mensajero.nombre AS mensajero
                             ,status.nombre AS status
                             ,statusobs.nombre AS obs
+                            ,seguimiento_domicilio.observaciones_entrega
                             FROM seguimiento_telefonico 
                             LEFT JOIN shared AS resultado ON (resultado.id=seguimiento_telefonico.estado)
 							LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)

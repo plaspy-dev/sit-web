@@ -35,7 +35,7 @@ Review the retained pages and their code-behind in `.`. A runnable demo needs ma
 
 ### Verification
 
-The local trial opened the protected home page and recorded sign-in queries from a fictional shop account in disposable MySQL. The build keeps the original intake page in Git and sets it aside in the temporary site because the order SOAP proxy is unavailable. Its intake workflow still requires that dependency.
+The local trial opened the protected home page and recorded sign-in queries from a fictional shop account in disposable MySQL. The build keeps the original intake page in Git and sets it aside in the temporary site because the document-scanning connector is unavailable. Its intake workflow still requires that dependency.
 
 ### Project structure
 
@@ -43,7 +43,7 @@ The local trial opened the protected home page and recorded sign-in queries from
 - Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `fabricante/`.
 - Shared server code and page controls · `App_Code/`.
 - Integration references and service endpoints · `amdocs/`, `webservices/`.
-- Error pages, conversations and document or image output · `chat/`, `error/`, `imprimir/`.
+- Error pages, conversations and document or image output · `chat/`, `error/`.
 - Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
 - Local test recipes and project documentation · `demo/`.
 - Browser stylesheets and scripts · `css/`, `js/`.
@@ -54,7 +54,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-05-16.
+This snapshot records the changes retained for 2014-06-14.
 
 ### Contributing
 
@@ -101,7 +101,7 @@ Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los
 
 ### Verificación
 
-La prueba local abrió la portada protegida y registró consultas de ingreso de una cuenta ficticia del taller en MySQL desechable. La receta conserva la pantalla de recepción original en Git y la aparta del sitio temporal porque falta el proxy SOAP de órdenes. Ese recorrido de recepción requiere la dependencia archivada.
+La prueba local abrió la portada protegida y registró consultas de ingreso de una cuenta ficticia del taller en MySQL desechable. La receta conserva la pantalla de recepción original en Git y la aparta del sitio temporal porque falta el conector de digitalización. Ese recorrido de recepción requiere la dependencia archivada.
 
 ### Estructura del proyecto
 
@@ -109,7 +109,7 @@ La prueba local abrió la portada protegida y registró consultas de ingreso de 
 - Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `fabricante/`.
 - Código de servidor y controles de página compartidos · `App_Code/`.
 - Referencias de integración y servicios web · `amdocs/`, `webservices/`.
-- Páginas de error, conversaciones y salida de documentos o imágenes · `chat/`, `error/`, `imprimir/`.
+- Páginas de error, conversaciones y salida de documentos o imágenes · `chat/`, `error/`.
 - Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
 - Recetas de prueba local y documentación del proyecto · `demo/`.
 - Hojas de estilo y scripts del navegador · `css/`, `js/`.
@@ -120,7 +120,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-05-16.
+Este corte conserva los cambios registrados el 2014-06-14.
 
 ### Contribuir
 

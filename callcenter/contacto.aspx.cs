@@ -406,7 +406,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
         if (!estados.Split(',').Contains(SEstado.SelectParameters["estado"].DefaultValue))
         {
             Cache.Remove("forceurl_" + usuario.GetID());
-            BAgregar.Enabled = false;
+            BAgregar.Enabled = usuario.CanAdmin();
             PAlerta.Visible = true;
             PAlertaInside.CssClass = "ui-state-error ui-corner-all";
             LAlerta.Text = "ODS sin estado final o intermedio editable.";
@@ -417,7 +417,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
         if (estado.nReservado == (int)Shared.Tipos.EstadoFinal && !devuelto) {
 
             Cache.Remove("forceurl_" + usuario.GetID());
-            BAgregar.Enabled = false;
+            BAgregar.Enabled = usuario.CanAdmin();
             PAlerta.Visible = true;
             PAlertaInside.CssClass = "ui-state-error ui-corner-all";
             LAlerta.Text = "ODS no disponible.";
@@ -527,22 +527,25 @@ public partial class callcenter_contacto : System.Web.UI.Page
         if ((item.parametro1.Value & 2) == 2) { // es un domicilio
 
             // validamos que no se realicen mas de dos domicilios.
-            if (GSeguimiento.SelectedIndex == -1)
+            if (!Usuario.GetInstance().CanAdmin())
             {
-                string resultadoantiguoDom = (string)ViewState["rdomicilio"];
-                if (resultadoantiguoDom == null)
-                    resultadoantiguoDom = "";
-                int total = 0;
-                for (int i = 0; i < GSeguimiento.Rows.Count; i++)
+                if (GSeguimiento.SelectedIndex == -1)
                 {
-                    TableCell cell = Utilidades.GetGridCell(GSeguimiento, "Respuesta", i);
-                    if (HttpUtility.HtmlDecode(cell.Text) == item.Nombre)
-                        total++;
-                }
-                if (total > 1 && resultadoantiguoDom.IndexOf("CENTRO DE PRUEBA SIT")==-1) // el ultimo agendamiento fue atribuible a CENTRO DE PRUEBA SIT
-                {
-                    LMensaje.Text = "Se ha alcanzado el máximo de agendamientos.";
-                    return;
+                    string resultadoantiguoDom = (string)ViewState["rdomicilio"];
+                    if (resultadoantiguoDom == null)
+                        resultadoantiguoDom = "";
+                    int total = 0;
+                    for (int i = 0; i < GSeguimiento.Rows.Count; i++)
+                    {
+                        TableCell cell = Utilidades.GetGridCell(GSeguimiento, "Respuesta", i);
+                        if (HttpUtility.HtmlDecode(cell.Text) == item.Nombre)
+                            total++;
+                    }
+                    if (total > 1 && resultadoantiguoDom.IndexOf("CENTRO DE PRUEBA SIT") == -1) // el ultimo agendamiento fue atribuible a CENTRO DE PRUEBA SIT
+                    {
+                        LMensaje.Text = "Se ha alcanzado el número máximo de agendamientos.";
+                        return;
+                    }
                 }
             }
 
@@ -633,19 +636,25 @@ public partial class callcenter_contacto : System.Web.UI.Page
         // la version estandar
         using (CConector conector = new CConector())
         {
-            string query = string.Format(@"SELECT seguimiento_telefonico.id 
-                                            FROM seguimiento_telefonico 
-                                            LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id) 
-                                            WHERE 
-                                            seguimiento_telefonico.ods={0}
-                                            AND DATE(seguimiento_domicilio.fecha)={1}", Query.GetValor(ViewState["ods"].ToString()), Query.GetValor(Query.GetMySQLDateFormat(UCDomicilio._TFecha.Text)));
-            if(GSeguimiento.SelectedIndex != -1) 
-                query+=" AND seguimiento_telefonico.id!=" + GSeguimiento.SelectedDataKey.Value.ToString();
-            if (!string.IsNullOrEmpty(conector.QueryString(query))) {
-                LMensaje.Text = "Ya existe un domicilio agendado con la fecha " + UCDomicilio._TFecha.Text.Split(' ')[0];
-                UCDomicilio.Hide();
-                BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
-                return;
+            // validamos que no tenga un domicilio agendado el mismo dia
+            if (!Usuario.GetInstance().CanAdmin())
+            {
+                string query = string.Format(@"SELECT seguimiento_telefonico.id 
+                                                FROM seguimiento_telefonico 
+                                                LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id) 
+                                                WHERE 
+                                                seguimiento_telefonico.ods={0}
+                                                AND DATE(seguimiento_domicilio.fecha)={1}", Query.GetValor(ViewState["ods"].ToString()), Query.GetValor(Query.GetMySQLDateFormat(UCDomicilio._TFecha.Text)));
+                if(GSeguimiento.SelectedIndex != -1) 
+                    query+=" AND seguimiento_telefonico.id!=" + GSeguimiento.SelectedDataKey.Value.ToString();
+            
+                if (!string.IsNullOrEmpty(conector.QueryString(query)))
+                {
+                    LMensaje.Text = "Ya existe un domicilio agendado con la fecha " + UCDomicilio._TFecha.Text.Split(' ')[0];
+                    UCDomicilio.Hide();
+                    BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
+                    return;
+                }
             }
             conector.StartTransaction();
             string id = AgregarDomicilio(conector);

@@ -1,5 +1,4 @@
 ﻿<%@ Page Title="ODS Pendientes" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="pendientes.aspx.cs" Inherits="callcenter_pendientes" %>
-
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <style type="text/css">
     .GridRow,.GridAltRow 
@@ -105,7 +104,7 @@
                     ,status.nombre AS status
                     ,status_obs.nombre AS status_obs
                     FROM 
-					( -- telefonos sin seguimiento telefonico
+					(
 					(SELECT fechas.id,fechas.ingreso AS fecha 
 					        FROM fechas
 					        LEFT JOIN empleados ON (empleados.id=fechas.id)
@@ -136,7 +135,7 @@
 							    !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
 							        AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
 							    ,fechas.ingreso 
-					LIMIT 40) UNION ( -- telefonos con seguimiento telefonico
+					LIMIT 40) UNION (
 					    SELECT seguimiento_telefonico.ods,seguimiento_telefonico.fecha 
 					    FROM seguimiento_telefonico
 					    LEFT JOIN shared AS resultado ON (resultado.id=seguimiento_telefonico.estado)
@@ -165,8 +164,8 @@
 						 )))
 					    ORDER BY seguimiento_telefonico.fecha
 					    LIMIT 40)
-					) AS t
-					LEFT JOIN fechas ON (fechas.id=t.id)
+					) AS h
+					LEFT JOIN fechas ON (fechas.id=h.id)
                     LEFT JOIN ods ON (fechas.id=ods.numero)
                     LEFT JOIN telefono ON (telefono.id=ods.numero)
                     LEFT JOIN empleados ON (empleados.id=ods.numero)
@@ -188,7 +187,7 @@
                     ORDER BY 
                         !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
                             AND seguimiento_telefonico.fecha IS NULL AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
-                        ,t.fecha
+                        ,h.fecha
                     LIMIT 40;">
                  <SelectParameters>
                     <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />

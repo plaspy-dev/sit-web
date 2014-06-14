@@ -71,6 +71,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                     query+="numero";
                     query += "observacionFinal";
                     query += "observacionUsuario";
+                    query += "datos";
 
                     MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])),Request.QueryString["ods"]));
                     if (reader != null && reader.Read())
@@ -81,6 +82,15 @@ public partial class sit_reparacion : System.Web.UI.Page
                         ViewState["ods"] =
                             TODS.Text= reader["numero"].ToString();
                         ((ing)Master).SetODS(TODS.Text);
+
+                        try {
+                            int datos_ingreso = Convert.ToInt32(reader["datos"]);
+                            if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16)
+                            {
+                                TDOA.Visible = true;
+                                BAceptar.OnClientClick = "onCheckDOA();";
+                            }
+                        } catch {}
 
                         if (usuario.CanUpdate()) {
                             TUsuario.Text = reader["observacionUsuario"].ToString();
@@ -169,10 +179,23 @@ public partial class sit_reparacion : System.Web.UI.Page
                         query += "parametroefinal";
                         query += "digitadorEstado";
                         query += "fechaEstado";
+                        query += "doa";
 
                         reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                         if (reader != null && reader.Read())
                         {
+                            switch(reader["doa"].ToString()) {
+                                case "1":
+                                    LDOA.Text = "Aplica como DOA";
+                                    break;
+                                case "0":
+                                    LDOA.Text = "No aplica como DOA";
+                                    break;
+                            }
+                            if (TDOA.Visible && reader["doa"].ToString().Length != 0) {
+                                TDOA.Visible = false;
+                                BAceptar.OnClientClick = "";
+                            }
                             string[] estado = reader["PropiedadesEx"].ToString().Split('?');
                             if (estado.Length > 0 && estado[0].Length>0)
                             {
@@ -505,6 +528,10 @@ public partial class sit_reparacion : System.Web.UI.Page
             }
             query["nuevo_modelo"]= UCModelo.IdModelo;
             query["parametroefinal"]= DParametro.SelectedValue;
+            if (DEstado.SelectedValue.Length == 0)
+                query["doa"] = "";
+            else if(TDOA.Visible) 
+                query["doa"]=  TDOA.Text=="1" ? "1" : "0";
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {

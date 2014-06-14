@@ -165,7 +165,7 @@ function inicio() {
             //            }
             $(this)
             // .unbind('click')
-            .attr("onclick", undefined).click(obs);
+            .removeAttr("onclick").click(obs);
         }
     });
 

@@ -21,9 +21,16 @@ input[type="text"],textarea
 {
     max-width: 250px;
 }
+.doa {float: right;}
 #<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
+    function onCheckDOA() {
+        if($("#<%= DEstado.ClientID %>").val().length>0)
+            $("#<%= TDOA.ClientID %>").val(
+                confirm("Este teléfono ingreso para validación DOA.\r\n¿La reparación realizada aplica como DOA?.") 
+                ? "1" : "0");
+    }
     function Obligatorio(repuesto, obligatorio) {
         this.repuesto = repuesto;
         this.obligatorio = obligatorio;
@@ -321,7 +328,9 @@ input[type="text"],textarea
             <Triggers>
                 <asp:AsyncPostBackTrigger ControlID="DEstado" />
             </Triggers>
-        </asp:UpdatePanel></td>
+        </asp:UpdatePanel>
+        <asp:Label runat="server" ID="LDOA" CssClass="doa"></asp:Label>
+        </td>
     </tr>
     <tr>
         <td class="tdl" valign="top"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AutoPostBack="true" AppendDataBoundItems="true"
@@ -476,6 +485,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="4" align="right">
+            <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
                 Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 
                 ID="BCancelar" Text="Cancelar" CausesValidation="false" 

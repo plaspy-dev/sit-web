@@ -216,7 +216,7 @@ public class Usuario
 		{
 			return true;
 		}
-		return (GetPermisos() & 2) == 32;
+		return (GetPermisos() & 0x20) == 32;
 	}
 
 	public virtual bool CanAccess()

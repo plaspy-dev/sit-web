@@ -45,13 +45,13 @@ public partial class callcenter_pendientes : System.Web.UI.Page
         Conector.SetCookie("p_cac", DCAC.SelectedValue);
         Conector.SetCookie("p_estado", DEstado.SelectedValue);
 
-        int total= Utilidades.GetRowsCount(GResultados);
-        string totalreal;
+        /*int total= Utilidades.GetRowsCount(GResultados);
+        string totalreal;*/
         using (CConector conector = new CConector()) {
             Query query = new Query("seguimiento_telefonico_en_proceso");
             conector.QueryMod(query.GetDelete("fecha<DATE_ADD(SYSDATE(), INTERVAL -15 MINUTE)"));
 
-            if (total == 40)
+            /*if (total == 40)
             {
                 string consulta = SResultados.SelectCommand;
                 int from = consulta.IndexOf("FROM");
@@ -76,9 +76,9 @@ public partial class callcenter_pendientes : System.Web.UI.Page
                 }
                 totalreal = conector.QueryString(consulta);
             }
-            else totalreal = total.ToString();
+            else totalreal = total.ToString();*/
         }
-        LTotal.Text = string.Format("{0} de {1} Resultado{2}", total, totalreal, totalreal == "1" ? "" : "s");
+        // LTotal.Text = string.Format("{0} de {1} Resultado{2}", total, totalreal, totalreal == "1" ? "" : "s");
     }
 
     protected void OnImprimir(object sender, EventArgs e)

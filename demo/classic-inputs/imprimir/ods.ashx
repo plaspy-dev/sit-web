@@ -51,10 +51,6 @@ public class ods : IHttpHandler,IRequiresSessionState {
             Query query = new Query("ods");
 
             query["$szodsobservacionesEnvio$"] = "ods.observacionesEnvio";
-            query["$szodsdatos&4$"] = "IF(ods.datos&4,'Si', 'No')";
-            query["$szodsdatos&2$"] = "IF(ods.datos&2,'Si', 'No')";
-            query["$szodsdatos&1$"] = "IF(ods.datos&1,'Si', 'No')";
-            query["$szodsdatos&8$"] = "IF(ods.datos&8,'Si', 'No')";
             query["$szodsobservaciones$"] = "ods.observaciones";
             query["$szodsobservacionFinal$"] = "ods.observacionUsuario";
             query["$szodsnumero$"] = "ods.numero";
@@ -191,7 +187,8 @@ public class ods : IHttpHandler,IRequiresSessionState {
             query["GetProblemas($descripcionidproblema$)"] = "GetProblemas(descripcion.problema)";
             query["$descripcionObservacionesUsuario$"] = "descripcion.observacionesUsuario";
             query["$descripcionMotivo$"] = "parametro.nombre";
-
+            query["$descripcion.doa$"] = "CASE descripcion.doa WHEN 1 THEN 'SI' WHEN 0 THEN 'NO' ELSE NULL END";
+            
             query["$pendientes$"] = "descripcion.pendiente";
             
             reader = conector.Query(tablas.ParseQuery(query.GetSelect("descripcion.id=" + Query.GetValor(ods), "LEFT JOIN shared AS shared1 ON (shared1.nReservado=9 AND shared1.parametro1=ASCII(MID(descripcion.fisica,1,1)))"
@@ -221,6 +218,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
                 }
                 szContenido = ReplaceIfIsEmpty(reader, szContenido, "$descripcionPropiedadesEx$", "________________________");
                 szContenido = szContenido.Replace("$szClassMotivo$", motivo);
+                szContenido = szContenido.Replace("$clasedoa$", reader["$descripcion.doa$"].ToString().Length > 0 ? "" : "hide");
                 
                 for (int i = 0; i < reader.FieldCount; i++)
                 {

@@ -96,7 +96,7 @@ public partial class callcenter_domicilio : System.Web.UI.UserControl
 
     public bool GuardarDomicilio(CConector conector, string idSeguimiento) {
 
-        // if (!Usuario.GetInstance().CanAdmin())
+        if (!Usuario.GetInstance().CanAdmin())
         {
             try
             {

@@ -22,17 +22,17 @@
 <table border="0">
   <tr>
     <td>
-    <asp:Panel ID="Panel1" runat="server" DefaultButton="Buscar">
+    <asp:Panel ID="P1" runat="server" DefaultButton="Buscar">
     <table width="100%" border="0">
       <tr>
         <td align="right">ODS</td>
         <td align="left">
             <asp:TextBox ID="TODS" runat="server"></asp:TextBox>
             <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" />
-            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" 
+            <asp:RequiredFieldValidator ID="R1" runat="server" 
                 ErrorMessage="Por favor ingrese un número de ODS." ControlToValidate="TODS" 
                 Display="Dynamic" SetFocusOnError="True"></asp:RequiredFieldValidator>
-            <asp:RangeValidator ID="RangeValidator1" runat="server" 
+            <asp:RangeValidator ID="A1" runat="server" 
                 ErrorMessage="Por favor ingrese un número entero." ControlToValidate="TODS" 
                 Display="Dynamic" MaximumValue="120000000" MinimumValue="1" 
                 SetFocusOnError="True" Type="Integer"></asp:RangeValidator>
@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td>
-        <asp:Panel ID="Panel2" runat="server">
+        <asp:Panel ID="P2" runat="server">
         <br />
         <table cellspacing="0">
             <tr>
@@ -134,15 +134,23 @@
                 </td>
             </tr>
             <tr class="c">
-                <td nowrap="nowrap" class="tdl">Condición de ingreso</td>
+                <td class="tdl nowrap">Condición de ingreso</td>
                 <td>
                     <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td class="tdl">Fecha compra</td>
+                <td class="tdl nowrap">Fecha compra</td>
                 <td class="tdr">
                     <asp:Label ID="LFCompra" runat="server" Text="" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
+            <asp:PlaceHolder runat="server" ID="PDOA">
+            <tr class="a">
+                <td class="nowrap tdl">Aplica DOA</td>
+                <td><asp:Label runat="server" ID="LDOA" Font-Bold="true"></asp:Label></td>
+                <td class="tdl"></td>
+                <td class="tdr"></td>
+            </tr>
+            </asp:PlaceHolder>
             <tr>
                 <td colspan="4" class="ui-widget-header" align="center">Reparación</td>
             </tr>

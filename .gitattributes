@@ -1,8 +1,6 @@
-fatal: path '.gitattributes' exists on disk, but not in 'a88aec6491219771fb04e999768b0e2e3c094310'
+fatal: path '.gitattributes' exists on disk, but not in '8dd5f96b3fe64a28f8f6f90872ab04af343a5ce6'
 "/demo/classic-inputs/App_Code/Alertas.cs" -text
 "/demo/classic-inputs/App_Code/AmdocsHelpers.cs" -text
-"/demo/classic-inputs/App_Code/CConector.cs" -text
-"/demo/classic-inputs/App_Code/CUsuario.cs" -text
 "/demo/classic-inputs/App_Code/Iamdocs2.cs" -text
 "/demo/classic-inputs/App_Code/ODS.cs" -text
 "/demo/classic-inputs/App_Code/Permisos.cs" -text
@@ -43,8 +41,6 @@ fatal: path '.gitattributes' exists on disk, but not in 'a88aec6491219771fb04e99
 "/demo/classic-inputs/administrador/mensajero.aspx" -text
 "/demo/classic-inputs/administrador/mensajero.aspx.cs" -text
 "/demo/classic-inputs/administrador/repuestos.aspx.cs" -text
-"/demo/classic-inputs/alarmas.aspx.cs" -text
-"/demo/classic-inputs/busquedas.aspx.cs" -text
 "/demo/classic-inputs/callcenter/agenda.ashx" -text
 "/demo/classic-inputs/callcenter/agenda.aspx.cs" -text
 "/demo/classic-inputs/callcenter/claro.aspx.cs" -text
@@ -60,7 +56,6 @@ fatal: path '.gitattributes' exists on disk, but not in 'a88aec6491219771fb04e99
 "/demo/classic-inputs/contrasena.aspx.cs" -text
 "/demo/classic-inputs/error/403.aspx" -text
 "/demo/classic-inputs/error/404.aspx" -text
-"/demo/classic-inputs/estadisticas.aspx.cs" -text
 "/demo/classic-inputs/fabricante/almacen.aspx" -text
 "/demo/classic-inputs/fabricante/almacen.aspx.cs" -text
 "/demo/classic-inputs/fabricante/imei.aspx" -text
@@ -70,13 +65,11 @@ fatal: path '.gitattributes' exists on disk, but not in 'a88aec6491219771fb04e99
 "/demo/classic-inputs/imprimir/barcode.ashx" -text
 "/demo/classic-inputs/imprimir/ods.ashx" -text
 "/demo/classic-inputs/ing.master.cs" -text
-"/demo/classic-inputs/ingreso.master" -text
-"/demo/classic-inputs/ingreso.master.cs" -text
+"/demo/classic-inputs/inicio.aspx.cs" -text
 "/demo/classic-inputs/propiedades/modificaciones.ascx" -text
 "/demo/classic-inputs/propiedades/modificaciones.ascx.cs" -text
 "/demo/classic-inputs/propiedades/sit.ascx" -text
 "/demo/classic-inputs/propiedades/sit.ascx.cs" -text
-"/demo/classic-inputs/sinreclamar.aspx.cs" -text
 "/demo/classic-inputs/sit/Modelo.ascx.cs" -text
 "/demo/classic-inputs/sit/archivo.ashx" -text
 "/demo/classic-inputs/sit/busquedas.aspx.cs" -text

@@ -200,18 +200,29 @@ public partial class sit_envio : System.Web.UI.Page
                                 SEntrega.SelectParameters["domicilio"].DefaultValue = CUsuario.UsuarioDomicilio;
                                 string texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Status")].Text).Trim();
 
+                                Conector.SelectInComboText(DStatus, texto);
+
+                                bool enabled = usuario.CanInsert();
+                                if(DStatus.SelectedValue.Length!=0) {
+                                    Shared item= Shared.Get(DStatus.SelectedValue);
+                                    enabled = usuario.CanUpdate() ||  (item.parametro1 != 1 && usuario.CanInsert());
+                                }
+
                                 ViewState["iddomicilio"] = GDomicilio.DataKeys[i].Value.ToString();
                                 PStatus.Visible = true;
                                 DObservaciones.Enabled=
                                 DMensajero.Enabled = 
-                                DStatus.Enabled = string.IsNullOrEmpty(texto) ? usuario.CanInsert() : usuario.CanUpdate();
+                                TComentarios.Enabled=
+                                DStatus.Enabled =  enabled;
 
-                                Conector.SelectInComboText(DStatus, texto);
                                 Conector.SelectInComboText(DMensajero, HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Mensajero")].Text).Trim());
                                 if (DMensajero.Enabled && !usuario.CanUpdate())
                                     DMensajero.SelectedValue = "";
                                 texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Observaciones")].Text).Trim();
                                 Conector.SelectInComboText(DObservaciones, texto);
+                                TComentarios.Text = Utilidades.GetGridCellText(GDomicilio, "Comentarios", i);
+
+                                DStatus_SelectedIndexChanged(sender, e);
                             }
                         }
 
@@ -337,9 +348,9 @@ public partial class sit_envio : System.Web.UI.Page
         UpdateDropDown(usuario, DRetorno);
         UpdateDropDown(usuario, DDevueltoPor);
         UpdateDropDown(usuario, DEntregadoPor);
-        UpdateDropDown(usuario, DStatus);
-        UpdateDropDown(usuario, DMensajero);
-        UpdateDropDown(usuario, DObservaciones);
+        UpdateDropDownDomicilio(usuario, DStatus);
+        UpdateDropDownDomicilio(usuario, DMensajero);
+        UpdateDropDownDomicilio(usuario, DObservaciones);
         UpdateTextBox(usuario, TGuiaEnvio);
         UpdateTextBox(usuario, TGuiaDevol);
         UpdateTextBox(usuario, TEnvio);
@@ -347,6 +358,15 @@ public partial class sit_envio : System.Web.UI.Page
         UpdateTextBox(usuario, TLlegada);
         UpdateTextBox(usuario, TDevolucion);
         UpdateTextBox(usuario, TEntrega);        
+    }
+
+    protected void UpdateDropDownDomicilio(Usuario usuario, DropDownList drop) {
+        if (drop.Enabled) {
+            if (drop.SelectedValue.Length != 0) {
+                Shared item = Shared.Get(DStatus.SelectedValue);
+                drop.Enabled = usuario.CanUpdate() || (item.parametro1 != 1 && usuario.CanInsert());
+            }
+        }
     }
 
     protected void UpdateDropDown(Usuario usuario, DropDownList drop) {
@@ -465,7 +485,23 @@ public partial class sit_envio : System.Web.UI.Page
         // no tiene parametros de las observaciones
         if(RObservaciones.Enabled)
             RObservaciones.Enabled = DObservaciones.Items.Count > 1 || (DObservaciones.Items.Count > 0 && DObservaciones.Items[0].Value!="");
+
+        Shared item= Shared.Get(DStatus.SelectedValue);
+        if (DStatus.SelectedValue.Length == 0)
+            RComentarios.Enabled = false;
+        else RComentarios.Enabled = !item.parametro1.HasValue || item.parametro1.Value != 1;
+        RMensajero.Enabled = DStatus.SelectedItem.Text.ToLower() != "no entregado";
+
         REntrega.Enabled = DEntregadoPor.SelectedValue != "";
+    }
+
+    protected void DStatus_SelectedIndexChanged(object sender, EventArgs e) {
+        
+        Shared item = Shared.Get(DStatus.SelectedValue);
+        if(DStatus.SelectedValue.Length==0)
+            RComentarios.Enabled=false;
+        else RComentarios.Enabled = !item.parametro1.HasValue || item.parametro1.Value != 1;
+        RMensajero.Enabled = DStatus.SelectedItem.Text.ToLower() != "no entregado";
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -587,6 +623,7 @@ public partial class sit_envio : System.Web.UI.Page
                 query["status"] = DStatus.SelectedValue;
                 query["status_obs"] = DObservaciones.SelectedValue;
                 query["mensajero"] = DMensajero.SelectedValue;
+                query["observaciones_entrega"] = TComentarios.Text;
 
                 if (conector.QueryMod(query.GetUpdate("seguimiento=" + Query.GetValor(ViewState["iddomicilio"].ToString()))) == -1)
                 {

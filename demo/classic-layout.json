@@ -18,12 +18,11 @@
     ],
     [
       "sit/ingreso.aspx.cs",
-      "7bbb2a7db893dbd48adba534033b7f53830648fbd41c9fe1553343d9b6d22966"
+      "80ebd1475e2c15f83c456539aafd5a5af4823fa1a7fa3f908f7b75a590a0f42a"
     ]
   ],
   "excluded-line-endings": "lf",
   "mysql-assembly": "Bin/mysql.data.dll",
-  "itextsharp-5.4.4": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3",
   "inputs": [
     [
       "App_Code/Alertas.cs",
@@ -32,14 +31,6 @@
     [
       "App_Code/AmdocsHelpers.cs",
       "70581dbc25cb65e5eb0cf633ac0c0bd23991b5c8d8b96d7274053f67126733de"
-    ],
-    [
-      "App_Code/CConector.cs",
-      "6a57722e15dfb67f899d5730558fdf14423cb096eca0a8648aa3bf5dba3f407f"
-    ],
-    [
-      "App_Code/CUsuario.cs",
-      "7ef83a9a0d5244a8433c583b221198aa779f147feb0cdc8a8bb21c2d50349d91"
     ],
     [
       "App_Code/Iamdocs2.cs",
@@ -59,7 +50,7 @@
     ],
     [
       "App_Code/TablasH.cs",
-      "b8946f9cb949d4ebafc3d2c8cbcfff4d01ae234caa9724f5ae9935e474b16ff7"
+      "351dcca7c23ee09cebce45f62e707f51d0ae82458da309adca02780a903689a3"
     ],
     [
       "App_Code/UsuarioEquipo.cs",
@@ -71,7 +62,7 @@
     ],
     [
       "App_Code/amdocs2.cs",
-      "2696b2edfb0c01bf070c7a1a08a91ca9c7d7802e3acb62d68e3b1a3e5aec51f3"
+      "53754790d0dadd33ed50a201dc8ee8affa472d920988f66d1322272a56e3c848"
     ],
     [
       "App_Code/chat.cs",
@@ -202,14 +193,6 @@
       "39706392c893820c4726ed40db502abe2f2f3c0f0dcd272a85da05bbc7bb33cc"
     ],
     [
-      "alarmas.aspx.cs",
-      "64c098081a2f15ab164add6c723108f240bc12aa0b92fe9a2034c77820368b3a"
-    ],
-    [
-      "busquedas.aspx.cs",
-      "481097a0c1c0e082c82a802cf106b2d49dc2a11e970a1e9a35436e0869849a25"
-    ],
-    [
       "callcenter/agenda.ashx",
       "45675793dfd4dce1a7a60e78df610573df2e3cf7f47316b49946aa3a9df72f2b"
     ],
@@ -227,7 +210,7 @@
     ],
     [
       "callcenter/domicilio.ascx.cs",
-      "e9e45a6e31e0be977c901dba8d42bbafbd84beaa31588d7e1e4a6d4b851592f5"
+      "3d76842dc108fc1c317e96347c1cf4a274ddce1685e2532a351f1681c1f275ee"
     ],
     [
       "callcenter/domicilios.aspx.cs",
@@ -235,7 +218,7 @@
     ],
     [
       "callcenter/pendientes.aspx.cs",
-      "8d570d3421b619a8fd749eab30cd9175b74de25a12a1642e01255956514e0521"
+      "453cdf5f4405732df9303902643b4fb31ffc5858e99f814bae62bdf6bb5ede7c"
     ],
     [
       "callcenter/pqr.ascx",
@@ -270,10 +253,6 @@
       "7414f4787e3545c813d4163d27a5f2a63af2876676d6e85a5adf8a4ae2898138"
     ],
     [
-      "estadisticas.aspx.cs",
-      "f1f956a6a409e64d12966c73852bf59e9fac6fae1dab1de84426da60af73f279"
-    ],
-    [
       "fabricante/almacen.aspx",
       "4abca53e718dc1b1ca8de729f032ad69ed0c7e4cac67645eb975cd9392eadfb1"
     ],
@@ -291,7 +270,7 @@
     ],
     [
       "fabricante/informes.aspx",
-      "1d94f6bbd90f183a5947625cad34ec25ca04362103113dd122e8bda31b5988b8"
+      "6869a1baa88c9b7b44dee717379c53c2e6dbb99e5820eebf516c771524d64042"
     ],
     [
       "fabricante/informes.aspx.cs",
@@ -303,19 +282,15 @@
     ],
     [
       "imprimir/ods.ashx",
-      "c9d9994f2c5024f58f03e51bbdf8ad75513ad12a7664304fe259ebf2888c98d5"
+      "343e92129efe068e74cd93a373831f5968fdc51ba3cfcd58a6c9da56fb1715eb"
     ],
     [
       "ing.master.cs",
       "81f9c876c61865825aceba16faf25bbe5fd64553859d6a87591ee18df42c91a2"
     ],
     [
-      "ingreso.master",
-      "a11fae30425c168c54b4d12cc0824955e041ce7d21dfc55589d2b8d664fc4611"
-    ],
-    [
-      "ingreso.master.cs",
-      "c74007988eb7bb6493c23454a5f532ab243ae5d3f13ca58a405f347e6d6b4e95"
+      "inicio.aspx.cs",
+      "9f056e64f9ae3a1c11518b196f08f3d58da0f654e94a2c0633c3351a7fe3a118"
     ],
     [
       "propiedades/modificaciones.ascx",
@@ -332,10 +307,6 @@
     [
       "propiedades/sit.ascx.cs",
       "6f1692d500feb1ee2608548b54e7356906e956ed7b592663e732fb4a7b7ced06"
-    ],
-    [
-      "sinreclamar.aspx.cs",
-      "e2e1a03f0ff7f50bdebc232ff3d61b8073f46cef692eea518c9f622a71bb23da"
     ],
     [
       "sit/Modelo.ascx.cs",
@@ -373,5 +344,6 @@
       "sit/prestamos.aspx.cs",
       "900d52dee900e89b24fe8a026a668652850b133b1e23c68ffcfa390fa99a6ace"
     ]
-  ]
+  ],
+  "itextsharp-5.4.4": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3"
 }

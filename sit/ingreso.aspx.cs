@@ -9,6 +9,8 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.ServiceModel;
+using SIT.WebServices;
+using System.ServiceModel.Channels;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -256,7 +258,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                         {
                             if (usuario["archivo"] == "1")
                             {
+                                // SIT.WebServices.GetArchivo.SITPortTypeClient archivos = new SIT.WebServices.GetArchivo.SITPortTypeClient();
                                 GetArchivos.SIT archivos = new GetArchivos.SIT();
+                                // GetArchivos.SIT archivos = new GetArchivos.SIT();
                                 string[] szArchivos = archivos.getODS(TODS.Text).Split('/');
                                 if (szArchivos.Length == 1)
                                 {
@@ -279,7 +283,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                                     MArchivos.Visible = true;
                                 }
                             }
-                        } catch { }
+                        } catch (Exception ex) {
+                            string mensaje= ex.ToString();
+                        }
                     }
                 }
                 if (TODS.Text.Length == 0)

@@ -167,7 +167,7 @@ public class amdocs2 : Iamdocs2
         DateTime? reparacion=null;
         Shared modelo = null;
 
-        using (CConector conector = new CConector(true))
+        using (CConector conector = new CConector())
         {
             Query query = new Query("extension_garantia");
 

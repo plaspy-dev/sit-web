@@ -12,7 +12,7 @@ public partial class fabricante_ods : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        Panel2.Visible = false;
+        P2.Visible = false;
         LMensaje.Text = Request["mensaje"];
         if (!IsPostBack)
         {
@@ -74,7 +74,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             LComentariosUsuario.Text = "";
             LAccionReparacion.Text = "";
 
-            MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CONCAT(IF(ods.datos&1, 'Fuera de garantía', IF(ods.datos&2, 'En periodo de garantía', '')), IF((ods.datos&1 || ods.datos&2) AND  ods.datos&8, ',', ''), IF(ods.datos&8, 'DOA', '')) AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
+            MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
 
@@ -82,7 +82,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LCiudad.Text = reader["ciudad"].ToString();
                 LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
 
-                Panel2.Visible = true;
+                P2.Visible = true;
             }
             else
             {
@@ -106,7 +106,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                 {
                     LODS.Text = "";
                     LCiudad.Text = "";
-                    Panel2.Visible = false;
+                    P2.Visible = false;
                     LMensaje.Text = "Acceso denegado";
                     TODS.Focus();
                     return;
@@ -149,6 +149,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
             descripcion["NModelo"] = "modelon.nombre";
             descripcion += "observacionesUsuario";
+            descripcion += "doa";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
             if (reader != null && reader.Read())
@@ -163,6 +164,10 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LNIMEI.Text = reader["NIMEI"].ToString();
                 LNModelo.Text = reader["NModelo"].ToString();
                 LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
+                
+                PDOA.Visible = reader["doa"] != DBNull.Value;
+                if (reader["doa"] != DBNull.Value) 
+                    LDOA.Text = reader["doa"].ToString()=="1" ? "Si" : "No";
             }
 
             LSintomas.Text = "";

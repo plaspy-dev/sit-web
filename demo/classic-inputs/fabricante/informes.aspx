@@ -1,6 +1,14 @@
 ﻿<%@ Page Title="Informes" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="informes.aspx.cs" Inherits="fabricante_informes" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<script type="text/javascript">
+    $(function() {
+        $("#<%= BRealizar.ClientID %>").click(function() {
+
+            $("#loading2").show();
+        });
+    });
+</script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <asp:Panel ID="Panel1" runat="server" DefaultButton="BRealizar">
@@ -14,7 +22,7 @@
                                 <asp:RangeValidator ControlToValidate="THasta" runat="server" ErrorMessage="Por favor ingrese una fecha valida." MinimumValue="01/01/2011" MaximumValue="01/01/2100" ID="RangeValidator1" Display="Dynamic" Type="Date">*</asp:RangeValidator></td>
         <td>Marca</td>
         <td>CAC</td>
-        <td></td>
+        <td><div id="loading2" style="color:#fff; position: static; padding: 6px 10px 6px 35px; background: #ff6600 url(loading.gif) no-repeat 2px; display: none;">Cargando ...</div></td>
     </tr>
     <tr>
         <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="anchomaxcombo" DataTextField="Nombre" DataValueField="Id">
@@ -22,30 +30,30 @@
         <td><asp:TextBox runat="server" ID="TDesde" CssClass="fecha"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="THasta" CssClass="fecha"></asp:TextBox></td>
         <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" AppendDataBoundItems="true" CssClass="anchomaxcombo"
-                                        DataTextField="nombre" DataValueField="id">
-                                        <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
-                                    </asp:DropDownList>
-                                    <asp:SqlDataSource ID="SMarca" runat="server" 
-                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id, nombre FROM shared 
-                                                WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) 
-                                                AND (@grupo=0 OR FIND_IN_SET(id,@marcas)!=0)
-                                                ORDER BY nombre">
-                                        <SelectParameters>
-                                            <asp:Parameter Name="grupo" DefaultValue="0" />
-                                            <asp:Parameter Name="marcas" DefaultValue="0" />
-                                        </SelectParameters>
-                                    </asp:SqlDataSource></td>
+                DataTextField="nombre" DataValueField="id">
+                <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SMarca" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared 
+                        WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) 
+                        AND (@grupo=0 OR FIND_IN_SET(id,@marcas)!=0)
+                        ORDER BY nombre">
+                <SelectParameters>
+                    <asp:Parameter Name="grupo" DefaultValue="0" />
+                    <asp:Parameter Name="marcas" DefaultValue="0" />
+                </SelectParameters>
+            </asp:SqlDataSource></td>
         <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true" CssClass="anchomaxcombo"
-                                        DataTextField="nombre" DataValueField="id">
-                                        <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
-                                    </asp:DropDownList>
-                                    <asp:SqlDataSource ID="SCAC" runat="server" 
-                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
-                                    </asp:SqlDataSource></td>
+                DataTextField="nombre" DataValueField="id">
+                <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SCAC" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+            </asp:SqlDataSource></td>
         <td><asp:Button ID="BRealizar" runat="server" Text="Realizar" onclick="BRealizar_Click" /></td>
     </tr>
 </table>
@@ -66,8 +74,7 @@
     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
     SelectCommand=""
     EnableCaching="true"
-    CacheDuration="600"
-    >
+    CacheDuration="3600">
     <SelectParameters>
         <asp:ControlParameter ControlID="TDesde" PropertyName="Text" Name="desde" />
         <asp:ControlParameter ControlID="THasta" PropertyName="Text" Name="hasta" />
