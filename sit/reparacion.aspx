@@ -3,7 +3,7 @@
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -46,7 +46,7 @@ input[type="text"],textarea
         args.IsValid = $("#<%= GRepuestos.ClientID %> input:checked").length>0;
     }
     function onValidate_DEstado(sender, args) {
-        args.IsValid = $("#<%= TReparacion.ClientID %>").datetimepicker('getDate') == null || estadoFinal;
+        args.IsValid = $("#<%= TReparacion.ClientID %>").is('[readonly]') || $("#<%= TReparacion.ClientID %>").datetimepicker('getDate') == null || estadoFinal;
     }
     function updateDateTimeValidators() {
         $("#<%= DTVAutorizacion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, $("#<%= TRevision.ClientID %>").val());
@@ -60,15 +60,21 @@ input[type="text"],textarea
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
     $(function() {
-        setInterval(function() {
-            $("#<%= DTVAutorizacion.ClientID %>")[0].maximunValue = new Date();
-            $("#<%= DTVReparacion.ClientID %>")[0].maximunValue = new Date();
-            $("#<%= DTVRevision.ClientID %>")[0].maximunValue = new Date();
+    setInterval(function() {
+            try {
+                $("#<%= DTVAutorizacion.ClientID %>")[0].maximunValue = new Date();
+                $("#<%= DTVReparacion.ClientID %>")[0].maximunValue = new Date();
+                $("#<%= DTVRevision.ClientID %>")[0].maximunValue = new Date();
+            } catch (e) {}
         }, 5000);
         $(".autogrow")
             .autoGrow();
-        $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators).datepicker({ onSelect: updateDateTimeValidators });
-        $("#<%= TReparacion.ClientID %>").change(updateDateTimeValidators).datetimepicker({ onSelect: updateDateTimeValidators });
+        $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators);
+        $("#<%= TReparacion.ClientID %>").change(updateDateTimeValidators);
+        if(!$("#<%= TReparacion.ClientID %>").is('[readonly]'))
+            $("#<%= TReparacion.ClientID %>").datetimepicker({ onSelect: updateDateTimeValidators });
+        if (!$("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").is('[readonly]'))
+            $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").datepicker({ onSelect: updateDateTimeValidators })
         $("#<%= TODS.ClientID %>").keydown(function(event) {
             if (event.which == 13) {
                 $("#<%= BBuscar.ClientID %>").click();

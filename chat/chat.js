@@ -11,17 +11,17 @@ $(function() {
     // contactos
     $(".ichat").parent().pageslide({ direction: "left" });
     // el chat
-    var open_chats = localStorage.chat_open ? JSON.parse(localStorage.chat_open) : null;
-    var minimized_chats = localStorage.chat_minimized ? JSON.parse(localStorage.chat_minimized) : new Array();
+    var open_chats = localStorage.chat_open ? jQuery.parseJSON(localStorage.chat_open) : null;
+    var minimized_chats = localStorage.chat_minimized ? jQuery.parseJSON(localStorage.chat_minimized) : new Array();
     
     chatboxManager.init({ messageSent: broadcastMessageCallback });
     chat_main = chatboxManager.addBox("Chat", {
         title: "Chat",
         first_name: "Chat",
         last_name: "",
-        minimized: minimized_chats.indexOf("Chat") != -1,
+        minimized: minimized_chats.indexOf("Chat") != -1
     });
-    var chats = localStorage.chats == null ? new Array() : JSON.parse(localStorage.chats);
+    var chats = localStorage.chats == null ? new Array() : jQuery.parseJSON(localStorage.chats);
     for (var i in chats)
         chat_main.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m, chats[i].s);
     for (var i in open_chats) {
@@ -80,7 +80,7 @@ function onChatNew(usuario, minimized) {
         minimized: minimized
     });
     if (!exists && chatbox != null) {
-        var chats = localStorage.chats == null ? new Array() : JSON.parse(localStorage.chats);
+        var chats = localStorage.chats == null ? new Array() : jQuery.parseJSON(localStorage.chats);
         for (var i in chats) {
             if (chats[i].u == usuario && chats[i].t == chat_usuario) {
                 chatbox.chatbox("option", "boxManager").addMsg(chats[i].u, chats[i].m, chats[i].s);
@@ -113,7 +113,7 @@ function getChat() {
         dataType: "json",
         dataFilter: function(data) { return data; },
         success: function(data) {
-            var chats = localStorage.chats == null ? new Array() : JSON.parse(localStorage.chats);
+        var chats = localStorage.chats == null ? new Array() : jQuery.parseJSON(localStorage.chats);
             for (var i in data.d) {
                 if (data.d[i].u != null) {
                     chats.push(data.d[i]);
@@ -139,9 +139,9 @@ function getChat() {
 
 var broadcastMessageCallback = function(from, msg) {
 
-    /*var chats = localStorage.chats == null ? new Array() : JSON.parse(localStorage.chats);
-    chats.push({ m: msg, u: chat_usuario, t: from });
-    localStorage.chats = JSON.stringify(chats);*/
+/*var chats = localStorage.chats == null ? new Array() : jQuery.parseJSON(localStorage.chats);
+chats.push({ m: msg, u: chat_usuario, t: from });
+localStorage.chats = JSON.stringify(chats);*/
     // alert(from);
     // $("#" + dest).chatbox("option", "boxManager").addMsg(dest, msg);
     $.ajax({
@@ -274,7 +274,7 @@ var chatboxManager = function() {
                 offset: getNextOffset(),
                 messageSent: messageSentCallback,
                 boxClosed: boxClosedCallback,
-                boxMinimized: boxMinimizedCallback,
+                boxMinimized: boxMinimizedCallback
             });
             boxList.push(id);
             showList.push(id);

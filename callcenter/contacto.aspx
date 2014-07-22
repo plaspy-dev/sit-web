@@ -3,9 +3,9 @@
 <%@ Register src="pqr.ascx" tagname="pqr" tagprefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link href='../js/fullcalendar/fullcalendar.css' rel='stylesheet' />
-<link href='../js/fullcalendar/fullcalendar.print.css' rel='stylesheet' media='print' />
-<script type="text/javascript" src='../js/fullcalendar/fullcalendar.min.js'></script>
+<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.css")%>" />
+<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.print.css")%>" media="print" />
+<script type="text/javascript" src="<%=SITVersion.JSPath("fullcalendar/fullcalendar.min.js")%>"></script>
 <style type="text/css">
 .grupos {
 	color: #383888;

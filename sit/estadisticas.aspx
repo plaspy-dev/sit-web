@@ -52,7 +52,7 @@
             <asp:UpdatePanel runat="server" ID="UD" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:HiddenField runat="server" ID="HD" Value='<%# Eval("concepto") %>' />
-                    <asp:Image runat="server" ID="IL" ImageUrl="~/css/ajax-loader.gif" />
+                    <asp:Image runat="server" ID="IL" ImageUrl="~/img/ajax-loader.gif" />
                     <asp:Button runat="server" ID="BA" OnClick="OnClickBA" CssClass="hide" />
                     <asp:GridView ID="GO" Visible="false" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontraron ordenes" AllowSorting="true">
                         <RowStyle CssClass="GridRow"></RowStyle>

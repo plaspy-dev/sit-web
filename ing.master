@@ -5,19 +5,19 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
-    <link rel="Stylesheet" type="text/css" href="css/estilos.css" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Call Center</title>
-    <link rel="Stylesheet" type="text/css" href="css/jquery-ui-1.9.2.custom.css" />
-    <link rel="Stylesheet" type="text/css" href="css/alertas/jquery-ui-1.9.2.custom.min.css" />
-    <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery-1.10.1.min.js") %>"></script> 
-    <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery-ui-1.10.3.min.js") %>"></script>
-    <script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.inputmask.bundle.min.js") %>"></script>
-    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery-ui-timepicker-addon.js"></script>
-    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.ui.datepicker-es.js"></script>
-    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.autonumeric.js"></script>
-    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.cookie.js"></script>
-    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/main.js"></script>
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery-ui-1.9.2.custom.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("alertas/jquery-ui-1.9.2.custom.min.css")%>" />
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.10.1.min.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.10.3.min.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.inputmask.bundle.min.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-timepicker-addon.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.ui.datepicker-es.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autonumeric.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.cookie.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("main.js")%>"></script>
     <script type="text/javascript">
         $(function() {
             $("#apropiedades").button().click(function() {
@@ -89,7 +89,7 @@
                         <asp:SqlDataSource ID="SAlertas" runat="server" 
                             ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                             ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                            SelectCommand="">
+                            SelectCommand="SELECT NULL AS id,NULL AS nombre">
                         </asp:SqlDataSource>
                         <button style="display: none !important;"></button>
                     </div>
@@ -273,7 +273,7 @@
         }
     </script>
     <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
-    <script type="text/javascript" src="<%=ResolveUrl("~/")%>js/FixFocus.js"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("FixFocus.js")%>"></script>
     <uc1:chat ID="UCChat" runat="server" />
 </body>
 </html>

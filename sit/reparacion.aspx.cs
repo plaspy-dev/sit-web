@@ -276,6 +276,12 @@ public partial class sit_reparacion : System.Web.UI.Page
 
                         if(BAceptar.Enabled)
                             BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length==0);
+                        if (!BAceptar.Enabled)
+                        {
+                            Shared.DisableAll(Controls);
+                            TODS.ReadOnly = false;
+                            TODS.CssClass = TODS.CssClass.Replace(" dis", "");
+                        }
                     }
                 }
             }

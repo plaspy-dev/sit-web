@@ -9,8 +9,8 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.ServiceModel;
-using SIT.WebServices;
 using System.ServiceModel.Channels;
+using System.Configuration;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -19,7 +19,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (!IsPostBack) {
 
 #if DEBUG
-            PAmdocs.Visible = true;
+            // PAmdocs.Visible = true;
 #endif                 
             TODS.Focus();
             DTVCompra.MaximunValue = 
@@ -187,7 +187,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TPropiedades.Text = reader["propiedades"].ToString();
                             TMin.Text = reader["numero"].ToString();
                             TCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
-                            Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Nombre);
+                            Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Descripcion);
                             Utilidades.SelectInDropDown(DMotivo, reader["prestamo_motivo"], Shared.Get(reader["prestamo_motivo"].ToString()).Nombre);
                             DMotivo_SelectedIndexChanged(sender, e);
                             UCModeloP.IdModelo= reader["prestamo_modelo"].ToString();
@@ -251,16 +251,29 @@ public partial class sit_ingreso : System.Web.UI.Page
                             DAmdocsCase.Items.Add(item);
                         }
 
+                        if (!usuario.CanUpdate())
+                        {
+                            Shared.DisableAll(Controls);
+                            TODS.ReadOnly = false;
+                            TODS.CssClass = TODS.CssClass.Replace(" dis", "");
+                        }
+
                         if (usuario.CanInsert() && !usuario.CanUpdate() && DMotivo.SelectedValue != "")
+                        {
+                            DMotivo.Enabled = true;
+                            TIMEIP.ReadOnly = false;
                             BAceptar.Enabled = true;
+                            UCModeloP.ReadOnly = false;
+                            UCModeloP.CssClass = UCModeloP.CssClass.Replace(" dis", "");
+                            TIMEIP.CssClass = TIMEIP.CssClass.Replace(" dis", "");
+                        }
 
                         try
                         {
                             if (usuario["archivo"] == "1")
                             {
-                                // SIT.WebServices.GetArchivo.SITPortTypeClient archivos = new SIT.WebServices.GetArchivo.SITPortTypeClient();
-                                GetArchivos.SIT archivos = new GetArchivos.SIT();
-                                // GetArchivos.SIT archivos = new GetArchivos.SIT();
+                                Digitalizacion.SIT archivos = new Digitalizacion.SIT();
+                                archivos.Url = ConfigurationSettings.AppSettings["Digitalizacion.SIT"];
                                 string[] szArchivos = archivos.getODS(TODS.Text).Split('/');
                                 if (szArchivos.Length == 1)
                                 {
@@ -283,9 +296,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                     MArchivos.Visible = true;
                                 }
                             }
-                        } catch (Exception ex) {
-                            string mensaje= ex.ToString();
-                        }
+                        } catch {}
                     }
                 }
                 if (TODS.Text.Length == 0)
@@ -383,6 +394,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + extension + Shared.GetJavaScriptInputMask(TImei, imei, false) + " });", true);
         ScriptManager.RegisterClientScriptBlock(PFactura, typeof(string), "factura", "$(function() { " + Shared.GetJavaScriptInputMask(TFactura, factura, true) + " });", true);
         
+        CConfirmar.Visible=
+        RConfirmar.Visible=
         RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
             ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { " + Shared.GetJavaScriptInputMask(TPropiedades, propiedades, false) + Shared.GetJavaScriptInputMask(TConfirmar, propiedades, false) +" });", true);
@@ -440,10 +453,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             TInconsistencias.Text = 
                 DIncosistencias.SelectedValue = "";
         }
-        if (string.IsNullOrEmpty((string)ViewState["ods"])) {
+        /*if (string.IsNullOrEmpty((string)ViewState["ods"])) {
             RConfirmar.Enabled = true;
             CConfirmar.Enabled = true;
-        }
+        }*/
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -451,8 +464,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         LMensaje.Text = "";
         UpdateValidators();
         Validate();
-        RConfirmar.Enabled = false;
-        CConfirmar.Enabled = false;
+        /*RConfirmar.Enabled = false;
+        CConfirmar.Enabled = false;*/
         if (!IsValid) 
             return;
 
@@ -488,7 +501,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         {
             // verificamos que no se encuentre en servicio tecnico
             MySqlDataReader reader = conector.Query("(SELECT telefono.id,fechas.ingreso"
-                                        + ",IF((cac.szReservado IS NOT NULL AND fechas.salidafinal IS NULL) OR (cac.szReservado IS NULL AND movimiento.llegadaf IS NULL), NULL, 1) AS salida"
+                                        // + ",IF((cac.szReservado IS NOT NULL AND fechas.salidafinal IS NULL) OR (cac.szReservado IS NULL AND movimiento.llegadaf IS NULL), NULL, 1) AS salida"
+                                        + ",IF(fechas.salidafinal IS NOT NULL OR (cac.szReservado IS NULL AND movimiento.llegadaf IS NOT NULL), 1, NULL) AS salida"
                                         + " FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id)"
                                         + " LEFT JOIN empleados ON (empleados.id=fechas.id)"
                                         + " LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)"
@@ -779,7 +793,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
 
                 // actualizamos la tabla de amdocs
-                query = new Query("amdocs_case");
+                /*query = new Query("amdocs_case");
                 query["ods"] = "";
 
                 if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(id)))==-1)
@@ -826,7 +840,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         LMensaje.Text = ex.ToString();
                         return;
                     }
-                }
+                }*/
 
                 if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
                 {
@@ -859,6 +873,39 @@ public partial class sit_ingreso : System.Web.UI.Page
     protected void TDocumento_TextChanged(object sender, EventArgs e)
     {
         TTelefono.Text = TDireccion.Text = TEmail.Text = TNombre.Text = "";
+        
+        TDireccion.ReadOnly=
+            TEmail.ReadOnly =
+            TNombre.ReadOnly =
+            TTelefono.ReadOnly = false;
+        
+        Cliente info = Cliente.GetCliente(TDocumento.Text);
+        if (info != null) {
+            if (info.CAC != null)
+            {
+                if (DCAC.Enabled)
+                {
+                    DCAC.SelectedValue = info.CAC.Value.ToString();
+                    DCAC_SelectedIndexChanged(sender, e);
+                }  else if (DCAC.SelectedValue != info.CAC.ToString()) {
+                    ScriptManager.RegisterClientScriptBlock(UT, typeof(string), "errorcac", "alert('Usuario " + info.Nombre + " no se encuentra habilitado para este CAC (" + Shared.Get(info.CAC.ToString()).Nombre + ").');", true);
+                    TDocumento.Text = "";
+                    TDocumento.Focus();
+                    return;
+                }
+            }
+
+            TNombre.Text = info.Nombre;
+            TDireccion.Text = info.Direccion;
+            TEmail.Text = info.Email;
+            TTelefono.Text = info.Telefono;
+
+            TDireccion.ReadOnly =
+            TEmail.ReadOnly =
+            TNombre.ReadOnly =
+            TTelefono.ReadOnly = true;
+            return;
+        }
 
         using(CConector conector= new CConector()) {
 
@@ -962,6 +1009,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         MenuItem padre= new MenuItem("", null, null, "#");
 
         ViewState["enlaboratorio"] = null;
+        if (ViewState["mimei"] == null)
+            return;
         // colocamos la mascara
         ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + Shared.GetJavaScriptInputMask(TImei, ViewState["mimei"].ToString(), false) + " });", true);
 

@@ -116,21 +116,20 @@
 					        LEFT JOIN telefono ON (telefono.id=fechas.id)
 					        LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)
 					        WHERE 
-					        fechas.salidafinal IS NULL -- no se ha entregado
+					        fechas.salidafinal IS NULL 
 					        AND seguimiento_telefonico_en_proceso.ods IS NULL
 							AND seguimiento_telefonico.id IS NULL
 					        AND fechas.ingreso>'2013-08-01 00:00:00'
 							AND (
-							    (fechas.reparacion IS NOT NULL -- se ha reparado
-							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) -- esta en la ciudad de original
-							    OR (fechas.reparacion IS NULL -- no se ha reparado
-							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) -- es un presupuesto
+							    (fechas.reparacion IS NOT NULL 
+							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) 
+							    OR (fechas.reparacion IS NULL 
+							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) 
 							)
-							AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
-						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
+							AND (@cac=0 OR @cac=empleados.sucursal) 
+						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
 						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados)))
-							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs
-							-- AND NOT EXISTS (SELECT seguimiento_telefonico.id FROM seguimiento_telefonico WHERE ods=fechas.id) -- no se ha realizado contacto telefonico
+							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
 							ORDER BY 
 							    !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
 							        AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
@@ -148,14 +147,14 @@
 					    LEFT JOIN shared AS status ON (status.id=seguimiento_domicilio.status)
 					    WHERE 
 					    seguimiento_telefonico.ultimo IS NULL
-					    AND fechas.salidafinal IS NULL -- no se ha entregado			    
-					    AND (fechas.reparacion IS NOT NULL -- se ha reparado
-							OR (fechas.reparacion IS NULL -- no se ha reparado
-							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)) -- es un presupuesto
-					    AND (@cac=0 OR @cac=empleados.sucursal) -- el filtro de cac
-					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) -- filtro de estado final
-					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) -- filtro de estado final
-					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs
+					    AND fechas.salidafinal IS NULL 
+					    AND (fechas.reparacion IS NOT NULL 
+							OR (fechas.reparacion IS NULL 
+							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)) 
+					    AND (@cac=0 OR @cac=empleados.sucursal) 
+					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
+					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) 
+					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
 					    AND seguimiento_telefonico_en_proceso.ods IS NULL
 					    AND (resultado.parametro1&1!=1 OR (status.id IS NOT NULL AND status.parametro1 IS NULL AND NOT EXISTS (
 					    	SELECT 1 FROM seguimiento_telefonico AS s 

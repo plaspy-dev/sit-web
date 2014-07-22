@@ -10,10 +10,18 @@
         font-size: 11px;
         min-width: 880px;
      }
+     .chklist 
+     {
+         max-height: 500px;
+         overflow: auto;
+     }
 </style>
 <script type="text/javascript">
     $(function() {
         $("#tmarcas").tabs();
+        CheckBoxList.init("#<%= CCodigos.ClientID %>");
+        CheckBoxList.init("#<%= CRepuestos.ClientID %>");
+        CheckBoxList.init("#<%= CEstadosFinales.ClientID %>");
     });
     $inicio(function() {
         $("#<%= TIMEI2.ClientID %>,#<%= TProbarIMEI2.ClientID %>").change(function() {
@@ -57,7 +65,7 @@
                             <table>
                                 <tr>
                                     <td width=1>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." 
-	ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true" ValidationGroup="marca">*</asp:RequiredFieldValidator></td>
+	ID="R4" runat="server" Display="Dynamic" SetFocusOnError="true" ValidationGroup="marca">*</asp:RequiredFieldValidator></td>
                                     <td><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
                                 </tr>
                                 <tr>
@@ -140,7 +148,7 @@
                             </table>
                             <asp:GridView ID="GModelos" runat="server" AutoGenerateColumns="False" 
                                 DataSourceID="SModelos" EmptyDataText="No se encontraron modelos" 
-                                DataKeyNames="id" AllowSorting="true" 
+                                DataKeyNames="id" AllowSorting="true" Width="100%"
                                 onselectedindexchanged="GModelos_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -152,7 +160,7 @@
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Modelo" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
-                                    <asp:BoundField HeaderText="Referencia comercial" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Referencia comercial" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Referencia prestamo" DataField="prestamo" SortExpression="prestamo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Valor" DataField="valor" SortExpression="valor" DataFormatString="{0:C0}" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:TemplateField HeaderText="Oculto" SortExpression="oculto">
@@ -181,10 +189,10 @@
                 <div class="hide" id="tsintoma">
                     <asp:UpdatePanel runat="server" ID="s" UpdateMode="Conditional">
                         <ContentTemplate>
-                            <table>
+                            <table style="border-collapse: collapse;">
                                 <tr>
                                     <td>Sintoma<asp:RequiredFieldValidator ControlToValidate="TSintoma" ErrorMessage="Por favor ingrese un sintoma." ValidationGroup="sintoma"
-	    ID="RequiredFieldValidator2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	    ID="R2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:TextBox runat="server" ID="TSintoma"></asp:TextBox></td>
                                 </tr>
                                 <tr>
@@ -194,6 +202,17 @@
                                 <tr>
                                     <td>Descripcion 2</td>
                                     <td><asp:TextBox runat="server" ID="TDescripcion2"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="GridHeader">Códigos de reparación</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="tda">
+                                        <div class="chklist">
+                                            <asp:CheckBoxList runat="server" ID="CCodigos" DataSourceID="SCodigos" DataTextField="completo" DataValueField="id">
+                                            </asp:CheckBoxList>
+                                        </div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="sintoma" /></td>
@@ -239,10 +258,10 @@
                 <div class="hide" id="tcodigos">
                     <asp:UpdatePanel runat="server" ID="c" UpdateMode="Conditional">
                         <ContentTemplate>
-                            <table>
+                            <table style="border-collapse: collapse;">
                                 <tr>
                                     <td>Código<asp:RequiredFieldValidator ControlToValidate="TCodigo" ErrorMessage="Por favor ingrese un código." ValidationGroup="codigo"
-	        ID="RequiredFieldValidator3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	        ID="R3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:TextBox runat="server" ID="TCodigo"></asp:TextBox></td>
                                 </tr>
                                 <tr>
@@ -258,19 +277,45 @@
                                     <td><asp:TextBox runat="server" ID="TCNivel" CssClass="entero"></asp:TextBox></td>
                                 </tr>
                                 <tr>
-                                    <td>Estado final</td>
-                                    <td><asp:DropDownList ID="DCEstadoF" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AppendDataBoundItems="true"
-                                            DataTextField="nombre" DataValueField="id">
-                                            <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                        </asp:DropDownList>
+                                    <td colspan="2" class="GridHeader">Estados finales</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="tda">
+                                        <asp:CheckBoxList runat="server" ID="CEstadosFinales" DataSourceID="SEstado" DataTextField="nombre" DataValueField="id">
+                                        </asp:CheckBoxList>
                                         <asp:SqlDataSource ID="SEstado" runat="server" 
                                             ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                             ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                            SelectCommand="SELECT nombre,id,descripcion,parametro1,szReservado,extra FROM shared WHERE 
+                                            SelectCommand="SELECT nombre,id FROM shared WHERE 
                                                     nReservado=14  
                                                     AND (szReservado NOT LIKE -1 OR szReservado IS NULL) 
                                                     ORDER BY nombre">
-                                        </asp:SqlDataSource></td>
+                                        </asp:SqlDataSource>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="GridHeader">Repuestos</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="tda">
+                                        <div class="chklist">
+                                            <asp:CheckBoxList runat="server" ID="CRepuestos" DataSourceID="STRepuestos" DataTextField="nombre" DataValueField="id">
+                                            </asp:CheckBoxList>
+                                        </div>
+                                        <asp:SqlDataSource ID="STRepuestos" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                                            FROM items 
+                                                            WHERE (costo IS NULL OR costo!=1) 
+                                                            AND nReservado=@marca 
+                                                            AND (szReservado IS NULL OR szReservado!=-1)
+                                                            ORDER BY nombre">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="codigo" /></td>
@@ -282,7 +327,7 @@
                             </table>
                             <asp:GridView ID="GCodigos" runat="server" AutoGenerateColumns="False" 
                                 DataSourceID="SCodigos" EmptyDataText="No se encontraron codigos" 
-                                DataKeyNames="id" AllowSorting="true" 
+                                DataKeyNames="id" AllowSorting="true" Width="100%"
                                 onselectedindexchanged="GCodigos_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -294,10 +339,9 @@
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Código" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
-                                    <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Nivel de reparación" DataField="nivel" SortExpression="nivel" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:BoundField HeaderText="Código de servicio" DataField="extra" SortExpression="extra" ItemStyle-Wrap="false" />
-                                    <asp:BoundField HeaderText="Estado final" DataField="estadof" SortExpression="estadof" ItemStyle-Wrap="false" />
                                 </Columns>
                             </asp:GridView>
                                 <asp:SqlDataSource ID="SCodigos" runat="server" 
@@ -307,6 +351,7 @@
                                     SelectCommand="SELECT shared.id
                                         ,SUBSTRING_INDEX(shared.descripcion, '?', 1) AS descripcion
                                         ,IF(LOCATE('?',shared.descripcion)=0, '', SUBSTRING_INDEX(shared.descripcion, '?', -1)) AS nivel
+                                        ,CONCAT(shared.nombre, ' - ',SUBSTRING_INDEX(shared.descripcion, '?', 1)) AS completo
                                         ,shared.nombre
                                         ,shared.extra
                                         ,estadof.nombre AS estadof
@@ -326,7 +371,7 @@
                             <table>
                                 <tr>
                                     <td>Estado final<asp:RequiredFieldValidator ControlToValidate="DEEstadoF" ErrorMessage="Por favor seleccione un estado."  ValidationGroup="estado"
-	ID="RequiredFieldValidator5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DEEstadoF" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AppendDataBoundItems="true"
                                             DataTextField="nombre" DataValueField="id">
                                             <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
@@ -398,7 +443,7 @@
                             <table>
                                 <tr>
                                     <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DModelos" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="repuestos"
-	ID="RequiredFieldValidator6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" 
                                             DataTextField="nombre" DataValueField="id" AutoPostBack="true">
                                         </asp:DropDownList>
@@ -413,7 +458,7 @@
                                 </tr>
                                 <tr>
                                     <td>Repuesto<asp:RequiredFieldValidator ControlToValidate="DRepuesto" ErrorMessage="Por favor seleccione un modelo."  ValidationGroup="repuestos"
-	ID="RequiredFieldValidator7" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R7" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo" 
                                             DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList>
@@ -434,7 +479,7 @@
                                 </tr>
                                 <tr>
                                     <td>Obligatorio<asp:RequiredFieldValidator ControlToValidate="DObligatorio" ErrorMessage="Por favor seleccione un repuesto."  ValidationGroup="repuestos"
-	ID="RequiredFieldValidator8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DObligatorio" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo" 
                                             DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList>
@@ -505,14 +550,14 @@
                             <table>
                                 <tr>
                                     <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DCModelo" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="colores"
-	ID="RequiredFieldValidator9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DCModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" 
                                             DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList></td>
                                 </tr>
                                 <tr>
                                     <td>Color<asp:RequiredFieldValidator ControlToValidate="TColor" ErrorMessage="Por favor ingrese un color." ValidationGroup="colores"
-	ID="RequiredFieldValidator10" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R10" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:TextBox runat="server" ID="TColor"></asp:TextBox></td>
                                 </tr>
                                 <tr>
@@ -563,13 +608,13 @@
                             <table>
                                 <tr>
                                     <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DIModelo" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="imei"
-	ID="RequiredFieldValidator11" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R11" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DIModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList></td>
                                 </tr>
                                 <tr>
                                     <td>Patrón IMEI<asp:RequiredFieldValidator ControlToValidate="TIMEI2" ErrorMessage="Por favor ingrese un patrón." ValidationGroup="imei"
-	ID="RequiredFieldValidator12" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R12" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:TextBox runat="server" ID="TIMEI2"></asp:TextBox></td>
                                 </tr>
                                 <tr>

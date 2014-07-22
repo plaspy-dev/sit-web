@@ -12,7 +12,7 @@ public partial class MasterPage : System.Web.UI.MasterPage
     {
         if (!IsPostBack)
         {
-            LVersion.Text = Version.Number;
+            LVersion.Text = SITVersion.Number;
             /*ArrayList values = new ArrayList();
             values.Add(new Menu("~/Default.aspx", "Ingreso"));
             values.Add(new Menu("~/nuevo.aspx", "Nuevo usuario"));

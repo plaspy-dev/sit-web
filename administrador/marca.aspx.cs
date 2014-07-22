@@ -178,6 +178,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TValor.Text = info.Extra;
         COculto.Checked = info.szReservado == "-2";
         BAceptarM.Enabled = Usuario.GetInstance().CanUpdate();
+        TModelo.Focus();
     }
 
     // sintomas
@@ -197,6 +198,14 @@ public partial class administrador_marca : System.Web.UI.Page
             query["extra"] = TDescripcion2.Text;
             query["szReservado"] = LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
+
+            string codigos = "0";
+            foreach (ListItem item in CCodigos.Items) {
+                if (item.Selected) {
+                    codigos += "," + item.Value;
+                }
+            }
+            query["szParametro1"]= codigos;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -266,14 +275,22 @@ public partial class administrador_marca : System.Web.UI.Page
         TSintoma.Text =
             TDescripcion2.Text =
             TDescripcion.Text = "";
+        foreach (ListItem item in CCodigos.Items)
+            item.Selected = false;
         BAceptarS.Enabled = Usuario.GetInstance().CanInsert();
     }
+
     protected void GSintomas_SelectedIndexChanged(object sender, EventArgs e) {
         Shared info = Shared.Get(GSintomas.DataKeys[GSintomas.SelectedIndex].Value.ToString());
         ViewState["sintoma"] = info.Id;
         TSintoma.Text = info.Nombre;
         TDescripcion.Text = info.Descripcion;
         TDescripcion2.Text = info.Extra;
+        TSintoma.Focus();
+
+        string[] codigos= info.szParametro1.Split(',');
+        foreach (ListItem item in CCodigos.Items) 
+            item.Selected = codigos.Contains(item.Value);
         BAceptarS.Enabled = Usuario.GetInstance().CanUpdate();
     }
 
@@ -296,9 +313,23 @@ public partial class administrador_marca : System.Web.UI.Page
             query["nombre"] = TCodigo.Text;
             query["descripcion"] = descripcion;
             query["extra"] = TCCodigo.Text;
-            query["parametro2"] = DCEstadoF.SelectedValue;
             query["szReservado"] = LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
+
+            string estados = "0";
+            foreach (ListItem item in CEstadosFinales.Items)
+            {
+                if (item.Selected)
+                    estados += "," + item.Value;
+            }
+            query["szParametro2"] = estados;
+
+            string repuestos="0";
+            foreach (ListItem item in CRepuestos.Items) {
+                if (item.Selected)
+                    repuestos += "," + item.Value;
+            }
+            query["szParametro1"] = repuestos;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -339,12 +370,16 @@ public partial class administrador_marca : System.Web.UI.Page
         TCDescripcion.Text = 
         TCCodigo.Text = 
         TCNivel.Text = "";
-        DCEstadoF.SelectedIndex = 0;
+        foreach (ListItem item in CRepuestos.Items)
+            item.Selected = false;
+        foreach (ListItem item in CEstadosFinales.Items)
+            item.Selected = false;
         BAceptarC.Enabled = Usuario.GetInstance().CanInsert();
     }
 
     protected void GCodigos_SelectedIndexChanged(object sender, EventArgs e)
     {
+        TCodigo.Focus();
         Shared info = Shared.Get(GCodigos.DataKeys[GCodigos.SelectedIndex].Value.ToString());
         ViewState["codigo"] = info.Id;
         TCodigo.Text = info.Nombre;
@@ -352,9 +387,14 @@ public partial class administrador_marca : System.Web.UI.Page
         TCCodigo.Text = info.Extra;
         TCNivel.Text = "";
         try { TCNivel.Text = info.Descripcion.Split('?')[1]; } catch { }
-        DCEstadoF.SelectedIndex = 0;
-        if(info.parametro2.HasValue)
-            Utilidades.SelectInDropDown(DCEstadoF, info.parametro2.Value);
+
+        string[] estados = info.szParametro2.Split(',');
+        foreach (ListItem item in CEstadosFinales.Items)
+            item.Selected = estados.Contains(item.Value);
+
+        string[] repuestos = info.szParametro1.Split(',');
+        foreach (ListItem item in CRepuestos.Items)
+            item.Selected = repuestos.Contains(item.Value);
         BAceptarC.Enabled = Usuario.GetInstance().CanUpdate();
     }
     // estadof
@@ -415,6 +455,7 @@ public partial class administrador_marca : System.Web.UI.Page
     }
     protected void GEstados_SelectedIndexChanged(object sender, EventArgs e)
     {
+        DEEstadoF.Focus();
         Shared info = Shared.Get(GEstados.DataKeys[GEstados.SelectedIndex].Value.ToString());
         ViewState["estado"] = info.Id;
         Utilidades.SelectInDropDown(DEEstadoF, info.Nombre);
@@ -484,6 +525,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
     protected void GRepuestos_SelectedIndexChanged(object sender, EventArgs e)
     {
+        DModelos.Focus();
         Shared info = Shared.Get(GRepuestos.DataKeys[GRepuestos.SelectedIndex].Value.ToString());
         ViewState["repuesto"] = info.Id;
         Utilidades.SelectInDropDown(DModelos, info.Nombre);
@@ -549,6 +591,7 @@ public partial class administrador_marca : System.Web.UI.Page
     }
     protected void GColores_SelectedIndexChanged(object sender, EventArgs e)
     {
+        DCModelo.Focus();
         Shared info = Shared.Get(GColores.DataKeys[GColores.SelectedIndex].Value.ToString());
         ViewState["color"] = info.Id;
         Utilidades.SelectInDropDown(DCModelo, info.Nombre);
@@ -614,6 +657,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
     protected void GIMEIs_SelectedIndexChanged(object sender, EventArgs e)
     {
+        DIModelo.Focus();
         Shared info = Shared.Get(GIMEIs.DataKeys[GIMEIs.SelectedIndex].Value.ToString());
         ViewState["imei"] = info.Id;
         Utilidades.SelectInDropDown(DIModelo, info.parametro1);

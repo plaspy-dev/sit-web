@@ -58,14 +58,14 @@
         <td><asp:Button runat="server" ID="BListar" Text="Buscar" CausesValidation="false" 
                 onclick="BListar_Click" /></td>
     </tr>
-    <asp:Panel runat="server" ID="PNombre">
+    <asp:PlaceHolder runat="server" ID="PNombre">
     <tr class="GridRow">
         <td>Nombre de usuario</td>
         <td><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
         <td><asp:Button runat="server" ID="BNombre" Text="Buscar" ValidationGroup="nombre" 
                 onclick="BNombre_Click" /></td>
     </tr>
-    </asp:Panel>
+    </asp:PlaceHolder>
     <tr>
         <td colspan="3">
         <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" 

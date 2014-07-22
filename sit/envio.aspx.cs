@@ -232,6 +232,13 @@ public partial class sit_envio : System.Web.UI.Page
 
                         EnableFields();
                         UpdateValidators();
+
+                        if (!BAceptar.Enabled)
+                        {
+                            Shared.DisableAll(Controls);
+                            TODS.ReadOnly = false;
+                            TODS.CssClass = TODS.CssClass.Replace(" dis", "");
+                        }
                     }
                 }
             }

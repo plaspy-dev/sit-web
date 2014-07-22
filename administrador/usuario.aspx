@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="Usuarios" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="usuario.aspx.cs" Inherits="administrador_usuario" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="../css/jquery.multiselect.css" />
-<script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.multiselect.min.js"></script>
+<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
 <script type="text/javascript">
     $(function() {
         $("#<%=LEstadosCall.ClientID %>,#<%= LCACs.ClientID %>").multiselect({

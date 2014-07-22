@@ -5,6 +5,7 @@ using System.Web;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Web.UI.WebControls;
+using System.Web.UI;
 
 /// <summary>
 /// Descripción breve de Shared
@@ -58,6 +59,7 @@ public class Shared
     public int? parametro2 { get; set; }
     public string Extra { get; set; }
     public string szParametro1 { get; set; }
+    public string szParametro2 { get; set; }
 
 	public Shared()
 	{
@@ -104,6 +106,8 @@ public class Shared
                 query += "descripcion";
                 query += "szReservado";
                 query += "szParametro1";
+                query += "szParametro2";
+
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=16 AND nombre=" + Query.GetValor(nombre)));
                 if (reader != null && reader.Read())
                 {
@@ -112,6 +116,7 @@ public class Shared
                     item.Descripcion = reader["descripcion"].ToString();
                     item.szReservado = reader["szReservado"].ToString();
                     item.szParametro1 = reader["szParametro1"].ToString();
+                    item.szParametro2 = reader["szParametro2"].ToString();
                 }
             }
             Cache.Set("shc_" + nombre, item);
@@ -141,6 +146,7 @@ public class Shared
                 query += "parametro1";
                 query += "parametro2";
                 query += "szParametro1";
+                query += "szParametro2";
                 query += "extra";
                 
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre"));
@@ -160,6 +166,7 @@ public class Shared
                             item.parametro2 = Convert.ToInt32(reader["parametro2"]);
                         item.nReservado = Convert.ToInt32(reader["nReservado"]);
                         item.szParametro1 = reader["szParametro1"].ToString();
+                        item.szParametro2 = reader["szParametro2"].ToString();
                         lista.Add(item);
                     }
                 }
@@ -186,6 +193,7 @@ public class Shared
                 query += "parametro1";
                 query += "parametro2";
                 query += "szParametro1";
+                query += "szParametro2";
                 query += "extra";
 
                 MySqlDataReader reader= conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
@@ -196,6 +204,7 @@ public class Shared
                     item.szReservado = reader["szReservado"].ToString();
                     item.Extra = reader["extra"].ToString();
                     item.szParametro1 = reader["szParametro1"].ToString();
+                    item.szParametro2 = reader["szParametro2"].ToString();
                     if(reader["parametro1"]!=DBNull.Value)
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)
@@ -346,5 +355,39 @@ public class Shared
                 $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
             }).focusout();
             }, 100);";
+    }
+
+    public static void DisableAll(ControlCollection controles)
+    {
+        foreach (Control info in controles)
+        {
+            if (info.HasControls())
+                DisableAll(info.Controls);
+            if (info is TextBox)
+            {
+                ((TextBox)info).ReadOnly = true;
+                ((TextBox)info).CssClass += " dis";
+            }
+            else if (info is DropDownList)
+            {
+                ((DropDownList)info).Enabled = false;
+            }
+            else if (info is CheckBox)
+            {
+                ((CheckBox)info).Enabled = false;
+            }
+            else if (info is CheckBoxList)
+            {
+                ((CheckBoxList)info).Enabled = false;
+            }
+            else if (info is DataList)
+            {
+                ((DataList)info).Enabled = false;
+            }
+            else if (info is GridView)
+            {
+                ((GridView)info).Enabled = false;
+            }
+        }
     }
 }

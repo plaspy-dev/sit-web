@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="Repuestos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="repuestos.aspx.cs" Inherits="administrador_repuestos" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="../css/jquery.multiselect.css" />
-<script type="text/javascript" src="<%=ResolveUrl("~/")%>js/jquery.multiselect.min.js"></script>
+<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
 <style type="text/css">
 .d
 {
@@ -42,12 +42,12 @@
                 <table>
                     <tr>
                         <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." 
-	ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                         <td><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
                     </tr>
                     <tr>
                         <td>Descripción<asp:RequiredFieldValidator ControlToValidate="TDescripcion" ErrorMessage="Por favor ingrese una descripción." 
-	ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	ID="R1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                         <td><asp:TextBox runat="server" ID="TDescripcion"></asp:TextBox></td>
                     </tr>
                     <tr>
@@ -200,7 +200,6 @@
                                 ,codigo,descripcion,valor,ubicacion,costo
                                 FROM items 
                                 WHERE 
-                                -- (costo IS NULL OR costo!=1) 
                                 szReservado!=-1
                                 AND (nReservado=@marca OR FIND_IN_SET(@marca,szReservado)!=0)
                                 ORDER BY nombre">

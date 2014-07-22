@@ -3,7 +3,7 @@
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -36,7 +36,7 @@ input[type="text"],textarea
     display: inline;
     padding-top: 4px;
 }
-#<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UCAC.ClientID %>, #<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <script type="text/javascript">
     function onValidate_Problemas(sender, args) {
@@ -69,10 +69,41 @@ input[type="text"],textarea
                 enableValidator($("#<%= RFactura.ClientID %>")[0], $(this).is(":checked"));
         });
     }
+
     $(function() {
-        // actualiza la hora
+        $("#<%= TDocumento.ClientID %>").autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: "../webservices/servicios.asmx/GetClientes",
+                    data: "{ 'q': '" + request.term + "' }",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataFilter: function(data) { return data; },
+                    success: function(data) {
+                        response($.map(data.d, function(item) {
+                            return {
+                                value: item.value, label: item.item
+                            }
+                        }))
+                    },
+                    error: function(XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus);
+                    }
+                });
+            },
+            minLength: 3,
+            select: function(event, ui) {
+                // $.goURL("cdoc=" + ui.item.value);
+                return false;
+            }
+        });
+    
+        CheckBoxList.init("#<%= CProblemas.ClientID %>");
+        CheckBoxList.init("#<%= CCondicionIngreso.ClientID %>");
+
         setInterval(function() {
-            $("#<%= DTVFecha.ClientID %>")[0].maximunValue = new Date();
+            try { $("#<%= DTVFecha.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
         }, 5000);
         $("#<%= TObservaciones.ClientID %>,#<%= TComentarios.ClientID %>")
             .autoGrow();
@@ -167,8 +198,8 @@ input[type="text"],textarea
     <tr>
         <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td class="nowrap">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+        <td width=1 class="nowrap">
+            <asp:UpdatePanel ID="UO" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
                     <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
@@ -176,7 +207,7 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
         <td width=1>Fecha<sdg:DateTimeValidator runat="server" ID="DTVFecha" ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha valida." 
-                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ID="RequiredFieldValidator4" 
+                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ID="R4" 
                             runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TFecha" 
                             ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
                             ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" 
@@ -185,10 +216,17 @@ input[type="text"],textarea
         <td width=1><asp:TextBox runat="server" ID="TFecha" CssClass="fechahora"></asp:TextBox></td>
         <td width=1>CAC</td>
         <td style="white-space:nowrap">
-            <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
-                DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
-            onselectedindexchanged="DCAC_SelectedIndexChanged">
-            </asp:DropDownList>
+            <asp:UpdatePanel runat="server" ID="UCAC" UpdateMode="Conditional">
+                <ContentTemplate>        
+                    <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
+                        DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
+                    onselectedindexchanged="DCAC_SelectedIndexChanged">
+                    </asp:DropDownList>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
@@ -200,6 +238,7 @@ input[type="text"],textarea
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>
         </td>
@@ -210,13 +249,18 @@ input[type="text"],textarea
     <tr class="altrow">
         <td class="tdl">Documento<asp:RegularExpressionValidator ID="RDocumento" ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento valido" 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TDocumento" 
-		    ErrorMessage="Por favor ingrese un documento." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REDocumento" runat="server" 
+		    ErrorMessage="Por favor ingrese un documento." ID="R1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REDocumento" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-        <td><asp:TextBox runat="server" ID="TDocumento" CssClass="likenumero"
-                AutoPostBack="true" ontextchanged="TDocumento_TextChanged"></asp:TextBox></td>
-        <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." ID="RequiredFieldValidator2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td>
+        <asp:UpdatePanel runat="server" ID="UDoc" UpdateMode="Conditional">
+            <ContentTemplate>
+                <asp:TextBox runat="server" ID="TDocumento" CssClass="likenumero"
+                    AutoPostBack="true" ontextchanged="TDocumento_TextChanged"></asp:TextBox>
+            </ContentTemplate>
+        </asp:UpdatePanel></td>
+        <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." ID="R2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td colspan="3" class="tdr">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UN" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TNombre" Width="98%"></asp:TextBox>
                 </ContentTemplate>
@@ -231,7 +275,7 @@ input[type="text"],textarea
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="RETelefono" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td class="tdb">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel runat="server" ID="UT" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TTelefono" CssClass="likenumero modelo"></asp:TextBox>
                 </ContentTemplate>
@@ -240,9 +284,9 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td class="tdb">Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una dirección." ID="RequiredFieldValidator3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdb">Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una dirección." ID="R3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td class="tdb">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UD" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TDireccion" Width="98%"></asp:TextBox>
                 </ContentTemplate>
@@ -251,9 +295,9 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td class="tdb">Email<asp:RequiredFieldValidator ControlToValidate="TEmail" ErrorMessage="Por favor ingrese una dirección de correo." ID="RequiredFieldValidator5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdb">Email<asp:RequiredFieldValidator ControlToValidate="TEmail" ErrorMessage="Por favor ingrese una dirección de correo." ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td class="tdr tdb">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UE" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TEmail" Width="98%"></asp:TextBox>
                 </ContentTemplate>
@@ -265,7 +309,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="6" class="GridHeader">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UM" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:Label runat="server" ID="LMarca" Text="Teléfono"></asp:Label>
                 </ContentTemplate>
@@ -278,7 +322,7 @@ input[type="text"],textarea
     <tr>
         <td class="tdl"></td>
         <td>
-        <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+        <asp:UpdatePanel ID="UR" runat="server" UpdateMode="Conditional">
             <ContentTemplate>
                 <asp:Menu runat="server" ID="MReingresos" Visible="false">
                     <DynamicHoverStyle CssClass="GridAltRow"/>
@@ -292,7 +336,7 @@ input[type="text"],textarea
         </td>
         <td></td>
         <td colspan="2">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UC" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:HyperLink runat="server" ID="HCambio" Target="_blank" Visible="false"></asp:HyperLink>
                 </ContentTemplate>
@@ -331,7 +375,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SColor" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS descripcion) UNION (SELECT id, descripcion FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre)">
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS descripcion) UNION (SELECT CAST(id AS CHAR) AS id, descripcion FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre)">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="UCModelo$TModeloID" Name="modelo" PropertyName="Text" />
                         </SelectParameters>
@@ -459,7 +503,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="6" class="inconsistencia tdr" id="inconsistencias">
-             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+             <asp:UpdatePanel ID="UI" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:PlaceHolder runat="server" ID="PInconsistencias" Visible="false">
                     <table width="100%" style="border-collapse: collapse;">
@@ -486,6 +530,7 @@ input[type="text"],textarea
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>   
         </td>
@@ -507,7 +552,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="6" class="inconsistencia tdr" id="factura">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UF" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:PlaceHolder runat="server" ID="PFactura" Visible="false">
                         <table width="100%" style="border-collapse: collapse;">
@@ -579,6 +624,7 @@ input[type="text"],textarea
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>
         </td>
@@ -631,10 +677,12 @@ input[type="text"],textarea
 <asp:PlaceHolder runat="server" ID="PConfirmar">
 <script type="text/javascript">
     $(function() {
+        enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
         var boton = $(".corregir");
         boton.after('<input type="button" id="corbut" value="' + boton.val() + '" />').hide();
         $("#corbut").click(function() {
             // primero validemos la pagina antes de mostrar el dialogo.
+            enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
             if (Page_ClientValidate()) {
                 if ($("#<%= TPropiedades.ClientID %>").val().length == 0) { // hacemos el clic normal.
                     $("#corbut").hide();

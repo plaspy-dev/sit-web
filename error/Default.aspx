@@ -6,6 +6,6 @@
     <p align="center">
         Ha ocurrido un error en la aplicación, lo sentimos estamos trabajando en esto.<br />
         <img alt="" src="error.jpg" /><br />
-        <a href="javascript:history.back();">Volver</a>
+        <asp:HyperLink runat="server" ID="LAtras" Text="Volver" Visible="false"></asp:HyperLink>
         </p>
 </asp:Content>

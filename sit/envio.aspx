@@ -2,7 +2,7 @@
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%= ResolveUrl("~/js/jquery.autogrowtextarea.min.js") %>"></script>
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -89,8 +89,13 @@ input[type="text"],textarea
         var guiadevol = typeof (cacs) !== "undefined" && $("#<%= TGuiaDevol.ClientID %>").val().length == 0;
         var guiaenvio = typeof (cacs) !== "undefined" && $("#<%= TGuiaEnvio.ClientID %>").val().length == 0;
 
-        $("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").change(updateDateTimeValidators).datepicker({ onSelect: updateDateTimeValidators });
-        $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").change(updateDateTimeValidators).datetimepicker({ onSelect: updateDateTimeValidators });
+        $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").change(updateDateTimeValidators);
+        $("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").change(updateDateTimeValidators);
+
+        if (!$("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").is('[readonly]'))
+            $("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").datepicker({ onSelect: updateDateTimeValidators })
+        if(!$("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").is('[readonly]'))
+            $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").datetimepicker({ onSelect: updateDateTimeValidators });
         $("#<%= DDestino.ClientID %>,#<%= DEnviadoPor.ClientID %>,#<%= TGuiaEnvio.ClientID %>,#<%= DRetorno.ClientID %>,#<%= DDevueltoPor.ClientID %>,#<%= TGuiaDevol.ClientID %>").change(updateDateTimeValidators);
 
         $("#<%= DRetorno.ClientID %>").change(function() {
