@@ -24,10 +24,12 @@ public partial class sit_planillas : System.Web.UI.Page
         CAMPO_REGIONALES=128,
         CAC_OBLIGATORIO=256
     }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         if (!IsPostBack) {
+
             TInicio.Text = Query.GetFromMySQLDate(DateTime.Now.AddHours(-8), true);
             TFin.Text = Query.GetFromMySQLDate(DateTime.Now, true);
 
@@ -90,6 +92,9 @@ public partial class sit_planillas : System.Web.UI.Page
         Validate();
         if (!IsValid)
             return;
+
+        if (!RDigitador.Enabled)
+            Utilidades.SelectInDropDown(DDigitador, Usuario.GetInstance().GetID(), Usuario.GetInstance().GetNombre());
         string[] parametros = DConsulta.SelectedValue.Split(',');
         List<Consulta> consultas=  Consulta.GetConsultas().Where(x => x.Id== parametros[0]).ToList();
         if(consultas.Count==0)

@@ -99,7 +99,7 @@
         </tr>
     </table>
     <asp:GridView ID="GResultados" runat="server" AutoGenerateColumns="False" DataSourceID="SResultados"
-        EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true"
+        EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" Width="100%"
         AllowPaging="true" PageSize="50">
         <RowStyle CssClass="GridRow"></RowStyle>
         <FooterStyle CssClass="GridFooter"></FooterStyle>

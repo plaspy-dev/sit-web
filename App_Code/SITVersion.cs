@@ -8,8 +8,8 @@ using System.Web;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.153 Beta";
-    public const int VERSION_FILES = 1;
+    public const string Number = "1.154 Beta";
+    public const int VERSION_FILES = 2;
 
     public static string CssPath(string file)
     {

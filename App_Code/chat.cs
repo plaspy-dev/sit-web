@@ -52,6 +52,7 @@ public class chat : System.Web.Services.WebService {
         using (CConector conector = new CConector()) {
 
             Query query = new Query("chat2");
+            try { Convert.ToInt32(i); } catch { i = "0"; } // no es un numero
             if (i == "0" || string.IsNullOrEmpty(i))
             {
                 query["i"]= "MAX(id)";

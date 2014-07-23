@@ -305,11 +305,16 @@ function inicio() {
         if (event.which == 13) {
             var inputs = $(this).closest('form').find(':input:visible');
             if ($(this).attr('type') != 'button' 
-                && $(this).attr('type') != 'submit' 
+                && $(this).attr('type') != 'submit'
                 && $(this).attr('type') != 'image') {
-                inputs.eq(inputs.index(this) + 1).focus();
-                $(this).change();
-                event.preventDefault();
+                for (var i = inputs.index(this) + 1; i < inputs.length; i++) {
+                    if (inputs.eq(i).is(":focusable")) {
+                        inputs.eq(i).focus();
+                        $(this).change();
+                        event.preventDefault();
+                        break;
+                    }
+                }
             }
         }
     });
