@@ -18,6 +18,7 @@ public partial class ing : System.Web.UI.MasterPage
     {
         // CUsuario.CheckVariables();
         CUsuario usuario = (CUsuario)Usuario.GetUsuario();
+        usuario.CheckVersion(Page);
         if (usuario.EquipoRegistrado())
         {
             if (usuario.GetForceURL().Length != 0)
@@ -137,7 +138,6 @@ public partial class ing : System.Web.UI.MasterPage
 
         PPropiedades.Visible = 
         UCModSIT.Visible = !string.IsNullOrEmpty(ods);
-        UCModSIT.ODS=ods;
         HImprimir.NavigateUrl = "~/imprimir/ods.ashx?ods=" + ods;
         HImprimir.Visible = Usuario.GetInstance().CanPrint();
         SetParametros("?ods=" + ods);
@@ -194,6 +194,8 @@ public partial class ing : System.Web.UI.MasterPage
         {
             _ImprimirClicked(this, evento);
         }
+        
+        evento.Contenido = evento.Contenido.Replace("../css/", SITVersion.CssPath(""));
 
         evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"]==null);
         // agregamos el script para imprimir

@@ -39,6 +39,9 @@
         }).change();
     });
 </script>
+<%=
+@"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
+%>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <asp:Label runat="server" ID="LMensaje" Visible="false"></asp:Label>

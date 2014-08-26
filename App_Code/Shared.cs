@@ -6,6 +6,7 @@ using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Web.UI.WebControls;
 using System.Web.UI;
+using System.Collections;
 
 /// <summary>
 /// Descripción breve de Shared
@@ -45,6 +46,7 @@ public class Shared
         DomicilioObservaciones=36,
         DomicilioStatus=37,
         MotivoNoPrestamo=38,
+        DomicilioMensajero = 10002,
     };
 
     public static string CAC_ABIERTO="6599";
@@ -65,6 +67,11 @@ public class Shared
 	{
         nReservado = 0;
 	}
+
+    public Shared(string id, string nombre) {
+        Id = id;
+        Nombre = nombre;
+    }
 
     public static DateTime QuitarDiasHabiles(int dias) {
 
@@ -124,9 +131,65 @@ public class Shared
         return item;
     }
 
+    public static void FillCheckList(CheckBoxList lista, Tipos tipo)
+    {
+        string key = "shq_" + tipo;
+        
+        List<Shared> shared = (List<Shared>)Cache.Get(key);
+        if (shared == null)
+        {
+            shared = new List<Shared>();
+            lista.DataBind();
+            foreach (ListItem item in lista.Items)
+            {
+                shared.Add(new Shared(item.Value, item.Text));
+            }
+            Cache.Set(key, shared);
+        }
+        else
+        {
+            lista.DataSourceID = "";
+            lista.DataSource = shared;
+            lista.DataBind();
+        }
+    }
+
+    public static void FillDropDown(DropDownList lista, Tipos tipo, params string []parametros) {
+
+        string key="shq_" + tipo;
+        foreach (string parametro in parametros) 
+            key += "_" + parametro;
+
+        List<Shared> shared = (List<Shared>)Cache.Get(key);
+        if (shared == null)
+        {
+            shared = new List<Shared>();
+            lista.DataBind();
+            foreach (ListItem item in lista.Items)
+            {
+                shared.Add(new Shared(item.Value, item.Text));
+            }
+            lista.DataSourceID = "";
+            Cache.Set(key, shared);
+        } else {
+            lista.DataSourceID = "";
+            lista.Items.Clear();
+            lista.DataSource = shared;
+            lista.DataBind();
+            lista.DataSource = null;
+        }
+    }
+
     public static void Remove(Tipos tipo)
     {
         Cache.Remove("shl_" + tipo);
+        string key= "shq_" + tipo;
+        Cache.Remove(key); // las consultas
+        foreach (DictionaryEntry i in HttpRuntime.Cache) { // las consultas con parametros
+            if (i.Key.ToString().StartsWith(key)) {
+                Cache.Remove(i.Key.ToString());
+            }
+        }
     }
 
     public static List<Shared> Get(Tipos tipo) {

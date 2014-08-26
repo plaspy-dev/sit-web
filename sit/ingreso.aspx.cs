@@ -18,9 +18,17 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         if (!IsPostBack) {
 
+            SITVersion.TraceTime("Inicio pagina");
 #if DEBUG
             // PAmdocs.Visible = true;
-#endif                 
+#endif
+            Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales);
+            Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoNoPrestamo);
+            Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
+            Shared.FillDropDown(DMemoria, Shared.Tipos.Memoria);
+            CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores);
+
+
             TODS.Focus();
             DTVCompra.MaximunValue = 
             DTVFecha.MaximunValue = DateTime.Now;
@@ -41,9 +49,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             BAceptar.Enabled = usuario.CanInsert();
 
             TFecha.Text = Query.GetFromMySQLDate(DateTime.Now, true);
-            DCAC.DataBind();
 
-            CCondicionIngreso.DataBind();
+            Shared.FillCheckList(CCondicionIngreso, Shared.Tipos.Garantia);
             string excluyentes = "";
             string garantia = "";
             List<int> ids = new List<int>();
@@ -81,10 +88,11 @@ public partial class sit_ingreso : System.Web.UI.Page
             Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
             DRecibidoPor.Enabled = usuario.CanUpdate();
 
-
             using (CConector conector = new CConector()) {
 
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"])) {
+
+                    SITVersion.TraceTime("ODS");
 
                     TablasH tablas = new TablasH();
                     Query query= new Query("ods");
@@ -109,7 +117,11 @@ public partial class sit_ingreso : System.Web.UI.Page
                         ViewState["ods"]= 
                             TODS.Text= reader["numero"].ToString();
 
+                        SITVersion.TraceTime("Modificaciones");
+
                         ((ing)Master).SetODS(TODS.Text);
+
+                        SITVersion.TraceTime("fechas");
 
                         TFactura.Text = reader["factura"].ToString();
                         try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); } catch {}
@@ -133,6 +145,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                             DTVFecha.Visible = !usuario.CanUpdate();
                         }
 
+                        SITVersion.TraceTime("cliente");
+
                         query = new Query("clienteods");
                         
                         query += "documento";
@@ -150,6 +164,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TNombre.Text = reader["nombre"].ToString();
                         }
 
+                        SITVersion.TraceTime("empleados");
+
                         query = new Query("empleados");
                         
                         query += "sucursal";
@@ -164,7 +180,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             Utilidades.SelectInDropDown(DRecibidoPor, reader["recibidopor"], CUsuario.GetNombre(reader["recibidopor"].ToString()));
                             ViewState["digitador"] = reader["digitador"].ToString();
                         }
-
+                        SITVersion.TraceTime("telefono");
                         query = new Query("telefono");
                         query += "modelo";
                         query += "esn";
@@ -187,6 +203,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TPropiedades.Text = reader["propiedades"].ToString();
                             TMin.Text = reader["numero"].ToString();
                             TCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
+                            Shared.FillDropDown(DColor, Shared.Tipos.Colores, UCModelo.IdModelo);
                             Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Descripcion);
                             Utilidades.SelectInDropDown(DMotivo, reader["prestamo_motivo"], Shared.Get(reader["prestamo_motivo"].ToString()).Nombre);
                             DMotivo_SelectedIndexChanged(sender, e);
@@ -195,7 +212,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TIMEIP.Text = reader["prestamo_imei"].ToString();
                             ViewState["motivo_prestamo"]= DMotivo.SelectedValue;
                         }
-
+                        SITVersion.TraceTime("descripcion");
                         query = new Query("descripcion");
                         query += "fisica";
                         query += "serial";
@@ -208,14 +225,16 @@ public partial class sit_ingreso : System.Web.UI.Page
                         if (reader != null && reader.Read())
                         {
                             string fisica = reader["fisica"].ToString();
+
+                            DInspeccion.DataSourceID = "";
+                            DInspeccion.DataSource = Shared.Get(Shared.Tipos.InspeccionFisica).OrderBy(x=>Convert.ToInt32(x.Id));
                             DInspeccion.DataBind();
+
                             for (int i = 0; i < fisica.Length && i<DInspeccion.Items.Count; i++) {
-                                Utilidades.SelectInDropDown(
-                                    (DropDownList) DInspeccion.Items[i].FindControl("DValor"),
-                                    (int)fisica[i]);
+                                Utilidades.SelectInDropDown((DropDownList) DInspeccion.Items[i].FindControl("DValor"),(int)fisica[i]);
                             }
                             TSerialBateria.Text = reader["serial"].ToString();
-                            CProblemas.DataBind();
+                            Shared.FillCheckList(CProblemas, Shared.Tipos.Problemas);
                             int problema= Convert.ToInt32(reader["problema"]);
                             for (int i = 0; i < CProblemas.Items.Count; i++) { 
                                 int temp=Convert.ToInt32(CProblemas.Items[i].Value);
@@ -228,6 +247,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TComentarios.Text = reader["observacionesUsuario"].ToString();
                         }
 
+                        SITVersion.TraceTime("amdocs");
                         query = new Query("amdocs_case");
 
                         query += "id";
@@ -268,6 +288,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TIMEIP.CssClass = TIMEIP.CssClass.Replace(" dis", "");
                         }
 
+                        SITVersion.TraceTime("archivo");
                         try
                         {
                             if (usuario["archivo"] == "1")
@@ -297,6 +318,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 }
                             }
                         } catch {}
+                        SITVersion.TraceTime("Fin archivo");
                     }
                 }
                 if (TODS.Text.Length == 0)
@@ -306,6 +328,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     OnModelo_TextChanged(sender, e);
                 }
             }
+            SITVersion.TraceTime("End Page");
         }
         ClientScript.RegisterStartupScript(typeof(string), "excluyentes", ViewState["garantia"].ToString(), true);
         if (Session["odsprint"] != null)
@@ -363,7 +386,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (!PFactura.Visible)
             TFactura.Text = TValor.Text = "";
         LMarca.Text = "Teléfono - " + marca.Nombre + " (" + modelo.Descripcion + ")";
-        DColor.DataBind();
+
+        Shared.FillDropDown(DColor, Shared.Tipos.Colores, UCModelo.IdModelo);
         RColor.Enabled= DColor.Enabled = DColor.Items.Count > 1;
         
         string []parametros= marca.Descripcion.Split('?');
@@ -618,9 +642,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         return;
                     }
                     id = res.ToString();
-                }
-                else
-                {
+                } else {
                     if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
                     {
                         LMensaje.Text = conector.GetLastError();
@@ -1048,7 +1070,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 if (reader != null && reader.Read())
                 {
                     DateTime fechacambio = Convert.ToDateTime(reader["reparacion"]);
-                    DateTime compra = Convert.ToDateTime(reader["compra"]);
+                    // DateTime compra = Convert.ToDateTime(reader["compra"]);
                     DateTime fechaley = new DateTime(2012, 12, 04);
 
                     HCambio.Visible = true;
@@ -1097,5 +1119,10 @@ public partial class sit_ingreso : System.Web.UI.Page
     public void OnValidate_IMEI(object sender, ServerValidateEventArgs args)
     {
         args.IsValid = Shared.LuhnChk(args.Value.Replace("IMEI:",""));
+    }
+    protected void DInspeccion_ItemCreated(object sender, DataListItemEventArgs e)
+    {
+        DropDownList drop = (DropDownList)e.Item.FindControl("DValor");
+        Shared.FillDropDown(drop, Shared.Tipos.EstadoInspeccionFisica);
     }
 }

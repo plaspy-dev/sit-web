@@ -110,7 +110,7 @@ public partial class sit_planillas : System.Web.UI.Page
 
         for (int i = 0; i < consulta.Columnas.Count; i++) {
 
-            Regex reg = new Regex("[^a-zA-Z0-9 ]");
+            Regex reg = new Regex("[^a-zA-Z0-9]");
             if (consulta.Columnas[i].Valor == "$ods.numero") // es el numero de la ODS
             {
                 HyperLinkField field = new HyperLinkField();
@@ -127,6 +127,8 @@ public partial class sit_planillas : System.Web.UI.Page
                 bound.SortExpression =
                     bound.DataField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");
                 bound.HeaderText = consulta.Columnas[i].Titulo;
+                if (!string.IsNullOrEmpty(consulta.Columnas[i].CssClass))
+                    bound.HeaderStyle.CssClass = consulta.Columnas[i].CssClass;
                 switch (consulta.Columnas[i].Tipo)
                 {
                     case Consulta.Columna.Tipos.Fecha:
@@ -169,6 +171,10 @@ public partial class sit_planillas : System.Web.UI.Page
     }
     protected void OnImprimir(object sender, EventArgs e)
     {
+        LMarca.Text = LMarca.Text + ": ";
+        LCAC.Text = LCAC.Text + ": ";
+        LGuia.Text = LGuia.Text + ": ";
+        LDigitador.Text = LDigitador.Text + ": ";
         PrintEventArgs print = (PrintEventArgs)e;
 
         string[] parametros = DConsulta.SelectedValue.Split(',');
@@ -185,12 +191,39 @@ public partial class sit_planillas : System.Web.UI.Page
         LCAC.Visible = DCAC.Visible = (enabled & Enabled.CAMPO_CAC) == Enabled.CAMPO_CAC;
         LMarca.Visible= DMarca.Visible = (enabled & Enabled.CAMPO_MARCA) == Enabled.CAMPO_MARCA;
 
-        print.Contenido = print.Contenido.Replace("$szPie$", GetAtributo(consulta, "pie"))
+        string titulo = GetAtributo(consulta, "tituloex");
+        if (string.IsNullOrEmpty(titulo))
+            titulo = Title;
+
+        print.Contenido = print.Contenido
+                                .Replace("$szEncabezado$", GetAtributo(consulta, "encabezado"))
+                                .Replace("$szPie$", GetAtributo(consulta, "pie"))
+                                .Replace("$szTitulo$", titulo)
+                                .Replace("$szFechaInicio$", TInicio.Text.Split(' ')[0])
+                                .Replace("$szFechaFin$", TFin.Text.Split(' ')[0])
+                                .Replace("$szHtmlHeader$", GetAtributo(consulta, "htmlheader"))
+                                .Replace("$szVersion$", GetAtributo(consulta, "version"))
+                                .Replace("$szFechaFormato$", GetAtributo(consulta, "fecha"))
                                 .Replace("$szCodigo$", GetAtributo(consulta, "codigo"))
                                 .Replace("$szFechaActual$", DateTime.Now.ToString())
                                 .Replace("$szResumen$", GetAtributo(consulta, "final")
                                                         .Replace("%0", GResultados.Rows.Count.ToString())
                                                         )
                                 ;
+
+        for (int i = 0; i < GResultados.Columns.Count; i++)
+        {
+            if (print.Contenido.Contains(string.Format("SUM({0})", i)))
+            {
+                double valor= 0;
+                foreach (GridViewRow row in GResultados.Rows) {
+                    try
+                    {
+                        valor += Convert.ToDouble(row.Cells[i].Text);
+                    } catch { }
+                }
+                print.Contenido = print.Contenido.Replace(string.Format("SUM({0})", i), string.Format("{0:N0}",valor));
+            }
+        }
     }
 }

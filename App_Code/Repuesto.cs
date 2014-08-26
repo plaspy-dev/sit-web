@@ -4,6 +4,8 @@ using System.Linq;
 using System.Web;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using System.Web.UI.WebControls;
+using System.Collections;
 
 /// <summary>
 /// Descripción breve de Repuesto
@@ -51,8 +53,46 @@ public class Repuesto
         return item;
     }
 
+    public static void FillDropDown(DropDownList lista, params string[] parametros)
+    {
+
+        string key = "rpq_";
+        foreach (string parametro in parametros)
+            key += "_" + parametro;
+
+        List<Shared> shared = (List<Shared>)Cache.Get(key);
+        if (shared == null)
+        {
+            shared = new List<Shared>();
+            lista.DataBind();
+            foreach (ListItem item in lista.Items)
+            {
+                shared.Add(new Shared(item.Value, item.Text));
+            }
+            lista.DataSourceID = "";
+            Cache.Set(key, shared);
+        }
+        else
+        {
+            lista.DataSourceID = "";
+            lista.Items.Clear();
+            lista.DataSource = shared;
+            lista.DataBind();
+            lista.DataSource = null;
+        }
+    }
+
     public static void Remove(string id)
     {
         Cache.Remove("ri_" + id);
+        string key = "rpq_" + id;
+        Cache.Remove(key); // las consultas
+        foreach (DictionaryEntry i in HttpRuntime.Cache)
+        { // las consultas con parametros
+            if (i.Key.ToString().StartsWith(key))
+            {
+                Cache.Remove(i.Key.ToString());
+            }
+        }
     }
 }

@@ -6,6 +6,9 @@ using System.Configuration;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Globalization;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Collections;
 
 public class CUsuario : Usuario
 {
@@ -68,6 +71,8 @@ public class CUsuario : Usuario
     protected List<Horario> horario=null;
     public DateTime? CuentaExpira {get;set;}
     public DateTime? ContrasenaExpira { get; set;}
+    public string Version { get; set; }
+
     public int CuentaExpiraEn { 
         get {
             if (CuentaExpira.HasValue) {
@@ -125,11 +130,48 @@ public class CUsuario : Usuario
         return key;
     }
 
+    public static void FillDropDown(DropDownList lista, Grupos grupo, params string[] parametros)
+    {
+        string key = "usq_" + grupo;
+        foreach (string parametro in parametros)
+            key += "_" + parametro;
+
+        List<Shared> shared = (List<Shared>)Cache.Get(key);
+        if (shared == null)
+        {
+            shared = new List<Shared>();
+            lista.DataBind();
+            foreach (ListItem item in lista.Items)
+            {
+                shared.Add(new Shared(item.Value, item.Text));
+            }
+            Cache.Set(key, shared);
+            lista.DataSourceID = "";
+        }
+        else
+        {
+            lista.DataSourceID = "";
+            lista.Items.Clear();
+            lista.DataSource = shared;
+            lista.DataBind();
+            lista.DataSource = null;
+        }
+    }
+
     public static void RemoveNombre(string id) {
         
         Cache.Remove("un_" + id);
         Cache.Remove("uc_" + id);
         UsuarioEquipo.Remove(id);
+
+        string key = "usq_";
+        foreach (DictionaryEntry i in HttpRuntime.Cache)
+        { // las consultas con parametros
+            if (i.Key.ToString().StartsWith(key))
+            {
+                Cache.Remove(i.Key.ToString());
+            }
+        }
     }
 
     public bool HorarioHabil() {
@@ -140,6 +182,38 @@ public class CUsuario : Usuario
         List<Horario> dias = horario.Where(x => x.Dia == (int)ahora.DayOfWeek
             && x.nDesde <= ahora.Hour && x.nHasta >= ahora.Hour).ToList();
         return dias.Count > 0;
+    }
+
+    public static string ReplaceFirst(string text, string search, string replace)
+    {
+      int pos = text.IndexOf(search);
+      if (pos < 0)
+      {
+        return text;
+      }
+      return text.Substring(0, pos) + replace + text.Substring(pos + search.Length);
+    }
+
+    public void CheckVersion(Page pagina) {
+
+#if DEBUG
+        return;
+#endif
+        if (Version == "2")
+            return;
+
+        // string texto= pagina.Request.Url.ToString();
+        string app = pagina.ResolveUrl("~/");
+
+        if (string.IsNullOrEmpty(Version)) {  // verificamos que sea final
+            if (app.Contains("beta")) {
+                pagina.Response.Redirect(ReplaceFirst(pagina.Request.Url.PathAndQuery,"sitbeta", "sitw"));
+            }
+        } else if(Version=="1") { // solo beta
+            if (!app.Contains("beta")) {
+                pagina.Response.Redirect(ReplaceFirst(pagina.Request.Url.PathAndQuery, "sitw", "sitbeta"));
+            }
+        }
     }
 
     public bool EquipoRegistrado() {
@@ -218,7 +292,7 @@ public class CUsuario : Usuario
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas,version FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
@@ -229,6 +303,7 @@ public class CUsuario : Usuario
                     pUsuario["estados"] = reader["estados"].ToString();
                     pUsuario["archivo"] = reader["archivo"].ToString();
                     pUsuario["marcas"] = reader["marcas"].ToString();
+                    pUsuario.Version = reader["version"].ToString();
 
                     try { 
                         pUsuario.CuentaExpira= (DateTime)reader["vigencia"];
@@ -252,7 +327,10 @@ public class CUsuario : Usuario
                     conector.QueryMod("UPDATE usuarios SET acceso=SYSDATE(),nuevo_computador=NULL WHERE id=" + Query.GetValor(id));
                     reader = conector.Query("SELECT acceso FROM usuarios WHERE id=" + Query.GetValor(id) + " AND (estado IS NULL OR estado!=-1)");
                     if (reader != null && reader.Read())
-                        CConector.SetCookie("contrasena", Crypt.Encriptar3DES(passwd, GetKeyPassword((DateTime)reader["acceso"])), DateTime.Now.AddDays(2));
+                    {
+                        HttpContext.Current.Response.Cookies["contrasena"].Value = HttpUtility.UrlEncode(Crypt.Encriptar3DES(passwd, GetKeyPassword((DateTime)reader["acceso"])));
+                        // CConector.SetCookie("contrasena", Crypt.Encriptar3DES(passwd, GetKeyPassword((DateTime)reader["acceso"])), DateTime.Now.AddDays(2));
+                    }
 
                     if (grupo > 0)
                     {

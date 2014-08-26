@@ -37,6 +37,7 @@
         <tr>
             <td>CAC</td>
             <td><asp:Label runat="server" ID="LEstado">Estado final</asp:Label></td>
+            <td>Status</td>
             <td></td>
         </tr>
         <tr>
@@ -59,6 +60,17 @@
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id AS id, nombre FROM shared WHERE nReservado IN (14,25) AND id IN (@estados) AND id IN (@usuario_estados) AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                </asp:SqlDataSource>
+            </td>
+            <td>
+                <asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SStatus" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=37 AND szReservado IS NULL AND parametro1 IS NULL ORDER BY nombre">
                 </asp:SqlDataSource>
             </td>
             <td>
@@ -116,7 +128,8 @@
 					        LEFT JOIN telefono ON (telefono.id=fechas.id)
 					        LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)
 					        WHERE 
-					        fechas.salidafinal IS NULL 
+					        @status=0
+					        AND fechas.salidafinal IS NULL 
 					        AND seguimiento_telefonico_en_proceso.ods IS NULL
 							AND seguimiento_telefonico.id IS NULL
 					        AND fechas.ingreso>'2013-08-01 00:00:00'
@@ -156,6 +169,7 @@
 					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) 
 					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
 					    AND seguimiento_telefonico_en_proceso.ods IS NULL
+					    AND (@status=0 OR @status=seguimiento_domicilio.status)
 					    AND (resultado.parametro1&1!=1 OR (status.id IS NOT NULL AND status.parametro1 IS NULL AND NOT EXISTS (
 					    	SELECT 1 FROM seguimiento_telefonico AS s 
 					    	LEFT JOIN shared AS r ON (r.id=s.estado)
@@ -191,6 +205,7 @@
                  <SelectParameters>
                     <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
                     <asp:ControlParameter ControlID="DEstado" Name="estado" PropertyName="SelectedValue" />
+                    <asp:ControlParameter ControlID="DStatus" Name="status" PropertyName="SelectedValue" />
                  </SelectParameters>
     </asp:SqlDataSource>
 </asp:Panel>

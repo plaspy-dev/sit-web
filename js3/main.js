@@ -234,7 +234,7 @@ function inicio() {
     $.datepicker.setDefaults($.datepicker.regional["es"]);
     // $(".fecha").datepicker({ onSelect: function() { } });
     $(".fecha:not(.rfecha):not([readonly='readonly'])").datepicker({ onSelect: function() { } }).inputmask('date', { "onincomplete": function() { if ($(this).val() != "") $(this).val(onIncompleteDateFormat($(this).val())); } }).addClass("rfecha");
-    $(".fechahora:not(.rfechahora):not([readonly='readonly'])").datetimepicker({ onSelect: function() { } }).inputmask('datetime', { "onincomplete": function() { if ($(this).val() != "") $(this).val(onIncompleteDateTimeFormat($(this).val())); } }).addClass("rfechahora");
+    $(".fechahora:not(.rfechahora):not([readonly='readonly'])").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: function() { } }).inputmask('datetime', { "onincomplete": function() { if ($(this).val() != "") $(this).val(onIncompleteDateTimeFormat($(this).val())); } }).addClass("rfechahora");
     $(".hora:not(.rhora):not([readonly='readonly'])").timepicker({ onSelect: function() { } }).addClass("rhora");
 
     // todos los campos entero
@@ -302,9 +302,9 @@ function inicio() {
 
     // capturamos el enter
     $('input,select').keydown(function(event) { //event==Keyevent
-        if (event.which == 13) {
+        if (event.which == 13 && $(this).attr("skey")!=="1") {
             var inputs = $(this).closest('form').find(':input:visible');
-            if ($(this).attr('type') != 'button' 
+            if ($(this).attr('type') != 'button'
                 && $(this).attr('type') != 'submit'
                 && $(this).attr('type') != 'image') {
                 for (var i = inputs.index(this) + 1; i < inputs.length; i++) {
@@ -515,22 +515,32 @@ var CheckBoxList = (function() {
 
     function init(checkboxlist) {
 
-        $(checkboxlist + " input:checkbox").focus(function() {
+        var checkboxs = $(checkboxlist + " input:checkbox");
+        checkboxs.focus(function() {
             setActiveCheckBox($("label[for='" + $(this).attr('id') + "']"));
         }).focusout(function() {
             $("label[for='" + $(this).attr('id') + "']").css("border", "");
-        });
+        }).keydown(function(event) {
+            if (event.which == 13) {
+                var inputs = $(this).closest('form').find(':input:visible');
+                if ($(this).attr('type') != 'button'
+                    && $(this).attr('type') != 'submit'
+                    && $(this).attr('type') != 'image') {
+                    for (var i = inputs.index(this) + 1; i < inputs.length; i++) {
+                        if (inputs.eq(i).is(":focusable") && !checkboxs.is(inputs.eq(i))) {
+                            inputs.eq(i).focus();
+                            event.preventDefault();
+                            break;
+                        }
+                    }
+                }
+            }
+        }).attr("skey", "1"); // omitimos el comportmiento por defecto del keydown
         $(checkboxlist).keydown(function(evento) {
             switch (evento.which) {
                 case 38: // arriba
-                    evento.preventDefault();
-                    return;
                 case 40: // abajo
-                    evento.preventDefault();
-                    return;
                 case 39: // derecha
-                    evento.preventDefault();
-                    return;
                 case 37: // izquierda
                     evento.preventDefault();
                     return;
@@ -592,7 +602,7 @@ var CheckBoxList = (function() {
 
             while (true) {
                 if (evento.which > 95 && evento.which < 106)
-                    evento.which-=48;
+                    evento.which -= 48;
                 texto += String.fromCharCode(evento.which).toLowerCase();
                 labels.each(function() {
                     if (removeDiacritics($(this).text()).toLowerCase().indexOf(texto) == 0) {

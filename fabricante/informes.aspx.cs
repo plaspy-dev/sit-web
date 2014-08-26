@@ -109,7 +109,7 @@ public partial class fabricante_informes : System.Web.UI.Page
 
         for (int i = 0; i < consulta.Columnas.Count; i++)
         {
-            Regex reg = new Regex("[^a-zA-Z0-9 ]");
+            Regex reg = new Regex("[^a-zA-Z0-9]");
             if (consulta.Columnas[i].Valor == "$ods.numero") // es el numero de la ODS
             {
                 HyperLinkField field = new HyperLinkField();

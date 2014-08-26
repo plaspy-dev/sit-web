@@ -24,8 +24,6 @@ public partial class busquedas : System.Web.UI.Page
 
             using (CConector conector = new CConector())
             {
-                string algo = conector.QueryString("SELECT nombre FROM shared WHERE nReservado=22;");
-
                 SqlDataSource sds = (SqlDataSource)Utilidades.FindControlForId(this.Controls, grid.DataSourceID);
                 using (CConector conectort = new CConector())
                 {

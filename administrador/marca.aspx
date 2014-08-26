@@ -13,6 +13,7 @@
      .chklist 
      {
          max-height: 500px;
+         max-width: 500px;
          overflow: auto;
      }
 </style>

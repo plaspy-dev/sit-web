@@ -118,20 +118,35 @@
     <asp:SqlDataSource ID="SIMEI" runat="server" 
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-        SelectCommand="SELECT
+        SelectCommand="(SELECT
                     telefono.esn AS Propiedades
                     ,efinal.nombre AS efinal
                     ,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS 'parametros'
-                    ,ods.numero AS ods,fechas.ingreso 
-                    FROM ods
-                    LEFT JOIN telefono ON (telefono.id=ods.numero)
-                    LEFT JOIN descripcion ON (descripcion.id=ods.numero)
-                    LEFT JOIN fechas ON (fechas.id=ods.numero)
+                    ,telefono.id AS ods
+						  ,fechas.ingreso 
+                    FROM telefono
+                    LEFT JOIN descripcion ON (descripcion.id=telefono.id)
+                    LEFT JOIN fechas ON (fechas.id=telefono.id)
                     LEFT JOIN shared AS efinal ON (efinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))
                     WHERE
-                    ods.numero IN (SELECT id FROM descripcion WHERE descripcion.PropiedadesEx LIKE CONCAT('%',@imei,'%'))
-                    OR ods.numero IN (SELECT id FROM telefono WHERE telefono.esn LIKE CONCAT('%',@imei,'%'))
-                    ORDER BY fechas.ingreso ASC">
+							(LENGTH(@imei)=15 AND telefono.esn=CONCAT('IMEI:', @imei)) 
+						  OR (LENGTH(@imei)!=15 AND telefono.esn LIKE CONCAT('IMEI:%',@imei,'%')) 
+                        ) UNION (
+                        SELECT
+                                            telefono.esn AS Propiedades
+                                            ,efinal.nombre AS efinal
+                                            ,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1) AS 'parametros'
+                                            ,telefono.id AS ods
+						                          ,fechas.ingreso 
+                                            FROM extension_garantia
+                                            LEFT JOIN descripcion ON (descripcion.id=extension_garantia.ods)
+                                            LEFT JOIN telefono ON (telefono.id=descripcion.id)
+                                            LEFT JOIN fechas ON (fechas.id=telefono.id)
+                                            LEFT JOIN shared AS efinal ON (efinal.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))
+                                            WHERE
+						                          ((LENGTH(@imei)=15 AND imei=@imei) 
+						                          OR (LENGTH(@imei)!=15 AND imei LIKE CONCAT('%',@imei,'%')))
+                        )">
           <SelectParameters>
             <asp:ControlParameter ControlID="TIMEI" PropertyName="Text" Name="imei" />
           </SelectParameters>
@@ -174,17 +189,17 @@
     <Columns>
         <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
         <asp:BoundField DataField="MIN" HeaderText="MIN" SortExpression="MIN" ItemStyle-HorizontalAlign="Right"/>
-        <asp:BoundField DataField="Nombre de usuario" HeaderText="Nombre de usuario" SortExpression="Nombre de usuario" />
+        <asp:BoundField DataField="Nombredeusuario" HeaderText="Nombre de usuario" SortExpression="Nombredeusuario" />
         <asp:BoundField DataField="Marca" HeaderText="Marca" SortExpression="Marca" />
         <asp:BoundField DataField="Modelo" HeaderText="Modelo" SortExpression="Modelo" />
-        <asp:BoundField DataField="Fecha de compra" HeaderText="Fecha de compra" SortExpression="Fecha de compra" DataFormatString="{0:d}" />
-        <asp:BoundField DataField="IMEI ingreso" HeaderText="IMEI ingreso" SortExpression="IMEI ingreso" />
+        <asp:BoundField DataField="Fechadecompra" HeaderText="Fecha de compra" SortExpression="Fechadecompra" DataFormatString="{0:d}" />
+        <asp:BoundField DataField="IMEIingreso" HeaderText="IMEI ingreso" SortExpression="IMEIingreso" />
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" DataFormatString="{0:d}" />
         <asp:BoundField DataField="falla" HeaderText="Falla (Reportada por usuario)" SortExpression="falla" />
         <asp:BoundField DataField="sintomas" HeaderText="Falla Encontrada por el Técnico" SortExpression="sintomas" />
         <asp:BoundField DataField="Observacionesrs" HeaderText="Observaciones reparación (CENTRO DE PRUEBA SIT)" SortExpression="Observacionesrs" />
         <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparación (Cliente)" SortExpression="Observacionesrc" />
-        <asp:BoundField DataField="Nuevo IMEI" HeaderText="Nuevo IMEI" SortExpression="Nuevo IMEI" />
+        <asp:BoundField DataField="NuevoIMEI" HeaderText="Nuevo IMEI" SortExpression="NuevoIMEI" />
         <asp:BoundField DataField="reparacion" HeaderText="Reparación" SortExpression="reparacion" DataFormatString="{0:d}" />
         <asp:BoundField DataField="entrega" HeaderText="Entrega" SortExpression="entrega" DataFormatString="{0:d}" />
     </Columns>
@@ -193,16 +208,16 @@
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
         SelectCommand="SELECT telefono.id AS ods, telefono.numero AS MIN
-                    ,clienteods.nombre AS 'Nombre de usuario'
+                    ,clienteods.nombre AS 'Nombredeusuario'
                     ,marca.nombre AS 'Marca'
                     ,modelo.nombre AS 'Modelo'
-                    ,telefono.compra AS 'Fecha de compra'
-                    ,SUBSTRING_INDEX(telefono.esn,'IMEI:',-1) AS 'IMEI ingreso'
+                    ,telefono.compra AS 'Fechadecompra'
+                    ,SUBSTRING_INDEX(telefono.esn,'IMEI:',-1) AS 'IMEIingreso'
                     ,fechas.ingreso AS 'ingreso'
                     ,GetProblemas(descripcion.problema) AS 'falla'
                     ,ods.observacionFinal AS 'Observacionesrs'
                     ,ods.observacionUsuario AS 'Observacionesrc'
-                    ,LEFT(TRIM(SUBSTRING_INDEX(IF( LOCATE('IMEI', descripcion.PropiedadesEx)=0, '', descripcion.PropiedadesEx),'IMEI:', -1)), 15) AS 'Nuevo IMEI'
+                    ,LEFT(TRIM(SUBSTRING_INDEX(IF( LOCATE('IMEI', descripcion.PropiedadesEx)=0, '', descripcion.PropiedadesEx),'IMEI:', -1)), 15) AS 'NuevoIMEI'
                     ,fechas.reparacion AS 'reparacion'
                     ,DATE_FORMAT(fechas.salidafinal, '%d/%m/%Y') AS 'entrega'
                     ,(SELECT GROUP_CONCAT(DISTINCT shared.descripcion) FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=ods.numero) AS sintomas

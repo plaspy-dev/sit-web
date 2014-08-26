@@ -24,6 +24,11 @@ input[type="text"],textarea
 .doa {float: right;}
 #<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
+<%=
+@"<!--[if lte IE 8]>
+  <style type='text/css'>.sintoma,.reparacion,.repuesto { width: 250px; }.anchomaxcombo { width: 150px; }</style>
+<![endif]-->"
+%>
 <script type="text/javascript">
     function onCheckDOA() {
         if($("#<%= DEstado.ClientID %>").val().length>0)
@@ -72,7 +77,7 @@ input[type="text"],textarea
         $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators);
         $("#<%= TReparacion.ClientID %>").change(updateDateTimeValidators);
         if(!$("#<%= TReparacion.ClientID %>").is('[readonly]'))
-            $("#<%= TReparacion.ClientID %>").datetimepicker({ onSelect: updateDateTimeValidators });
+            $("#<%= TReparacion.ClientID %>").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: updateDateTimeValidators });
         if (!$("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").is('[readonly]'))
             $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").datepicker({ onSelect: updateDateTimeValidators })
         $("#<%= TODS.ClientID %>").keydown(function(event) {
@@ -175,7 +180,8 @@ input[type="text"],textarea
         <td colspan="4">
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:GridView ID="GReparacion" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" Width="100%" OnRowDeleting="GReparacion_RowDeleting">
+                    <asp:GridView ID="GReparacion" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
+                        Width="100%" OnRowDeleting="GReparacion_RowDeleting" OnRowCreated="GReparacion_RowCreated">
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>
                         <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
@@ -191,66 +197,56 @@ input[type="text"],textarea
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:HiddenField runat="server" ID="HS" Value='<%# Eval("IdSintoma") %>' Visible="false" />
                                     <asp:DropDownList ID="DSintoma" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true"
-                                        DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdSintoma") %>'>
+                                        DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DSintoma" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
 	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SSintoma" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="(SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca ORDER BY nombre) 
-                                                    UNION (SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE id=@sintoma)">
+                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca ORDER BY nombre">
                                         <SelectParameters>
-                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
-                                            <asp:ControlParameter ControlID="HS" PropertyName="Value" Name="sintoma" DefaultValue="0" />
+                                            <asp:Parameter Name="marca" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:HiddenField runat="server" ID="HR" Value='<%# Eval("IdReparacion") %>' Visible="false" />
                                     <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
-                                        DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdReparacion") %>'>
+                                        DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DReparacion" ErrorMessage="Por favor seleccione una reparación." ID="RReparacion" CssClass="vreparacion" Enabled="false"
 	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SReparacion" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="(SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE nReservado=8 AND szReservado=@marca ORDER BY nombre)
-                                                    UNION (SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE id=@reparacion)">
+                                        SelectCommand="SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE nReservado=8 AND szReservado=@marca ORDER BY nombre">
                                         <SelectParameters>
-                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
-                                            <asp:ControlParameter ControlID="HR" PropertyName="Value" Name="reparacion" DefaultValue="0" />
+                                            <asp:Parameter Name="marca" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Número parte">
                                 <ItemTemplate>
-                                    <asp:HiddenField runat="server" ID="HP" Value='<%# Eval("IdRepuesto") %>' Visible="false" />
                                     <asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
-                                        DataTextField="nombre" DataValueField="id" SelectedValue='<%# Eval("IdRepuesto") %>'>
+                                        DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList>
                                     <asp:SqlDataSource ID="SRepuesto" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="(SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
                                                         FROM items 
                                                         WHERE (costo IS NULL OR costo!=1) 
                                                         AND nReservado=@marca 
                                                         AND FIND_IN_SET(@modelo,szReservado)!=0
-                                                        ORDER BY nombre)
-                                                        UNION (SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM items WHERE id=@repuesto)
-                                                        ">
+                                                        ORDER BY nombre">
                                         <SelectParameters>
-                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
-                                            <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
-                                            <asp:ControlParameter ControlID="HP" PropertyName="Value" Name="repuesto" DefaultValue="0" />
+                                            <asp:Parameter Name="marca" />
+                                            <asp:Parameter Name="modelo" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
@@ -406,7 +402,7 @@ input[type="text"],textarea
                                                 FROM items 
                                                 WHERE (costo IS NULL OR costo!=1) 
                                                 AND nReservado=@marca 
-                                                AND (szReservado=@modelo OR szReservado LIKE CONCAT('%,',@modelo,',%') OR szReservado LIKE CONCAT(@modelo,',%') OR szReservado LIKE CONCAT('%,',@modelo))  
+                                                AND FIND_IN_SET(@modelo,szReservado)!=0
                                                 ORDER BY nombre">
                                 <SelectParameters>
                                     <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
@@ -423,8 +419,13 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr class="hide altrow" id="parametro">
-        <td class="tdl"><asp:Label runat="server" Text="Parámetro"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DParametro" ErrorMessage="Por favor seleccione un parámetro." ID="RParametro" 
-	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdl">
+        <asp:UpdatePanel runat="server" ID="ULP" UpdateMode="Conditional">
+                <ContentTemplate><asp:Label runat="server" Text="Parámetro" ID="LParametro"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DParametro" ErrorMessage="Por favor seleccione un parámetro." ID="RParametro" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></ContentTemplate>
+                <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
+        </asp:UpdatePanel>
+        </td>
         <td>
             <asp:UpdatePanel runat="server" ID="UParametro" UpdateMode="Conditional">
                 <ContentTemplate>
@@ -434,7 +435,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SParametro" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT id, nombre FROM shared WHERE nReservado=@nReservado AND szReservado IS NULL ORDER BY nombre)">
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=@nReservado AND szReservado IS NULL ORDER BY nombre)">
                         <SelectParameters>
                             <asp:Parameter Name="nReservado" />
                         </SelectParameters>

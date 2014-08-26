@@ -25,6 +25,7 @@ public class Consulta
         public string Titulo { get; set; }
         public string Valor { get; set; }
         public Tipos Tipo { get; set;}
+        public string CssClass { get; set; }
     }
 
     [Serializable]
@@ -184,7 +185,7 @@ public class Consulta
 
     protected void ParseQuery() {
         
-        Regex regQuery = new Regex("[^a-zA-Z0-9 ]");
+        Regex regQuery = new Regex("[^a-zA-Z0-9]");
 
         List<Variable> variable= Variable.Get();
         List<string> joins = new List<string>();
@@ -214,6 +215,9 @@ public class Consulta
                     break;
                 case "valor":
                     columna.Valor = nodo.InnerText.Trim();
+                    break;
+                case "cssclass":
+                    columna.CssClass = nodo.InnerText.Trim();
                     break;
                 case "tipo":
                     try

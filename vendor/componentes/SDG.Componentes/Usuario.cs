@@ -47,7 +47,17 @@ public class Usuario
 
 	public string Id => m_szID;
 
-	public int Grupo => m_nGrupo;
+	public int Grupo
+	{
+		get
+		{
+			return m_nGrupo;
+		}
+		set
+		{
+			m_nGrupo = value;
+		}
+	}
 
 	public string Login => m_szLogin;
 

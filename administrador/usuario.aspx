@@ -200,6 +200,14 @@
             </td>
         </tr>
         <tr>
+            <td>Versión</td>
+            <td><asp:DropDownList runat="server" ID="DVersion">
+                <asp:ListItem Text="Final" Value=""></asp:ListItem>
+                <asp:ListItem Text="Beta" Value="1"></asp:ListItem>
+                <asp:ListItem Text="Ambas" Value="2"></asp:ListItem>
+            </asp:DropDownList></td>
+        </tr>
+        <tr>
             <td></td>
             <td class="GridHeader">Acceso</td>
         </tr>
@@ -282,6 +290,7 @@
                     <asp:BoundField DataField="ingreso" HeaderText="Último acceso" SortExpression="ingreso" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                     <asp:BoundField DataField="ucambio" HeaderText="Cambio contraseña" SortExpression="ucambio" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                     <asp:BoundField DataField="vigencia" HeaderText="Expira" SortExpression="vigencia" ItemStyle-Wrap="false" DataFormatString="{0:d}" ItemStyle-HorizontalAlign="Right" />
+                    <asp:BoundField DataField="version" HeaderText="Versión" SortExpression="version" />
         </Columns>
     </asp:GridView>
     <asp:SqlDataSource ID="SUsuarios" runat="server" 
@@ -289,6 +298,7 @@
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT usuarios.id AS id,usuarios.nombre AS nombre,usuarios.login AS usuario,IFNULL(grupocc.nombre,'Administrador') AS grupo,usuarios.acceso AS ingreso 
                         ,cac.nombre AS cac,usuarios.ucambio,usuarios.vigencia,usuarios.fcreacion
+                        ,CASE usuarios.version WHEN 1 THEN 'Beta' WHEN 2 THEN 'Ambas' ELSE 'Final' END AS version
                         FROM usuarios 
                         LEFT JOIN grupocc ON (usuarios.grupo=grupocc.id) 
                         LEFT JOIN shared AS cac ON (cac.id=usuarios.descripcion)

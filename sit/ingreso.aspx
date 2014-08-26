@@ -38,6 +38,9 @@ input[type="text"],textarea
 }
 #<%= UCAC.ClientID %>, #<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
+<%=
+@"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
+%>
 <script type="text/javascript">
     function onValidate_Problemas(sender, args) {
         args.IsValid = false;
@@ -335,7 +338,7 @@ input[type="text"],textarea
         </asp:UpdatePanel>
         </td>
         <td></td>
-        <td colspan="2">
+        <td colspan="2" class="nowrap">
             <asp:UpdatePanel ID="UC" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:HyperLink runat="server" ID="HCambio" Target="_blank" Visible="false"></asp:HyperLink>
@@ -369,7 +372,7 @@ input[type="text"],textarea
         <td>
             <asp:UpdatePanel runat="server" ID="UColor" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DColor" runat="server" DataSourceID="SColor" 
+                    <asp:DropDownList ID="DColor" runat="server" DataSourceID="SColor"
                         DataTextField="descripcion" DataValueField="id">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SColor" runat="server" 
@@ -446,7 +449,9 @@ input[type="text"],textarea
             </asp:SqlDataSource>
         </td>
         <td colspan="4" class="tdl tdr" valign="top">
-            <asp:DataList runat="server" RepeatColumns="5" ID="DInspeccion" DataSourceID="SInspeccion" DataKeyField="id" CssClass="inpeccion" CellPadding="0" CellSpacing="0">
+            <asp:DataList runat="server" RepeatColumns="5" ID="DInspeccion" 
+                DataSourceID="SInspeccion" DataKeyField="id" CssClass="inpeccion" 
+                CellPadding="0" CellSpacing="0" onitemcreated="DInspeccion_ItemCreated">
                 <ItemTemplate>
                     <table cellpadding=0 cellspacing=0>
                         <tr>

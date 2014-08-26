@@ -34,6 +34,7 @@ public partial class callcenter_pendientes : System.Web.UI.Page
             DEstado.DataBind();
 
             Utilidades.SelectInDropDown(DCAC, Conector.GetCookie("p_cac"));
+            Utilidades.SelectInDropDown(DStatus, Conector.GetCookie("p_status"));
             if (usuario.CanAdmin())
                 Utilidades.SelectInDropDown(DEstado, Conector.GetCookie("p_estado"));
 
@@ -44,6 +45,7 @@ public partial class callcenter_pendientes : System.Web.UI.Page
 
         Conector.SetCookie("p_cac", DCAC.SelectedValue);
         Conector.SetCookie("p_estado", DEstado.SelectedValue);
+        Conector.SetCookie("p_status", DStatus.SelectedValue);
 
         /*int total= Utilidades.GetRowsCount(GResultados);
         string totalreal;*/

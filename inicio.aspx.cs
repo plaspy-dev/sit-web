@@ -14,7 +14,7 @@ public partial class inicio : System.Web.UI.Page
         if (!usuario.EquipoRegistrado())
         {
             Title = "Este equipo no se encuentra registrado.";
-            Logs.WriteLog("Equipo no registrado");
+            // Logs.WriteLog("Equipo no registrado");
             Logs.DumpPage(Server, Request);
         } else if (!usuario.HorarioHabil()) {
             Title = "Su usuario no tiene acceso en este horario.";

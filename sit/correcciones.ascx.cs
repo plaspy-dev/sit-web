@@ -45,8 +45,11 @@ public partial class sit_correcciones : System.Web.UI.UserControl
     {
         if (Visible)
         {
-            if(!Page.ClientScript.IsClientScriptIncludeRegistered("correcciones"))
+            if (!Page.ClientScript.IsClientScriptIncludeRegistered("correcciones"))
+            {
                 Page.ClientScript.RegisterClientScriptInclude("correcciones", ResolveUrl("~/sit/correcciones.js"));
+                Page.ClientScript.RegisterClientScriptBlock(typeof(string), "correccion", "$(function() { CheckBoxList.init('#" + CCorrecciones.ClientID + "'); });", true);
+            }
         }
     }
 }

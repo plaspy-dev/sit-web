@@ -18,6 +18,9 @@ input[type="text"],textarea
 }
 #<%= UDVObs.ClientID %>,#<%= UDCom.ClientID %>,#<%= UDMen.ClientID %> { display: inline; }
 </style>
+<%=
+@"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
+%>
 <script type="text/javascript">
     function updateDateTimeValidators() {
 
@@ -76,11 +79,11 @@ input[type="text"],textarea
 
     $(function() {
         setInterval(function() {
-            $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date();
-            $("#<%= DTVEnvio.ClientID %>")[0].maximunValue = new Date();
-            $("#<%= DTVRegreso.ClientID %>")[0].maximunValue = new Date();
-            $("#<%= DTVLlegada.ClientID %>")[0].maximunValue = new Date();
-            $("#<%= DTVDevolucion.ClientID %>")[0].maximunValue = new Date();
+            try { $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
+            try { $("#<%= DTVEnvio.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
+            try { $("#<%= DTVRegreso.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
+            try { $("#<%= DTVLlegada.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
+            try { $("#<%= DTVDevolucion.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
         }, 5000);
     
         $(".autogrow")
@@ -95,7 +98,7 @@ input[type="text"],textarea
         if (!$("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").is('[readonly]'))
             $("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").datepicker({ onSelect: updateDateTimeValidators })
         if(!$("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").is('[readonly]'))
-            $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").datetimepicker({ onSelect: updateDateTimeValidators });
+            $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: updateDateTimeValidators });
         $("#<%= DDestino.ClientID %>,#<%= DEnviadoPor.ClientID %>,#<%= TGuiaEnvio.ClientID %>,#<%= DRetorno.ClientID %>,#<%= DDevueltoPor.ClientID %>,#<%= TGuiaDevol.ClientID %>").change(updateDateTimeValidators);
 
         $("#<%= DRetorno.ClientID %>").change(function() {
@@ -154,7 +157,7 @@ input[type="text"],textarea
         <td class="nowrap"><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" CssClass="nowrap"
                 AutoPostBack="True" oncheckedchanged="CMultiple_CheckedChanged" /> ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RequiredFieldValidator ControlToValidate="TODSM" ErrorMessage="Por favor ingrese una ODS." 
-	        ID="RODSM" Visible="false" runat="server" Display="Dynamic" ValidationGroup="odsm" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	        ID="RODSM" Visible="false" runat="server" Display="Dynamic" ValidationGroup="odsm" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
         <td class="nowrap">
             <asp:PlaceHolder runat="server" ID="PODS">
                 <asp:UpdatePanel runat="server" UpdateMode="Conditional">

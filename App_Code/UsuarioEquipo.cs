@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Globalization;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 
@@ -133,6 +134,16 @@ public class UsuarioEquipo
         OS = clientOsName;
         OSVersion= clientOsVersion;
 	}
+
+    public static bool IsIE8orLower(string UserAgent) {
+
+        UsuarioEquipo info = new UsuarioEquipo(UserAgent);
+        try
+        {
+            return info.Browser == "Internet Explorer" && Convert.ToDouble(info.BrowserVersion, CultureInfo.InvariantCulture) < 9;
+        } catch { }
+        return false;
+    }
 
     public static List<UsuarioEquipo> GetEquipos(string usuario) {
 

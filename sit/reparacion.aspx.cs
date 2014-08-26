@@ -48,21 +48,31 @@ public partial class sit_reparacion : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
-
-            TODS.Focus();
+            
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
-            BAceptar.Enabled = usuario.CanInsert();
+
+            if(UsuarioEquipo.IsIE8orLower(Request.UserAgent)) {
+                TPropiedades.TextMode= TextBoxMode.SingleLine;
+                TPropiedades.CssClass="";
+            }
+
+            STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
+            CUsuario.FillDropDown(DTecnico, CUsuario.Grupos.Tecnicos, STecnico.SelectParameters["usuario"].DefaultValue);
             if(usuario.CanUpdate())
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
+            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue);
+
+            TODS.Focus();
+            BAceptar.Enabled = usuario.CanInsert();
 
             DTVAutorizacion.MaximunValue =
             DTVReparacion.MaximunValue = 
             DTVRevision.MaximunValue = DateTime.Now;
 
-            STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
-
             using (CConector conector = new CConector())
             {
+                SITVersion.TraceTime("Inicio pagina");
+
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
                     TablasH tablas = new TablasH();
@@ -100,6 +110,8 @@ public partial class sit_reparacion : System.Web.UI.Page
                             LConsolidadasCentro.Text = reader["observacionFinal"].ToString();
                         }
 
+                        SITVersion.TraceTime("fechas");
+
                         query = new Query("fechas");
 
                         query += "ingreso";
@@ -122,6 +134,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             UpdateValidators();
                         }
 
+                        SITVersion.TraceTime("telefono");
                         query = new Query("telefono");
                         query += "modelo";
                         query += "esn";
@@ -143,6 +156,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             ViewState["obligatorio"] = szObligatorios;
                         }
 
+                        SITVersion.TraceTime("empleados");
                         query = new Query("empleados");
 
                         query += "tecnico";
@@ -169,7 +183,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 }
                             }
                         }
-
+                        SITVersion.TraceTime("descripcion");
                         query = new Query("descripcion");
 
                         query += "PropiedadesEx";
@@ -222,6 +236,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             ViewState["estado"] = DEstado.SelectedValue;
                         }
 
+                        SITVersion.TraceTime("movimiento");
                         query = new Query("movimiento");
                         
                         query += "enviof";
@@ -233,6 +248,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
                         List<Reparacion> reparacion = new List<Reparacion>();
 
+                        SITVersion.TraceTime("partes");
                         query = new Query("partes");
 
                         query += "id";
@@ -257,7 +273,9 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 ));
                             }
                         }
+                        SITVersion.TraceTime("updatereparacion");
                         UpdateReparacion(reparacion);
+                        SITVersion.TraceTime("endupdate");
 
                         // sacamos los valores de los repuestos
                         DropDownList repuestos= (DropDownList) GReparacion.Rows[0].FindControl("DRepuesto");
@@ -267,7 +285,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
                         }
                         ViewState["repuestos"]=valores;
-
+                        
                         // quitamos los validadores para los usuarios que pueden editar.
                         if (RRevision.Enabled)
                             RRevision.Enabled = !usuario.CanUpdate();
@@ -285,6 +303,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                     }
                 }
             }
+            SITVersion.TraceTime("Fin pagina");
         }
         // la fecha de ingreso
         if(ViewState["ingreso"]!=null)
@@ -296,9 +315,49 @@ public partial class sit_reparacion : System.Web.UI.Page
             ClientScript.RegisterClientScriptBlock(typeof(string), "obligatorio", ViewState["obligatorio"].ToString(), true);
     }
 
+    protected void GReparacion_RowCreated(object sender, GridViewRowEventArgs e)
+    {
+        if (e.Row.RowIndex != -1)
+        {
+            Reparacion reparacion= (Reparacion)e.Row.DataItem;
+            if (reparacion == null)
+            {
+                List<Reparacion> lista = GetReparacion();
+                reparacion = lista.Find(x => x.Id.ToString() == GReparacion.DataKeys[e.Row.RowIndex].Values["Id"].ToString());
+            }
+            SqlDataSource sql = (SqlDataSource)e.Row.FindControl("SSintoma");
+            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
+            DropDownList drop = (DropDownList)e.Row.FindControl("DSintoma");
+            Shared.FillDropDown(drop, Shared.Tipos.Sintomas, HMarca.Value);
+            string id = reparacion.IdSintoma;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre);
+
+            sql = (SqlDataSource)e.Row.FindControl("SReparacion");
+            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
+            drop = (DropDownList)e.Row.FindControl("DReparacion");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, HMarca.Value);
+            id = reparacion.IdReparacion;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre);
+
+            sql = (SqlDataSource)e.Row.FindControl("SRepuesto");
+            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
+            sql.SelectParameters["modelo"].DefaultValue = HModelo.Value;
+            drop = (DropDownList)e.Row.FindControl("DRepuesto");
+            Repuesto.FillDropDown(drop, HMarca.Value, HModelo.Value);
+            id = reparacion.IdRepuesto;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(drop, id, Repuesto.Get(id).Nombre);
+        }
+    }
+
     protected void UpdateReparacion(List<Reparacion> reparacion) {
         bool showReparacion = true;
-
+        
         for (int i = reparacion.Count; i < 10; i++)
             reparacion.Add(new Reparacion(reparacion.Count)); // agregamos uno en blanco
         GReparacion.DataSource = reparacion.Where(x=> x.Eliminado==false);
@@ -367,7 +426,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             DropDownList drepuesto = (DropDownList)GReparacion.Rows[i].FindControl("DRepuesto");
             CheckBox caut = (CheckBox)GReparacion.Rows[i].FindControl("CA");
 
-            Reparacion info = reparacion.Where(x => x.Id.ToString() == GReparacion.DataKeys[i].Value.ToString()).ToList().First();
+            Reparacion info = reparacion.Where(x => x.Id.ToString() == GReparacion.DataKeys[i].Values["Id"].ToString()).ToList().First();
             info.Autoriza = caut.Checked;
             if (string.IsNullOrEmpty(info.IdTabla) || usuario.CanUpdate())
             {
@@ -589,7 +648,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
             {
-                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "1");
+                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "2");
                 if (LMensaje.Text.Length != 0) // salio un error en la inserccion
                     return;
             }
@@ -637,7 +696,20 @@ public partial class sit_reparacion : System.Web.UI.Page
             estado.Nombre = "";
 
         SParametro.SelectParameters["nReservado"].DefaultValue = estado.Extra;
-        DParametro.DataBind();
+        switch (estado.Extra) {
+            case "33":
+                LParametro.Text="Cambio realizado";
+                Shared.FillDropDown(DParametro, Shared.Tipos.ParametrosCambioDeServicio);
+                break;
+            case "34":
+                LParametro.Text= "Motivo";
+                Shared.FillDropDown(DParametro, Shared.Tipos.ParametrosFacturados);
+                break;
+            default:
+                LParametro.Text= "Parámetro";
+                DParametro.DataBind();
+                break;
+        }
 
         string propiedades = estado.Descripcion;
         if (propiedades == null)
@@ -783,7 +855,9 @@ public partial class sit_reparacion : System.Web.UI.Page
     {
         e.Cancel = true;
         List<Reparacion> reparacion = GetReparacion();
-        Reparacion info = reparacion.Where(x => x.Id.ToString() == GReparacion.DataKeys[e.RowIndex].Value.ToString()).ToList().First();
+        Reparacion info = reparacion.Find(x => x.Id.ToString() == GReparacion.DataKeys[e.RowIndex].Values["Id"].ToString());
+        if (info == null)
+            return;
         if (string.IsNullOrEmpty(info.IdTabla))
         {
             info.IdRepuesto =

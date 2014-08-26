@@ -53,6 +53,7 @@ public partial class administrador_usuario : System.Web.UI.Page
                     query += "descripcion";
                     query += "estados";
                     query += "marcas";
+                    query += "version";
 
                     MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["uid"])));
                     if (reader != null && reader.Read())
@@ -94,6 +95,7 @@ public partial class administrador_usuario : System.Web.UI.Page
                             TDiasExpiracion.Text = "30";
                         CArchivo.Checked = reader["archivo"].ToString() == "1";
                         CEquipo.Checked = reader["nuevo_computador"].ToString() == "1";
+                        DVersion.SelectedValue = reader["version"].ToString();
                         
                         LCACs.DataBind();
                         foreach (string cac in reader["descripcion"].ToString().Split(','))
@@ -193,6 +195,7 @@ public partial class administrador_usuario : System.Web.UI.Page
             query["nuevo_computador"] = CEquipo.Checked ? "1" : "";
             query["vigencia"]= Query.GetMySQLDateFormat(TExpira.Text);
             query["descripcion"]= cacs;
+            query["version"] = DVersion.SelectedValue;
             if (CCambiar.Checked)
                 query["ucambio"] = "";
 

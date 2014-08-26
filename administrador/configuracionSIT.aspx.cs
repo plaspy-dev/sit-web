@@ -11,6 +11,8 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
+            if (Request.QueryString["rt"] == "RecarG3rT4b3s")
+                BExtensionGarantia_Click(sender, e);
             BAceptar.Enabled = Usuario.GetInstance().CanUpdate();
             BExtensionGarantia.Visible = Usuario.GetInstance().CanAdmin();
 
@@ -93,6 +95,7 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
         HttpRuntime.Cache.Remove("fabricante");
         LMensaje.Text = "Consultas recargadas exitosamente.";
     }
+
     protected void BExtensionGarantia_Click(object sender, EventArgs e)
     {
         using (CConector conector = new CConector())

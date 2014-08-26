@@ -1,0 +1,59 @@
+body {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+}
+.tgrid th,
+.tgrid td {
+	border: 1px #AAA solid;
+}
+.tgrid {
+	border-collapse: collapse;
+	border: 0px;
+	border-radius: 5px;
+	width: 100%;
+}
+.titulo,.numero {
+	font-size: 16px;
+	font-weight: bold;
+}
+.subtitulo {
+	font-size: 15px;
+	font-weight: bold;
+}
+@page { 
+	/*size: Letter portrait; */
+	margin: 1cm;
+}
+.firma {
+	border-bottom: 1px solid #000;
+}
+.ulli {
+	margin: 0;
+	padding-left: 0;
+}
+.ulli li {
+	list-style-type: none;
+	white-space: nowrap;
+}
+#bl {
+	/*position: fixed;
+	bottom: 0;*/
+	float: left;
+}
+
+#bc {
+	text-align: center;
+	/*position: fixed;
+	text-align: center;
+	width: 100%;
+    bottom: 0;*/
+}
+#br {
+	float: right;
+    /*position: fixed;
+    bottom: 0;
+    right: 0;*/
+}
+.nw {
+	white-space: nowrap;
+}
