@@ -164,15 +164,22 @@ public class Shared
         if (shared == null)
         {
             shared = new List<Shared>();
+            if (string.IsNullOrEmpty(lista.DataSourceID))
+                lista.DataSourceID = lista.Attributes["sd"];
             lista.DataBind();
             foreach (ListItem item in lista.Items)
             {
                 shared.Add(new Shared(item.Value, item.Text));
             }
+            lista.Attributes["sd"] = lista.DataSourceID;
             lista.DataSourceID = "";
             Cache.Set(key, shared);
         } else {
-            lista.DataSourceID = "";
+            if (!string.IsNullOrEmpty(lista.DataSourceID))
+            {
+                lista.Attributes["sd"] = lista.DataSourceID;
+                lista.DataSourceID = "";
+            }
             lista.Items.Clear();
             lista.DataSource = shared;
             lista.DataBind();

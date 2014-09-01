@@ -131,7 +131,7 @@ input[type="text"],textarea
                             found = true;
                     });
                     if (!found) {
-                        var added= false;
+                        var added = false;
                         $(".sintoma").each(function() {
                             if (!added && $(this).val() == "") {
                                 $(this).parent().parent().find(".repuesto").val(ob[i].obligatorio).change();
@@ -189,7 +189,11 @@ input[type="text"],textarea
                         <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
-                            <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                            <asp:TemplateField>
+                                <ItemTemplate>
+                                    <asp:ImageButton runat="server" ID="D" CommandName="Delete" CausesValidation="false" ImageUrl="~/img/eliminar.gif" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:TemplateField HeaderText="Aut">
                                 <ItemTemplate>
                                     <asp:CheckBox runat="server" ID="CA" Checked='<%# Eval("Autoriza") %>' />

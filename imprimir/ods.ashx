@@ -187,7 +187,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
             query["GetProblemas($descripcionidproblema$)"] = "GetProblemas(descripcion.problema)";
             query["$descripcionObservacionesUsuario$"] = "descripcion.observacionesUsuario";
             query["$descripcionMotivo$"] = "parametro.nombre";
-            query["$descripcion.doa$"] = "CASE descripcion.doa WHEN 1 THEN 'SI' WHEN 0 THEN 'NO' ELSE NULL END";
+            query["$descripciondoa$"] = "CASE descripcion.doa WHEN 1 THEN 'SI' WHEN 0 THEN 'NO' ELSE NULL END";
             
             query["$pendientes$"] = "descripcion.pendiente";
             
@@ -218,7 +218,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
                 }
                 szContenido = ReplaceIfIsEmpty(reader, szContenido, "$descripcionPropiedadesEx$", "________________________");
                 szContenido = szContenido.Replace("$szClassMotivo$", motivo);
-                szContenido = szContenido.Replace("$clasedoa$", reader["$descripcion.doa$"].ToString().Length > 0 ? "" : "hide");
+                szContenido = szContenido.Replace("$clasedoa$", reader["$descripciondoa$"].ToString().Length > 0 ? "" : "hide");
                 
                 for (int i = 0; i < reader.FieldCount; i++)
                 {

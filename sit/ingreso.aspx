@@ -373,12 +373,12 @@ input[type="text"],textarea
             <asp:UpdatePanel runat="server" ID="UColor" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:DropDownList ID="DColor" runat="server" DataSourceID="SColor"
-                        DataTextField="descripcion" DataValueField="id">
+                        DataTextField="nombre" DataValueField="id">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SColor" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS descripcion) UNION (SELECT CAST(id AS CHAR) AS id, descripcion FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre)">
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR) AS id, descripcion AS nombre FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre)">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="UCModelo$TModeloID" Name="modelo" PropertyName="Text" />
                         </SelectParameters>

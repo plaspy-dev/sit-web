@@ -302,7 +302,7 @@ function inicio() {
 
     // capturamos el enter
     $('input,select').keydown(function(event) { //event==Keyevent
-        if (event.which == 13 && $(this).attr("skey")!=="1") {
+        if (event.which == 13 && $(this).attr("skey") !== "1") {
             var inputs = $(this).closest('form').find(':input:visible');
             if ($(this).attr('type') != 'button'
                 && $(this).attr('type') != 'submit'
@@ -310,9 +310,9 @@ function inicio() {
                 for (var i = inputs.index(this) + 1; i < inputs.length; i++) {
                     if (inputs.eq(i).is(":focusable")) {
                         inputs.eq(i).focus();
-                        $(this).change();
+                        // $(this).change();
                         event.preventDefault();
-                        break;
+                        return false;
                     }
                 }
             }

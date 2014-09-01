@@ -18,7 +18,6 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         if (!IsPostBack) {
 
-            SITVersion.TraceTime("Inicio pagina");
 #if DEBUG
             // PAmdocs.Visible = true;
 #endif
@@ -27,7 +26,6 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
             Shared.FillDropDown(DMemoria, Shared.Tipos.Memoria);
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores);
-
 
             TODS.Focus();
             DTVCompra.MaximunValue = 
@@ -92,8 +90,6 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"])) {
 
-                    SITVersion.TraceTime("ODS");
-
                     TablasH tablas = new TablasH();
                     Query query= new Query("ods");
 
@@ -117,11 +113,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         ViewState["ods"]= 
                             TODS.Text= reader["numero"].ToString();
 
-                        SITVersion.TraceTime("Modificaciones");
-
                         ((ing)Master).SetODS(TODS.Text);
-
-                        SITVersion.TraceTime("fechas");
 
                         TFactura.Text = reader["factura"].ToString();
                         try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); } catch {}
@@ -145,8 +137,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                             DTVFecha.Visible = !usuario.CanUpdate();
                         }
 
-                        SITVersion.TraceTime("cliente");
-
                         query = new Query("clienteods");
                         
                         query += "documento";
@@ -164,8 +154,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TNombre.Text = reader["nombre"].ToString();
                         }
 
-                        SITVersion.TraceTime("empleados");
-
                         query = new Query("empleados");
                         
                         query += "sucursal";
@@ -180,7 +168,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             Utilidades.SelectInDropDown(DRecibidoPor, reader["recibidopor"], CUsuario.GetNombre(reader["recibidopor"].ToString()));
                             ViewState["digitador"] = reader["digitador"].ToString();
                         }
-                        SITVersion.TraceTime("telefono");
+
                         query = new Query("telefono");
                         query += "modelo";
                         query += "esn";
@@ -212,7 +200,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TIMEIP.Text = reader["prestamo_imei"].ToString();
                             ViewState["motivo_prestamo"]= DMotivo.SelectedValue;
                         }
-                        SITVersion.TraceTime("descripcion");
+
                         query = new Query("descripcion");
                         query += "fisica";
                         query += "serial";
@@ -247,7 +235,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TComentarios.Text = reader["observacionesUsuario"].ToString();
                         }
 
-                        SITVersion.TraceTime("amdocs");
                         query = new Query("amdocs_case");
 
                         query += "id";
@@ -288,7 +275,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TIMEIP.CssClass = TIMEIP.CssClass.Replace(" dis", "");
                         }
 
-                        SITVersion.TraceTime("archivo");
                         try
                         {
                             if (usuario["archivo"] == "1")
@@ -318,7 +304,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 }
                             }
                         } catch {}
-                        SITVersion.TraceTime("Fin archivo");
                     }
                 }
                 if (TODS.Text.Length == 0)
@@ -328,7 +313,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                     OnModelo_TextChanged(sender, e);
                 }
             }
-            SITVersion.TraceTime("End Page");
         }
         ClientScript.RegisterStartupScript(typeof(string), "excluyentes", ViewState["garantia"].ToString(), true);
         if (Session["odsprint"] != null)

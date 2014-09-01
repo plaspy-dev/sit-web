@@ -60,6 +60,9 @@ input[type="text"],textarea
         enableValidator($("#<%= REntregadoPor.ClientID %>")[0], enabled);
         enableValidator($("#<%= RRegreso.ClientID %>")[0], enabled && $("#<%= TEnvio.ClientID %>").val().length > 0);
 
+        enableValidator($("#<%= RFactura.ClientID %>")[0], enabled);
+        enableValidator($("#<%= RValor.ClientID %>")[0], enabled);
+
         // no tiene parametros de las observaciones
         if (enabled) {
             var option= $("#<%= DObservaciones.ClientID %> option");
@@ -390,9 +393,9 @@ input[type="text"],textarea
         <td colspan="6" class="GridHeader">Factura</td>
     </tr>
     <tr>
-        <td class="tdl">Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." ID="RFactura" Enabled="false"
+        <td class="tdl">Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." ID="RFactura" Visible="false" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFFactura" ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura valida." Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
-        <td>Valor<asp:RequiredFieldValidator ControlToValidate="TValor" ErrorMessage="Por favor ingrese un valor." ID="RValor" Enabled="false"
+        <td>Valor<asp:RequiredFieldValidator ControlToValidate="TValor" ErrorMessage="Por favor ingrese un valor." ID="RValor" Visible="false"
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RFValor" runat="server" ControlToValidate="TValor"
 	                                    ErrorMessage="Por favor ingrese un numero decimal." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td>Numero 2<asp:RegularExpressionValidator ID="RFFactura2" ControlToValidate="TFactura2" ErrorMessage="Por favor ingrese una factura valida." Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>

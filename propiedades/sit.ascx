@@ -2,7 +2,7 @@
 <asp:UpdatePanel runat="server" ID="UM" UpdateMode="Conditional">
     <ContentTemplate>
             <asp:Image runat="server" ID="IL" ImageUrl="~/img/ajax-loader.gif" />
-            <asp:Button runat="server" ID="BUpdate" Text="U" OnClick="BUpdate_Clicked" CssClass="hide" />
+            <asp:Button runat="server" ID="BUpdate" Text="U" OnClick="BUpdate_Clicked" CssClass="hide" CausesValidation="false" />
             <asp:DetailsView ID="DResumen" runat="server" DataSourceID="SResumen" AutoGenerateRows="false" Width="100%" Visible="false">
                 <RowStyle CssClass="GridRow" Wrap="false" Font-Size="11px"></RowStyle>
                 <AlternatingRowStyle CssClass="GridAltRow" Wrap="false" Font-Size="11px"></AlternatingRowStyle>

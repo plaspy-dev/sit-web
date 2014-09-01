@@ -61,15 +61,14 @@ public partial class sit_envio : System.Web.UI.Page
             Shared.FillDropDown(DStatus, Shared.Tipos.DomicilioStatus);
             Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
             Shared.FillDropDown(DMensajero, Shared.Tipos.DomicilioMensajero, "0");
-            Shared.FillDropDown(DDestino, Shared.Tipos.Sucursales);
-            Shared.FillDropDown(DRetorno, Shared.Tipos.Sucursales);
+            Shared.FillDropDown(DDestino, Shared.Tipos.Sucursales, "(Ninguno)");
+            Shared.FillDropDown(DRetorno, Shared.Tipos.Sucursales, "(Ninguno)");
             CUsuario.FillDropDown(DDevueltoPor, CUsuario.Grupos.Digitadores, SDevuelve.SelectParameters["usuario"].DefaultValue);
             CUsuario.FillDropDown(DEnviadoPor, CUsuario.Grupos.Digitadores, SDevuelve.SelectParameters["usuario"].DefaultValue);
             Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
 
             using (CConector conector = new CConector())
             {
-                SITVersion.TraceTime("Inicio pagina");
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
                     Query query = new Query("ods");
@@ -106,7 +105,6 @@ public partial class sit_envio : System.Web.UI.Page
                         try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); } catch { }
                         try { TValor2.Text = Convert.ToDouble(reader["valorf2"]).ToString(CultureInfo.InvariantCulture); } catch { }
 
-                        SITVersion.TraceTime("fechas");
                         query = new Query("fechas");
 
                         query+= "ingreso";
@@ -125,7 +123,6 @@ public partial class sit_envio : System.Web.UI.Page
                             else LDisponible.Text = "Teléfono en reparación";
                         }
 
-                        SITVersion.TraceTime("empleados");
                         query = new Query("empleados");
 
                         query += "sucursal";
@@ -139,7 +136,7 @@ public partial class sit_envio : System.Web.UI.Page
                             ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
                             ViewState["digitador"] = reader["digitadorEnvio"].ToString();
                         }
-                        SITVersion.TraceTime("descripcion");
+
                         query = new Query("descripcion");
                         query+= "inconsistencia";
                         query += "observaciones";
@@ -149,7 +146,7 @@ public partial class sit_envio : System.Web.UI.Page
                             TInconsistencias.Text = reader["observaciones"].ToString();
                             Conector.SelectInComboText(DIncosistencias, "inconsistencia");
                         }
-                        SITVersion.TraceTime("movimiento");
+
                         query = new Query("movimiento");
                         
                         query += "id";
@@ -187,7 +184,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 else LDisponible.Text = "Disponible: " + TRegreso.Text;
                             }
                         }
-                        SITVersion.TraceTime("telefono");
+
                         query = new Query("telefono");
                         query += "modelo";
                         reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
@@ -195,7 +192,7 @@ public partial class sit_envio : System.Web.UI.Page
                         {
                             LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
                         }
-                        SITVersion.TraceTime("grid domicilios");
+
                         PDomicilio.Visible = GDomicilio.Rows.Count > 0;
                         int agendamiento= Utilidades.GetGridColumnIndex(GDomicilio, "Agendamiento");
                         if (ViewState["cac"]!=null) {
@@ -207,7 +204,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 Shared.FillDropDown(DMensajero, Shared.Tipos.DomicilioMensajero, ciudad.Id);
                             }
                         }
-                        SITVersion.TraceTime("domicilios");
+
                         for (int i = GDomicilio.Rows.Count-1; i >= 0; i--)
                         {
                             if (!string.IsNullOrEmpty(HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[agendamiento].Text).Trim())) {
@@ -240,7 +237,6 @@ public partial class sit_envio : System.Web.UI.Page
                                 DStatus_SelectedIndexChanged(sender, e);
                             }
                         }
-                        SITVersion.TraceTime("fin domicilios");
                         SEnvios.SelectParameters["ods"].DefaultValue = ViewState["ods"].ToString();
                         GEnvios.Columns[0].Visible = usuario.CanDelete();
                         PEnvios.Visible = GEnvios.Rows.Count > 0;
@@ -257,7 +253,6 @@ public partial class sit_envio : System.Web.UI.Page
                     }
                 }
             }
-            SITVersion.TraceTime("fin pagina");
         }
         ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
         ClientScript.RegisterClientScriptBlock(typeof(string), "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';", true);
@@ -323,20 +318,24 @@ public partial class sit_envio : System.Web.UI.Page
             RRegreso.Visible =
             reparado;
 
+        RFactura.Visible = RValor.Visible = false;
+
         if (reparado && cac.szReservado.Length > 0 && !string.IsNullOrEmpty((string)ViewState["ods"]))
         { // es un CAC y tambien ya esta reparado.
             using (CConector conector = new CConector()) {
                 string resultado= conector.QueryString(string.Format("SELECT 1 FROM partes WHERE ods={0} AND autorizado=1 LIMIT 1", Query.GetValor(ViewState["ods"].ToString())));
                 if (resultado == "1")
                 {
-                    RFactura.Enabled = RValor.Enabled = true;
+                    RFactura.Visible = RValor.Visible = true;
+                    // RFactura.Enabled = RValor.Enabled = true;
                 } else {
                     resultado = conector.QueryString(string.Format("SELECT 1 AS autorizado FROM descripcion LEFT JOIN shared ON (shared.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1))"
                                                                 + " WHERE descripcion.id={0} AND ( shared.nombre LIKE '%rep%fuer%garan%' OR shared.nombre LIKE '%revisi%on%osto%' )"
                                                                 , Query.GetValor(ViewState["ods"].ToString())));
                     if (resultado == "1")
                     {
-                        RFactura.Enabled = RValor.Enabled = true;
+                        RFactura.Visible = RValor.Visible = true;
+                        // RFactura.Enabled = RValor.Enabled = true;
                     } else {
                         resultado = conector.QueryString(string.Format("SELECT 1 AS autorizado FROM descripcion"
                                                                     + " LEFT JOIN telefono ON (telefono.id=descripcion.id)"
@@ -348,7 +347,8 @@ public partial class sit_envio : System.Web.UI.Page
                                                                     + " ", Query.GetValor(ViewState["ods"].ToString())));
                         if (resultado == "1")
                         {
-                            RFactura.Enabled = RValor.Enabled = true;
+                            RFactura.Visible = RValor.Visible = true;
+                            // RFactura.Enabled = RValor.Enabled = true;
                         }
                     }
                 }
@@ -504,6 +504,8 @@ public partial class sit_envio : System.Web.UI.Page
         RStatus.Enabled=
             RObservaciones.Enabled=
             REntregadoPor.Enabled = TEntrega.Text.Length > 0;
+
+        RFactura.Enabled = RValor.Enabled = TEntrega.Text.Length > 0;
 
         // no tiene parametros de las observaciones
         if(RObservaciones.Enabled)

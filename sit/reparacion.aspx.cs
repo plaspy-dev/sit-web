@@ -71,8 +71,6 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             using (CConector conector = new CConector())
             {
-                SITVersion.TraceTime("Inicio pagina");
-
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
                     TablasH tablas = new TablasH();
@@ -110,8 +108,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                             LConsolidadasCentro.Text = reader["observacionFinal"].ToString();
                         }
 
-                        SITVersion.TraceTime("fechas");
-
                         query = new Query("fechas");
 
                         query += "ingreso";
@@ -134,7 +130,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                             UpdateValidators();
                         }
 
-                        SITVersion.TraceTime("telefono");
                         query = new Query("telefono");
                         query += "modelo";
                         query += "esn";
@@ -156,7 +151,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                             ViewState["obligatorio"] = szObligatorios;
                         }
 
-                        SITVersion.TraceTime("empleados");
                         query = new Query("empleados");
 
                         query += "tecnico";
@@ -183,7 +177,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 }
                             }
                         }
-                        SITVersion.TraceTime("descripcion");
+
                         query = new Query("descripcion");
 
                         query += "PropiedadesEx";
@@ -236,7 +230,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                             ViewState["estado"] = DEstado.SelectedValue;
                         }
 
-                        SITVersion.TraceTime("movimiento");
                         query = new Query("movimiento");
                         
                         query += "enviof";
@@ -248,7 +241,6 @@ public partial class sit_reparacion : System.Web.UI.Page
 
                         List<Reparacion> reparacion = new List<Reparacion>();
 
-                        SITVersion.TraceTime("partes");
                         query = new Query("partes");
 
                         query += "id";
@@ -273,9 +265,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 ));
                             }
                         }
-                        SITVersion.TraceTime("updatereparacion");
                         UpdateReparacion(reparacion);
-                        SITVersion.TraceTime("endupdate");
 
                         // sacamos los valores de los repuestos
                         DropDownList repuestos= (DropDownList) GReparacion.Rows[0].FindControl("DRepuesto");
@@ -303,7 +293,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                     }
                 }
             }
-            SITVersion.TraceTime("Fin pagina");
         }
         // la fecha de ingreso
         if(ViewState["ingreso"]!=null)
@@ -320,7 +309,7 @@ public partial class sit_reparacion : System.Web.UI.Page
         if (e.Row.RowIndex != -1)
         {
             Reparacion reparacion= (Reparacion)e.Row.DataItem;
-            if (reparacion == null)
+            if (reparacion == null) // correccion para el mono
             {
                 List<Reparacion> lista = GetReparacion();
                 reparacion = lista.Find(x => x.Id.ToString() == GReparacion.DataKeys[e.Row.RowIndex].Values["Id"].ToString());
@@ -332,7 +321,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             string id = reparacion.IdSintoma;
             if (id == null)
                 id = "";
-            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre);
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             sql = (SqlDataSource)e.Row.FindControl("SReparacion");
             sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
@@ -341,7 +330,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             id = reparacion.IdReparacion;
             if (id == null)
                 id = "";
-            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre);
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             sql = (SqlDataSource)e.Row.FindControl("SRepuesto");
             sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
@@ -351,7 +340,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             id = reparacion.IdRepuesto;
             if (id == null)
                 id = "";
-            Utilidades.SelectInDropDown(drop, id, Repuesto.Get(id).Nombre);
+            Utilidades.SelectInDropDown(drop, id, Repuesto.Get(id).Nombre + " - " + Repuesto.Get(id).Descripcion);
         }
     }
 
@@ -430,14 +419,19 @@ public partial class sit_reparacion : System.Web.UI.Page
             info.Autoriza = caut.Checked;
             if (string.IsNullOrEmpty(info.IdTabla) || usuario.CanUpdate())
             {
-                info.IdSintoma = dsintoma.SelectedValue;
-                info.IdReparacion = dreparacion.SelectedValue;
-                info.IdRepuesto = drepuesto.SelectedValue;
+                info.IdSintoma = Request.Form[dsintoma.UniqueID];
+                info.IdReparacion = Request.Form[dreparacion.UniqueID];
+                info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                /*dsintoma.SelectedValue;
+                dreparacion.SelectedValue;
+                drepuesto.SelectedValue;*/
             } else { 
                 if(string.IsNullOrEmpty(info.IdReparacion))
-                    info.IdReparacion = dreparacion.SelectedValue;
+                    info.IdReparacion = Request.Form[dreparacion.UniqueID];
+                    // info.IdReparacion = dreparacion.SelectedValue;
                 if (string.IsNullOrEmpty(info.IdRepuesto))
-                    info.IdRepuesto = drepuesto.SelectedValue;
+                    info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                    // info.IdRepuesto = drepuesto.SelectedValue;
             }
         }
         return reparacion;
@@ -759,6 +753,7 @@ public partial class sit_reparacion : System.Web.UI.Page
         ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension 
             + Shared.GetJavaScriptInputMask(TPropiedades, propiedades,false) + 
             " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });", true);
+
     }
 
     public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)
