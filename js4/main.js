@@ -490,8 +490,11 @@ function onChangeMask(control, mascara, index) {
     if (mascara.length < index + 2 || !$(control).is(":focus"))
         return;
     try {
+        var texto = $.inputmask.defaults.definitions[mascara.substring(index + 1, index + 2)].validator.replace("[", "").replace("]", "");
+        texto= texto.replace("\u0410-\u044F", "")
+            .replace("\u0401\u0451\u00C0-\u00FF\u00B5", "");
         $(control).tooltip("option", "content"
-                    , "Valores permitidos: " + $.inputmask.defaults.definitions[mascara.substring(index + 1, index + 2)].validator.replace("[", "").replace("]", ""))
+                    , "Valores permitidos: " + texto)
         .tooltip('open');
     } catch (e) {}
 }

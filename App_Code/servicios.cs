@@ -72,12 +72,13 @@ public class servicios : System.Web.Services.WebService
     }
 
     [WebMethod]
-    public List<JSon> GetUsuarios(String q)
-    {
+    public List<JSon> GetTecnicos(String q) {
+
         List<JSon> lista = new List<JSon>();
         using (CConector conector = new CConector())
         {
-            string query = "SELECT id,CONCAT(login, ' - ', nombre) AS nombre FROM usuarios WHERE estado IS NULL ";
+            string g = string.Format(" AND grupo={0}", Query.GetValor((((int)CUsuario.Grupos.Tecnicos)).ToString()));
+            string query = "SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre FROM usuarios WHERE estado IS NULL " + g;
             string[] split = q.Trim().Split(new Char[] { ' ', '\0' });
 
             for (int i = 0; i < split.Length; i++)
@@ -85,6 +86,69 @@ public class servicios : System.Web.Services.WebService
                 if (split[i].Length > 0)
                 { // verificamos que no este vacio
                     query += String.Format(" AND nombre LIKE '%{0}%' ", split[i]);
+                }
+            }
+            query += " ORDER BY nombre LIMIT 20;";
+            MySqlDataReader reader = conector.Query(query);
+            if (reader != null)
+            {
+                while (reader.Read())
+                {
+                    lista.Add(new JSon(reader["id"].ToString(), reader["nombre"].ToString()));
+                }
+                reader.Close();
+            }
+        }
+        return lista;
+    }
+
+    [WebMethod]
+    public List<JSon> GetUsuarios(String q, string g)
+    {
+        List<JSon> lista = new List<JSon>();
+        using (CConector conector = new CConector())
+        {
+            if (!string.IsNullOrEmpty(g)) // filtro por grupo
+                g = string.Format(" AND grupo={0}", Query.GetValor(g));
+            else g = "";
+            string query = "SELECT id,CONCAT(login, ' - ', nombre) AS nombre FROM usuarios WHERE estado IS NULL " + g;
+            string[] split = q.Trim().Split(new Char[] { ' ', '\0' });
+
+            for (int i = 0; i < split.Length; i++)
+            {
+                if (split[i].Length > 0)
+                { // verificamos que no este vacio
+                    query += String.Format(" AND nombre LIKE '%{0}%' ", split[i]);
+                }
+            }
+            query += " ORDER BY nombre LIMIT 20;";
+            MySqlDataReader reader = conector.Query(query);
+            if (reader != null)
+            {
+                while (reader.Read())
+                {
+                    lista.Add(new JSon(reader["id"].ToString(), reader["nombre"].ToString()));
+                }
+                reader.Close();
+            }
+        }
+        return lista;
+    }
+
+    [WebMethod]
+    public List<JSon> GetRepuestos(string m, String q)
+    {
+        List<JSon> lista = new List<JSon>();
+        using (CConector conector = new CConector())
+        {
+            string query = string.Format("SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM items WHERE szReservado!=-1 AND (nReservado={0} OR FIND_IN_SET('{0}',szReservado)!=0) ", m);
+            string[] split = q.Trim().Split(new Char[] { ' ', '\0' });
+
+            for (int i = 0; i < split.Length; i++)
+            {
+                if (split[i].Length > 0)
+                { // verificamos que no este vacio
+                    query += String.Format(" AND (nombre LIKE '%{0}%' OR descripcion LIKE '%{0}%' OR codigo LIKE '%{0}%') ", split[i]);
                 }
             }
             query += " ORDER BY nombre LIMIT 20;";

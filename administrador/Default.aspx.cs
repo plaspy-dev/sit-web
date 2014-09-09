@@ -139,6 +139,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     TDescripcion.Visible = false;
                     Utilidades.GetGridColumn(GResultado, "Descripción").HeaderText =
                         LDescripcion.Text= "Ciudad";
+                    PMotorola.Visible = true;
                     break;
                 case (int)Shared.Tipos.DomicilioStatus:
                     Utilidades.GetGridColumn(GResultado, "Necesita1").Visible = 
@@ -200,6 +201,8 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["szReservado"]=TCodigo.Text;
             if (DCiudad.Visible)
                 query["descripcion"] = DCiudad.SelectedItem.Text;
+            if (PMotorola.Visible)
+                query["szParametro1"] = TMotorola.Text;
 
             if (HId.Value.Length == 0)
             {
@@ -236,6 +239,7 @@ public partial class administrador_Default : System.Web.UI.Page
     {
         HId.Value= GResultado.SelectedDataKey.Value.ToString();
         TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[2].Text).Trim();
+        Shared info= Shared.Get(HId.Value);
         if(Utilidades.GetGridColumnIndex(GResultado, "Descripción")!=-1)
             TDescripcion.Text = Utilidades.GetGridCellText(GResultado,"Descripción", GResultado.SelectedIndex);
 
@@ -256,6 +260,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 TCodigo.Text = Utilidades.GetGridCellText(GResultado, "Código", GResultado.SelectedIndex);
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CO")).Checked;
                 Conector.SelectInComboText(DCiudad, Utilidades.GetGridCellText(GResultado,"Ciudad", GResultado.SelectedIndex));
+                TMotorola.Text = info.szParametro1;
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
                 Conector.SelectInComboText(DModelo, Utilidades.GetGridCellText(GResultado, "Nombre", GResultado.SelectedIndex));

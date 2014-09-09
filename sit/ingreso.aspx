@@ -42,6 +42,9 @@ input[type="text"],textarea
 @"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
 %>
 <script type="text/javascript">
+    var dropBateria = null;
+    var dropMemoria = null;
+
     function onValidate_Problemas(sender, args) {
         args.IsValid = false;
         $("#<%= CProblemas.ClientID %> input").each(function() {
@@ -101,7 +104,7 @@ input[type="text"],textarea
                 return false;
             }
         });
-    
+
         CheckBoxList.init("#<%= CProblemas.ClientID %>");
         CheckBoxList.init("#<%= CCondicionIngreso.ClientID %>");
 
@@ -126,15 +129,21 @@ input[type="text"],textarea
         checkBuyDate();
         $("#<%= DInspeccion.ClientID %> label").each(function() {
             if ($(this).text().toLowerCase() == "batería") {
-                $("#" + $(this).attr("for")).change(function() {
+                dropBateria = $("#" + $(this).attr("for"));
+                dropBateria.change(function() {
                     enableValidator($("#<%= RBateria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
                 }).change();
             } else if ($(this).text().toLowerCase() == "memory card") {
-                $("#" + $(this).attr("for")).change(function() {
+                dropMemoria = $("#" + $(this).attr("for"));
+                dropMemoria.change(function() {
                     enableValidator($("#<%= RMemoria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
                 }).change();
             }
         });
+        setTimeout(function() {
+            dropBateria.change();
+            dropMemoria.change();
+        }, 1000);
         $("#<%= TODS.ClientID %>").keydown(function(event) {
             if (event.which == 13) {
                 $("#<%= BBuscar.ClientID %>").click();
@@ -247,7 +256,7 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="6" class="GridHeader">Usuario</td>
+        <td colspan="6" class="tdHeader">Usuario</td>
     </tr>
     <tr class="altrow">
         <td class="tdl">Documento<asp:RegularExpressionValidator ID="RDocumento" ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento valido" 
@@ -311,7 +320,7 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="6" class="GridHeader">
+        <td colspan="6" class="tdHeader">
             <asp:UpdatePanel ID="UM" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:Label runat="server" ID="LMarca" Text="Teléfono"></asp:Label>
@@ -433,10 +442,10 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="2" class="GridHeader">Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
+        <td colspan="2" class="tdHeader">Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
                                         ClientValidationFunction="onValidate_CIngreso" OnServerValidate="OnValidate_CIngreso"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></td>
-        <td colspan="4" class="GridHeader">Inspección física</td>
+        <td colspan="4" class="tdHeader">Inspección física</td>
     </tr>
     <tr>
         <td colspan="2" class="tdl tdr">
@@ -479,14 +488,14 @@ input[type="text"],textarea
             <asp:SqlDataSource ID="SInspeccion" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=10 AND szReservado IS NULL ORDER BY id">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=10 AND szReservado IS NULL ORDER BY descripcion">
             </asp:SqlDataSource>
         </td>
     </tr>
     <tr>
         <td class="tdl tdb">Compra<sdg:DateTimeValidator runat="server" ID="DTVCompra" ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha valida." 
                     runat="server" Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha de compra." 
-	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
         <td class="tdb"><asp:TextBox runat="server" ID="TCompra" CssClass="fecha"></asp:TextBox></td>
         <td class="tdb tdl" nowrap="nowrap">Serial Batería<asp:RegularExpressionValidator ID="RSerialBateria" ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería valido." 
 		        Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería." 
@@ -513,7 +522,7 @@ input[type="text"],textarea
                     <asp:PlaceHolder runat="server" ID="PInconsistencias" Visible="false">
                     <table width="100%" style="border-collapse: collapse;">
                     <tr>
-                        <td colspan="6" class="GridHeader">Inconsistencias</td>
+                        <td colspan="6" class="tdHeader">Inconsistencias</td>
                     </tr>
                     <tr>
                         <td class="tdb tdl" width=1>
@@ -541,7 +550,7 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="6" class="GridHeader">Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
+        <td colspan="6" class="tdHeader">Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
                                         ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></td>
     </tr>
@@ -562,7 +571,7 @@ input[type="text"],textarea
                     <asp:PlaceHolder runat="server" ID="PFactura" Visible="false">
                         <table width="100%" style="border-collapse: collapse;">
                             <tr>
-                                <td colspan="6" class="GridHeader">Factura</td>
+                                <td colspan="6" class="tdHeader">Factura</td>
                             </tr>
                             <tr>
                                 <td class="tdb tdl" width=90>Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." 
@@ -591,9 +600,9 @@ input[type="text"],textarea
             <asp:UpdatePanel ID="UPrestamo" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:PlaceHolder runat="server" ID="PPrestamo" Visible="false">
-                        <table width="100%">
+                        <table width="100%" class="tabla">
                             <tr>
-                                <td colspan="7" class="GridHeader">Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label></td>
+                                <td colspan="7" class="tdHeader">Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label></td>
                             </tr>
                             <tr>
                                 <td class="tdl tdb" style="width: 88px;">Motivo</td>

@@ -159,7 +159,7 @@ public partial class sit_prestamos : System.Web.UI.Page
                         return;
                     }
 
-                    query = new Query("fechas");
+                    /*query = new Query("fechas");
 
                     query["digitacion"] = "SYSDATE()";
                     query["lastAccess"] = "SYSDATE()";
@@ -178,7 +178,7 @@ public partial class sit_prestamos : System.Web.UI.Page
                     {
                         LMensaje.Text = "Error actualizando digitador en la línea " + linea + " <br/>" + conector.GetLastError();
                         return;
-                    }
+                    }*/
 
                     nuevos++;
                 } else { 

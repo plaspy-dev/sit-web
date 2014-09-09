@@ -95,6 +95,12 @@
             <td></td>
           </tr>
           </asp:PlaceHolder>
+          <asp:PlaceHolder runat="server" ID="PMotorola" Visible="false">
+          <tr>
+            <td class="nowrap">MASCCode (SIT Web)</td>
+            <td><asp:TextBox runat="server" ID="TMotorola"></asp:TextBox></td>
+          </tr>
+          </asp:PlaceHolder>
           <tr>
             <td></td>
             <td><asp:CheckBox runat="server" ID="CNecesita" Visible="false" Text="Necesita" /></td>

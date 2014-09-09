@@ -11,6 +11,7 @@ using MySql.Data.MySqlClient;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.Configuration;
+using System.Text;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -38,10 +39,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             TTelefono.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("telefono").szReservado);
             TMin.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("celular").szReservado);
 
-            RDocumento.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("documento").szReservado);
-            RSerialBateria.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("bateria").szReservado);
-            RTelefono.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("telefono").szReservado);
-            RMIN.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("celular").szReservado);
+            RDocumento.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("documento").szReservado);
+            RSerialBateria.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("bateria").szReservado);
+            RTelefono.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("telefono").szReservado);
+            RMIN.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("celular").szReservado);
 
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled = usuario.CanInsert();
@@ -69,7 +70,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     garantia += "#" + CCondicionIngreso.ClientID + "_" + i.ToString();
                 }
             }
-            ViewState["garantia"]= "var excluyentes='" + excluyentes + "'; var garantia='" + garantia + "';";
+            JavaScriptUtil.RegisterScriptBlock(this, "garantia", "var excluyentes='" + excluyentes + "'; var garantia='" + garantia + "';");
             ids.Sort();
             for (int i = 0; i < CCondicionIngreso.Items.Count; i++)
             {
@@ -85,6 +86,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             DCAC.Enabled = usuario.CanUpdate() || DateTime.Now.DayOfWeek == DayOfWeek.Sunday || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO;
             Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
             DRecibidoPor.Enabled = usuario.CanUpdate();
+
+            DInspeccion.DataSourceID = "";
+            DInspeccion.DataSource = Shared.Get(Shared.Tipos.InspeccionFisica).OrderBy(x => x.Descripcion);
+            DInspeccion.DataBind();
 
             using (CConector conector = new CConector()) {
 
@@ -214,12 +219,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                         {
                             string fisica = reader["fisica"].ToString();
 
-                            DInspeccion.DataSourceID = "";
-                            DInspeccion.DataSource = Shared.Get(Shared.Tipos.InspeccionFisica).OrderBy(x=>Convert.ToInt32(x.Id));
-                            DInspeccion.DataBind();
-
                             for (int i = 0; i < fisica.Length && i<DInspeccion.Items.Count; i++) {
-                                Utilidades.SelectInDropDown((DropDownList) DInspeccion.Items[i].FindControl("DValor"),(int)fisica[i]);
+                                try { Utilidades.SelectInDropDown((DropDownList)DInspeccion.Items[i].FindControl("DValor"), (int)fisica[Shared.GetInspeccionFisicaPos(DInspeccion.DataKeys[i])]); } catch { }
                             }
                             TSerialBateria.Text = reader["serial"].ToString();
                             Shared.FillCheckList(CProblemas, Shared.Tipos.Problemas);
@@ -314,12 +315,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
             }
         }
-        ClientScript.RegisterStartupScript(typeof(string), "excluyentes", ViewState["garantia"].ToString(), true);
         if (Session["odsprint"] != null)
         {
             ClientScript.RegisterStartupScript(typeof(string), "urlprint", "var urlprint='" + ResolveClientUrl("~/imprimir/ods.ashx?ods=" + Session["odsprint"].ToString()) + "';", true);
             Session["odsprint"] = null;
         }
+        JavaScriptUtil.RegisterStartUpBlock(this);
     }
 
     protected void DCAC_SelectedIndexChanged(object sender, EventArgs e)
@@ -353,9 +354,9 @@ public partial class sit_ingreso : System.Web.UI.Page
         RIMEIP.ValidationExpression = "^" + parametros[0] + "$";
 
         List<string> mascaras = new List<string>();
-        string imei = Shared.ReplaceMask(parametros[0], ref mascaras);
+        string imei = JavaScriptUtil.ReplaceMask(parametros[0], ref mascaras);
 
-        ScriptManager.RegisterClientScriptBlock(UPrestamo, typeof(string), "imeip", "$(function() { " + Shared.GetJavaScriptInputMask(TIMEIP, imei, false) + " });", true);
+        JavaScriptUtil.RegisterScriptBlock(UPrestamo, "imeip", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TIMEIP, imei, false) + " });");
     }
 
     protected void OnModelo_TextChanged(object sender, EventArgs e) {
@@ -381,9 +382,9 @@ public partial class sit_ingreso : System.Web.UI.Page
         RFacturaFormato.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
 
         List<string> mascaras = new List<string>();
-        string imei = Shared.ReplaceMask(parametros[0], ref mascaras);
-        string factura = Shared.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
-        string propiedades = Shared.ReplaceMask(marca.szReservado, ref mascaras);
+        string imei = JavaScriptUtil.ReplaceMask(parametros[0], ref mascaras);
+        string factura = JavaScriptUtil.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
+        string propiedades = JavaScriptUtil.ReplaceMask(marca.szReservado, ref mascaras);
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
@@ -399,15 +400,19 @@ public partial class sit_ingreso : System.Web.UI.Page
         // almacenamos la mascara temporalmente
         ViewState["mimei"] = imei;
 
-        ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + extension + Shared.GetJavaScriptInputMask(TImei, imei, false) + " });", true);
-        ScriptManager.RegisterClientScriptBlock(PFactura, typeof(string), "factura", "$(function() { " + Shared.GetJavaScriptInputMask(TFactura, factura, true) + " });", true);
+        JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei", "$(function() { " + extension + JavaScriptUtil.GetJavaScriptInputMask(TImei, imei, false) + " });");
+        JavaScriptUtil.RegisterScriptBlock(PFactura, "factura", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TFactura, factura, true) + " });");
         
         CConfirmar.Visible=
         RConfirmar.Visible=
         RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
-            ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { " + Shared.GetJavaScriptInputMask(TPropiedades, propiedades, false) + Shared.GetJavaScriptInputMask(TConfirmar, propiedades, false) +" });", true);
-        else TPropiedades.Text = "";
+        {
+            JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) + JavaScriptUtil.GetJavaScriptInputMask(TConfirmar, propiedades, false) + " });");
+        } else {
+            JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", null);
+            TPropiedades.Text = "";
+        }
     }
     
     public void UpdateValidators()
@@ -758,11 +763,11 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
 
                 query = new Query("descripcion");
-                string fisica = "";
+                StringBuilder fisica = new StringBuilder("".PadLeft(DInspeccion.Items.Count, (char)0)); // una cadena vacia con todo
                 for (int i = 0; i < DInspeccion.Items.Count; i++)
                 {
                     DropDownList drop = (DropDownList)DInspeccion.Items[i].FindControl("DValor");
-                    fisica += (char)Convert.ToInt32(drop.SelectedValue);
+                    try { fisica[Shared.GetInspeccionFisicaPos(DInspeccion.DataKeys[i])] = (char)Convert.ToInt32(drop.SelectedValue); } catch { }
                 }
 
                 int problema = 0;
@@ -772,7 +777,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         problema += Convert.ToInt32(CProblemas.Items[i].Value);
                 }
 
-                query["fisica"] = fisica;
+                query["fisica"] = fisica.ToString();
                 query["serial"] = TSerialBateria.Text;
                 query["problema"] = problema.ToString();
                 query["memoria"] = DMemoria.SelectedValue;
@@ -1018,7 +1023,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (ViewState["mimei"] == null)
             return;
         // colocamos la mascara
-        ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imei", "$(function() { " + Shared.GetJavaScriptInputMask(TImei, ViewState["mimei"].ToString(), false) + " });", true);
+        JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TImei, ViewState["mimei"].ToString(), false) + " });");
 
         if (TImei.Text.IndexOf("_")==-1) // esta completo no esta parcial.
         {

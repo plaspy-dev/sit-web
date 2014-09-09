@@ -61,6 +61,9 @@ public partial class ing : System.Web.UI.MasterPage
         if (!IsPostBack)
         {
             UCChat.Visible = usuario.GetGrupo()==0 || usuario.GetPermisosRaiz("~/chat/chat.ascx") > 0;
+#if DEBUG
+            UCChat.Visible = false;
+#endif
             Type t = Type.GetType("Mono.Runtime");
             if (t != null) // se esta ejecutando en mono
                 LMonoFix.Text = string.Format("<script type='text/javascript' src='{0}'></script>", SITVersion.JSPath("mono.js"));

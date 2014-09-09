@@ -38,7 +38,7 @@ input[type="text"],textarea
         enableValidator($("#<%= RGuiaEnvio.ClientID %>")[0], enabled);
         enableValidator($("#<%= RDestino.ClientID %>")[0], enabled);
 
-        enabled = $("#<%= TLlegada.ClientID %>").val().length > 0 || $("#<%= DDestino.ClientID %>").val().length > 0 || $("#<%= DEnviadoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaEnvio.ClientID %>").val().length > 0;
+        enabled = $("#<%= TLlegada.ClientID %>").val().length > 0 /*|| $("#<%= DDestino.ClientID %>").val().length > 0*/ || $("#<%= DEnviadoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaEnvio.ClientID %>").val().length > 0;
         enableValidator($("#<%= REnvio.ClientID %>")[0], enabled);
         if (enabled)
             enableValidator($("#<%= RGuiaEnvio.ClientID %>")[0], $("#<%= TLlegada.ClientID %>").val().length > 0);
@@ -50,7 +50,7 @@ input[type="text"],textarea
         enableValidator($("#<%= RDevueltoPor.ClientID %>")[0], enabled);
         enableValidator($("#<%= RGuiaDevol.ClientID %>")[0], enabled);
 
-        enabled = $("#<%= TRegreso.ClientID %>").val().length > 0 || $("#<%= DRetorno.ClientID %>").val().length > 0 || $("#<%= DDevueltoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaDevol.ClientID %>").val().length > 0;
+        enabled = $("#<%= TRegreso.ClientID %>").val().length > 0 /*|| $("#<%= DRetorno.ClientID %>").val().length > 0*/ || $("#<%= DDevueltoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaDevol.ClientID %>").val().length > 0;
         enableValidator($("#<%= RDevolucion.ClientID %>")[0], enabled);
 
         enabled = $("#<%= TEntrega.ClientID %>").val() != null && $("#<%= TEntrega.ClientID %>").val().length > 0;

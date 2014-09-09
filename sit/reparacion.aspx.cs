@@ -51,7 +51,8 @@ public partial class sit_reparacion : System.Web.UI.Page
             
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
-            if(UsuarioEquipo.IsIE8orLower(Request.UserAgent)) {
+            if (UsuarioEquipo.IsIE8orLower(Request.UserAgent))
+            {
                 TPropiedades.TextMode= TextBoxMode.SingleLine;
                 TPropiedades.CssClass="";
             }
@@ -64,6 +65,9 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             TODS.Focus();
             BAceptar.Enabled = usuario.CanInsert();
+
+            UCTecnico.Visible = usuario.CanUpdate();
+            DTecnico.Visible = !usuario.CanUpdate();
 
             DTVAutorizacion.MaximunValue =
             DTVReparacion.MaximunValue = 
@@ -120,6 +124,8 @@ public partial class sit_reparacion : System.Web.UI.Page
                         if (reader != null && reader.Read())
                         {
                             ViewState["ingreso"] = Shared.GetMaximunDateTime(reader["ingreso"], usuario.CanUpdate() ? DateTime.MinValue : Shared.QuitarDiasHabiles(3));
+                            JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
+
                             TRevision.Text = Query.GetFromMySQLDate(reader["elaboracion"]);
                             TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
                             TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
@@ -148,7 +154,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             foreach(Shared obligatorio in obligatorios) {
                                 szObligatorios += string.Format("ob.push(new Obligatorio({0},{1}));", obligatorio.Descripcion, obligatorio.Extra);
                             }
-                            ViewState["obligatorio"] = szObligatorios;
+                            JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
                         }
 
                         query = new Query("empleados");
@@ -163,6 +169,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         {
                             if(!Conector.SelectInComboText(DTecnico, CUsuario.GetNombre(reader["tecnico"].ToString())))
                                 Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
+                            UCTecnico.IdTecnico = reader["tecnico"].ToString();
                             ViewState["digitador"] = reader["digitadorf"].ToString();
 
                             if(BAceptar.Enabled) {
@@ -274,7 +281,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             if(repuestos.Items[i].Value.Length>0)
                                 valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
                         }
-                        ViewState["repuestos"]=valores;
+                        JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
                         
                         // quitamos los validadores para los usuarios que pueden editar.
                         if (RRevision.Enabled)
@@ -294,14 +301,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                 }
             }
         }
-        // la fecha de ingreso
-        if(ViewState["ingreso"]!=null)
-            ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
-        // los valores de los repuestos
-        if(ViewState["repuestos"]!=null)
-            ClientScript.RegisterClientScriptBlock(typeof(string), "repuestos", ViewState["repuestos"].ToString(), true);
-        if(ViewState["obligatorio"]!=null)
-            ClientScript.RegisterClientScriptBlock(typeof(string), "obligatorio", ViewState["obligatorio"].ToString(), true);
+        JavaScriptUtil.RegisterStartUpBlock(this);
     }
 
     protected void GReparacion_RowCreated(object sender, GridViewRowEventArgs e)
@@ -548,7 +548,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             query = new Query("empleados");
 
-            query["tecnico"]= DTecnico.SelectedValue;
+            query["tecnico"]= UCTecnico.Visible ? UCTecnico.IdTecnico : DTecnico.SelectedValue;
             query["digitadorf"] = usuario.GetID();
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
@@ -737,7 +737,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
         List<string> mascaras = new List<string>();
 
-        propiedades = Shared.ReplaceMask(propiedades, ref mascaras);
+        propiedades = JavaScriptUtil.ReplaceMask(propiedades, ref mascaras);
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
@@ -750,9 +750,9 @@ public partial class sit_reparacion : System.Web.UI.Page
         if (extension.Length > 0)
             extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
         TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
-        ScriptManager.RegisterClientScriptBlock(UPropiedades, typeof(string), "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension 
-            + Shared.GetJavaScriptInputMask(TPropiedades, propiedades,false) + 
-            " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });", true);
+        JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension
+            + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) 
+            +  " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });");
 
     }
 

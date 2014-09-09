@@ -15,13 +15,16 @@ using MySql.Data.MySqlClient;
 public class motorola : IHttpHandler {
 
     // servidor de pruebas
+    public const string MotorolaURLParent = "http://mototest.servicecentral.com/servicemanagerrr/";
     public const string MotorolaURL = "http://mototest.servicecentral.com/servicemanagerrr/ProcessMessage.aspx?QueryType=L3L4I&Language=en-US";
     // servidor de produccion.
+    // public const string MotorolaURLParent = "http://moto.servicecentral.com/servicemanagerrr/";
     // public const string MotorolaURL = "http://moto.servicecentral.com/servicemanagerrr/ProcessMessage.aspx?QueryType=L3L4I&Language=en-US";
     public const string IdMarcaMotorola = "703";
     public const string FechaMinima = "2014-01-01";
     public const int MaxODS = 5;
     public const string EstadosFinales = "689,690,4940,5422,6155,6158,6884";
+    public const string DefaultCAC = "199"; // CAC interno.
 
     public class Parts {
 
@@ -33,7 +36,7 @@ public class motorola : IHttpHandler {
     
     public class Repair {
 
-        public string MASCCode = "00000000";
+        public string MASCCode {get; set;}
         public string WorkOrderNumber { get; set; }
         public string SerialNumber { get; set; }
         public string PrimaryProblem { get; set; }
@@ -52,6 +55,7 @@ public class motorola : IHttpHandler {
 
         public Repair() {
 
+            MASCCode = "";
             Carrier = "CLP"; // es el codigo de claro
             SoftwareVersionIn = "NA"; // software de entrada no se esta recogiendo
             SoftwareVersionOut = "NA"; // software de salida no se esta recogiendo.
@@ -111,7 +115,7 @@ public class motorola : IHttpHandler {
                 , "LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN fechas ON (fechas.id=telefono.id) LEFT JOIN descripcion ON (descripcion.id=telefono.id)"));
 
             if (readerlectura != null) {
-                int count = 0;
+                int count = 1;
                 while (readerlectura.Read())
                 {
                     string ods = readerlectura["id"].ToString();
@@ -239,8 +243,29 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
                     rep.Parts.Add(parte);
             }
         }
+
+        query = new Query("empleados");
+
+        query += "sucursal";
+
+        reader = conector.Query(query.GetSelect("id=" + ods));
+        if (reader != null && reader.Read()) {
+            Shared sucursal= Shared.Get(reader["sucursal"].ToString());
+            if (string.IsNullOrEmpty(sucursal.szParametro1))  // utilizamos el CAC interno por defecto.
+                sucursal = Shared.Get(DefaultCAC);
+            info.MASCCode = sucursal.szParametro1;
+        }
+        
+        // esto es solo para pruebas
+        info.MASCCode = "00000000";
+        /*info.WorkOrderNumber = "WO003553";
+        info.SerialNumber = "000000000001016";*/
+        info.WorkOrderNumber = "WO003565";
+        info.SerialNumber = "000000000001032";
+        // fin pruebas
         
         info.TransactionCode = string.IsNullOrEmpty(info.ExchangeSerial) ? "REP" : "PCB"; // son los codigos de motorola
+        
         /*info.WorkOrderNumber = "WO003552"; // ODS
         info.SerialNumber = "000000000001040"; // IMEI
         info.PrimaryProblem = "P0034"; // sintoma
@@ -279,7 +304,8 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
         // context.Response.Write("<br/>" + HttpUtility.HtmlEncode(mensaje) + "<br/>");
 
         SaveFileLog(ods + ".xml", mensaje);
-        
+        bool retorno=false;
+            
         try
         {
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(MotorolaURL);
@@ -297,7 +323,12 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
             StreamReader sreader = new StreamReader(dataStream);
             string responseFromServer = HttpUtility.UrlDecode(sreader.ReadToEnd());
 
-            SaveFileLog(ods + ".html", responseFromServer);
+            retorno = responseFromServer.ToLower().IndexOf("work order update successful") != -1;
+            
+            SaveFileLog((retorno ? "" : "e") + ods + ".html", responseFromServer.Replace("App_Themes/", MotorolaURLParent + "App_Themes/"));
+            
+            // retornamos siempre falso para que no actualice la informacion
+            retorno = false;
             
             // context.Response.Write(responseFromServer);
 
@@ -309,9 +340,8 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
             SaveFileLog(ods+".txt", ex.ToString() + "\n\n" + ex.StackTrace);
             return false;
         }
-        // retornamos siempre falso para que no actualice la informacion
-        return false;
-        // return true;
+        
+        return retorno;
     }
 
     public bool SaveFileLog(string file, string contenido) {

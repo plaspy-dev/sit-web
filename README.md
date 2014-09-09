@@ -11,13 +11,13 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-Each equipment record shows its progress through the workshop. This edition is dated 2014-09-01.
+Each equipment record shows its progress through the workshop. This edition is dated 2014-09-09.
 
 ### Features
 
 - Sign in as a workshop operator and open the protected homepage.
 - Follow equipment details and service records from the browser.
-- Revises the user account helper and the sign-in layout.
+- Adds an editable parts catalog and centralizes the inspection-position lookup.
 
 ### Requirements
 
@@ -87,13 +87,13 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 
 ### Descripción general
 
-La ficha de cada equipo muestra su paso por el taller. Esta edición tiene fecha del 2014-09-01.
+La ficha de cada equipo muestra su paso por el taller. Esta edición tiene fecha del 2014-09-09.
 
 ### Funciones
 
 - Inicia sesión como operador del taller y abre la portada protegida.
 - Consulta los detalles de un equipo y su ficha de servicio desde el navegador.
-- Revisa el auxiliar de cuentas y la plantilla de ingreso.
+- Agrega un catálogo editable de repuestos y centraliza la consulta de posiciones de inspección.
 
 ### Requisitos
 

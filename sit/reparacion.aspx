@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="Reparación" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="reparacion.aspx.cs" Inherits="sit_reparacion" %>
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Tecnico.ascx" TagName="Tecnico" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -288,7 +289,8 @@ input[type="text"],textarea
     <tr>
         <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TAutorizacion" CssClass="fecha"></asp:TextBox></td>
-        <td><asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+        <td><uc1:Tecnico runat="server" ID="UCTecnico" Visible="false" />
+        <asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="anchomaxcombo" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>

@@ -242,17 +242,17 @@ public partial class administrador_marca : System.Web.UI.Page
 
         List<string> mascaras = new List<string>();
         string elementos = "";
-        string mascara = Shared.ReplaceMask(TIMEI.Text, ref mascaras);
-        elementos += Shared.GetJavaScriptInputMask(TProbarIMEI, mascara,false);
-        
-        mascara = Shared.ReplaceMask(TEstadoFinal.Text, ref mascaras);
-        elementos += Shared.GetJavaScriptInputMask(TProbarEstadoFinal,mascara,false);
+        string mascara = JavaScriptUtil.ReplaceMask(TIMEI.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarIMEI, mascara, false);
 
-        mascara = Shared.ReplaceMask(TPropiedades.Text, ref mascaras);
-        elementos += Shared.GetJavaScriptInputMask(TProbarPropiedades,mascara,false);
+        mascara = JavaScriptUtil.ReplaceMask(TEstadoFinal.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarEstadoFinal, mascara, false);
 
-        mascara = Shared.ReplaceMask(TEParametros.Text, ref mascaras);
-        elementos += Shared.GetJavaScriptInputMask(TEPruebaParametros,mascara,false);
+        mascara = JavaScriptUtil.ReplaceMask(TPropiedades.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarPropiedades, mascara, false);
+
+        mascara = JavaScriptUtil.ReplaceMask(TEParametros.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TEPruebaParametros, mascara, false);
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)

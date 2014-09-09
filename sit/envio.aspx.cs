@@ -33,13 +33,13 @@ public partial class sit_envio : System.Web.UI.Page
                 DTVDevolucion.MaximunValue = DateTime.Now;
 
             TGuiaDevol.MaxLength = TGuiaEnvio.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("guia").szReservado);
-            RFGuiaDevol.ValidationExpression = RFGuiaEnvio.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("guia").szReservado);
+            RFGuiaDevol.ValidationExpression = RFGuiaEnvio.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("guia").szReservado);
 
             // creamos la mascara de las factura
             RFFactura.ValidationExpression = RFFactura2.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
 
             List<string> mascaras = new List<string>();
-            string factura = Shared.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
+            string factura = JavaScriptUtil.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
 
             string extension = "";
             for (int i = 0; i < mascaras.Count; i++)
@@ -51,7 +51,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (extension.Length > 0)
                 extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-            ViewState["factura"] = "$(function() { setTimeout(function() { " + extension + " $('.factura').inputmask('" + factura + "');},100); });";
+            JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { setTimeout(function() { " + extension + " $('.factura').inputmask('" + factura + "');},100); });");
 
             SDevuelve.SelectParameters["usuario"].DefaultValue = 
             SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? "0" : usuario.GetID();
@@ -116,6 +116,9 @@ public partial class sit_envio : System.Web.UI.Page
                         {
                             ViewState["ingreso"] = reader["ingreso"];
                             ViewState["reparacion"] = reader["reparacion"];
+                            
+                            JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
+                            JavaScriptUtil.RegisterScriptBlock(this, "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';");
 
                             TEntrega.Text = Query.GetFromMySQLDate(reader["salidafinal"], true);
                             if (reader["reparacion"] != DBNull.Value)
@@ -134,6 +137,7 @@ public partial class sit_envio : System.Web.UI.Page
                         {
                             Utilidades.SelectInDropDown(DEntregadoPor, reader["entregadopor"], CUsuario.GetNombre(reader["entregadopor"].ToString()));
                             ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
+                            JavaScriptUtil.RegisterScriptBlock(this, "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';");
                             ViewState["digitador"] = reader["digitadorEnvio"].ToString();
                         }
 
@@ -184,6 +188,13 @@ public partial class sit_envio : System.Web.UI.Page
                                 else LDisponible.Text = "Disponible: " + TRegreso.Text;
                             }
                         }
+                        // establecemos los cacs definitivos
+                        if (DDestino.SelectedValue == "")
+                            Utilidades.SelectInDropDown(DDestino, Shared.CAC_INTERNO, Shared.Get(Shared.CAC_INTERNO).Nombre);
+                        if (DRetorno.SelectedValue == "") {
+                            Shared cac= (Shared) ViewState["cac"];
+                            Utilidades.SelectInDropDown(DRetorno, cac.Id, cac.Nombre);
+                        }
 
                         query = new Query("telefono");
                         query += "modelo";
@@ -210,6 +221,8 @@ public partial class sit_envio : System.Web.UI.Page
                             if (!string.IsNullOrEmpty(HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[agendamiento].Text).Trim())) {
 
                                 SEntrega.SelectParameters["domicilio"].DefaultValue = CUsuario.UsuarioDomicilio;
+                                CUsuario.FillDropDown(DEntregadoPor, CUsuario.Grupos.Digitadores, SEntrega.SelectParameters["usuario"].DefaultValue, SEntrega.SelectParameters["cac"].DefaultValue, CUsuario.UsuarioDomicilio);
+
                                 string texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Status")].Text).Trim();
 
                                 Conector.SelectInComboText(DStatus, texto);
@@ -254,15 +267,8 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }
         }
-        ClientScript.RegisterClientScriptBlock(typeof(string), "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';", true);
-        ClientScript.RegisterClientScriptBlock(typeof(string), "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';", true);
-        if (ViewState["factura"] != null) 
-            ClientScript.RegisterClientScriptBlock(typeof(string), "factura", ViewState["factura"].ToString(), true);
-        if (ViewState["cac"] != null) 
-            ClientScript.RegisterClientScriptBlock(typeof(string), "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';", true);
-        // los valores de los cacs
-        if (ViewState["cacs"] != null)
-            ClientScript.RegisterClientScriptBlock(typeof(string), "cacs", ViewState["cacs"].ToString(), true);
+
+        JavaScriptUtil.RegisterStartUpBlock(this);
     }
 
     protected void EnableFields() {
@@ -285,7 +291,7 @@ public partial class sit_envio : System.Web.UI.Page
                         valores += string.Format("cacs[{0}]='{1}';", info.Id, info.szReservado);
                 }
             }
-            ViewState["cacs"] = valores;
+            JavaScriptUtil.RegisterScriptBlock(this, "cacs", valores);
         }
 
         PInconsistencias.Visible = TEnvio.Text.Length > 0;
@@ -429,8 +435,8 @@ public partial class sit_envio : System.Web.UI.Page
             Query query = new Query("movimientos");
             string id = ViewState["ods"].ToString();
 
-            query["ciudad"] = DDestino.SelectedValue;
-            query["ciudadf"] = DRetorno.SelectedValue;
+            query["ciudad"] = DEnviadoPor.SelectedValue=="" ? "" : DDestino.SelectedValue;
+            query["ciudadf"] = DDevueltoPor.SelectedValue=="" ? "" : DRetorno.SelectedValue;
             query["enviadopor"] = DEnviadoPor.SelectedValue;
             query["devueltopor"] = DDevueltoPor.SelectedValue;
             query["guia"] = TGuiaEnvio.Text.ToUpper();
@@ -488,7 +494,7 @@ public partial class sit_envio : System.Web.UI.Page
             RGuiaEnvio.Enabled= 
             RDestino.Enabled = TEnvio.Text.Length > 0;
 
-        REnvio.Enabled = TLlegada.Text.Length > 0 || DDestino.SelectedValue!="" || DEnviadoPor.SelectedValue!="" || TGuiaEnvio.Text.Length>0;
+        REnvio.Enabled = TLlegada.Text.Length > 0 /*|| DDestino.SelectedValue!=""*/ || DEnviadoPor.SelectedValue!="" || TGuiaEnvio.Text.Length>0;
         if (REnvio.Enabled)
             RGuiaEnvio.Enabled = TLlegada.Text.Length > 0;
 
@@ -497,7 +503,7 @@ public partial class sit_envio : System.Web.UI.Page
             RDevueltoPor.Enabled =
             RGuiaDevol.Enabled = TDevolucion.Text.Length > 0;
 
-        RDevolucion.Enabled = TRegreso.Text.Length > 0 || DRetorno.SelectedValue!="" || DDevueltoPor.SelectedValue!="" || TGuiaDevol.Text.Length>0;
+        RDevolucion.Enabled = TRegreso.Text.Length > 0 /*|| DRetorno.SelectedValue!=""*/ || DDevueltoPor.SelectedValue!="" || TGuiaDevol.Text.Length>0;
 
         RRegreso.Enabled = TEntrega.Text.Length > 0 && TEnvio.Text.Length>0;
         RMensajero.Enabled= 
@@ -613,9 +619,9 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             query = new Query("movimiento");
-            
-            query["ciudad"]= DDestino.SelectedValue;
-            query["ciudadf"] = DRetorno.SelectedValue;
+
+            query["ciudad"] = DEnviadoPor.SelectedValue=="" ? "" : DDestino.SelectedValue;
+            query["ciudadf"] = DDevueltoPor.SelectedValue == "" ? "" : DRetorno.SelectedValue;
             query["enviadopor"]= DEnviadoPor.SelectedValue;
             query["devueltopor"]= DDevueltoPor.SelectedValue;
             query["guia"] = TGuiaEnvio.Text.ToUpper();
@@ -678,7 +684,6 @@ public partial class sit_envio : System.Web.UI.Page
 
     protected void BBuscarM_Clicked(object sender, EventArgs e)
     {
-
         TODSM.Focus();
         LMultiple.Text = "";
         TODSM.Text = TODSM.Text.Trim();
@@ -734,9 +739,12 @@ public partial class sit_envio : System.Web.UI.Page
                     }
 
                     ViewState["ingreso"] = Shared.GetMaximunDateTime(ViewState["ingreso"], reader["ingreso"]);
+                    JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
+
                     if (reader["reparacion"] == DBNull.Value)
                         ViewState["reparacion"] = reader["reparacion"];
                     else ViewState["reparacion"] = Shared.GetMaximunDateTime(ViewState["reparacion"], reader["reparacion"]);
+                    JavaScriptUtil.RegisterScriptBlock(this, "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';");
                 }
 
                 query = new Query("empleados");
@@ -748,6 +756,7 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     if(ViewState["cac"]==null)
                         ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
+                    JavaScriptUtil.RegisterScriptBlock(this, "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';");
                     if (((Shared)ViewState["cac"]).Id != reader["sucursal"].ToString())
                     {
                         LMultiple.Text = "CAC de ingreso diferente actual: " + ((Shared)ViewState["cac"]).Nombre + ", nuevo: " + Shared.Get(reader["sucursal"].ToString()).Nombre;
@@ -785,6 +794,9 @@ public partial class sit_envio : System.Web.UI.Page
                         Utilidades.SelectInDropDown(DDestino, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
                         ViewState["cacdestino"] = DDestino.SelectedValue;
                         DDestino.Enabled = DDestino.SelectedValue == "";
+                        // establecemos los cacs definitivos
+                        if (DDestino.SelectedValue == "")
+                            Utilidades.SelectInDropDown(DDestino, Shared.CAC_INTERNO, Shared.Get(Shared.CAC_INTERNO).Nombre);
                     }
                     if (DDestino.SelectedValue != reader["ciudad"].ToString()) {
                         LMultiple.Text = "CAC de destino diferente.";
@@ -796,6 +808,11 @@ public partial class sit_envio : System.Web.UI.Page
                         Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
                         ViewState["cacdevolucion"] = DRetorno.SelectedValue;
                         DRetorno.Enabled = DRetorno.SelectedValue == "";
+                        if (DRetorno.SelectedValue == "")
+                        {
+                            Shared cac = (Shared)ViewState["cac"];
+                            Utilidades.SelectInDropDown(DRetorno, cac.Id, cac.Nombre);
+                        }
                     }
                     if (DRetorno.SelectedValue != reader["ciudadf"].ToString())
                     {
@@ -951,9 +968,9 @@ public partial class sit_envio : System.Web.UI.Page
             Query query = new Query("movimiento");
 
             if(DDestino.Enabled)
-                query["ciudad"] = DDestino.SelectedValue;
+                query["ciudad"] = DEnviadoPor.SelectedValue=="" ? "" : DDestino.SelectedValue;
             if(DRetorno.Enabled)
-                query["ciudadf"] = DRetorno.SelectedValue;
+                query["ciudadf"] = DDevueltoPor.SelectedValue=="" ? "" : DRetorno.SelectedValue;
             if(DEnviadoPor.Enabled)
                 query["enviadopor"] = DEnviadoPor.SelectedValue;
             if(DDevueltoPor.Enabled)

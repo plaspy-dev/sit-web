@@ -135,6 +135,11 @@ public class UsuarioEquipo
         OSVersion= clientOsVersion;
 	}
 
+    public static bool IsFirefox(string UserAgent) {
+        UsuarioEquipo info = new UsuarioEquipo(UserAgent);
+        return info.Browser == "Firefox";
+    }
+
     public static bool IsIE8orLower(string UserAgent) {
 
         UsuarioEquipo info = new UsuarioEquipo(UserAgent);

@@ -319,63 +319,6 @@ public class Shared
         return maximo;
     }
 
-    public static string GetRegularExpression(string configuracion) {
-
-        string resultado = "";
-        string[] valores = configuracion.Split(',');
-        for (int i = 0; i < valores.Length; i++)
-        {
-            if (valores[i] == "0")
-                continue;
-            if (resultado.Length != 0)
-                resultado += "|";
-            resultado += "^([a-zA-Z0-9]{" + valores[i].Replace("-", ",") + "})$";
-        }
-        return resultado;
-    }
-
-    public static string ReplaceMask(string mascara, ref List<string> mascaras)
-    {
-        if (string.IsNullOrEmpty(mascara))
-            return "";
-        // vamos a agregar sentencias de escape a toda la palabra
-        bool dentro = false;
-        for (int i = 0; i < mascara.Length; i++) {
-            if (mascara[i] == '[')
-                dentro = true;
-            else if (dentro && mascara[i] == ']')
-                dentro = false;
-            else if (!dentro) { 
-                mascara= mascara.Insert(i, "\\\\");
-                i+=2;
-            }
-        }
-        
-        mascara = mascara.Replace("[0-9]", "9")
-                    .Replace("[A-Z]", "A")
-                    .Replace("[0-9A-Z]", "#")
-                    .Replace("[A-Z0-9]", "#")
-                    .Replace("[A-Z-0-9]", "#")
-                    .Replace("[0-9-A-Z]", "#");
-
-        for (int i = 0; i < mascaras.Count; i++)
-            mascara = mascara.Replace(mascaras[i], Convert.ToChar(i + 97).ToString());
-
-        int inicio;
-        while ((inicio = mascara.IndexOf("[")) != -1)
-        {
-            int final = mascara.IndexOf("]");
-            if (final == -1)
-                break;
-            string valor = mascara.Substring(inicio, final - inicio + 1);
-            string mask= valor.Trim();
-            mask = mask.Substring(1, mask.Length - 2);
-            mascaras.Add("[" + mask.ToLower() + mask.ToUpper() + "]");
-            mascara = mascara.Replace(valor, Convert.ToChar(mascaras.Count - 1 + 97).ToString());
-        }
-        return mascara;
-    }
-
     public static bool LuhnChk(string numero)
     {
         //// check whether input string is null or empty
@@ -397,34 +340,6 @@ public class Shared
         //// If the final sum is divisible by 10, then the credit card number
         //   is valid. If it is not divisible by 10, the number is invalid.            
         return sumOfDigits % 10 == 0;
-    }
-
-    public static string GetJavaScriptInputMask(TextBox text, string mascara, bool clearOnKillFocus) {
-
-        text.Attributes["title"] = " ";
-        return "setTimeout(function() { $('#" 
-            + text.ClientID 
-            + "').inputmask('" 
-            + mascara 
-            + "', {" 
-            + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false," )
-            + "onBeforePaste: function (pastedValue) { return ''; }"
-            + ",onKeyValidation: function (result) { onChangeMask('#" 
-            + text.ClientID 
-            + "', '" 
-            + mascara.Replace("\\", "") 
-            + @"',result.pos); } })
-            .tooltip()
-            .focus(function() {
-                var pos= $(this).inputmask('getemptymask').indexOf('_');
-                if(pos!=-1)
-                    onChangeMask('#'+$(this).attr('id'), '" + mascara.Replace("\\", "") + @"', pos-1);
-            })
-            .focusout(function() {
-                $('.ui-tooltip').hide();
-                $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
-            }).focusout();
-            }, 100);";
     }
 
     public static void DisableAll(ControlCollection controles)
@@ -459,5 +374,11 @@ public class Shared
                 ((GridView)info).Enabled = false;
             }
         }
+    }
+
+    public static int GetInspeccionFisicaPos(object id) {
+
+        List<Shared> lista= Shared.Get(Shared.Tipos.InspeccionFisica).OrderBy(x => Convert.ToInt32(x.Id)).ToList();
+        return lista.IndexOf(lista.Find(x => x.Id == id.ToString()));
     }
 }

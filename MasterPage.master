@@ -31,7 +31,6 @@
         </table>
     </div>
     <div id="footer">Versión <asp:Label runat="server" ID="LVersion"></asp:Label><br />
-            Calle de Ejemplo 101 Tel. +1 202-555-0140<br />
           Todos los derechos reservados <strong>SDG LTDA. </strong><br />
           Desarrollado por <a href="http://www.sdg.com.co" target="_blank">Software 
         Developers Group Ltda</a>.</div>

@@ -15,9 +15,9 @@ public partial class administrador_cliente : System.Web.UI.Page
             
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled= usuario.CanInsert();
-            
-            RTelefono.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("telefono").szReservado);
-            RDocumento.ValidationExpression = Shared.GetRegularExpression(Shared.GetConfiguracion("documento").szReservado);
+
+            RTelefono.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("telefono").szReservado);
+            RDocumento.ValidationExpression = JavaScriptUtil.GetRegularExpression(Shared.GetConfiguracion("documento").szReservado);
 
             if (!string.IsNullOrEmpty(Request.QueryString["cdoc"])) { 
 

@@ -38,6 +38,21 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 }
                 TrModelos.Nodes.Add(tmarca);
             }
+            if (!string.IsNullOrEmpty(Request.QueryString["it"])) {
+
+                string item = Request.QueryString["it"];
+                if (SelectItem(item))
+                {
+                    for (int i = 0; i < GRepuestos.Rows.Count; i++)
+                    {
+                        if (GRepuestos.DataKeys[i].Values["id"].ToString() == item)
+                        {
+                            GRepuestos.SelectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }
             PRepuesto.Visible = TrModelos.SelectedValue.Length != 0;
         }
         if (ViewState["marca"] != null)
@@ -64,9 +79,10 @@ public partial class administrador_repuestos : System.Web.UI.Page
         }
     }
 
-    protected void GRepuestos_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        using (CConector conector = new CConector()) {
+    public bool SelectItem(string id) {
+
+        using (CConector conector = new CConector())
+        {
 
             Query query = new Query("items");
 
@@ -80,36 +96,46 @@ public partial class administrador_repuestos : System.Web.UI.Page
             query += "referencia";
             query += "costo";
 
-            MySqlDataReader reader= conector.Query(query.GetSelect("id=" + Query.GetValor(GRepuestos.DataKeys[GRepuestos.SelectedIndex].Value.ToString())));
-            if (reader != null && reader.Read()) {
-                ViewState["id"]=
-                    SCodigoCCT.SelectParameters["item"].DefaultValue= reader["id"].ToString();
-                TNombre.Text= reader["nombre"].ToString();
+            MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
+            if (reader != null && reader.Read())
+            {
+                ViewState["id"] =
+                    SCodigoCCT.SelectParameters["item"].DefaultValue = reader["id"].ToString();
+                TNombre.Text = reader["nombre"].ToString();
                 TCodigo.Text = reader["codigo"].ToString();
                 TDescripcion.Text = reader["descripcion"].ToString();
                 TValor.Text = reader["valor"].ToString();
                 TUbicacion.Text = reader["ubicacion"].ToString();
                 LModelos.SelectedIndex = -1;
                 ViewState["modelos"] =
-                    SCodigoCCT.SelectParameters["modelos"].DefaultValue = 
+                    SCodigoCCT.SelectParameters["modelos"].DefaultValue =
                     reader["szReservado"].ToString();
-                foreach(string modelo in reader["szReservado"].ToString().Split(',')) {
-                    ListItem item= LModelos.Items.FindByValue(modelo);
+                foreach (string modelo in reader["szReservado"].ToString().Split(','))
+                {
+                    ListItem item = LModelos.Items.FindByValue(modelo);
                     if (item != null)
                         item.Selected = true;
                 }
                 LRepuestos.SelectedIndex = -1;
-                foreach(string repuesto in reader["referencia"].ToString().Split(',')) {
+                foreach (string repuesto in reader["referencia"].ToString().Split(','))
+                {
 
                     ListItem item = LRepuestos.Items.FindByValue(repuesto);
                     if (item != null)
                         item.Selected = true;
                 }
-                COculto.Checked= reader["costo"].ToString()=="1";
+                COculto.Checked = reader["costo"].ToString() == "1";
                 ((ing)Master).SetModificacion(ViewState["id"].ToString());
                 BAceptar.Enabled = Usuario.GetInstance().CanUpdate();
+                return true;
             }
+            return false;
         }
+    }
+
+    protected void GRepuestos_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        SelectItem(GRepuestos.DataKeys[GRepuestos.SelectedIndex].Value.ToString());
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)

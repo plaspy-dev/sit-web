@@ -20,6 +20,34 @@
             uncheckAllText: "Ninguno",
             selectedText: "# seleccionados"
         });
+
+        $("#<%= TNombre.ClientID %>").autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: "../webservices/servicios.asmx/GetRepuestos",
+                    data: "{ 'm': '<%= TrModelos.SelectedValue %>', 'q': '" + request.term + "' }",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataFilter: function(data) { return data; },
+                    success: function(data) {
+                        response($.map(data.d, function(item) {
+                            return {
+                                value: item.value, label: item.item
+                            }
+                        }))
+                    },
+                    error: function(XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus);
+                    }
+                });
+            },
+            minLength: 3,
+            select: function(event, ui) {
+                $.goURL("m=<%= TrModelos.SelectedValue %>&it=" + ui.item.value);
+                return false;
+            }
+        });
     });
 </script>
 </asp:Content>

@@ -70,8 +70,8 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
     {
         List<string> mascaras = new List<string>();
         string elementos = "";
-        string mascara = Shared.ReplaceMask(TFactura.Text, ref mascaras);
-        elementos += Shared.GetJavaScriptInputMask(TProbarFactura, mascara,false);
+        string mascara = JavaScriptUtil.ReplaceMask(TFactura.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarFactura, mascara, false);
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
