@@ -134,9 +134,9 @@
                 onrowdatabound="GResultado_RowDataBound" Visible="true" >
                 <RowStyle CssClass="GridRow"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                <PagerStyle CssClass="GridPager"></PagerStyle>
                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                 <Columns>
                     <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />

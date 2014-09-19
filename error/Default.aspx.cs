@@ -9,9 +9,5 @@ public partial class error_Default : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        if (!IsPostBack) {
-            LAtras.NavigateUrl = Request.QueryString["aspxerrorpath"];
-            LAtras.Visible = !string.IsNullOrEmpty(LAtras.NavigateUrl);
-        }
     }
 }

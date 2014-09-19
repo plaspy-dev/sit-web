@@ -11,16 +11,6 @@
 	color: #383888;
 	font-weight: bold;
 }
-.arriba,.a {
-	background-color: #EDF7FE;
-	color: #333333;
-	vertical-align: top;
-}
-.centro,.c {
-	color: #284775;
-	background-color: White;
-	vertical-align: top;
-}
 .repuesto tr:hover
 {
     border: 1px solid #78AEE5; 
@@ -68,9 +58,16 @@
         <br />
         <table cellspacing="0">
             <tr>
-                <td colspan="4" class="ui-widget-header" align="center">Usuario</td>
+                <td colspan="4" align="right">
+                    <asp:HyperLink runat="server" ID="HI" NavigateUrl="~/sit/ingreso.aspx" Target="_blank" Text="Ingreso"></asp:HyperLink>
+                    <asp:HyperLink runat="server" ID="HR" NavigateUrl="~/sit/reparacion.aspx" Target="_blank" Text="Reparación"></asp:HyperLink>
+                    <asp:HyperLink runat="server" ID="HE" NavigateUrl="~/sit/envio.aspx" Target="_blank" Text="Envío"></asp:HyperLink>
+                </td>
             </tr>
-            <tr class="a">
+            <tr>
+                <td colspan="4" class="tdHeader" align="center"><div>Usuario</div></td>
+            </tr>
+            <tr class="altrow">
                 <td class="tdl" width="1">Nombre</td>
                 <td width="50%">
                     <asp:Label ID="LNombre" runat="server" Font-Bold="True"></asp:Label>
@@ -80,7 +77,7 @@
                     <asp:Label ID="LMIN" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="c">
+            <tr class="row">
                 <td class="tdl">Dirección</td>
                 <td>
                     <asp:Label ID="LDireccion" runat="server" Font-Bold="True"></asp:Label>
@@ -90,7 +87,7 @@
                     <asp:Label ID="LTelefono" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="a">
+            <tr class="altrow">
                 <td class="tdl">Ciudad</td>
                 <td>
                     <asp:Label ID="LCiudad" runat="server" Font-Bold="True"></asp:Label>
@@ -101,10 +98,10 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="2" class="ui-widget-header" width="50%" align="center">Ingreso</td>
-                <td colspan="2" class="ui-widget-header" width="50%" align="center">Teléfono</td>
+                <td colspan="2" class="tdHeader" width="50%" align="center"><div>Ingreso</div></td>
+                <td colspan="2" class="tdHeader" width="50%" align="center"><div>Teléfono</div></td>
             </tr>
-            <tr class="a">
+            <tr class="row">
                 <td class="tdl nowrap">Fecha de ingreso</td>
                 <td>
                     <asp:Label ID="LIngreso" runat="server" Font-Bold="True"></asp:Label>
@@ -114,7 +111,7 @@
                     <asp:Label ID="LMarca" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="c">
+            <tr class="altrow">
                 <td class="tdl">CAC</td>
                 <td>
                     <asp:Label ID="LCAC" runat="server" Font-Bold="True"></asp:Label>
@@ -124,7 +121,7 @@
                     <asp:Label ID="LModelo" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="a">
+            <tr class="row">
                 <td class="tdl">CAC Actual</td>
                 <td><asp:Label runat="server" ID="LCACActual" Font-Bold="true"></asp:Label></td>
                 <td class="tdl">IMEI</td>
@@ -132,7 +129,7 @@
                     <asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="c">
+            <tr class="altrow">
                 <td nowrap="nowrap" class="tdl">Condición de ingreso</td>
                 <td>
                     <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
@@ -143,33 +140,33 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="4" class="ui-widget-header" align="center">Reparación</td>
+                <td colspan="4" class="tdHeader" align="center"><div>Reparación</div></td>
             </tr>
-            <tr class="a">
+            <tr class="row">
                 <td class="tdl nowrap">Falla usuario</td>
                 <td class="tdr" colspan="3">
                     <asp:Label ID="LFallas" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="c">
+            <tr class="altrow">
                 <td class="tdl">Comentarios adicionales</td>
                 <td class="tdr" colspan="3">
                     <asp:Label ID="LComentariosUsuario" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="a">
+            <tr class="row">
                 <td class="tdl">Diagnostico técnico</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LSintomas" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="c">
+            <tr class="altrow">
                 <td class="tdl" nowrap="nowrap">Descripción de la reparación</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LReparacion" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="a">
+            <tr class="row">
                 <td class="tdl">Repuestos</td>
                 <td colspan="3" class="tdr">
                     <asp:Repeater ID="RRepuestos" runat="server">
@@ -190,13 +187,13 @@
                     </asp:Repeater>
                 </td>
             </tr>
-            <tr class="c">
+            <tr class="altrow">
                 <td class="tdl">Observaciones</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LObservacionesReparacion" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="a">
+            <tr class="row">
                 <td class="tdl">Estado final</td>
                 <td><b>
                     <asp:Literal ID="LEstadoFinal" runat="server"></asp:Literal>
@@ -204,7 +201,7 @@
                 <td>Valor reparación</td>
                 <td class="tdr" align="right"><asp:Label runat="server" id="LTotal" Font-Bold="true"></asp:Label></td>
             </tr>
-            <tr class="c">
+            <tr class="altrow">
                 <td class="tdl tdb">Nuevo Modelo</td>
                 <td class="tdb">
                     <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>
@@ -215,7 +212,7 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="4" class="ui-widget-header">Seguimiento teléfonico</td>
+                <td colspan="4" class="tdHeader"><div>Seguimiento teléfonico</div></td>
             </tr>
             <tr>
                 <td colspan="4" class="tdr tdl">
@@ -225,9 +222,9 @@
                         onselectedindexchanged="GSeguimiento_SelectedIndexChanged" >
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>
-                        <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                        <PagerStyle CssClass="GridPager"></PagerStyle>
                         <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                        <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                        <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
 		                    <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />

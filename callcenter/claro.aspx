@@ -97,9 +97,9 @@
         AllowSorting="True" DataKeyNames="id" >
         <RowStyle CssClass="GridRow"></RowStyle>
         <FooterStyle CssClass="GridFooter"></FooterStyle>
-        <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+        <PagerStyle CssClass="GridPager"></PagerStyle>
         <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-        <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+        <HeaderStyle CssClass="GridHeader"></HeaderStyle>
         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
         <Columns>
             <asp:BoundField HeaderText="Fecha" DataField="fecha" SortExpression="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:d}" />

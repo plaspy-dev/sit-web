@@ -63,6 +63,7 @@
             <td><asp:Label runat="server" ID="LGuia" Text="Guía" AssociatedControlID="TGuia" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TGuia" ErrorMessage="Por favor ingrese una guía." 
 	            ID="RGuia" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td></td>
+            <td></td>
         </tr>
         <tr>
             <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="anchomaxcombo" DataTextField="Nombre" DataValueField="IdEnabled">
@@ -97,8 +98,8 @@
                     SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
                 </asp:SqlDataSource></td>
             <td><asp:TextBox runat="server" ID="TGuia" CssClass="hide"></asp:TextBox></td>
-            <td><asp:Button runat="server" ID="BRealizar" Text="Realizar" 
-                    onclick="BRealizar_Click" /></td>
+            <td><asp:Button runat="server" ID="BRealizar" Text="Realizar" onclick="BRealizar_Click" /></td>
+            <td class="nowrap"><asp:Label runat="server" ID="LTotal"></asp:Label></td>
         </tr>
     </table>
     <asp:GridView ID="GResultados" runat="server" AutoGenerateColumns="False" DataSourceID="SResultados"
@@ -106,13 +107,12 @@
         AllowPaging="true" PageSize="50">
         <RowStyle CssClass="GridRow"></RowStyle>
         <FooterStyle CssClass="GridFooter"></FooterStyle>
-        <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+        <PagerStyle CssClass="GridPager"></PagerStyle>
         <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-        <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+        <HeaderStyle CssClass="GridHeader"></HeaderStyle>
         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
         <Columns></Columns>
     </asp:GridView>
-    <div align="right"><asp:Label runat="server" ID="LTotal"></asp:Label></div>
     <asp:SqlDataSource ID="SResultados" runat="server" 
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 

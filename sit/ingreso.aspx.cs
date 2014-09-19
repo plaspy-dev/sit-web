@@ -317,8 +317,12 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
         if (Session["odsprint"] != null)
         {
-            ClientScript.RegisterStartupScript(typeof(string), "urlprint", "var urlprint='" + ResolveClientUrl("~/imprimir/ods.ashx?ods=" + Session["odsprint"].ToString()) + "';", true);
+            string cacprint = "";
+            if (Session["cacprint"] != null)
+                cacprint = "var cacprint=true;";
+            ClientScript.RegisterStartupScript(typeof(string), "urlprint", "var urlprint='" + ResolveClientUrl("~/imprimir/ods.ashx?ods=" + Session["odsprint"].ToString()) + "';" + cacprint, true);
             Session["odsprint"] = null;
+            Session["cacprint"] = null;
         }
         JavaScriptUtil.RegisterStartUpBlock(this);
     }
@@ -869,8 +873,14 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
             
             conector.Commit();
-            if(string.IsNullOrEmpty((string) ViewState["ods"])) 
+            if (string.IsNullOrEmpty((string)ViewState["ods"]))
+            {
                 Session["odsprint"] = id;
+                Shared cac= Shared.Get(DCAC.SelectedValue);
+                if(cac.szReservado.Length != 0)
+                    Session["cacprint"] = 1;
+                else Session["cacprint"] = null;
+            }
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }

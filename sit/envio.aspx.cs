@@ -132,12 +132,16 @@ public partial class sit_envio : System.Web.UI.Page
                         query += "entregadopor";
                         query += "digitadorEnvio";
 
+                        object entregadoPor = null;
+
                         reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                         if (reader != null && reader.Read())
                         {
-                            Utilidades.SelectInDropDown(DEntregadoPor, reader["entregadopor"], CUsuario.GetNombre(reader["entregadopor"].ToString()));
-                            ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
-                            JavaScriptUtil.RegisterScriptBlock(this, "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';");
+                            entregadoPor= reader["entregadopor"];
+                            Utilidades.SelectInDropDown(DEntregadoPor, entregadoPor, CUsuario.GetNombre(entregadoPor.ToString()));
+                            Shared cac= Shared.Get(reader["sucursal"].ToString());
+                            ViewState["cac"] = cac;
+                            JavaScriptUtil.RegisterScriptBlock(this, "cac", string.Format("var cac='{1}'; var cacId={0};", cac.Id, cac.Nombre));
                             ViewState["digitador"] = reader["digitadorEnvio"].ToString();
                         }
 
@@ -188,13 +192,6 @@ public partial class sit_envio : System.Web.UI.Page
                                 else LDisponible.Text = "Disponible: " + TRegreso.Text;
                             }
                         }
-                        // establecemos los cacs definitivos
-                        if (DDestino.SelectedValue == "")
-                            Utilidades.SelectInDropDown(DDestino, Shared.CAC_INTERNO, Shared.Get(Shared.CAC_INTERNO).Nombre);
-                        if (DRetorno.SelectedValue == "") {
-                            Shared cac= (Shared) ViewState["cac"];
-                            Utilidades.SelectInDropDown(DRetorno, cac.Id, cac.Nombre);
-                        }
 
                         query = new Query("telefono");
                         query += "modelo";
@@ -222,6 +219,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                                 SEntrega.SelectParameters["domicilio"].DefaultValue = CUsuario.UsuarioDomicilio;
                                 CUsuario.FillDropDown(DEntregadoPor, CUsuario.Grupos.Digitadores, SEntrega.SelectParameters["usuario"].DefaultValue, SEntrega.SelectParameters["cac"].DefaultValue, CUsuario.UsuarioDomicilio);
+                                Utilidades.SelectInDropDown(DEntregadoPor, entregadoPor, CUsuario.GetNombre(entregadoPor.ToString())); // volvemos a seleccionar quien lo entrega
 
                                 string texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Status")].Text).Trim();
 
@@ -232,6 +230,7 @@ public partial class sit_envio : System.Web.UI.Page
                                     Shared item= Shared.Get(DStatus.SelectedValue);
                                     enabled = usuario.CanUpdate() ||  (item.parametro1 != 1 && usuario.CanInsert());
                                 }
+                                DStatus_SelectedIndexChanged(sender, e);
 
                                 ViewState["iddomicilio"] = GDomicilio.DataKeys[i].Value.ToString();
                                 PStatus.Visible = true;
@@ -244,10 +243,9 @@ public partial class sit_envio : System.Web.UI.Page
                                 if (DMensajero.Enabled && !usuario.CanUpdate())
                                     DMensajero.SelectedValue = "";
                                 texto= HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Observaciones")].Text).Trim();
+                                Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
                                 Conector.SelectInComboText(DObservaciones, texto);
                                 TComentarios.Text = Utilidades.GetGridCellText(GDomicilio, "Comentarios", i);
-
-                                DStatus_SelectedIndexChanged(sender, e);
                             }
                         }
                         SEnvios.SelectParameters["ods"].DefaultValue = ViewState["ods"].ToString();
@@ -262,6 +260,20 @@ public partial class sit_envio : System.Web.UI.Page
                             Shared.DisableAll(Controls);
                             TODS.ReadOnly = false;
                             TODS.CssClass = TODS.CssClass.Replace(" dis", "");
+                        }
+
+
+                        // establecemos los cacs definitivos
+                        if (DDestino.Enabled && DDestino.SelectedValue == "")
+                        {
+                            HDestino.NavigateUrl = "#";
+                            HDestino.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DDestino.ClientID, Shared.CAC_INTERNO);
+                        }
+                        if (DRetorno.Enabled && DRetorno.SelectedValue == "")
+                        {
+                            Shared cac = (Shared)ViewState["cac"];
+                            HCiudad.NavigateUrl = "#";
+                            HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
                         }
                     }
                 }
@@ -287,7 +299,7 @@ public partial class sit_envio : System.Web.UI.Page
                 if (DDestino.Items[i].Value.Length > 0)
                 {
                     Shared info = Shared.Get(DDestino.Items[i].Value);
-                    if (info.szReservado.Length != 0)
+                    if (!string.IsNullOrEmpty(info.szReservado))
                         valores += string.Format("cacs[{0}]='{1}';", info.Id, info.szReservado);
                 }
             }
@@ -435,8 +447,8 @@ public partial class sit_envio : System.Web.UI.Page
             Query query = new Query("movimientos");
             string id = ViewState["ods"].ToString();
 
-            query["ciudad"] = DEnviadoPor.SelectedValue=="" ? "" : DDestino.SelectedValue;
-            query["ciudadf"] = DDevueltoPor.SelectedValue=="" ? "" : DRetorno.SelectedValue;
+            query["ciudad"] = DDestino.SelectedValue;
+            query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"] = DEnviadoPor.SelectedValue;
             query["devueltopor"] = DDevueltoPor.SelectedValue;
             query["guia"] = TGuiaEnvio.Text.ToUpper();
@@ -494,7 +506,7 @@ public partial class sit_envio : System.Web.UI.Page
             RGuiaEnvio.Enabled= 
             RDestino.Enabled = TEnvio.Text.Length > 0;
 
-        REnvio.Enabled = TLlegada.Text.Length > 0 /*|| DDestino.SelectedValue!=""*/ || DEnviadoPor.SelectedValue!="" || TGuiaEnvio.Text.Length>0;
+        REnvio.Enabled = TLlegada.Text.Length > 0 || DDestino.SelectedValue!="" || DEnviadoPor.SelectedValue!="" || TGuiaEnvio.Text.Length>0;
         if (REnvio.Enabled)
             RGuiaEnvio.Enabled = TLlegada.Text.Length > 0;
 
@@ -503,7 +515,7 @@ public partial class sit_envio : System.Web.UI.Page
             RDevueltoPor.Enabled =
             RGuiaDevol.Enabled = TDevolucion.Text.Length > 0;
 
-        RDevolucion.Enabled = TRegreso.Text.Length > 0 /*|| DRetorno.SelectedValue!=""*/ || DDevueltoPor.SelectedValue!="" || TGuiaDevol.Text.Length>0;
+        RDevolucion.Enabled = TRegreso.Text.Length > 0 || DRetorno.SelectedValue!="" || DDevueltoPor.SelectedValue!="" || TGuiaDevol.Text.Length>0;
 
         RRegreso.Enabled = TEntrega.Text.Length > 0 && TEnvio.Text.Length>0;
         RMensajero.Enabled= 
@@ -533,6 +545,7 @@ public partial class sit_envio : System.Web.UI.Page
             RComentarios.Enabled=false;
         else RComentarios.Enabled = !item.parametro1.HasValue || item.parametro1.Value != 1;
         RMensajero.Enabled = DStatus.SelectedItem.Text.ToLower() != "no entregado";
+        Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -620,8 +633,8 @@ public partial class sit_envio : System.Web.UI.Page
 
             query = new Query("movimiento");
 
-            query["ciudad"] = DEnviadoPor.SelectedValue=="" ? "" : DDestino.SelectedValue;
-            query["ciudadf"] = DDevueltoPor.SelectedValue == "" ? "" : DRetorno.SelectedValue;
+            query["ciudad"] = DDestino.SelectedValue;
+            query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"]= DEnviadoPor.SelectedValue;
             query["devueltopor"]= DDevueltoPor.SelectedValue;
             query["guia"] = TGuiaEnvio.Text.ToUpper();
@@ -756,10 +769,11 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     if(ViewState["cac"]==null)
                         ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
-                    JavaScriptUtil.RegisterScriptBlock(this, "cac", "var cac='" + ((Shared)ViewState["cac"]).Nombre + "';");
-                    if (((Shared)ViewState["cac"]).Id != reader["sucursal"].ToString())
+                    Shared cac= (Shared)ViewState["cac"];
+                    JavaScriptUtil.RegisterScriptBlock(this, "cac", string.Format("var cac='{1}'; var cacId={0};", cac.Id, cac.Nombre));
+                    if (cac.Id != reader["sucursal"].ToString())
                     {
-                        LMultiple.Text = "CAC de ingreso diferente actual: " + ((Shared)ViewState["cac"]).Nombre + ", nuevo: " + Shared.Get(reader["sucursal"].ToString()).Nombre;
+                        LMultiple.Text = "CAC de ingreso diferente actual: " + cac.Nombre + ", nuevo: " + Shared.Get(reader["sucursal"].ToString()).Nombre;
                         return;
                     }
                 }
@@ -795,8 +809,14 @@ public partial class sit_envio : System.Web.UI.Page
                         ViewState["cacdestino"] = DDestino.SelectedValue;
                         DDestino.Enabled = DDestino.SelectedValue == "";
                         // establecemos los cacs definitivos
-                        if (DDestino.SelectedValue == "")
-                            Utilidades.SelectInDropDown(DDestino, Shared.CAC_INTERNO, Shared.Get(Shared.CAC_INTERNO).Nombre);
+                        if (DDestino.Enabled && DDestino.SelectedValue == "")
+                        {
+                            HDestino.NavigateUrl = "#";
+                            HDestino.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DDestino.ClientID, Shared.CAC_INTERNO);
+                        } else {
+                            HDestino.NavigateUrl = "";
+                            HDestino.Attributes.Remove("onclick");
+                        }
                     }
                     if (DDestino.SelectedValue != reader["ciudad"].ToString()) {
                         LMultiple.Text = "CAC de destino diferente.";
@@ -808,10 +828,14 @@ public partial class sit_envio : System.Web.UI.Page
                         Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
                         ViewState["cacdevolucion"] = DRetorno.SelectedValue;
                         DRetorno.Enabled = DRetorno.SelectedValue == "";
-                        if (DRetorno.SelectedValue == "")
+                        if (DRetorno.Enabled && DRetorno.SelectedValue == "")
                         {
                             Shared cac = (Shared)ViewState["cac"];
-                            Utilidades.SelectInDropDown(DRetorno, cac.Id, cac.Nombre);
+                            HCiudad.NavigateUrl = "#";
+                            HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
+                        } else {
+                            HCiudad.NavigateUrl = "";
+                            HCiudad.Attributes.Remove("onclick");
                         }
                     }
                     if (DRetorno.SelectedValue != reader["ciudadf"].ToString())
@@ -968,9 +992,9 @@ public partial class sit_envio : System.Web.UI.Page
             Query query = new Query("movimiento");
 
             if(DDestino.Enabled)
-                query["ciudad"] = DEnviadoPor.SelectedValue=="" ? "" : DDestino.SelectedValue;
+                query["ciudad"] = DDestino.SelectedValue;
             if(DRetorno.Enabled)
-                query["ciudadf"] = DDevueltoPor.SelectedValue=="" ? "" : DRetorno.SelectedValue;
+                query["ciudadf"] = DRetorno.SelectedValue;
             if(DEnviadoPor.Enabled)
                 query["enviadopor"] = DEnviadoPor.SelectedValue;
             if(DDevueltoPor.Enabled)

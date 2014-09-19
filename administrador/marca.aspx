@@ -153,9 +153,9 @@
                                 onselectedindexchanged="GModelos_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
@@ -230,9 +230,9 @@
                                 onselectedindexchanged="GSintomas_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
@@ -332,9 +332,9 @@
                                 onselectedindexchanged="GCodigos_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
@@ -404,9 +404,9 @@
                                 onselectedindexchanged="GEstados_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
@@ -513,9 +513,9 @@
                                 onselectedindexchanged="GRepuestos_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
@@ -575,9 +575,9 @@
                                 onselectedindexchanged="GColores_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
@@ -637,9 +637,9 @@
                                 onselectedindexchanged="GIMEIs_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
                                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />

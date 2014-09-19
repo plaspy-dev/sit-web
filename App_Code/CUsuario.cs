@@ -408,4 +408,17 @@ public class CUsuario : Usuario
             }
         }
     }
+
+    public void CheckURLCallCenter() {
+
+        // verificamos que el usuario no pueda ingresar a nada mas que la URL actual
+        if (!string.IsNullOrEmpty((string)HttpRuntime.Cache["forceurl_" + Id]))
+        {
+            CURLs url = new CURLs(HttpRuntime.Cache["forceurl_" + Id].ToString(), "", "");
+            if (HttpContext.Current.Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
+            {// es la misma
+                HttpContext.Current.Response.Redirect(HttpRuntime.Cache["forceurl_" + Id].ToString());
+            }
+        }
+    }
 }

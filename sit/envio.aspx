@@ -38,7 +38,7 @@ input[type="text"],textarea
         enableValidator($("#<%= RGuiaEnvio.ClientID %>")[0], enabled);
         enableValidator($("#<%= RDestino.ClientID %>")[0], enabled);
 
-        enabled = $("#<%= TLlegada.ClientID %>").val().length > 0 /*|| $("#<%= DDestino.ClientID %>").val().length > 0*/ || $("#<%= DEnviadoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaEnvio.ClientID %>").val().length > 0;
+        enabled = $("#<%= TLlegada.ClientID %>").val().length > 0 || $("#<%= DDestino.ClientID %>").val().length > 0 || $("#<%= DEnviadoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaEnvio.ClientID %>").val().length > 0;
         enableValidator($("#<%= REnvio.ClientID %>")[0], enabled);
         if (enabled)
             enableValidator($("#<%= RGuiaEnvio.ClientID %>")[0], $("#<%= TLlegada.ClientID %>").val().length > 0);
@@ -50,7 +50,7 @@ input[type="text"],textarea
         enableValidator($("#<%= RDevueltoPor.ClientID %>")[0], enabled);
         enableValidator($("#<%= RGuiaDevol.ClientID %>")[0], enabled);
 
-        enabled = $("#<%= TRegreso.ClientID %>").val().length > 0 /*|| $("#<%= DRetorno.ClientID %>").val().length > 0*/ || $("#<%= DDevueltoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaDevol.ClientID %>").val().length > 0;
+        enabled = $("#<%= TRegreso.ClientID %>").val().length > 0 || $("#<%= DRetorno.ClientID %>").val().length > 0 || $("#<%= DDevueltoPor.ClientID %>").val().length > 0 || $("#<%= TGuiaDevol.ClientID %>").val().length > 0;
         enableValidator($("#<%= RDevolucion.ClientID %>")[0], enabled);
 
         enabled = $("#<%= TEntrega.ClientID %>").val() != null && $("#<%= TEntrega.ClientID %>").val().length > 0;
@@ -82,13 +82,13 @@ input[type="text"],textarea
 
     $(function() {
         setInterval(function() {
-            try { $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
-            try { $("#<%= DTVEnvio.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
-            try { $("#<%= DTVRegreso.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
-            try { $("#<%= DTVLlegada.ClientID %>")[0].maximunValue = new Date(); } catch (e) {}
+            try { $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+            try { $("#<%= DTVEnvio.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+            try { $("#<%= DTVRegreso.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+            try { $("#<%= DTVLlegada.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
             try { $("#<%= DTVDevolucion.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
         }, 5000);
-    
+
         $(".autogrow")
             .autoGrow();
 
@@ -100,7 +100,7 @@ input[type="text"],textarea
 
         if (!$("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").is('[readonly]'))
             $("#<%= TEnvio.ClientID %>,#<%= TLlegada.ClientID %>,#<%= TDevolucion.ClientID %>").datepicker({ onSelect: updateDateTimeValidators })
-        if(!$("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").is('[readonly]'))
+        if (!$("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").is('[readonly]'))
             $("#<%= TEntrega.ClientID %>,#<%= TRegreso.ClientID %>").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: updateDateTimeValidators });
         $("#<%= DDestino.ClientID %>,#<%= DEnviadoPor.ClientID %>,#<%= TGuiaEnvio.ClientID %>,#<%= DRetorno.ClientID %>,#<%= DDevueltoPor.ClientID %>,#<%= TGuiaDevol.ClientID %>").change(updateDateTimeValidators);
 
@@ -134,9 +134,12 @@ input[type="text"],textarea
             else $("#sEnvio").text(" desde " + cac + " hacia " + $(this).find("option:selected").text());
             if (guiaenvio) {
                 var formato = cacs[$(this).val()];
-                if (typeof (formato) !== "undefined")
-                    formato += $.datepicker.formatDate('ymmdd', new Date());
-                else formato = "";
+                if (typeof (formato) !== "undefined") {
+                    formato = cacs[cacId];
+                    if (typeof (formato) !== "undefined") 
+                        formato += $.datepicker.formatDate('ymmdd', new Date());
+                    else formato = "";
+                } else formato = "";
                 $("#<%= TGuiaEnvio.ClientID %>").val(formato);
             }
             var guiat = guiadevol;
@@ -146,7 +149,7 @@ input[type="text"],textarea
         }).change();
 
         $("#<%= DStatus.ClientID %>").change(function() {
-            if($("option:selected", this).text().toLowerCase()=="entregado")
+            if ($("option:selected", this).text().toLowerCase() == "entregado")
                 $("#<%= DEntregadoPor.ClientID %>").val("<%= CUsuario.UsuarioDomicilio %>");
             else if ($("#<%= DEntregadoPor.ClientID %>").val() == "<%= CUsuario.UsuarioDomicilio %>")
                 $("#<%= DEntregadoPor.ClientID %>").val("");
@@ -187,7 +190,7 @@ input[type="text"],textarea
                             <td>&nbsp;</td>
                         </tr>
                         <tr>
-                            <td class="GridHeader">Multiples ODS</td>
+                            <td class="tdHeader"><div>Multiples ODS</div></td>
                         </tr>
                         <tr>
                             <td class="tdb tdr tdl">
@@ -197,9 +200,9 @@ input[type="text"],textarea
                                         >
                                     <RowStyle CssClass="GridRow"></RowStyle>
                                     <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                    <PagerStyle CssClass="GridPager"></PagerStyle>
                                     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                     <Columns>
                                         <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
@@ -217,7 +220,7 @@ input[type="text"],textarea
     <asp:PlaceHolder runat="server" ID="PDatos" Visible="false">
     <asp:PlaceHolder runat="server" ID="PEntregaAlUsuario">
     <tr>
-        <td colspan="6" class="GridHeader">Entrega al usuario</td>
+        <td colspan="6" class="tdHeader"><div>Entrega al usuario</div></td>
     </tr>
     <tr class="altrow">
         <td class="tdl" width=1>Entrega<asp:RequiredFieldValidator ControlToValidate="DEntregadoPor" ErrorMessage="Por favor seleccione quien entrega." ID="REntregadoPor" 
@@ -249,7 +252,7 @@ input[type="text"],textarea
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PDomicilio" Visible="false">
     <tr>
-        <td colspan="6" class="GridHeader">Seguimiento telefónico</td>
+        <td colspan="6" class="tdHeader"><div>Seguimiento telefónico</div></td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PStatus" Visible="false">
     <tr>
@@ -348,9 +351,9 @@ input[type="text"],textarea
             <asp:GridView ID="GDomicilio" runat="server" AutoGenerateColumns="False" DataSourceID="SDomicilio" EmptyDataText="No se encontraron domicilios" DataKeyNames="id" Width="100%">
                 <RowStyle CssClass="GridRow" Font-Size="9px"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                <PagerStyle CssClass="GridPager"></PagerStyle>
                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                <HeaderStyle CssClass="GridHeader" ForeColor="White" Font-Size="9px"></HeaderStyle>
+                <HeaderStyle CssClass="GridHeader" Font-Size="9px"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow" Font-Size="9px"></AlternatingRowStyle>
                 <Columns>
                     <asp:BoundField DataField="fecha" HeaderText="Fecha" DataFormatString="{0:d} {0:hh:mm}" ItemStyle-Wrap="false" />
@@ -390,7 +393,7 @@ input[type="text"],textarea
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PFactura">
     <tr>
-        <td colspan="6" class="GridHeader">Factura</td>
+        <td colspan="6" class="tdHeader"><div>Factura</div></td>
     </tr>
     <tr>
         <td class="tdl">Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." ID="RFactura" Visible="false" 
@@ -415,16 +418,16 @@ input[type="text"],textarea
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PEnvios">
     <tr>
-        <td colspan="6" class="GridHeader">Envíos</td>
+        <td colspan="6" class="tdHeader"><div>Envíos</div></td>
     </tr>
     <tr>
         <td colspan="6" class="tdl tdr">
             <asp:GridView ID="GEnvios" runat="server" AutoGenerateColumns="False" DataSourceID="SEnvios" EmptyDataText="No se encontraron envíos" DataKeyNames="id" Width="100%">
                 <RowStyle CssClass="GridRow"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
-                <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                <PagerStyle CssClass="GridPager"></PagerStyle>
                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                 <Columns>
                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
@@ -469,10 +472,10 @@ input[type="text"],textarea
     </tr>
     </asp:PlaceHolder>
     <tr>
-        <td colspan="6" class="GridHeader">Envío<span id="sEnvio"></span></td>
+        <td colspan="6" class="tdHeader"><div>Envío<span id="sEnvio"></span></div></td>
     </tr>
     <tr>
-        <td class="tdl">Destino<asp:RequiredFieldValidator ControlToValidate="DDestino" ErrorMessage="Por favor seleccione un destino." ID="RDestino" 
+        <td class="tdl"><asp:HyperLink runat="server" ID="HDestino" Text="Destino"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="DDestino" ErrorMessage="Por favor seleccione un destino." ID="RDestino" 
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>Enviado por<asp:RequiredFieldValidator ControlToValidate="DEnviadoPor" ErrorMessage="Por favor seleccione quien envía." ID="REnviadoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
@@ -517,7 +520,7 @@ input[type="text"],textarea
     </tr>
     <asp:PlaceHolder runat="server" ID="PInconsistencias" Visible="false">
     <tr>
-        <td colspan="6" class="GridHeader">Inconsistencias</td>
+        <td colspan="6" class="tdHeader"><div>Inconsistencias</div></td>
     </tr>
     <tr>
         <td class="tdb tdl" width=1>
@@ -536,13 +539,14 @@ input[type="text"],textarea
     </tr>
     </asp:PlaceHolder>
     <tr>
-        <td colspan="6" class="GridHeader">Devolución<span id="sDevolucion"></span></td>
+        <td colspan="6" class="tdHeader"><div>Devolución<span id="sDevolucion"></span></div></td>
     </tr>
     <tr>
         <td class="tdl">Fecha llegada<asp:RequiredFieldValidator ControlToValidate="TLlegada" ErrorMessage="Por favor ingrese una fecha de llegada." ID="RLlegada" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVLlegada" ControlToValidate="TLlegada" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
-        <td>Ciudad<asp:RequiredFieldValidator ControlToValidate="DRetorno" ErrorMessage="Por favor ingrese una ciudad de destino." ID="RRetorno" 
+        <td><asp:HyperLink runat="server" ID="HCiudad" Text="Ciudad"></asp:HyperLink>
+        <asp:RequiredFieldValidator ControlToValidate="DRetorno" ErrorMessage="Por favor ingrese una ciudad de destino." ID="RRetorno" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>Devuelto por<asp:RequiredFieldValidator ControlToValidate="DDevueltoPor" ErrorMessage="Por favor ingrese quien realiza la devolución." ID="RDevueltoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
@@ -573,7 +577,7 @@ input[type="text"],textarea
     </tr>
     <asp:PlaceHolder runat="server" ID="PObservaciones">
     <tr>
-        <td colspan="6" class="GridHeader">Observaciones</td>
+        <td colspan="6" class="tdHeader"><div>Observaciones</div></td>
     </tr>
     <tr>
         <td colspan="6" class="tdl tdr"><asp:Label runat="server" ID="LObservaciones"></asp:Label></td>

@@ -30,7 +30,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
         
         if (!IsPostBack)
         {
-            Usuario usuario = Usuario.GetInstance();
+            CUsuario usuario = (CUsuario)Usuario.GetInstance();
+            usuario.CheckURLCallCenter();
 
             GSeguimiento.Columns[1].Visible= usuario.CanDelete();
             BAgregar.Enabled = usuario.CanInsert();
@@ -89,6 +90,10 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 return;
             }
             // esta es una 
+            HI.NavigateUrl += "?ods=" + TODS.Text;
+            HR.NavigateUrl += "?ods=" + TODS.Text;
+            HE.NavigateUrl += "?ods=" + TODS.Text;
+            ((ing)Master).SetParametros("?ods=" + ods);
 
             reader = conector.Query(parser.ParseQuery("SELECT modelo.id AS modeloId,marca.id AS marcaId,modelo.nombre AS modelo,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())

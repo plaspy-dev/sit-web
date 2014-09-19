@@ -140,10 +140,10 @@ input[type="text"],textarea
                 }).change();
             }
         });
-        setTimeout(function() {
+        setInterval(function() {
             dropBateria.change();
             dropMemoria.change();
-        }, 1000);
+        }, 2000);
         $("#<%= TODS.ClientID %>").keydown(function(event) {
             if (event.which == 13) {
                 $("#<%= BBuscar.ClientID %>").click();
@@ -151,27 +151,10 @@ input[type="text"],textarea
             }
         });
 
-
         if (typeof (urlprint) !== 'undefined') {
-            var copia = true;
-            $("#<%= PImprimir.ClientID %>").dialog({
-                modal: true,
-                buttons: {
-                    "Aceptar": function() {
-                        window.open(urlprint);
-                        if (copia) {
-                            copia = false;
-                            $("#smimprimir").text("¿Desea realizar la impresión de la ODS (Copia al usuario)?");
-                        } else $(this).dialog('close');
-                    }
-                    , "Cancelar": function() {
-                        if (copia) {
-                            copia = false;
-                            $("#smimprimir").text("¿Desea realizar la impresión de la ODS (Copia al usuario)?");
-                        } else $(this).dialog('close');
-                    }
-                }
-            });
+            window.open(urlprint);
+            if (typeof (cacprint) !== 'undefined') // solo mandamos la segunda impresion si es un CAC.
+                setTimeout(function() { window.open(urlprint); }, 2000);
         }
     });
     $inicio(function() {
@@ -256,7 +239,7 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="6" class="tdHeader">Usuario</td>
+        <td colspan="6" class="tdHeader"><div>Usuario</div></td>
     </tr>
     <tr class="altrow">
         <td class="tdl">Documento<asp:RegularExpressionValidator ID="RDocumento" ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento valido" 
@@ -442,10 +425,10 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="2" class="tdHeader">Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
+        <td colspan="2" class="tdHeader"><div>Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
                                         ClientValidationFunction="onValidate_CIngreso" OnServerValidate="OnValidate_CIngreso"
-                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></td>
-        <td colspan="4" class="tdHeader">Inspección física</td>
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
+        <td colspan="4" class="tdHeader"><div>Inspección física</div></td>
     </tr>
     <tr>
         <td colspan="2" class="tdl tdr">
@@ -511,7 +494,7 @@ input[type="text"],textarea
             <asp:SqlDataSource ID="SMemoria" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=26 AND szReservado IS NULL ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=26 AND szReservado IS NULL AND nombre!='no' ORDER BY nombre">
             </asp:SqlDataSource>
         </td>
     </tr>
@@ -522,7 +505,7 @@ input[type="text"],textarea
                     <asp:PlaceHolder runat="server" ID="PInconsistencias" Visible="false">
                     <table width="100%" style="border-collapse: collapse;">
                     <tr>
-                        <td colspan="6" class="tdHeader">Inconsistencias</td>
+                        <td colspan="6" class="tdHeader"><div>Inconsistencias</div></td>
                     </tr>
                     <tr>
                         <td class="tdb tdl" width=1>
@@ -550,9 +533,9 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="6" class="tdHeader">Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
+        <td colspan="6" class="tdHeader"><div>Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
                                         ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas"
-                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></td>
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
     </tr>
     <tr>
         <td colspan="6" class="tdb tdr tdl">
@@ -571,7 +554,7 @@ input[type="text"],textarea
                     <asp:PlaceHolder runat="server" ID="PFactura" Visible="false">
                         <table width="100%" style="border-collapse: collapse;">
                             <tr>
-                                <td colspan="6" class="tdHeader">Factura</td>
+                                <td colspan="6" class="tdHeader"><div>Factura</div></td>
                             </tr>
                             <tr>
                                 <td class="tdb tdl" width=90>Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." 
@@ -602,7 +585,7 @@ input[type="text"],textarea
                     <asp:PlaceHolder runat="server" ID="PPrestamo" Visible="false">
                         <table width="100%" class="tabla">
                             <tr>
-                                <td colspan="7" class="tdHeader">Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label></td>
+                                <td colspan="7" class="tdHeader"><div>Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label></div></td>
                             </tr>
                             <tr>
                                 <td class="tdl tdb" style="width: 88px;">Motivo</td>
@@ -744,7 +727,4 @@ input[type="text"],textarea
 </div>
 </asp:PlaceHolder>
 <uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
-<asp:Panel runat="server" ID="PImprimir" title="Imprimir" CssClass="hide">
-<span id="smimprimir">¿Desea realizar la impresión de la ODS (Copia SIT Web)?</span>
-</asp:Panel>
 </asp:Content>

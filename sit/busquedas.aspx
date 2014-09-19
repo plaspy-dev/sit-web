@@ -103,9 +103,9 @@
 <asp:GridView ID="GIMEI" runat="server" AutoGenerateColumns="False" DataSourceID="SIMEI" EmptyDataText="No se encontraron resultados" DataKeyNames="ods" Visible="false" AllowSorting="true">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
-    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+    <PagerStyle CssClass="GridPager"></PagerStyle>
     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
@@ -155,9 +155,9 @@
     <asp:GridView ID="GDocumento" runat="server" AutoGenerateColumns="False" DataSourceID="SDocumento" EmptyDataText="No se encontraron resultados" DataKeyNames="ods" Visible="false" AllowSorting="true">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
-    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+    <PagerStyle CssClass="GridPager"></PagerStyle>
     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
@@ -182,9 +182,9 @@
     <asp:GridView ID="GMIN" runat="server" AutoGenerateColumns="False" DataSourceID="SMIN" EmptyDataText="No se encontraron resultados" DataKeyNames="ods" Visible="false" AllowSorting="true">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
-    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+    <PagerStyle CssClass="GridPager"></PagerStyle>
     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
@@ -238,9 +238,9 @@
     <asp:GridView ID="GNombres" runat="server" AutoGenerateColumns="False" DataSourceID="SNombres" EmptyDataText="No se encontraron resultados" DataKeyNames="ods" Visible="false" AllowSorting="true">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
-    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+    <PagerStyle CssClass="GridPager"></PagerStyle>
     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
@@ -262,9 +262,9 @@
     <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
-    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+    <PagerStyle CssClass="GridPager"></PagerStyle>
     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
@@ -293,9 +293,9 @@
     <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
-    <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+    <PagerStyle CssClass="GridPager"></PagerStyle>
     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-    <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+    <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />

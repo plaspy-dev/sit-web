@@ -161,7 +161,7 @@ public partial class sit_claims : System.Web.UI.Page
 
         GResultados.Visible = true;
 
-        if (Utilidades.GetRowsCount(GResultados, LTotal) > 0)
+        if (GridUtils.GetRowsCount(GResultados, LTotal) > 0)
         {
             ScriptManager.RegisterClientScriptBlock(PTotal, typeof(string), "printe", "$(function() { $('.m_save,.m_print').show(); });", true);
         }

@@ -152,12 +152,11 @@ public partial class sit_planillas : System.Web.UI.Page
         }
 
         // Logs.WriteLog(consulta.FinalQuery);
-
         ViewState["consulta"] = consulta.Id;
         SResultados.SelectCommand = consulta.FinalQuery;
         GResultados.Visible = true;
-        GResultados.DataBind();
-        if (GResultados.Rows.Count> 0)
+        // GResultados.DataBind();
+        if (GridUtils.GetRowsCount(GResultados, LTotal) > 0)
         {
             ((ing)Master).SetPrintFile("planillas.html", true);
         } else {

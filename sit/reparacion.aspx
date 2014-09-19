@@ -60,8 +60,11 @@ input[type="text"],textarea
     }
     function updatTotal() {
         var total = 0;
-        $("#<%= GReparacion.ClientID %> input:checkbox:checked").each(function() {    
-            total += parseInt($(this).parent().parent().find(".lv").text().replace("$", "").replace(".", ""));
+        $("#<%= GReparacion.ClientID %> input:checkbox:checked").each(function() {
+            var label = $(this).parent().parent().find(".lv");
+            if (label.length == 0) // porque agregan un span con disabled
+                label = $(this).parent().parent().parent().find(".lv");
+            total += parseInt(label.text().replace("$", "").replace(".", ""));
         });
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
@@ -185,9 +188,9 @@ input[type="text"],textarea
                         Width="100%" OnRowDeleting="GReparacion_RowDeleting" OnRowCreated="GReparacion_RowCreated">
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>
-                        <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                        <PagerStyle CssClass="GridPager"></PagerStyle>
                         <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                        <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                        <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
                             <asp:TemplateField>
@@ -311,7 +314,7 @@ input[type="text"],textarea
     </tr>
     <asp:PlaceHolder runat="server" ID="PEstadoI" Visible="false">
     <tr>
-        <td colspan="4" class="GridHeader">Estado intermedio</td>
+        <td colspan="4" class="tdHeader"><div>Estado intermedio</div></td>
     </tr>
     <tr>
         <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
@@ -322,7 +325,7 @@ input[type="text"],textarea
     </tr>
     </asp:PlaceHolder>
     <tr>
-        <td colspan="4" class="GridHeader">Estado<asp:CustomValidator ID="CVEstado" runat="server" ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado final." 
+        <td colspan="4" class="tdHeader"><div>Estado<asp:CustomValidator ID="CVEstado" runat="server" ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado final." 
                     ClientValidationFunction="onValidate_DEstado" OnServerValidate="OnValidate_DEstado"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator><asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." ID="REstado" 
 	                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:UpdatePanel runat="server" ID="UVIMEI" UpdateMode="Conditional">
@@ -337,7 +340,7 @@ input[type="text"],textarea
                 <asp:AsyncPostBackTrigger ControlID="DEstado" />
             </Triggers>
         </asp:UpdatePanel>
-        <asp:Label runat="server" ID="LDOA" CssClass="doa"></asp:Label>
+        <asp:Label runat="server" ID="LDOA" CssClass="doa"></asp:Label></div>
         </td>
     </tr>
     <tr>
@@ -375,9 +378,9 @@ input[type="text"],textarea
                                                 EmptyDataText="No se encontraron repuestos" ShowHeader="false" OnRowDataBound="GRepuestos_RowDataBound">
                                             <RowStyle CssClass="GridRow"></RowStyle>
                                             <FooterStyle CssClass="GridFooter"></FooterStyle>
-                                            <PagerStyle CssClass="GridPager" ForeColor="White"></PagerStyle>
+                                            <PagerStyle CssClass="GridPager"></PagerStyle>
                                             <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                                            <HeaderStyle CssClass="GridHeader" ForeColor="White"></HeaderStyle>
+                                            <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                             <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                             <Columns>
                                                 <asp:TemplateField HeaderText="Repuesto" ItemStyle-Wrap="false">
@@ -466,7 +469,7 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="4" class="GridHeader">Observaciones</td>
+        <td colspan="4" class="tdHeader"><div>Observaciones</div></td>
     </tr>
     <tr>
         <td colspan="4" class="tdl tdr tdb">
