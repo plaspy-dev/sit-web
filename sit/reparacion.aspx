@@ -4,7 +4,8 @@
 <%@ Register Src="~/sit/Tecnico.ascx" TagName="Tecnico" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
+
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -23,7 +24,7 @@ input[type="text"],textarea
     max-width: 250px;
 }
 .doa {float: right;}
-#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UFoto.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
@@ -150,7 +151,7 @@ input[type="text"],textarea
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<table class="tabla">
+    <table class="tabla">
     <tr>
         <td width=1>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
@@ -468,6 +469,22 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PSubir">
+    <tr>
+        <td class="tdl">
+        <asp:UpdatePanel runat="server" ID="UFoto" UpdateMode="Conditional">
+            <ContentTemplate>
+                <asp:HyperLink runat="server" ID="HFoto" Text="Foto"></asp:HyperLink>
+                <asp:ImageButton runat="server" ID="BFoto" ImageUrl="~/img/eliminar.gif" OnClick="BFoto_Clicked" CausesValidation="false" />
+                <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione una foto." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                <asp:RegularExpressionValidator ControlToValidate="FFoto" ID="EFoto" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
+            </ContentTemplate>
+            <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
+        </asp:UpdatePanel>
+        </td>
+        <td colspan="3" class="tdr"><asp:FileUpload runat="server" ID="FFoto" /></td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
         <td colspan="4" class="tdHeader"><div>Observaciones</div></td>
     </tr>

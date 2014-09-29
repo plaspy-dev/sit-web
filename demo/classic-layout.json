@@ -23,6 +23,7 @@
   ],
   "excluded-line-endings": "lf",
   "mysql-assembly": "Bin/mysql.data.dll",
+  "itextsharp-5.4.4": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3",
   "inputs": [
     [
       "App_Code/Alertas.cs",
@@ -34,7 +35,7 @@
     ],
     [
       "App_Code/CConector.cs",
-      "7a52868d43f7fe9aee0d7c639846b34d401c738ecdd611502b5f51df50c4d88a"
+      "6a57722e15dfb67f899d5730558fdf14423cb096eca0a8648aa3bf5dba3f407f"
     ],
     [
       "App_Code/CTablaSQL.cs",
@@ -70,7 +71,7 @@
     ],
     [
       "App_Code/SITVersion.cs",
-      "4bb321551ca13ba88dd4f130c8443e7fd2eab72c0183e35e2bc800734cc9e9c5"
+      "5f32a0f988367bf5f5e3c3a2d7258e1576e1b48fcc0b4ac03890d985ebc722e4"
     ],
     [
       "App_Code/TablasH.cs",
@@ -278,7 +279,11 @@
     ],
     [
       "fabricante/informes.aspx.cs",
-      "3f12b9f7c53938dd2de11db1e3000f4289f6da29f610ddcdb9c7e7ae052f6af6"
+      "12eb745d0f3ab195eab357adf3ad71abc4da94912b926cfc109bef5df58b097e"
+    ],
+    [
+      "foto/foto.ashx",
+      "6fafb259005303464b8113babc1700b1bd06e2cf7c64aec614448998a20e24fa"
     ],
     [
       "imprimir/barcode.ashx",
@@ -368,6 +373,5 @@
       "txt.aspx.cs",
       "b33b050ed7a219d532bad79e8a02bbde2bd043c3948ab27cd1672a5ca3de14c0"
     ]
-  ],
-  "itextsharp-5.4.4": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3"
+  ]
 }

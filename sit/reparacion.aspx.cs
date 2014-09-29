@@ -8,6 +8,8 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using SDG.Web.UI.WebControls;
+using System.IO;
+using System.Configuration;
 
 public partial class sit_reparacion : System.Web.UI.Page
 {
@@ -146,8 +148,11 @@ public partial class sit_reparacion : System.Web.UI.Page
                             ViewState["imei"] = reader["esn"].ToString().ToLower();
                             HModelo.Value = reader["modelo"].ToString();
                             Shared modelo= Shared.Get(HModelo.Value);
+                            Shared marca = Shared.Get(modelo.parametro1.ToString());
                             HMarca.Value = modelo.parametro1.ToString();
                             LModelo.Text = modelo.Nombre;
+
+                            PSubir.Visible = marca.parametro2 == 1;
 
                             List<Shared> obligatorios= Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
                             string szObligatorios= "var ob= new Array();";
@@ -274,6 +279,14 @@ public partial class sit_reparacion : System.Web.UI.Page
                         }
                         UpdateReparacion(reparacion);
 
+                        BFoto.Visible = false;
+                        if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], TODS.Text + ".jpg")))
+                        {
+                            HFoto.NavigateUrl = "~/foto/foto.ashx?ods=" + TODS.Text;
+                            BFoto.Visible = usuario.CanDelete();
+                            FFoto.Visible = usuario.CanUpdate();
+                        }
+
                         // sacamos los valores de los repuestos
                         DropDownList repuestos= (DropDownList) GReparacion.Rows[0].FindControl("DRepuesto");
                         string valores = "var repuestos=new Array();";
@@ -386,6 +399,7 @@ public partial class sit_reparacion : System.Web.UI.Page
         Shared estado = Shared.Get(DEstado.SelectedValue);
         RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1; // es un estado final que exige cambio modelo y parametro.
 
+        RFoto.Enabled=
         RReparacion.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal; // es un estado final
         // cambiamos el valor de los validadores segun las variables.
         DTVRevision.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
@@ -655,9 +669,26 @@ public partial class sit_reparacion : System.Web.UI.Page
             }
 
             conector.Commit();
+
+            if (PSubir.Visible && FFoto.HasFile) {
+                string foto = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], id + ".jpg");
+                if (File.Exists(foto))
+                    File.Delete(foto);
+                FFoto.SaveAs(foto);
+            }
+
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
+    }
+
+    protected void BFoto_Clicked(object sender, EventArgs e) {
+        
+        string foto = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], ViewState["ods"].ToString() + ".jpg");
+        if (File.Exists(foto))
+            File.Delete(foto);
+        HFoto.NavigateUrl = "";
+        BFoto.Visible = false;
     }
 
     protected void DRepuesto_SelectedIndexChanged(object sender, EventArgs e)
@@ -679,6 +710,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
         // es un estado intermedio.
         RRevision.Enabled= estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
+        RFoto.Visible = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
 
         PRepuestos.Visible =
         BRepuestos.Visible = 

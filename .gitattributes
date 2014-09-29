@@ -1,4 +1,4 @@
-fatal: path '.gitattributes' exists on disk, but not in 'c61c1764600530efbbb5b5c11ad272abbeaeb1f7'
+fatal: path '.gitattributes' exists on disk, but not in '04c8c875d623224f7d43e139cd038c3f7e284e8f'
 "/demo/classic-inputs/App_Code/Alertas.cs" -text
 "/demo/classic-inputs/App_Code/AmdocsHelpers.cs" -text
 "/demo/classic-inputs/App_Code/CConector.cs" -text
@@ -63,6 +63,7 @@ fatal: path '.gitattributes' exists on disk, but not in 'c61c1764600530efbbb5b5c
 "/demo/classic-inputs/fabricante/imei.aspx.cs" -text
 "/demo/classic-inputs/fabricante/informes.aspx" -text
 "/demo/classic-inputs/fabricante/informes.aspx.cs" -text
+"/demo/classic-inputs/foto/foto.ashx" -text
 "/demo/classic-inputs/imprimir/barcode.ashx" -text
 "/demo/classic-inputs/imprimir/ods.ashx" -text
 "/demo/classic-inputs/informes.aspx.cs" -text

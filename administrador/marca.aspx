@@ -98,6 +98,10 @@
                                     <td><asp:CheckBox runat="server" ID="CFactura" Text="Factura obligatoria" /></td>
                                 </tr>
                                 <tr>
+                                    <td></td>
+                                    <td><asp:CheckBox runat="server" ID="CFoto" Text="Foto obligatoria en reparación" /></td>
+                                </tr>
+                                <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="marca" /></td>
                                 </tr>
                                 <tr>

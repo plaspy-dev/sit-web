@@ -46,6 +46,7 @@ public partial class administrador_marca : System.Web.UI.Page
                     TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
                     TPropiedades.Text = marca.szReservado;
                     CFactura.Checked = marca.parametro1 == 1;
+                    CFoto.Checked = marca.parametro2 == 1;
 
                     ((ing)Master).SetModificacion(LMarcas.SelectedValue);
                 }
@@ -74,6 +75,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = TIMEI.Text + "?" + TEstadoFinal.Text;
             query["szReservado"] = TPropiedades.Text;
             query["parametro1"] = CFactura.Checked ? "1" : "";
+            query["parametro2"] = CFoto.Checked ? "1" : ""; // en la version de escritorio este campo no existe
 
             if (string.IsNullOrEmpty(id))
             {

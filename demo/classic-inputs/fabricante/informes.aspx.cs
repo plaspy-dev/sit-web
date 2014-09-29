@@ -29,10 +29,14 @@ public partial class fabricante_informes : System.Web.UI.Page
 
             foreach (Consulta info in todas) {
 
-                Shared marca= marcas.Find(x => x.Nombre.ToLower() == info.Nombre.ToLower());
-                if (info.Nombre.ToLower() == "fabricante" || usuario.CanAccessMark(marca==null ? "-1" : marca.Id)) {
-                    consultas.Add(info);
-                }
+                try
+                {
+                    string nombre= info.Atributos["marca"].ToLower();
+                    Shared marca = marcas.Find(x => x.Nombre.ToLower() == nombre);
+                    if (marca==null || !usuario.CanAccessMark(marca.Id)) 
+                        continue;
+                } catch { } // no tiene el atributo marca
+                consultas.Add(info);
             }
 
             DConsulta.DataSource = consultas;
