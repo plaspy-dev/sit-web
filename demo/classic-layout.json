@@ -23,7 +23,6 @@
   ],
   "excluded-line-endings": "lf",
   "mysql-assembly": "Bin/mysql.data.dll",
-  "itextsharp-5.4.4": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3",
   "inputs": [
     [
       "App_Code/Alertas.cs",
@@ -35,7 +34,7 @@
     ],
     [
       "App_Code/CConector.cs",
-      "6a57722e15dfb67f899d5730558fdf14423cb096eca0a8648aa3bf5dba3f407f"
+      "7a52868d43f7fe9aee0d7c639846b34d401c738ecdd611502b5f51df50c4d88a"
     ],
     [
       "App_Code/CTablaSQL.cs",
@@ -373,5 +372,6 @@
       "txt.aspx.cs",
       "b33b050ed7a219d532bad79e8a02bbde2bd043c3948ab27cd1672a5ca3de14c0"
     ]
-  ]
+  ],
+  "itextsharp-5.4.4": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3"
 }
