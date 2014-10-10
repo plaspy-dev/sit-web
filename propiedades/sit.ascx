@@ -48,18 +48,31 @@
                 </tr>
                 <tr>
                     <td>
-                        <asp:GridView ID="GModificaciones" runat="server" DataSourceID="SModificaciones" EmptyDataText="No se encontraron modificaciones" ShowHeader="false" Width="100%" AutoGenerateColumns="false">
+                        <asp:GridView ID="GModificaciones" runat="server" DataSourceID="SModificaciones" EmptyDataText="No se encontraron modificaciones" ShowHeader="false" Width="100%" AutoGenerateColumns="false" OnRowCreated="GModificaciones_RowCreated">
                             <RowStyle CssClass="GridRow" Font-Size="10px"></RowStyle>
                             <AlternatingRowStyle CssClass="GridAltRow" Font-Size="10px"></AlternatingRowStyle>
                             <Columns>
-                                <asp:BoundField DataField="nombre" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
+                                <asp:TemplateField ItemStyle-Wrap="false" ItemStyle-Width="100%">
+                                    <ItemTemplate>
+                                        <asp:HyperLink runat="server" ID="H" Text='<%# Eval("nombre") %>' Target="_blank" 
+                                            NavigateUrl='<%# Eval("url")==DBNull.Value ? null : string.Format("~/sit/{0}.aspx?ods={1}&modid={2}", Eval("url"), Eval("ods"), Eval("id")) %>'></asp:HyperLink>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:BoundField DataField="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                             </Columns>
                         </asp:GridView>
                         <asp:SqlDataSource ID="SModificaciones" runat="server" 
                             ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                             ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                            SelectCommand="SELECT CONCAT(usuarios.nombre,' (', IF(digitacion.tipo=1,'I',IF(digitacion.tipo=2,'R','E')) ,')') AS nombre,digitacion.fecha FROM digitacion LEFT JOIN usuarios ON (usuarios.id=digitacion.digitadori) WHERE digitacion.ods=@ods ORDER BY fecha DESC">
+                            SelectCommand="SELECT CONCAT(usuarios.nombre,' (', IF(digitacion.tipo=1,'I',IF(digitacion.tipo=2,'R','E')) ,')') AS nombre
+                                ,digitacion.fecha
+                                ,digitacion.ods
+                                ,digitacion.id
+                                ,CASE WHEN contenido IS NULL THEN NULL WHEN tipo=1 THEN 'ingreso' WHEN tipo=2 THEN 'reparacion' WHEN tipo=3 THEN 'envio' END AS url 
+                                FROM digitacion
+                                LEFT JOIN usuarios ON (usuarios.id=digitacion.digitadori) 
+                                WHERE digitacion.ods=@ods 
+                                ORDER BY fecha DESC">
                                 <SelectParameters>
                                     <asp:Parameter Name="ods" />
                                 </SelectParameters>

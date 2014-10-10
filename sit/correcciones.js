@@ -1,5 +1,7 @@
 ﻿$(function() {
     var boton = $(".corregir");
+    if (!boton.is(":enabled"))
+        return;
     boton.after('<input type="button" id="corbut" value="' + boton.val() + '" />').hide();
     $("#corbut").click(function() {
         // primero validemos la pagina antes de mostrar el dialogo.

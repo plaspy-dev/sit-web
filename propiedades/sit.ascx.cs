@@ -34,4 +34,13 @@ public partial class propiedades_sit : System.Web.UI.UserControl
         PImpresiones.Visible = GImpresiones.Rows.Count > 0;
         PCorrecciones.Visible = GCorrecciones.Rows.Count > 0;
     }
+
+    protected void GModificaciones_RowCreated(object sender, GridViewRowEventArgs e)
+    {
+        if (e.Row.RowIndex != -1)
+        {
+            if (e.Row.DataItem!=null && DataBinder.Eval(e.Row.DataItem, "id").ToString() == Request.QueryString["modid"])
+                e.Row.CssClass = "GridSelRow";
+        }
+    }
 }

@@ -1,5 +1,6 @@
 ﻿<%@ Page Title="Envíos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="envio.aspx.cs" Inherits="sit_envio" %>
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -158,6 +159,7 @@ input[type="text"],textarea
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+<uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
 <table class="tabla">
     <tr>
         <td class="nowrap"><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" CssClass="nowrap"
@@ -217,7 +219,7 @@ input[type="text"],textarea
         </td>
         </asp:PlaceHolder>
     </tr>
-    <asp:PlaceHolder runat="server" ID="PDatos" Visible="false">
+    <asp:PlaceHolder runat="server" ID="PD" Visible="false">
     <asp:PlaceHolder runat="server" ID="PEntregaAlUsuario">
     <tr>
         <td colspan="6" class="tdHeader"><div>Entrega al usuario</div></td>

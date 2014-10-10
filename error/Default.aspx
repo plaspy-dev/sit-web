@@ -2,9 +2,10 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
-<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <p align="center">
         Ha ocurrido un error en la aplicación, lo sentimos estamos trabajando en esto.<br />
-        <img alt="" src="error.jpg" /></p>
+        <img alt="" src="error.jpg" /><br />
+        <asp:HyperLink runat="server" ID="LAtras" Text="Volver" Visible="false"></asp:HyperLink>
+        </p>
 </asp:Content>
-

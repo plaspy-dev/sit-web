@@ -2,6 +2,7 @@
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Tecnico.ascx" TagName="Tecnico" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 
@@ -24,7 +25,7 @@ input[type="text"],textarea
     max-width: 250px;
 }
 .doa {float: right;}
-#<%= UFoto.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UFoto2.ClientID %>,#<%= UFoto.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
@@ -61,7 +62,7 @@ input[type="text"],textarea
     }
     function updatTotal() {
         var total = 0;
-        $("#<%= GReparacion.ClientID %> input:checkbox:checked").each(function() {
+        $("#<%= GR.ClientID %> input:checkbox:checked").each(function() {
             var label = $(this).parent().parent().find(".lv");
             if (label.length == 0) // porque agregan un span con disabled
                 label = $(this).parent().parent().parent().find(".lv");
@@ -105,7 +106,7 @@ input[type="text"],textarea
         $(".sintoma").change(function() {
             enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
             var showLine = true;
-            $("#<%= GReparacion.ClientID %> tr").each(function() {
+            $("#<%= GR.ClientID %> tr").each(function() {
                 if ($(this).find(".sintoma").val() == "") {
                     if (showLine) {
                         $(this).removeClass("hide");
@@ -117,7 +118,7 @@ input[type="text"],textarea
                 }
             });
         }).change();
-        $("#<%= GReparacion.ClientID %> input:checkbox").change(updatTotal);
+        $("#<%= GR.ClientID %> input:checkbox").change(updatTotal);
         $(".reparacion").change(function() {
             enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
         }).change();
@@ -151,10 +152,11 @@ input[type="text"],textarea
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+<uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
     <table class="tabla">
     <tr>
         <td width=1>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
-	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods">*</asp:RequiredFieldValidator></td>
         <td width=1 style="white-space:nowrap">
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
@@ -166,7 +168,7 @@ input[type="text"],textarea
         <td width=1></td>
         <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
     </tr>
-    <asp:PlaceHolder runat="server" ID="PDatos" Visible="false">
+    <asp:PlaceHolder runat="server" ID="PD" Visible="false">
     <tr>
         <td colspan="4">&nbsp;
             <asp:UpdatePanel runat="server" ID="UReparacion" UpdateMode="Conditional">
@@ -185,8 +187,8 @@ input[type="text"],textarea
         <td colspan="4">
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:GridView ID="GReparacion" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
-                        Width="100%" OnRowDeleting="GReparacion_RowDeleting" OnRowCreated="GReparacion_RowCreated">
+                    <asp:GridView ID="GR" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
+                        Width="100%" OnRowDeleting="GR_RowDeleting" OnRowDataBound="GR_RowDataBound">
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>
                         <PagerStyle CssClass="GridPager"></PagerStyle>
@@ -206,10 +208,10 @@ input[type="text"],textarea
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DSintoma" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true"
+                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DSintoma" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
 	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SSintoma" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -223,10 +225,10 @@ input[type="text"],textarea
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DReparacion" runat="server" DataSourceID="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DReparacion" ErrorMessage="Por favor seleccione una reparación." ID="RReparacion" CssClass="vreparacion" Enabled="false"
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RReparacion" CssClass="vreparacion" Enabled="false"
 	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SReparacion" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -240,7 +242,7 @@ input[type="text"],textarea
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Número parte">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DI" runat="server" DataSourceID="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList>
@@ -291,7 +293,7 @@ input[type="text"],textarea
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
     </tr>
     <tr>
-        <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
+        <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha" AutoPostBack="true"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TAutorizacion" CssClass="fecha"></asp:TextBox></td>
         <td><uc1:Tecnico runat="server" ID="UCTecnico" Visible="false" />
         <asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="anchomaxcombo" AppendDataBoundItems="true"
@@ -471,7 +473,7 @@ input[type="text"],textarea
     </tr>
     <asp:PlaceHolder runat="server" ID="PSubir">
     <tr>
-        <td class="tdl">
+        <td colspan="3" class="tdl nowrap">
         <asp:UpdatePanel runat="server" ID="UFoto" UpdateMode="Conditional">
             <ContentTemplate>
                 <asp:HyperLink runat="server" ID="HFoto" Text="Foto"></asp:HyperLink>
@@ -481,8 +483,17 @@ input[type="text"],textarea
             </ContentTemplate>
             <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
         </asp:UpdatePanel>
+        <asp:FileUpload runat="server" ID="FFoto" />
         </td>
-        <td colspan="3" class="tdr"><asp:FileUpload runat="server" ID="FFoto" /></td>
+        <td class="tdr nowrap">
+        <asp:UpdatePanel runat="server" ID="UFoto2" UpdateMode="Conditional">
+            <ContentTemplate>
+            <asp:HyperLink runat="server" ID="HFoto2" Text="Foto 2"></asp:HyperLink>
+            <asp:ImageButton runat="server" ID="BFoto2" ImageUrl="~/img/eliminar.gif" OnClick="BFoto2_Clicked" CausesValidation="false" />
+            </ContentTemplate></asp:UpdatePanel>
+            <asp:RegularExpressionValidator ControlToValidate="FFoto2" ID="RegularExpressionValidator1" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
+            <asp:FileUpload runat="server" ID="FFoto2" />
+        </td>
     </tr>
     </asp:PlaceHolder>
     <tr>

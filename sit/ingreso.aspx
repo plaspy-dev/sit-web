@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -47,7 +48,7 @@ input[type="text"],textarea
 
     function onValidate_Problemas(sender, args) {
         args.IsValid = false;
-        $("#<%= CProblemas.ClientID %> input").each(function() {
+        $("#<%= CP.ClientID %> input").each(function() {
             if($(this).is(":checked"))
                 args.IsValid = true;
         });
@@ -105,8 +106,8 @@ input[type="text"],textarea
             }
         });
 
-        CheckBoxList.init("#<%= CProblemas.ClientID %>");
-        CheckBoxList.init("#<%= CCondicionIngreso.ClientID %>");
+        CheckBoxList.init("#<%= CP.ClientID %>");
+        CheckBoxList.init("#<%= CCI.ClientID %>");
 
         setInterval(function() {
             try { $("#<%= DTVFecha.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
@@ -117,7 +118,7 @@ input[type="text"],textarea
         $("#<%= BEliminar.ClientID %>").click(function() {
             return confirm('¿Esta seguro de eliminar esta ODS?. Esta acción no se puede deshacer.');
         });
-        $("#<%= CCondicionIngreso.ClientID %>").find("input").change(function() {
+        $("#<%= CCI.ClientID %>").find("input").change(function() {
             if ($(this).is(":checked")) {
                 if (excluyentes.indexOf($(this).attr("id")) != -1) {
                     $(excluyentes).prop("checked", false);
@@ -127,7 +128,7 @@ input[type="text"],textarea
             checkBuyDate();
         });
         checkBuyDate();
-        $("#<%= DInspeccion.ClientID %> label").each(function() {
+        $("#<%= DI.ClientID %> label").each(function() {
             if ($(this).text().toLowerCase() == "batería") {
                 dropBateria = $("#" + $(this).attr("for"));
                 dropBateria.change(function() {
@@ -173,6 +174,7 @@ input[type="text"],textarea
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
     <table class="tabla">
     <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
@@ -414,7 +416,7 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
         <td colspan="3" class="tdr tdb">
-            <asp:UpdatePanel runat="server" ID="UPropiedades" UpdateMode="Conditional">
+            <asp:UpdatePanel runat="server" ID="UA" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TPropiedades" Width="98%"></asp:TextBox>
                 </ContentTemplate>
@@ -432,7 +434,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="2" class="tdl tdr">
-            <asp:CheckBoxList runat="server" ID="CCondicionIngreso" DataSourceID="SCondicionIngreso" DataTextField="nombre" DataValueField="id" CssClass="tgrid" Width="100%">
+            <asp:CheckBoxList runat="server" ID="CCI" DataSourceID="SCondicionIngreso" DataTextField="nombre" DataValueField="id" CssClass="tgrid" Width="100%">
             </asp:CheckBoxList>
             <asp:SqlDataSource ID="SCondicionIngreso" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -441,21 +443,21 @@ input[type="text"],textarea
             </asp:SqlDataSource>
         </td>
         <td colspan="4" class="tdl tdr" valign="top">
-            <asp:DataList runat="server" RepeatColumns="5" ID="DInspeccion" 
+            <asp:DataList runat="server" RepeatColumns="5" ID="DI" 
                 DataSourceID="SInspeccion" DataKeyField="id" CssClass="inpeccion" 
-                CellPadding="0" CellSpacing="0" onitemcreated="DInspeccion_ItemCreated">
+                CellPadding="0" CellSpacing="0" onitemcreated="DI_ItemCreated">
                 <ItemTemplate>
                     <table cellpadding=0 cellspacing=0>
                         <tr>
                             <td nowrap="nowrap">
-                                <asp:Label runat="server" AssociatedControlID="DValor" ID="LV" Text='<%# Eval("nombre") %>'></asp:Label><asp:RequiredFieldValidator ControlToValidate="DValor" 
+                                <asp:Label runat="server" AssociatedControlID="DI" ID="LV" Text='<%# Eval("nombre") %>'></asp:Label><asp:RequiredFieldValidator ControlToValidate="DI" 
                                             ErrorMessage='<%# string.Format("Por favor ingrese un estado para {0}.", Eval("nombre")) %>'
                                             ID="R" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator>
                             </td>
                         </tr>
                         <tr class="altrow">
                             <td>
-                                <asp:DropDownList ID="DValor" runat="server" DataSourceID="SValor" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:DropDownList ID="DI" runat="server" DataSourceID="SValor" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                 </asp:DropDownList>
                                 <asp:SqlDataSource ID="SValor" runat="server" 
@@ -539,7 +541,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="6" class="tdb tdr tdl">
-            <asp:CheckBoxList runat="server" ID="CProblemas" DataSourceID="SProblema" DataTextField="nombre" DataValueField="id" RepeatColumns="5" CssClass="tgrid" Width="100%">
+            <asp:CheckBoxList runat="server" ID="CP" DataSourceID="SProblema" DataTextField="nombre" DataValueField="id" RepeatColumns="5" CssClass="tgrid" Width="100%">
             </asp:CheckBoxList>
             <asp:SqlDataSource ID="SProblema" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -580,7 +582,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="6" class="inconsistencia" id="prestamo">
-            <asp:UpdatePanel ID="UPrestamo" runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel ID="UP" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:PlaceHolder runat="server" ID="PPrestamo" Visible="false">
                         <table width="100%" class="tabla">
@@ -676,6 +678,8 @@ input[type="text"],textarea
     $(function() {
         enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
         var boton = $(".corregir");
+        if (!boton.is(":enabled"))
+            return;
         boton.after('<input type="button" id="corbut" value="' + boton.val() + '" />').hide();
         $("#corbut").click(function() {
             // primero validemos la pagina antes de mostrar el dialogo.
