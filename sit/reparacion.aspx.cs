@@ -10,7 +10,6 @@ using MySql.Data.MySqlClient;
 using SDG.Web.UI.WebControls;
 using System.IO;
 using System.Configuration;
-using System.Text;
 
 public partial class sit_reparacion : System.Web.UI.Page
 {
@@ -370,7 +369,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                             }
-                            ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
                         }
                     }
                 }
@@ -719,12 +717,6 @@ public partial class sit_reparacion : System.Web.UI.Page
                 LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "2");
                 if (LMensaje.Text.Length != 0) // salio un error en la inserccion
                     return;
-            }
-
-            if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Reparacion, (byte[])ViewState["original"]))
-            {
-                LMensaje.Text = conector.GetLastError();
-                return;
             }
 
             // actualizamos las tablas de la ODS
