@@ -126,7 +126,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
             if (reader != null && reader.Read())
             {
                 IdCAC = reader["$empleadossucursalId$"].ToString();
-                if(!usuario.CanUpdate() && DateTime.Now.DayOfWeek==DayOfWeek.Sunday
+                if(!usuario.CanUpdate() // && DateTime.Now.DayOfWeek==DayOfWeek.Sunday
                     && usuario.GetCaCPrincipal() != Shared.CAC_ABIERTO && usuario.GetCaCPrincipal() != IdCAC)
                     throw new HttpException(403, "Forbidden"); // verificamos que el usuario sea del cac
                 

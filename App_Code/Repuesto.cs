@@ -74,9 +74,7 @@ public class Repuesto
             lista.Attributes["sd"] = lista.DataSourceID;
             lista.DataSourceID = "";
             Cache.Set(key, shared);
-        }
-        else
-        {
+        } else {
             if (!string.IsNullOrEmpty(lista.DataSourceID))
             {
                 lista.Attributes["sd"] = lista.DataSourceID;
@@ -94,12 +92,6 @@ public class Repuesto
         Cache.Remove("ri_" + id);
         string key = "rpq_" + id;
         Cache.Remove(key); // las consultas
-        foreach (DictionaryEntry i in HttpRuntime.Cache)
-        { // las consultas con parametros
-            if (i.Key.ToString().StartsWith(key))
-            {
-                Cache.Remove(i.Key.ToString());
-            }
-        }
+        Cache.FlushAll(key);
     }
 }

@@ -11,6 +11,8 @@ using System.Text;
 
 public partial class sit_envio : System.Web.UI.Page
 {
+    public const string URLServientrega = "http://www.servientrega.com/RastreoContado/RastreoContado2.faces?idPais=1&idGuia=";
+
     [Serializable]
     public class MultipleODS {
         public string ODS {get;set;}
@@ -193,6 +195,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 Utilidades.SelectInDropDown(DDevueltoPor, reader["devueltopor"], CUsuario.GetNombre(reader["devueltopor"].ToString()));
                                 TGuiaEnvio.Text = reader["guia"].ToString();
                                 TGuiaDevol.Text = reader["guiaf"].ToString();
+
                                 TEnvio.Text = Query.GetFromMySQLDate(reader["envio"]);
                                 TLlegada.Text = Query.GetFromMySQLDate(reader["enviof"]);
                                 TRegreso.Text = Query.GetFromMySQLDate(reader["llegada"], true);
@@ -204,6 +207,11 @@ public partial class sit_envio : System.Web.UI.Page
                                         LDisponible.Text = "";
                                     else LDisponible.Text = "Disponible: " + TRegreso.Text;
                                 }
+
+                                if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
+                                    HGuiaD.NavigateUrl = URLServientrega + TGuiaDevol.Text;
+                                if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
+                                    HGuiaE.NavigateUrl = URLServientrega + TGuiaEnvio.Text;
                             }
 
                             query = new Query("telefono");
@@ -313,6 +321,11 @@ public partial class sit_envio : System.Web.UI.Page
         PEnvios.Visible = false;
         BAceptar.Enabled = false;
         Shared.DisableAllControls(Page.Master.FindControl("c").Controls); // volvemos a desactivar los campos porque enablefields activa algunos
+
+        if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
+            HGuiaD.NavigateUrl = URLServientrega + TGuiaDevol.Text;
+        if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
+            HGuiaE.NavigateUrl = URLServientrega + TGuiaEnvio.Text;
         return true;
     }
 
@@ -431,7 +444,10 @@ public partial class sit_envio : System.Web.UI.Page
         UpdateTextBox(usuario, TRegreso);
         UpdateTextBox(usuario, TLlegada);
         UpdateTextBox(usuario, TDevolucion);
-        UpdateTextBox(usuario, TEntrega);        
+        UpdateTextBox(usuario, TEntrega);
+    
+        DTVRegreso.Visible = TRegreso.Enabled;
+        DTVDevolucion.Visible = TDevolucion.Enabled;
     }
 
     protected void UpdateDropDownDomicilio(Usuario usuario, DropDownList drop) {
@@ -478,7 +494,7 @@ public partial class sit_envio : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             conector.StartTransaction();
             Query query = new Query("movimientos");
-            string id = ViewState["ods"].ToString();
+            string ods =ViewState["ods"].ToString();
 
             query["ciudad"] = DDestino.SelectedValue;
             query["ciudadf"] = DRetorno.SelectedValue;
@@ -490,34 +506,24 @@ public partial class sit_envio : System.Web.UI.Page
             query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
             query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
-            query["ods"] = ViewState["ods"].ToString();
+            query["ods"] = ods;
 
-            if (string.IsNullOrEmpty((string)ViewState["id"]))
+            if (conector.QueryMod(query.GetInsert()) == -1)
             {
-                if (conector.QueryMod(query.GetInsert()) == -1)
-                {
-                    LMensaje.Text = conector.GetLastError();
-                    return;
-                }
-            }
-            else
-            {
-                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
-                {
-                    LMensaje.Text = conector.GetLastError();
-                    return;
-                }
+                LMensaje.Text = conector.GetLastError();
+                return;
             }
 
             query = new Query("movimiento");
 
-            if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(id))) == -1) {
+            if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(ods))) == -1)
+            {
                 LMensaje.Text = conector.GetLastError();
                 return;
             }
 
             conector.Commit();
-            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.", Request.Url.AbsolutePath + "?ods=" + id);
+            ((ing)Master).SetResultado("Orden de servicio " + ods + " editada.", Request.Url.AbsolutePath + "?ods=" + ods);
         }
     }
 

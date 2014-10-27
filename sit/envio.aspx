@@ -425,21 +425,21 @@ input[type="text"],textarea
     <tr>
         <td colspan="6" class="tdl tdr">
             <asp:GridView ID="GEnvios" runat="server" AutoGenerateColumns="False" DataSourceID="SEnvios" EmptyDataText="No se encontraron envíos" DataKeyNames="id" Width="100%">
-                <RowStyle CssClass="GridRow"></RowStyle>
+                <RowStyle CssClass="GridRow" Font-Size="9px"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
                 <PagerStyle CssClass="GridPager"></PagerStyle>
                 <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
-                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                <HeaderStyle CssClass="GridHeader" Font-Size="9px"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                 <Columns>
                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
-                    <asp:BoundField DataField="destino" HeaderText="Destino" />
-                    <asp:BoundField DataField="enviadopor" HeaderText="Enviado por" />
+                    <asp:BoundField DataField="destino" HeaderText="Destino" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="enviadopor" HeaderText="Enviado por" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="guia" HeaderText="Guía envío" />
                     <asp:BoundField DataField="envio" HeaderText="Envío" DataFormatString="{0:d}" />
                     <asp:BoundField DataField="enviof" HeaderText="Llegada" DataFormatString="{0:d}" />
-                    <asp:BoundField DataField="retorno" HeaderText="Recepción" />
-                    <asp:BoundField DataField="devueltopor" HeaderText="Devuelto por" DataFormatString="{0:d}" />
+                    <asp:BoundField DataField="retorno" HeaderText="Recepción" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="devueltopor" HeaderText="Devuelto por" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="guia" HeaderText="Guía devolución" />
                     <asp:BoundField DataField="llegadaf" HeaderText="Devolución" DataFormatString="{0:d}" />
                     <asp:BoundField DataField="llegada" HeaderText="Regreso" DataFormatString="{0:d}" />
@@ -463,8 +463,8 @@ input[type="text"],textarea
                             FROM movimientos 
                             LEFT JOIN shared AS destino ON (destino.id=movimientos.ciudad)
                             LEFT JOIN shared AS retorno ON (retorno.id=movimientos.ciudadf)
-                            LEFT JOIN shared AS enviadopor ON (enviadopor.id=movimientos.enviadopor)
-                            LEFT JOIN shared AS devueltopor ON (devueltopor.id=movimientos.devueltopor)
+                            LEFT JOIN usuarios AS enviadopor ON (enviadopor.id=movimientos.enviadopor)
+                            LEFT JOIN usuarios AS devueltopor ON (devueltopor.id=movimientos.devueltopor)
                             WHERE movimientos.ods=@ods">
                   <SelectParameters>
                     <asp:Parameter Name="ods" />
@@ -481,7 +481,7 @@ input[type="text"],textarea
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>Enviado por<asp:RequiredFieldValidator ControlToValidate="DEnviadoPor" ErrorMessage="Por favor seleccione quien envía." ID="REnviadoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td>No. Guía<asp:RequiredFieldValidator ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaEnvio" 
+        <td><asp:HyperLink runat="server" ID="HGuiaE" Target="_blank" Text="No. Guía"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaEnvio" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaEnvio" ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
         <td>Fecha envío<asp:RequiredFieldValidator ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha de envío." ID="REnvio" 
@@ -552,7 +552,7 @@ input[type="text"],textarea
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>Devuelto por<asp:RequiredFieldValidator ControlToValidate="DDevueltoPor" ErrorMessage="Por favor ingrese quien realiza la devolución." ID="RDevueltoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td>No. Guía<asp:RequiredFieldValidator ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaDevol" 
+        <td><asp:HyperLink runat="server" ID="HGuiaD" Target="_blank" Text="No. Guía"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaDevol" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaDevol" ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese una guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
         <td>Fecha devolución<asp:RequiredFieldValidator ControlToValidate="TDevolucion" ErrorMessage="Por favor ingrese una fecha de devolución." ID="RDevolucion" 

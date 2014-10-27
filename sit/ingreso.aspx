@@ -185,8 +185,8 @@ input[type="text"],textarea
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList>
             <asp:SqlDataSource ID="SAmdocsCase" runat="server" 
-                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                ConnectionString="<%$ ConnectionStrings:AmdocsConnect %>" 
+                ProviderName="<%$ ConnectionStrings:AmdocsConnect.ProviderName %>" 
                 SelectCommand="SELECT id,CONCAT(id,'-',nombre,' ',apellido,'. ',creacion) AS nombre FROM amdocs_case WHERE ods IS NULL ORDER BY id;">
             </asp:SqlDataSource>
         </td>

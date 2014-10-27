@@ -24,6 +24,7 @@ public partial class sit_reparacion : System.Web.UI.Page
         public string IdSintoma { get; set; }
         public string IdReparacion { get; set; }
         public string IdRepuesto { get; set; }
+        public string IdFalla { get; set; }
         public Decimal Valor { 
             get {
                 if(string.IsNullOrEmpty(IdRepuesto))
@@ -37,14 +38,14 @@ public partial class sit_reparacion : System.Web.UI.Page
             Id = row;
         }
 
-        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string ubicacion) {
+        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla) {
             Id = row;
             Autoriza = autoriza;
             IdTabla= idtabla;
             IdSintoma = sintoma;
             IdReparacion = reparacion;
             IdRepuesto = repuesto;
-            // ubicacion;
+            IdFalla = falla;
         }
     };
 
@@ -192,6 +193,11 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 HMarca.Value = modelo.parametro1.ToString();
                                 LModelo.Text = modelo.Nombre;
 
+                                bool requiereFalla=Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
+                                Utilidades.GetGridColumn(GR, "Falla").Visible = requiereFalla;
+                                if(requiereFalla)
+                                    CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
+
                                 PSubir.Visible = marca.parametro2 == 1;
 
                                 List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
@@ -308,6 +314,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                             query += "creparacion";
                             query += "numeroparte";
                             query += "ubicacion";
+                            query += "cfalla";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null)
@@ -321,7 +328,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                                         , reader["csintoma"].ToString()
                                         , reader["creparacion"].ToString()
                                         , reader["numeroparte"].ToString()
-                                        , reader["ubicacion"].ToString()
+                                        , reader["cfalla"].ToString()
                                     ));
                                 }
                             }
@@ -398,6 +405,16 @@ public partial class sit_reparacion : System.Web.UI.Page
             if (id == null)
                 id = "";
             Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
+
+            sql = (SqlDataSource)e.Row.FindControl("SFalla");
+            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
+            drop = (DropDownList)e.Row.FindControl("DF");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, HMarca.Value);
+            id = reparacion.IdFalla;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
+
 
             sql = (SqlDataSource)e.Row.FindControl("SReparacion");
             sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
@@ -479,6 +496,8 @@ public partial class sit_reparacion : System.Web.UI.Page
             val.Enabled = drepuesto.SelectedValue!="" || (dsintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
             val = (RequiredFieldValidator)GR.Rows[i].FindControl("RSintoma");
             val.Enabled = dreparacion.SelectedValue != "";
+            val = (RequiredFieldValidator)GR.Rows[i].FindControl("RFalla");
+            val.Enabled = dreparacion.SelectedValue != "";
         }
     }
 
@@ -491,6 +510,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             DropDownList dsintoma = (DropDownList)GR.Rows[i].FindControl("DS");
             DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
             DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
+            DropDownList dfalla = (DropDownList)GR.Rows[i].FindControl("DF");
             CheckBox caut = (CheckBox)GR.Rows[i].FindControl("CA");
 
             Reparacion info = reparacion.Where(x => x.Id.ToString() == GR.DataKeys[i].Values["Id"].ToString()).ToList().First();
@@ -500,6 +520,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                 info.IdSintoma = Request.Form[dsintoma.UniqueID];
                 info.IdReparacion = Request.Form[dreparacion.UniqueID];
                 info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                info.IdFalla = Request.Form[dfalla.UniqueID];
                 /*dsintoma.SelectedValue;
                 dreparacion.SelectedValue;
                 drepuesto.SelectedValue;*/
@@ -510,6 +531,8 @@ public partial class sit_reparacion : System.Web.UI.Page
                 if (string.IsNullOrEmpty(info.IdRepuesto))
                     info.IdRepuesto = Request.Form[drepuesto.UniqueID];
                     // info.IdRepuesto = drepuesto.SelectedValue;
+                if(string.IsNullOrEmpty(info.IdFalla))
+                    info.IdFalla= Request.Form[dfalla.UniqueID];
             }
         }
         return reparacion;
@@ -695,6 +718,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                 query["csintoma"] = reparacion[i].IdSintoma;
                 query["creparacion"] = reparacion[i].IdReparacion;
                 query["numeroparte"] = reparacion[i].IdRepuesto;
+                query["cfalla"] = reparacion[i].IdFalla;
                 query["ubicacion"] = "";
 
                 if (string.IsNullOrEmpty(reparacion[i].IdTabla))
@@ -904,6 +928,19 @@ public partial class sit_reparacion : System.Web.UI.Page
             if (drop.SelectedValue != "") {
                 args.IsValid = true;
                 break;
+            }
+        }
+        if (Utilidades.GetGridColumn(GR, "Falla").Visible)
+        {
+            args.IsValid = false;
+            for (int i = 0; i < GR.Rows.Count; i++)
+            {
+                DropDownList drop = (DropDownList)GR.Rows[i].FindControl("DF");
+                if (drop.SelectedValue != "")
+                {
+                    args.IsValid = true;
+                    break;
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ using MySql.Data.MySqlClient;
 /// <summary>
 /// Descripción breve de Cliente
 /// </summary>
+[Serializable]
 public class Cliente
 {
     public string Documento {get;set;}
@@ -22,7 +23,7 @@ public class Cliente
 	}
 
     public static Cliente GetCliente(string documento) {
-        Cliente info = (Cliente)HttpRuntime.Cache.Get("cliente" + documento);
+        Cliente info = (Cliente)Cache.Get("cliente" + documento);
         if (info == null) {
             info = new Cliente();
             using (CConector conector = new CConector())
@@ -48,13 +49,13 @@ public class Cliente
                 }
             }
 
-            HttpRuntime.Cache.Insert("cliente" + documento, info, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
+            Cache.Set("cliente" + documento, info);
         }
         return (info==null || info.Documento==null) ? null : info;
     }
 
     public static void RemoveCliente(string documento)
     {
-        HttpRuntime.Cache.Remove("cliente" + documento);
+        Cache.Remove("cliente" + documento);
     }
 }

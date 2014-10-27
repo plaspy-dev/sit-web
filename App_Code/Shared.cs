@@ -46,6 +46,7 @@ public class Shared
         DomicilioObservaciones=36,
         DomicilioStatus=37,
         MotivoNoPrestamo=38,
+        CodigoFalla=39,
         DomicilioMensajero = 10002,
     };
 
@@ -192,11 +193,7 @@ public class Shared
         Cache.Remove("shl_" + tipo);
         string key= "shq_" + tipo;
         Cache.Remove(key); // las consultas
-        foreach (DictionaryEntry i in HttpRuntime.Cache) { // las consultas con parametros
-            if (i.Key.ToString().StartsWith(key)) {
-                Cache.Remove(i.Key.ToString());
-            }
-        }
+        Cache.FlushAll(key);
     }
 
     public static List<Shared> Get(Tipos tipo) {

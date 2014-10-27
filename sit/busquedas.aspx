@@ -259,7 +259,7 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50">
+    <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50" Width="100%">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager"></PagerStyle>
@@ -269,7 +269,7 @@
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
         <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
-        <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion"/>
+        <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%"/>
         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:C0}" ItemStyle-Wrap="false"/>
     </Columns>
 </asp:GridView>
@@ -290,7 +290,7 @@
           </SelectParameters>
     </asp:SqlDataSource>
     
-    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50">
+    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50" Width="100%">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager"></PagerStyle>
@@ -300,7 +300,7 @@
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
         <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
-        <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion"/>
+        <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%"/>
         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:C0}" ItemStyle-Wrap="false"/>
     </Columns>
 </asp:GridView>

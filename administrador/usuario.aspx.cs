@@ -151,6 +151,10 @@ public partial class administrador_usuario : System.Web.UI.Page
 
                     GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
                     GEquipos.DataBind();
+
+
+                    conector.QueryMod("USE mysql");
+                    CEscritorio.Visible = conector.QueryString("SELECT User FROM user WHERE User=" + Query.GetValor(Crypt.GetMD5(TUsuario.Text).Substring(0, 15))).Length > 0;
                 }
 
                 ((ing)Master).SetModificacion(ViewState["id"].ToString());
@@ -273,6 +277,9 @@ public partial class administrador_usuario : System.Web.UI.Page
                 }
             }
 
+
+            if (CEscritorio.Visible && CEscritorio.Checked)
+                conector.QueryMod("DROP USER " + Query.GetValor(Crypt.GetMD5(TUsuario.Text).Substring(0, 15)));
 
             conector.Commit();
             

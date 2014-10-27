@@ -20,7 +20,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (!IsPostBack) {
 
 #if DEBUG
-            // PAmdocs.Visible = true;
+            PAmdocs.Visible = true;
 #endif
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales);
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoNoPrestamo);
@@ -85,7 +85,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             }
 
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());
-            DCAC.Enabled = usuario.CanUpdate() || DateTime.Now.DayOfWeek == DayOfWeek.Sunday || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO;
+            DCAC.Enabled = usuario.CanUpdate() /*|| DateTime.Now.DayOfWeek == DayOfWeek.Sunday*/ || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO;
             Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
             DRecibidoPor.Enabled = usuario.CanUpdate();
 
@@ -432,9 +432,9 @@ public partial class sit_ingreso : System.Web.UI.Page
         RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
         {
-            JavaScriptUtil.RegisterScriptBlock(UR, "prop", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) + JavaScriptUtil.GetJavaScriptInputMask(TConfirmar, propiedades, false) + " });");
+            JavaScriptUtil.RegisterScriptBlock(UA, "prop", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) + JavaScriptUtil.GetJavaScriptInputMask(TConfirmar, propiedades, false) + " });");
         } else {
-            JavaScriptUtil.RegisterScriptBlock(UR, "prop", null);
+            JavaScriptUtil.RegisterScriptBlock(UA, "prop", null);
             TPropiedades.Text = "";
         }
     }
@@ -839,14 +839,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
 
                 // actualizamos la tabla de amdocs
-                /*query = new Query("amdocs_case");
-                query["ods"] = "";
-
-                if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(id)))==-1)
-                {
-                    LMensaje.Text = conector.GetLastError();
-                    return;
-                }
+                query = new Query("amdocs_case");
 
                 if (DAmdocsCase.SelectedValue != "")
                 {
@@ -858,7 +851,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
 
                     // Actualizacion del caso de amdocs
-                    Amdocs.UpdateCase.UpdateCaseClient up = new Amdocs.UpdateCase.UpdateCaseClient();
+                    Amdocs.UpdateCase.UpdateCaseService updatecase= new Amdocs.UpdateCase.UpdateCaseService();
+                    updatecase.Url= ConfigurationSettings.AppSettings["Amdocs.UpdateCase"];
+
                     Amdocs.UpdateCase.UpdateCaseRequest request = new Amdocs.UpdateCase.UpdateCaseRequest();
 
                     request.externalTicketId = DAmdocsCase.SelectedValue;
@@ -872,21 +867,21 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                     try
                     {
-                        up.UpdateCase(request);
+                        updatecase.UpdateCase(request);
                     }
-                    catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
+                    /*catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
                     {
                         LMensaje.Text = ex.Detail.errorMsg;
                         return;
                     } catch (FaultException<Amdocs.UpdateCase.DataNotFoundException> ex) {
                         LMensaje.Text = ex.Detail.errorMsg;
                         return;
-                    }  catch (Exception ex)
+                    }*/  catch (Exception ex)
                     {
                         LMensaje.Text = ex.ToString();
                         return;
                     }
-                }*/
+                }
 
                 if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
                 {

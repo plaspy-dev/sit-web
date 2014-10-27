@@ -9,6 +9,7 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using System.Text.RegularExpressions;
 using System.Text;
+using System.Data;
 
 public partial class sit_planillas : System.Web.UI.Page
 {
@@ -194,6 +195,9 @@ public partial class sit_planillas : System.Web.UI.Page
         if (string.IsNullOrEmpty(titulo))
             titulo = Title;
 
+        DataView resultados = (DataView)SResultados.Select(DataSourceSelectArguments.Empty);
+        DataTable tabla = resultados.Table;
+
         print.Contenido = print.Contenido
                                 .Replace("$szEncabezado$", GetAtributo(consulta, "encabezado"))
                                 .Replace("$szPie$", GetAtributo(consulta, "pie"))
@@ -206,7 +210,7 @@ public partial class sit_planillas : System.Web.UI.Page
                                 .Replace("$szCodigo$", GetAtributo(consulta, "codigo"))
                                 .Replace("$szFechaActual$", DateTime.Now.ToString())
                                 .Replace("$szResumen$", GetAtributo(consulta, "final")
-                                                        .Replace("%0", GResultados.Rows.Count.ToString())
+                                                        .Replace("%0", tabla.Rows.Count.ToString())
                                                         )
                                 ;
 

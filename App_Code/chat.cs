@@ -49,6 +49,9 @@ public class chat : System.Web.Services.WebService {
         }
 
         List<c> chat= new List<c>();
+        char[] delimiterChars = { ' ', ',', '.', ':', '\t' };
+        Control control = new Control();
+
         using (CConector conector = new CConector()) {
 
             Query query = new Query("chat2");
@@ -67,9 +70,21 @@ public class chat : System.Web.Services.WebService {
                 {
                     while (reader.Read())
                     {
+                        string msg = reader["texto"].ToString();
+                        foreach (string texto in msg.Split(delimiterChars))
+                        {
+                            try
+                            {
+                                int numero = Convert.ToInt32(texto);
+                                if (numero < 100000000)
+                                    msg = msg.Replace(texto, string.Format("<a href='{0}?ods={1}' target='_blank'>{1}</a>", control.ResolveUrl("~/sit/ingreso.aspx"), numero));
+                            }
+                            catch { }
+                        }
+
                         chat.Add(new c(reader["id"].ToString()
                             , CUsuario.GetNombre(reader["digitador"].ToString())
-                            , reader["texto"].ToString()
+                            , msg
                             , CUsuario.GetNombre(reader["para"].ToString())
                             , CUsuario.GetCACUsuario(reader["digitador"].ToString())
                             ));
@@ -108,18 +123,7 @@ public class chat : System.Web.Services.WebService {
         }
         using (CConector conector = new CConector())
         {
-            char[] delimiterChars = { ' ', ',', '.', ':', '\t' };
-            Control control = new Control();
-
             msg=HttpUtility.HtmlEncode(msg);
-            foreach(string texto in msg.Split(delimiterChars)) {
-                try
-                {
-                    int numero = Convert.ToInt32(texto);
-                    if (numero < 100000000)
-                        msg = msg.Replace(texto, string.Format("<a href='{0}?ods={1}' target='_blank'>{1}</a>", control.ResolveUrl("~/sit/ingreso.aspx"), numero));
-                } catch { }
-            }
 
             Query query = new Query("chat2");
 

@@ -200,6 +200,10 @@
             </td>
         </tr>
         <tr>
+            <td></td>
+            <td><asp:CheckBox runat="server" ID="CEscritorio" Text="Bloquear usuario de escritorio" Visible="false" /></td>
+        </tr>
+        <tr>
             <td>Versión</td>
             <td><asp:DropDownList runat="server" ID="DVersion">
                 <asp:ListItem Text="Final" Value=""></asp:ListItem>

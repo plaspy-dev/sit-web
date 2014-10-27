@@ -53,6 +53,7 @@
                     <li><a href="#tmarca">Marca</a></li>    
                     <li><a href="#tmodelo">Modelos</a></li>
                     <li><a href="#tsintoma">Sintomas</a></li>
+                    <li><a href="#tfallas">Código de falla</a></li>
                     <li><a href="#tcodigos">Códigos de reparación</a></li>
                     <li><a href="#testadosf">Estados finales</a></li>
                     <li><a href="#trepuestos">Repuestos obligatorios</a></li>
@@ -260,6 +261,61 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
+                
+                <div class="hide" id="tfallas">
+                    <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
+                        <ContentTemplate>
+                            <table>
+                                <tr>
+                                    <td>Código falla<asp:RequiredFieldValidator ControlToValidate="TFalla" ValidationGroup="falla" ErrorMessage="Por favor ingrese un código de falla." 
+	                                    ID="R13" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:TextBox runat="server" ID="TFalla"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Descripción</td>
+                                    <td><asp:TextBox runat="server" ID="TDFalla"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><asp:ValidationSummary ID="V5" runat="server" ValidationGroup="falla" /></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarF" 
+                                            Text="Aceptar" ValidationGroup="falla" onclick="BAceptarF_Click" /> 
+                                        <asp:Button runat="server" ID="BCancelarF" CausesValidation="false" 
+                                            Text="Cancelar" onclick="BCancelarF_Click" /></td>
+                                </tr>
+                            </table>
+                            <asp:GridView ID="GFalla" runat="server" AutoGenerateColumns="False" 
+                                DataSourceID="SFalla" EmptyDataText="No se encontraron códigos de falla" 
+                                DataKeyNames="id" AllowSorting="true" Width="100%"
+                                onselectedindexchanged="GFalla_SelectedIndexChanged">
+                                <RowStyle CssClass="GridRow"></RowStyle>
+                                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
+                                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                <Columns>
+		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                    <asp:BoundField HeaderText="Código" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
+                                </Columns>
+                            </asp:GridView>
+                                <asp:SqlDataSource ID="SFalla" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
+                                    SelectCommand="SELECT id, nombre,descripcion 
+                                        FROM shared WHERE nReservado=39 AND parametro1=@marca AND (szReservado!=-1 OR szReservado IS NULL) ORDER BY nombre">
+                                    <SelectParameters>
+                                        <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+                
                 <div class="hide" id="tcodigos">
                     <asp:UpdatePanel runat="server" ID="c" UpdateMode="Conditional">
                         <ContentTemplate>

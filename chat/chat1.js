@@ -100,7 +100,7 @@ wc.recivedMessage=function(data) {
     }
 };
 wc.openChat=function(data) {
-    onChatNew(data.usuario, false).chatbox("option", "minimize", false);
+    return onChatNew(data.usuario, false).chatbox("option", "minimize", false);
 };
 wc.minimizeChat= function(data) {
     mutex_mini=true;
@@ -136,6 +136,8 @@ function onChatNew(usuario, minimized) {
         last_name: "",
         minimized: minimized
     });
+    
+    // restauramos el historial de los chats
     if (!exists && chatbox != null) {
         var chats = localStorage.chats == null ? new Array() : jQuery.parseJSON(localStorage.chats);
         for (var i in chats) {
@@ -150,7 +152,8 @@ function onChatNew(usuario, minimized) {
 }
 
 function onChatUser(a) {
-    wc.openChat({ usuario: $(a).text() });
+    var $chatwindow = wc.openChat({ usuario: $(a).text() });
+    $chatwindow.parent().find("textarea").focus();
     wc.broadcast( 'openChat', {usuario: $(a).text()});
     return false;
 }

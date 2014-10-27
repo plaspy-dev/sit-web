@@ -5,31 +5,18 @@
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
 <style type="text/css">
-input[type="text"],textarea
-{
-    text-transform: uppercase;
-}
-.tabla 
-{
-    border-collapse: collapse;
-}
-.tabla td 
-{
-    padding: 1px;
-}
-.sintoma,.reparacion,.repuesto 
-{
-    max-width: 250px;
-}
+input[type="text"],textarea { text-transform: uppercase; }
+.tabla { border-collapse: collapse; }
+.tabla td { padding: 1px; }
 .doa {float: right;}
+.sintoma,.reparacion,.repuesto,.falla { max-width: 250px;}
 #<%= UFoto2.ClientID %>,#<%= UFoto.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
-  <style type='text/css'>.sintoma,.reparacion,.repuesto { width: 250px; }.anchomaxcombo { width: 150px; }</style>
+  <style type='text/css'>.sintoma,.reparacion,.repuesto,.falla { width: 250px; }.anchomaxcombo { width: 150px; }</style>
 <![endif]-->"
 %>
 <script type="text/javascript">
@@ -46,9 +33,23 @@ input[type="text"],textarea
     function onValidate_Reparacion(sender, args) {
         args.IsValid = false;
         $(".sintoma").each(function() {
-            if ($(this).val() != "")
+            if ($(this).val() != "") {
                 args.IsValid = true;
+                return false;
+            }
         });
+        if (args.IsValid) {
+            var $fallas = $(".falla");
+            if ($fallas.length > 0) {  // esta visible
+                args.IsValid = false;
+                $fallas.each(function() {
+                    if ($(this).val() != "") {
+                        args.IsValid = true;
+                        return false;
+                    }
+                });
+            }
+        }
     }
     function onValidate_Pendientes(sender, args) {
         args.IsValid = $("#<%= GRepuestos.ClientID %> input:checked").length>0;
@@ -94,6 +95,7 @@ input[type="text"],textarea
         });
     });
     $inicio(function() {
+        $("#<%= DEstado.ClientID %>").change(function() { Page_BlockSubmit = false; }); // fix para algun validador que falla
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
         $("#<%= BRepuestos.ClientID %>").click(function() {
             addDialog("#<%= PRepuestos.ClientID %>", "#dRepuestos", true);
@@ -121,6 +123,7 @@ input[type="text"],textarea
         $("#<%= GR.ClientID %> input:checkbox").change(updatTotal);
         $(".reparacion").change(function() {
             enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
+            enableValidator($(this).parent().parent().find(".vrfalla")[0], $(this).val() != "");
         }).change();
         $(".repuesto").change(function() {
             var valor = 0;
@@ -217,6 +220,23 @@ input[type="text"],textarea
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                         SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:Parameter Name="marca" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Falla" ItemStyle-Wrap="false">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="SFalla" CssClass="falla" AppendDataBoundItems="true"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
+	                                        ID="RFalla" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                    <asp:SqlDataSource ID="SFalla" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=39 AND parametro1=@marca ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:Parameter Name="marca" />
                                         </SelectParameters>
@@ -540,4 +560,3 @@ input[type="text"],textarea
 </table>
 <uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
 </asp:Content>
-

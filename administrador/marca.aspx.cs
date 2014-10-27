@@ -15,6 +15,7 @@ public partial class administrador_marca : System.Web.UI.Page
             if (!string.IsNullOrEmpty(Request.QueryString["m"])) {
 
                 CUsuario usuario= (CUsuario)Usuario.GetInstance();
+                BAceptarF.Enabled = 
                 BAceptar.Enabled =
                     BAceptarC.Enabled =
                     BAceptarE.Enabled =
@@ -24,6 +25,7 @@ public partial class administrador_marca : System.Web.UI.Page
                     BAceptarR.Enabled =
                     BAceptarS.Enabled = usuario.CanInsert();
 
+                GFalla.Columns[1].Visible=
                 GModelos.Columns[1].Visible =
                     GSintomas.Columns[1].Visible =
                     GCodigos.Columns[1].Visible =
@@ -105,6 +107,73 @@ public partial class administrador_marca : System.Web.UI.Page
     protected void BCancelar_Click(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath);
+    }
+
+    // modelos
+    protected void BAceptarF_Click(object sender, EventArgs e)
+    {
+        LMensaje.Text = "";
+        if (!IsValid)
+            return;
+
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            Query query = new Query("shared");
+            string id = (string)ViewState["falla"];
+
+            query["nombre"] = TFalla.Text;
+            query["descripcion"] = TDFalla.Text;
+            query["parametro1"] = LMarcas.SelectedValue;
+
+            if (string.IsNullOrEmpty(id))
+            {
+                query["nReservado"] = ((int)Shared.Tipos.CodigoFalla).ToString();
+                int res = conector.QueryMod(query.GetInsert(), true);
+                if (res == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+                id = res.ToString();
+            }
+            else
+            {
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                {
+                    LMensaje.Text = conector.GetLastError();
+                    return;
+                }
+            }
+            if (conector.InsertModificacionWeb(LMarcas.SelectedValue) == -1)
+                return;
+
+            conector.Commit();
+            Shared.Remove(id);
+            Shared.Remove(Shared.Tipos.CodigoFalla);
+            LMensaje.Text = TModelo.Text + " editado.";
+            GFalla.DataBind();
+            BCancelarF_Click(sender, e);
+        }
+    }
+
+    protected void BCancelarF_Click(object sender, EventArgs e)
+    {
+        GFalla.SelectedIndex = -1;
+        ViewState["falla"] = null;
+        TFalla.Text =
+        TDFalla.Text ="";
+        BAceptarF.Enabled = Usuario.GetInstance().CanInsert();
+    }
+
+    protected void GFalla_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        Shared info = Shared.Get(GFalla.DataKeys[GFalla.SelectedIndex].Value.ToString());
+        ViewState["falla"] = info.Id;
+        TFalla.Text = info.Nombre;
+        TDFalla.Text = info.Descripcion;
+        BAceptarF.Enabled = Usuario.GetInstance().CanUpdate();
+        TFalla.Focus();
     }
 
     // modelos

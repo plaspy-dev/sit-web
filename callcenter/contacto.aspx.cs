@@ -56,10 +56,10 @@ public partial class callcenter_contacto : System.Web.UI.Page
         bool devuelto = true;
         string codigo = "";
         string estadointermedio = "";
-        string entregadopor = "";
         string marcaId = "";
         string modeloId = "";
         string pendientes="";
+        string entrega = "";
         Usuario usuario = Usuario.GetInstance();
 
         using (CConector conector = new CConector())
@@ -107,19 +107,19 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 modeloId = reader["modeloId"].ToString();
             }
 
-            reader = conector.Query(parser.ParseQuery("SELECT ingreso FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT ingreso,salidafinal FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LIngreso.Text = reader["ingreso"].ToString();
+                entrega = reader["salidafinal"].ToString();
             }
 
 
-            reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo,empleados.entregadopor FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LCAC.Text = reader["sucursal"].ToString();
                 codigo = reader["codigo"].ToString();
-                entregadopor = reader["entregadopor"].ToString();
             }
 
             Query movimiento= new Query("movimiento");
@@ -426,6 +426,16 @@ public partial class callcenter_contacto : System.Web.UI.Page
             PAlerta.Visible = true;
             PAlertaInside.CssClass = "ui-state-error ui-corner-all";
             LAlerta.Text = "ODS no disponible.";
+        }
+
+        // el telefono ya fue entregado
+        if (!string.IsNullOrEmpty(entrega)) {
+
+            Cache.Remove("forceurl_" + usuario.GetID());
+            BAgregar.Enabled = usuario.CanAdmin();
+            PAlerta.Visible = true;
+            PAlertaInside.CssClass = "ui-state-error ui-corner-all";
+            LAlerta.Text = "ODS entregada el <b>" + entrega + "</b>.";
         }
 
         ViewState["ods"] =

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using BeIT.MemCached;
+using System.Collections;
 
 public class Cache
 {
@@ -24,5 +25,20 @@ public class Cache
         if (MemcachedClient.Exists("cache"))
             MemcachedClient.GetInstance("cache").Delete(clave);
         else HttpRuntime.Cache.Remove(clave);
+    }
+
+    public static void FlushAll(string start_key) {
+
+        if (MemcachedClient.Exists("cache"))
+            MemcachedClient.GetInstance("cache").FlushAll();
+        else {
+            foreach (DictionaryEntry i in HttpRuntime.Cache)
+            { // las consultas con parametros
+                if (i.Key.ToString().StartsWith(start_key))
+                {
+                    Cache.Remove(i.Key.ToString());
+                }
+            }
+        }
     }
 }

@@ -170,15 +170,8 @@ public class CUsuario : Usuario
         Cache.Remove("un_" + id);
         Cache.Remove("uc_" + id);
         UsuarioEquipo.Remove(id);
-
         string key = "usq_";
-        foreach (DictionaryEntry i in HttpRuntime.Cache)
-        { // las consultas con parametros
-            if (i.Key.ToString().StartsWith(key))
-            {
-                Cache.Remove(i.Key.ToString());
-            }
-        }
+        Cache.FlushAll(key);
     }
 
     public bool HorarioHabil() {
@@ -281,7 +274,7 @@ public class CUsuario : Usuario
         if (string.IsNullOrEmpty(id))
         {
             using (CConector conector = new CConector())
-                id = conector.QueryString("SELECT id FROM usuarios WHERE nombre=" + Query.GetValor(nombre));
+                id = conector.QueryString("SELECT id FROM usuarios WHERE nombre=" + Query.GetValor(nombre) + " AND estado IS NULL");
             Cache.Set("un_" + nombre, id);
         }
         return id;
