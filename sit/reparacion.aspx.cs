@@ -97,6 +97,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             BAceptar.Enabled = usuario.CanInsert();
 
             UCTecnico.Visible = usuario.CanUpdate();
+            RTecnicoValido.Visible = 
             DTecnico.Visible = !usuario.CanUpdate();
 
             DTVAutorizacion.MaximunValue =
@@ -195,7 +196,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
                                 bool requiereFalla=Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
                                 Utilidades.GetGridColumn(GR, "Falla").Visible = requiereFalla;
-                                if(requiereFalla)
+                                if (requiereFalla)
                                     CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
 
                                 PSubir.Visible = marca.parametro2 == 1;
@@ -222,6 +223,10 @@ public partial class sit_reparacion : System.Web.UI.Page
                                 if (!Conector.SelectInComboText(DTecnico, CUsuario.GetNombre(reader["tecnico"].ToString())))
                                     Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
                                 UCTecnico.IdTecnico = reader["tecnico"].ToString();
+
+                                if(DTecnico.Items.FindByValue(usuario.Id)!=null && reader["tecnico"].ToString()!=usuario.Id) // el tecnico esta en la lista, no puede tener el por defecto.
+                                    RTecnicoValido.InitialValue = reader["tecnico"].ToString(); // este es el tecnico inicial
+
                                 ViewState["digitador"] = reader["digitadorf"].ToString();
 
                                 if (BAceptar.Enabled)
@@ -439,6 +444,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
     protected void UpdateReparacion(List<Reparacion> reparacion) {
         bool showReparacion = true;
+        bool requireFalla = Utilidades.GetGridColumn(GR, "Falla").Visible;
         
         for (int i = reparacion.Count; i < 10; i++)
             reparacion.Add(new Reparacion(reparacion.Count)); // agregamos uno en blanco
@@ -456,6 +462,8 @@ public partial class sit_reparacion : System.Web.UI.Page
                     GR.Rows[i].CssClass += "hide";
                 showReparacion = false;
             }
+            if (!requireFalla)
+                ((RequiredFieldValidator)GR.Rows[i].FindControl("RFalla")).Visible=false;
         }
     }
 

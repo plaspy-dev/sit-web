@@ -307,7 +307,10 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td>Autorización<sdg:DateTimeValidator runat="server" ID="DTVAutorizacion" ControlToValidate="TAutorizacion" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
         <td>Técnico<asp:RequiredFieldValidator ControlToValidate="DTecnico" ErrorMessage="Por favor seleccione un técnico." ID="RTecnico" 
-	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	<asp:RequiredFieldValidator ControlToValidate="DTecnico" ErrorMessage="Por favor seleccione un técnico valido." ID="RTecnicoValido" 
+	    runat="server" Display="Dynamic" SetFocusOnError="true" InitialValue="">*</asp:RequiredFieldValidator>
+	</td>
         <td>Reparación<asp:RequiredFieldValidator ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha de reparación." ID="RReparacion" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVReparacion" ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>

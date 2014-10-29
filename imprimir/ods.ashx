@@ -24,7 +24,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
         }
 
         CUsuario usuario = (CUsuario)CUsuario.GetInstance(false);
-        if (usuario == null || (usuario.GetPermisos("~/sit/ingreso.aspx") & (int)Usuario.Permisos.Print)==(int)Usuario.Permisos.Print)
+        if (usuario == null || (usuario.GetPermisosRaiz("~/sit/ingreso.aspx") & (int)Usuario.Permisos.Print) != (int)Usuario.Permisos.Print)
         {
             throw new HttpException(404, "Page not found.");
         }
@@ -126,7 +126,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
             if (reader != null && reader.Read())
             {
                 IdCAC = reader["$empleadossucursalId$"].ToString();
-                if(!usuario.CanUpdate() // && DateTime.Now.DayOfWeek==DayOfWeek.Sunday
+                if((usuario.GetPermisosRaiz("~/sit/ingreso.aspx") & (int)Usuario.Permisos.Update)!=(int)Usuario.Permisos.Update
                     && usuario.GetCaCPrincipal() != Shared.CAC_ABIERTO && usuario.GetCaCPrincipal() != IdCAC)
                     throw new HttpException(403, "Forbidden"); // verificamos que el usuario sea del cac
                 

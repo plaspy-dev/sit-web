@@ -189,8 +189,10 @@ public partial class sit_envio : System.Web.UI.Page
                             {
                                 ViewState["id"] = reader["id"].ToString();
 
-                                Utilidades.SelectInDropDown(DDestino, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
-                                Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
+                                if(reader["enviadopor"]!=DBNull.Value)
+                                    Utilidades.SelectInDropDown(DDestino, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
+                                if (reader["devueltopor"]!=DBNull.Value)
+                                    Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
                                 Utilidades.SelectInDropDown(DEnviadoPor, reader["enviadopor"], CUsuario.GetNombre(reader["enviadopor"].ToString()));
                                 Utilidades.SelectInDropDown(DDevueltoPor, reader["devueltopor"], CUsuario.GetNombre(reader["devueltopor"].ToString()));
                                 TGuiaEnvio.Text = reader["guia"].ToString();
