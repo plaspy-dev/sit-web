@@ -391,6 +391,37 @@ public partial class sit_reparacion : System.Web.UI.Page
         JavaScriptUtil.RegisterStartUpBlock(this);
     }
 
+    protected void DS_SelectedIndexChanged(object sender, EventArgs e) {
+
+        DropDownList dropSintoma = (DropDownList)sender;
+        GridViewRow Row = (GridViewRow)dropSintoma.Parent.Parent;
+
+        DropDownList drop = (DropDownList)Row.FindControl("DF");
+        drop.Items.Clear();
+        Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, dropSintoma.SelectedValue);
+
+        drop = (DropDownList)Row.FindControl("DR");
+        drop.Items.Clear();
+        Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, dropSintoma.SelectedValue);
+
+        Shared estado = Shared.Get(DEstado.SelectedValue);
+
+        bool showReparacion = true;
+        for (int i = 0; i < GR.Rows.Count; i++)
+        {
+            Row = GR.Rows[i];
+            RequiredFieldValidator RReparacion = (RequiredFieldValidator)Row.FindControl("RReparacion");
+            DropDownList repuesto = (DropDownList)Row.FindControl("DI");
+            DropDownList sintoma = (DropDownList)Row.FindControl("DS");
+            if (sintoma.SelectedValue == "")
+            {
+                Row.Visible= showReparacion;
+                showReparacion = false;
+            }
+            RReparacion.Enabled = repuesto.SelectedValue != "" || (sintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
+        }
+    }
+
     // protected void GR_RowCreated(object sender, GridViewRowEventArgs e)
     protected void GR_RowDataBound(object sender, GridViewRowEventArgs e)
     {
@@ -402,37 +433,28 @@ public partial class sit_reparacion : System.Web.UI.Page
                 List<Reparacion> lista = GetReparacion();
                 reparacion = lista.Find(x => x.Id.ToString() == GR.DataKeys[e.Row.RowIndex].Values["Id"].ToString());
             }
-            SqlDataSource sql = (SqlDataSource)e.Row.FindControl("SSintoma");
-            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
-            DropDownList drop = (DropDownList)e.Row.FindControl("DS");
-            Shared.FillDropDown(drop, Shared.Tipos.Sintomas, HMarca.Value);
+
+            DropDownList dropSintoma = (DropDownList)e.Row.FindControl("DS");
+            Shared.FillDropDown(dropSintoma, Shared.Tipos.Sintomas, HMarca.Value);
             string id = reparacion.IdSintoma;
             if (id == null)
                 id = "";
-            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
+            Utilidades.SelectInDropDown(dropSintoma, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
-            sql = (SqlDataSource)e.Row.FindControl("SFalla");
-            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
-            drop = (DropDownList)e.Row.FindControl("DF");
-            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, HMarca.Value);
+            DropDownList drop = (DropDownList)e.Row.FindControl("DF");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, dropSintoma.SelectedValue);
             id = reparacion.IdFalla;
             if (id == null)
                 id = "";
             Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
-
-            sql = (SqlDataSource)e.Row.FindControl("SReparacion");
-            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
             drop = (DropDownList)e.Row.FindControl("DR");
-            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, HMarca.Value);
+            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, dropSintoma.SelectedValue);
             id = reparacion.IdReparacion;
             if (id == null)
                 id = "";
             Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
-            sql = (SqlDataSource)e.Row.FindControl("SRepuesto");
-            sql.SelectParameters["marca"].DefaultValue = HMarca.Value;
-            sql.SelectParameters["modelo"].DefaultValue = HModelo.Value;
             drop = (DropDownList)e.Row.FindControl("DI");
             Repuesto.FillDropDown(drop, HMarca.Value, HModelo.Value);
             id = reparacion.IdRepuesto;
@@ -458,8 +480,7 @@ public partial class sit_reparacion : System.Web.UI.Page
             DropDownList sintoma = (DropDownList)GR.Rows[i].FindControl("DS");
             if (sintoma.SelectedValue == "")
             {
-                if (!showReparacion)
-                    GR.Rows[i].CssClass += "hide";
+                GR.Rows[i].Visible= showReparacion;
                 showReparacion = false;
             }
             if (!requireFalla)
@@ -707,7 +728,7 @@ public partial class sit_reparacion : System.Web.UI.Page
 
             for (int i = 0; i < reparacion.Count; i++) {
 
-                if (reparacion[i].IdSintoma.Length == 0)
+                if (string.IsNullOrEmpty(reparacion[i].IdSintoma))
                     continue;
 
                 query = new Query("partes");

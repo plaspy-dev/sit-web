@@ -20,7 +20,8 @@ public class Usuario
 		Insert = 4,
 		Update = 8,
 		Delete = 0x10,
-		Admin = 0x20
+		Admin = 0x20,
+		Todos = 0xFF
 	}
 
 	private static bool bHeaderCache;
@@ -162,16 +163,28 @@ public class Usuario
 
 	public virtual int GetPermisosRaiz(string url)
 	{
+		if (m_nGrupo == 0)
+		{
+			return 255;
+		}
 		return m_pGrupo.GetPermisoRaiz(url);
 	}
 
 	public virtual int GetPermisos(string url)
 	{
+		if (m_nGrupo == 0)
+		{
+			return 255;
+		}
 		return m_pGrupo.GetPermisos(url);
 	}
 
 	public virtual int GetPermisos()
 	{
+		if (m_nGrupo == 0)
+		{
+			return 255;
+		}
 		return GetPermisos(HttpContext.Current.Request.Url.AbsolutePath);
 	}
 

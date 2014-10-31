@@ -499,6 +499,11 @@ function onChangeMask(control, mascara, index) {
     } catch (e) {}
 }
 
+
+function fixValidatorPostBack() {
+    Page_BlockSubmit = false; if (typeof (webForm) !== 'undefined') webForm.validation_result = true;
+}
+
 var CheckBoxList = (function() {
     // actualiza la hora
     var ultima = new Date();

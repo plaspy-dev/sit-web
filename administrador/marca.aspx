@@ -221,6 +221,17 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td colspan="2" class="GridHeader">Códigos de falla</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="tda">
+                                        <div class="chklist">
+                                            <asp:CheckBoxList runat="server" ID="CFallas" DataSourceID="SFalla" DataTextField="completo" DataValueField="id">
+                                            </asp:CheckBoxList>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="sintoma" /></td>
                                 </tr>
                                 <tr>
@@ -306,7 +317,8 @@
                                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
-                                    SelectCommand="SELECT id, nombre,descripcion 
+                                    SelectCommand="SELECT id, nombre,descripcion
+                                        ,CONCAT(shared.nombre, ' - ', shared.descripcion) AS completo
                                         FROM shared WHERE nReservado=39 AND parametro1=@marca AND (szReservado!=-1 OR szReservado IS NULL) ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />

@@ -278,6 +278,14 @@ public partial class administrador_marca : System.Web.UI.Page
             }
             query["szParametro1"]= codigos;
 
+            string fallas = "0";
+            foreach (ListItem item in CFallas.Items) {
+                if (item.Selected) {
+                    fallas += "," + item.Value;
+                }
+            }
+            query["szParametro2"] = fallas;
+
             if (string.IsNullOrEmpty(id))
             {
                 query["nReservado"] = ((int)Shared.Tipos.Sintomas).ToString();
@@ -348,6 +356,8 @@ public partial class administrador_marca : System.Web.UI.Page
             TDescripcion.Text = "";
         foreach (ListItem item in CCodigos.Items)
             item.Selected = false;
+        foreach (ListItem item in CFallas.Items)
+            item.Selected = false;
         BAceptarS.Enabled = Usuario.GetInstance().CanInsert();
     }
 
@@ -362,6 +372,9 @@ public partial class administrador_marca : System.Web.UI.Page
         string[] codigos= info.szParametro1.Split(',');
         foreach (ListItem item in CCodigos.Items) 
             item.Selected = codigos.Contains(item.Value);
+        string[] fallas= info.szParametro2.Split(',');
+        foreach (ListItem item in CFallas.Items)
+            item.Selected = fallas.Contains(item.Value);
         BAceptarS.Enabled = Usuario.GetInstance().CanUpdate();
     }
 

@@ -127,7 +127,6 @@ input[type="text"],textarea
             }
             checkBuyDate();
         });
-        checkBuyDate();
         $("#<%= DI.ClientID %> label").each(function() {
             if ($(this).text().toLowerCase() == "batería") {
                 dropBateria = $("#" + $(this).attr("for"));
@@ -159,6 +158,7 @@ input[type="text"],textarea
         }
     });
     $inicio(function() {
+        $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
         $("#inconsistencias").toggle($("#<%= TInconsistencias.ClientID %>").length == 1);
         $("#prestamo").toggle($("#<%= DMotivo.ClientID %>").length == 1);
         $("#factura").toggle($("#<%= TFactura.ClientID %>").length == 1);
@@ -170,6 +170,7 @@ input[type="text"],textarea
         $("#<%= TFactura.ClientID %>").change(function() {
             enableValidator($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
         }).change();
+        checkBuyDate();
     });
 </script>
 </asp:Content>

@@ -11,7 +11,7 @@ input[type="text"],textarea { text-transform: uppercase; }
 .tabla { border-collapse: collapse; }
 .tabla td { padding: 1px; }
 .doa {float: right;}
-.sintoma,.reparacion,.repuesto,.falla { max-width: 250px;}
+.sintoma,.reparacion,.repuesto,.falla { max-width: 250px; min-width: 250px;}
 #<%= UFoto2.ClientID %>,#<%= UFoto.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
@@ -95,7 +95,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         });
     });
     $inicio(function() {
-        $("#<%= DEstado.ClientID %>").change(function() { Page_BlockSubmit = false; }); // fix para algun validador que falla
+        $("#<%= DEstado.ClientID %>,.sintoma").change(fixValidatorPostBack); // fix para algun validador que falla, ASP y Mono.
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
         $("#<%= BRepuestos.ClientID %>").click(function() {
             addDialog("#<%= PRepuestos.ClientID %>", "#dRepuestos", true);
@@ -105,21 +105,6 @@ input[type="text"],textarea { text-transform: uppercase; }
             });
             return false;
         });
-        $(".sintoma").change(function() {
-            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
-            var showLine = true;
-            $("#<%= GR.ClientID %> tr").each(function() {
-                if ($(this).find(".sintoma").val() == "") {
-                    if (showLine) {
-                        $(this).removeClass("hide");
-                        showLine = false;
-                    } else {
-                        if (!$(this).hasClass("hide"))
-                            $(this).addClass("hide");
-                    }
-                }
-            });
-        }).change();
         $("#<%= GR.ClientID %> input:checkbox").change(updatTotal);
         $(".reparacion").change(function() {
             enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
@@ -131,7 +116,8 @@ input[type="text"],textarea { text-transform: uppercase; }
                 valor = repuestos[$(this).val()];
             $(this).parent().parent().find(".lv").text(currencyFormatted(valor));
             updatTotal();
-            $(this).parent().parent().find(".sintoma").change();
+            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
+            // $(this).parent().parent().find(".sintoma").change();
             for (var i in ob) {
                 if (ob[i].repuesto == $(this).val()) {
                     var found = false;
@@ -211,7 +197,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true"
+                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DS_SelectedIndexChanged"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
@@ -221,14 +207,14 @@ input[type="text"],textarea { text-transform: uppercase; }
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                         SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca ORDER BY nombre">
                                         <SelectParameters>
-                                            <asp:Parameter Name="marca" />
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Falla" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="SFalla" CssClass="falla" AppendDataBoundItems="true"
+                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="SFalla" CssClass="falla"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
@@ -236,9 +222,12 @@ input[type="text"],textarea { text-transform: uppercase; }
                                     <asp:SqlDataSource ID="SFalla" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=39 AND parametro1=@marca ORDER BY nombre">
+                                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,CONCAT(shared.nombre, ' - ', shared.descripcion) AS nombre FROM shared AS sintoma
+                                                    LEFT JOIN shared ON (shared.nReservado=39 AND shared.parametro1=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro2)!=0)
+                                                    WHERE sintoma.id=@sintoma AND shared.id IS NOT NULL ORDER BY nombre)">
                                         <SelectParameters>
-                                            <asp:Parameter Name="marca" />
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
@@ -253,9 +242,14 @@ input[type="text"],textarea { text-transform: uppercase; }
                                     <asp:SqlDataSource ID="SReparacion" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id,IFNULL(CONCAT(nombre, ' - ',SUBSTRING_INDEX(descripcion,'?', 1)),'') AS nombre FROM shared WHERE nReservado=8 AND szReservado=@marca ORDER BY nombre">
+                                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,IFNULL(CONCAT(shared.nombre, ' - ',SUBSTRING_INDEX(shared.descripcion,'?', 1)),'') AS nombre 
+                                                        FROM shared AS sintoma
+                                                        LEFT JOIN shared ON (shared.nReservado=8 AND shared.szReservado=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro1)!=0)
+                                                        WHERE sintoma.id=@sintoma AND shared.id IS NOT NULL
+                                                        ORDER BY nombre)">
                                         <SelectParameters>
-                                            <asp:Parameter Name="marca" />
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
@@ -276,8 +270,8 @@ input[type="text"],textarea { text-transform: uppercase; }
                                                         AND FIND_IN_SET(@modelo,szReservado)!=0
                                                         ORDER BY nombre">
                                         <SelectParameters>
-                                            <asp:Parameter Name="marca" />
-                                            <asp:Parameter Name="modelo" />
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
@@ -316,7 +310,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
     </tr>
     <tr>
-        <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha" AutoPostBack="true"></asp:TextBox></td>
+        <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TAutorizacion" CssClass="fecha"></asp:TextBox></td>
         <td><uc1:Tecnico runat="server" ID="UCTecnico" Visible="false" />
         <asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="anchomaxcombo" AppendDataBoundItems="true"

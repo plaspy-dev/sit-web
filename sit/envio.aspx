@@ -78,7 +78,8 @@ input[type="text"],textarea
     $inicio(function() {
         try {
             updateDateTimeValidators();
-        } catch (e) {}
+        } catch (e) { }
+        $("#<%= DStatus.ClientID %>").change(fixValidatorPostBack);
     });
 
     $(function() {

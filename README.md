@@ -11,13 +11,13 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-Each equipment record shows its progress through the workshop. This edition is dated 2014-10-29.
+Each equipment record shows its progress through the workshop. This edition is dated 2014-10-31.
 
 ### Features
 
 - Sign in as a workshop operator and open the protected homepage.
 - Follow equipment details and service records from the browser.
-- Revises the shipping and repair pages used by the workshop.
+- Revises the equipment brands catalog and shipping page.
 
 ### Requirements
 
@@ -50,13 +50,13 @@ In a disposable IIS Express site, open the built site's sign-in form and submit 
 - `amdocs/` — Archived case-service endpoint. Entry point `amdocs.asmx`.
 - `callcenter/` — Call-center pages. The agenda starts at `agenda.aspx`.
 - `chat/` — Chat user controls and service endpoint `chat.asmx`.
-- `css5/` — Stylesheets loaded by this edition.
+- `css6/` — Stylesheets loaded by this edition.
 - `demo/` — Local build, example configuration and intake-file manifest.
 - `error/` — Error pages used by the site.
 - `fabricante/` — Manufacturer-facing views, including `imei.aspx`.
 - `foto/` — Photo handler `foto.ashx`.
 - `imprimir/` — Order and barcode rendering handlers.
-- `js5/` — Browser scripts loaded by this edition.
+- `js6/` — Browser scripts loaded by this edition.
 - `motorola/` — Archived device-specific handler.
 - `propiedades/` — Web Forms controls for service-record properties.
 - `sit/` — Workshop-specific Web Forms controls and handlers.
@@ -88,13 +88,13 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 
 ### Descripción general
 
-La ficha de cada equipo muestra su paso por el taller. Esta edición tiene fecha del 2014-10-29.
+La ficha de cada equipo muestra su paso por el taller. Esta edición tiene fecha del 2014-10-31.
 
 ### Funciones
 
 - Inicia sesión como operador del taller y abre la portada protegida.
 - Consulta los detalles de un equipo y su ficha de servicio desde el navegador.
-- Revisa las páginas de envíos y reparaciones que usa el taller.
+- Revisa el catálogo de marcas de equipos y la página de envíos.
 
 ### Requisitos
 
@@ -127,13 +127,13 @@ En un sitio desechable de IIS Express, abre el formulario de ingreso compilado. 
 - `amdocs/` — Servicio archivado de casos. Entrada `amdocs.asmx`.
 - `callcenter/` — Páginas del centro de atención. La agenda abre en `agenda.aspx`.
 - `chat/` — Controles del chat y servicio `chat.asmx`.
-- `css5/` — Hojas de estilo que carga esta edición.
+- `css6/` — Hojas de estilo que carga esta edición.
 - `demo/` — Compilación local, configuración de ejemplo y manifiesto de recepción.
 - `error/` — Páginas de error del sitio.
 - `fabricante/` — Vistas para el fabricante, entre ellas `imei.aspx`.
 - `foto/` — Controlador de fotos `foto.ashx`.
 - `imprimir/` — Controladores para imprimir órdenes y códigos de barras.
-- `js5/` — Scripts de navegador que carga esta edición.
+- `js6/` — Scripts de navegador que carga esta edición.
 - `motorola/` — Controlador archivado para equipos del fabricante.
 - `propiedades/` — Controles Web Forms para las propiedades de la ficha de servicio.
 - `sit/` — Controles y controladores Web Forms del taller.
