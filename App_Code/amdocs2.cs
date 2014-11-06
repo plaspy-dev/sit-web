@@ -53,8 +53,9 @@ public class amdocs2 : Iamdocs2
         {
             if (conector.QueryMod(query.GetInsert()) == -1)
             {
+                string mensaje = conector.GetLastError().Contains("Duplicate entry") ? ("Caso existente " + CaseId) : "Error ingresando el caso";
                 BusinessExceptionFault exception = new BusinessExceptionFault { 
-                    errorCode= "500", errorMsg=conector.GetLastError()
+                    errorCode= "500", errorMsg= mensaje
                 };
                 throw new FaultException<BusinessExceptionFault>(exception);
                 // throw new Exception(conector.GetLastError());

@@ -224,8 +224,10 @@ public partial class sit_reparacion : System.Web.UI.Page
                                     Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
                                 UCTecnico.IdTecnico = reader["tecnico"].ToString();
 
-                                if(DTecnico.Items.FindByValue(usuario.Id)!=null && reader["tecnico"].ToString()!=usuario.Id) // el tecnico esta en la lista, no puede tener el por defecto.
+                                if (DTecnico.Items.FindByValue(usuario.Id) != null && reader["tecnico"].ToString() != usuario.Id && reader["tecnico"].ToString()!=CUsuario.UsuarioFabricante)
+                                { // el tecnico esta en la lista, no puede tener el por defecto.
                                     RTecnicoValido.InitialValue = reader["tecnico"].ToString(); // este es el tecnico inicial
+                                }
 
                                 ViewState["digitador"] = reader["digitadorf"].ToString();
 

@@ -10,6 +10,7 @@ public partial class busquedas : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         if(!IsPostBack) {
             Usuario usuario= Usuario.GetUsuario();
             PNombre.Visible = usuario.CanAdmin();

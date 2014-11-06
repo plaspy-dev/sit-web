@@ -14,6 +14,7 @@ public partial class fabricante_informes : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         SetDataSource();
         CUsuario usuario = (CUsuario)Usuario.GetUsuario();

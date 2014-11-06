@@ -12,6 +12,7 @@ public partial class sit_claims : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         if (!IsPostBack) {
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
@@ -194,17 +195,13 @@ public partial class sit_claims : System.Web.UI.Page
             condiciones += string.Format(" AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN ({0}) ", estados);
 
         shared = Shared.Get(Shared.Tipos.Marcas);
-        string condicionmarcas = "";
+        string condicionmarcas = "0";
         foreach (string marca in consulta.Atributos["marcas"].Split(','))
         {
             List<Shared> info = shared.Where(x => x.Nombre == marca).ToList();
             if (info.Count != 0)
-            {
-                if (condicionmarcas.Length > 0)
-                    condicionmarcas += ",";
-                condicionmarcas += info[0].Id;
-            }
-                // condiciones += string.Format(" AND (telefono.modelo={0} OR shared.parametro1={0}) ", info[0].Id);
+                condicionmarcas += "," + info[0].Id;
+            // condiciones += string.Format(" AND (telefono.modelo={0} OR shared.parametro1={0}) ", info[0].Id);
         }
         if(condicionmarcas.Length>0)
             condiciones += string.Format(" AND shared.parametro1 IN ({0}) ", condicionmarcas);

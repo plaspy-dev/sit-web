@@ -42,6 +42,12 @@ public partial class _Default : System.Web.UI.Page
                 m_EContrasena.Text = Request.Form["m_EContrasena"].ToString();
                 m_BIngresar_Click(sender, e);
             }
+
+            if (UsuarioEquipo.IsIE8orLower(Request.UserAgent))
+            {
+                m_SMensaje.Text = "Su navegador no es compatible, Intente con IE9 o superior.";
+                m_BIngresar.Enabled = false;
+            }
         }
     }
 

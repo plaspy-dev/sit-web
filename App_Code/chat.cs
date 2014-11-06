@@ -65,7 +65,7 @@ public class chat : System.Web.Services.WebService {
                 query += "texto";
                 query += "id";
                 query += "para";
-                MySqlDataReader reader = conector.Query(query.GetSelect("id>" + Query.GetValor(i) + " AND reservado IS NULL"));
+                MySqlDataReader reader = conector.Query(query.GetSelect("id>" + Query.GetValor(i) + " AND reservado IS NULL LIMIT 100"));
                 if (reader != null)
                 {
                     while (reader.Read())

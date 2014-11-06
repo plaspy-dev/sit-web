@@ -7,6 +7,7 @@ using MySql.Data.MySqlClient;
 using System.Web.UI.WebControls;
 using System.Web.UI;
 using System.Collections;
+using System.Configuration;
 
 /// <summary>
 /// Descripción breve de Shared
@@ -50,8 +51,8 @@ public class Shared
         DomicilioMensajero = 10002,
     };
 
-    public static string CAC_ABIERTO="6599";
-    public static string CAC_INTERNO = "199";
+    public const string CAC_ABIERTO="6599";
+    public const string CAC_INTERNO = "199";
 
     public string Id { get; set; }
     public string Nombre { get; set; }

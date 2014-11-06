@@ -2,12 +2,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Configuration;
 
 /// <summary>
 /// Descripción breve de Configuracion
 /// </summary>
 public class Configuracion
 {
+    public static int CONSULTA_TIMEOUT { get { try { if(!string.IsNullOrEmpty(ConfigurationSettings.AppSettings["Consulta.TimeOut"])) return Convert.ToInt32(ConfigurationSettings.AppSettings["Consulta.TimeOut"]); } catch { } return 300; } }// 5 minutos
+
 	public Configuracion()
 	{
 	}

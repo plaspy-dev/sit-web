@@ -259,21 +259,23 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query += "apellido";
                             query += "nombre";
 
-                            reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
-                            if (reader != null && reader.Read())
+                            using (CConector conectorAmdocs = new CConector(true))
                             {
-
-                                DAmdocsCase.DataBind();
-                                ListItem item = new ListItem(reader["id"].ToString()
-                                    + "-"
-                                    + reader["nombre"].ToString()
-                                    + " "
-                                    + reader["apellido"].ToString()
-                                    + ". "
-                                    + reader["creacion"].ToString()
-                                    , reader["id"].ToString());
-                                item.Selected = true;
-                                DAmdocsCase.Items.Add(item);
+                                reader = conectorAmdocs.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                                if (reader != null && reader.Read())
+                                {
+                                    DAmdocsCase.DataBind();
+                                    ListItem item = new ListItem(reader["id"].ToString()
+                                        + "-"
+                                        + reader["nombre"].ToString()
+                                        + " "
+                                        + reader["apellido"].ToString()
+                                        + ". "
+                                        + reader["creacion"].ToString()
+                                        , reader["id"].ToString());
+                                    item.Selected = true;
+                                    DAmdocsCase.Items.Add(item);
+                                }
                             }
 
                             if (!usuario.CanUpdate())
@@ -843,43 +845,50 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (DAmdocsCase.SelectedValue != "")
                 {
-                    query["ods"] = id;
-                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(DAmdocsCase.SelectedValue))) == -1)
+                    using (CConector conectorAmdocs = new CConector(true))
                     {
-                        LMensaje.Text = conector.GetLastError();
-                        return;
-                    }
+                        string estado = conectorAmdocs.QueryString("SELECT estado FROM amdocs_case WHERE id=" + Query.GetValor(DAmdocsCase.SelectedValue));
 
-                    // Actualizacion del caso de amdocs
-                    Amdocs.UpdateCase.UpdateCaseService updatecase= new Amdocs.UpdateCase.UpdateCaseService();
-                    updatecase.Url= ConfigurationSettings.AppSettings["Amdocs.UpdateCase"];
+                        // Actualizacion del caso de amdocs
+                        Amdocs.UpdateCase.UpdateCaseService updatecase= new Amdocs.UpdateCase.UpdateCaseService();
+                        updatecase.Url= ConfigurationSettings.AppSettings["Amdocs.UpdateCase"];
 
-                    Amdocs.UpdateCase.UpdateCaseRequest request = new Amdocs.UpdateCase.UpdateCaseRequest();
+                        Amdocs.UpdateCase.UpdateCaseRequest request = new Amdocs.UpdateCase.UpdateCaseRequest();
 
-                    request.externalTicketId = DAmdocsCase.SelectedValue;
-                    request.caseID = DAmdocsCase.SelectedValue;
-                    request.updateDate = new DateTime();
-                    request.oldStatus = "Ingresado";
-                    request.newStatus = "En revisión";
-                    request.receivedDate = DateTime.Parse(TFecha.Text);
-                    request.sourceSystem = "SIT";
-                    request.updateDate = DateTime.Now;
+                        request.externalTicketId = DAmdocsCase.SelectedValue;
+                        request.caseID = DAmdocsCase.SelectedValue;
+                        request.updateDate = new DateTime();
+                        request.oldStatus = estado;
+                        request.newStatus = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analysis);
+                        request.receivedDate = DateTime.Parse(TFecha.Text);
+                        request.sourceSystem = "SIT";
+                        request.updateDate = DateTime.Now;
 
-                    try
-                    {
-                        updatecase.UpdateCase(request);
-                    }
-                    /*catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
-                    {
-                        LMensaje.Text = ex.Detail.errorMsg;
-                        return;
-                    } catch (FaultException<Amdocs.UpdateCase.DataNotFoundException> ex) {
-                        LMensaje.Text = ex.Detail.errorMsg;
-                        return;
-                    }*/  catch (Exception ex)
-                    {
-                        LMensaje.Text = ex.ToString();
-                        return;
+                        try
+                        {
+                            updatecase.UpdateCase(request);
+                        }
+                        /*catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
+                        {
+                            LMensaje.Text = ex.Detail.errorMsg;
+                            return;
+                        } catch (FaultException<Amdocs.UpdateCase.DataNotFoundException> ex) {
+                            LMensaje.Text = ex.Detail.errorMsg;
+                            return;
+                        }*/  catch (Exception ex)
+                        {
+                            LMensaje.Text = ex.ToString();
+                            return;
+                        }
+
+
+                        query["estado"] = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analysis);
+                        query["ods"] = id;
+                        if (conectorAmdocs.QueryMod(query.GetUpdate("id=" + Query.GetValor(DAmdocsCase.SelectedValue))) == -1)
+                        {
+                            LMensaje.Text = conectorAmdocs.GetLastError();
+                            return;
+                        }
                     }
                 }
 

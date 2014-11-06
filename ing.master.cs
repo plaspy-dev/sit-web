@@ -19,7 +19,7 @@ public partial class ing : System.Web.UI.MasterPage
         // CUsuario.CheckVariables();
         CUsuario usuario = (CUsuario)Usuario.GetUsuario();
         usuario.CheckVersion(Page);
-        if (usuario.EquipoRegistrado())
+        if (usuario.EquipoRegistrado() && !UsuarioEquipo.IsIE8orLower(Request.UserAgent))
         {
             if (usuario.GetForceURL().Length != 0)
             {

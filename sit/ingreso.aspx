@@ -180,8 +180,8 @@ input[type="text"],textarea
     <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
         <td>Caso SIT Web</td>
-        <td>
-            <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" CssClass="anchomaxcombo" 
+        <td colspan="3">
+            <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" Width="100%"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList>

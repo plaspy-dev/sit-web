@@ -6,13 +6,13 @@
     <table>
     <tr>
         <td valign="top" width=1>
-            <asp:ListBox ID="DMarca" runat="server" Height="350px" AutoPostBack="true"
+            <asp:ListBox ID="DMarca" runat="server" Height="400px" AutoPostBack="true"
                 DataTextField="nombre" DataValueField="nombre" AppendDataBoundItems="true" 
                 onselectedindexchanged="DMarca_SelectedIndexChanged">
             </asp:ListBox>
         </td>
         <td valign="top" width=1>
-            <div style="height: 330px;overflow: auto; overflow-y:scroll;">
+            <div style="height: 380px;overflow: auto; overflow-y:scroll;">
                 <asp:UpdatePanel runat="server" UpdateMode="Conditional" ID="UR">
                     <ContentTemplate>
                         <asp:GridView ID="GClaims" runat="server" AutoGenerateColumns="False" Visible="false"

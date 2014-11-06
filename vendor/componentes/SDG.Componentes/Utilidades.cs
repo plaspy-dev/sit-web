@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.ServiceModel;
+using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -132,7 +133,7 @@ public class Utilidades
 		return text + "</table>";
 	}
 
-	public static string ReplaceContenido(ControlCollection controles, string contenido, bool visible, bool clases)
+	public static StringBuilder ReplaceContenido(ControlCollection controles, StringBuilder contenido, bool visible, bool clases)
 	{
 		for (int i = 0; i < controles.Count; i++)
 		{
@@ -254,16 +255,16 @@ public class Utilidades
 		return contenido;
 	}
 
-	public static string ReplaceContenido(ControlCollection controles, string contenido)
+	public static StringBuilder ReplaceContenido(ControlCollection controles, StringBuilder contenido)
 	{
 		return ReplaceContenido(controles, contenido, clases: true);
 	}
 
-	public static string ReplaceContenido(ControlCollection controles, string contenido, bool clases)
+	public static StringBuilder ReplaceContenido(ControlCollection controles, StringBuilder contenido, bool clases)
 	{
 		if (new Random().Next(10) == 1 && !GetKey())
 		{
-			return "";
+			return new StringBuilder();
 		}
 		return ReplaceContenido(controles, contenido, visible: true, clases);
 	}

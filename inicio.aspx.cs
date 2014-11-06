@@ -14,10 +14,10 @@ public partial class inicio : System.Web.UI.Page
         if (!usuario.EquipoRegistrado())
         {
             Title = "Este equipo no se encuentra registrado.";
-            // Logs.WriteLog("Equipo no registrado");
-            Logs.DumpPage(Server, Request);
         } else if (!usuario.HorarioHabil()) {
             Title = "Su usuario no tiene acceso en este horario.";
+        } else if(UsuarioEquipo.IsIE8orLower(Request.UserAgent)) {
+            Title="Su navegador no es compatible, Intente con IE9 o superior.";
         }
 
         if (usuario.ContrasenaExpiraEn < 7 && usuario.ContrasenaExpiraEn > -1)

@@ -62,6 +62,7 @@ public class CUsuario : Usuario
     }
 
     public const string UsuarioDomicilio = "20167";
+    public const string UsuarioFabricante = "16602";
     public enum Grupos
     {
         Digitadores= 2,
@@ -228,7 +229,7 @@ public class CUsuario : Usuario
 
     public override bool CanAccess() {
         // esta en su horario habil.
-        if (HorarioHabil() && EquipoRegistrado())
+        if (HorarioHabil() && EquipoRegistrado() && !UsuarioEquipo.IsIE8orLower(HttpContext.Current.Request.UserAgent))
             return base.CanAccess();
         if (HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/inicio.aspx")
             return true;
@@ -375,6 +376,9 @@ public class CUsuario : Usuario
 
     override protected Usuario ValidateUser()
     {
+/*#if DEBUG
+            return ValidateUser( "administrador", "a");
+#endif*/
         try
         {
             using (CConector conector = new CConector())
