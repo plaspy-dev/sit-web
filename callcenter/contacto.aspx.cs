@@ -60,6 +60,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
         string modeloId = "";
         string pendientes="";
         string entrega = "";
+        bool bTieneDomicilio = false;
         Usuario usuario = Usuario.GetInstance();
 
         using (CConector conector = new CConector())
@@ -342,6 +343,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             {
                 SEstado.SelectParameters["domicilio"].DefaultValue = "1";
                 ViewState["rdomicilio"] = reader["status"].ToString();
+                bTieneDomicilio = true;
 
                 UCDomicilio._TNombreContacto.Text= reader["contato"].ToString();
                 UCDomicilio._TDireccion.Text = reader["direccion"].ToString();
@@ -436,6 +438,16 @@ public partial class callcenter_contacto : System.Web.UI.Page
             PAlerta.Visible = true;
             PAlertaInside.CssClass = "ui-state-error ui-corner-all";
             LAlerta.Text = "ODS entregada el <b>" + entrega + "</b>.";
+        }
+
+        if (bTieneDomicilio && string.IsNullOrEmpty((string)ViewState["rdomicilio"]))
+        { 
+            // ya tenia agendado un domicilio y no esta con nuevos elementos
+            Cache.Remove("forceurl_" + usuario.GetID());
+            BAgregar.Enabled = false;
+            PAlerta.Visible = true;
+            PAlertaInside.CssClass = "ui-state-highlight ui-corner-all";
+            LAlerta.Text = "ODS sin status. <a target='_blank' href='" + ResolveClientUrl("~/sit/envio.aspx?ods=" + TODS.Text) + "'>Editar</a>";
         }
 
         ViewState["ods"] =

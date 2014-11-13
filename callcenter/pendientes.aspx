@@ -119,6 +119,7 @@
 					(
 					(SELECT fechas.id,fechas.ingreso AS fecha 
 					        FROM fechas
+					        LEFT JOIN ods ON (fechas.id=ods.numero)
 					        LEFT JOIN empleados ON (empleados.id=fechas.id)
 					        LEFT JOIN descripcion ON (descripcion.id=fechas.id)
 					        LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
@@ -134,7 +135,7 @@
 							AND seguimiento_telefonico.id IS NULL
 					        AND fechas.ingreso>'2013-08-01 00:00:00'
 							AND (
-							    (fechas.reparacion IS NOT NULL 
+							    (fechas.reparacion IS NOT NULL AND (ods.datos&2)=2
 							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) 
 							    OR (fechas.reparacion IS NULL 
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) 
@@ -152,6 +153,7 @@
 					    FROM seguimiento_telefonico
 					    LEFT JOIN shared AS resultado ON (resultado.id=seguimiento_telefonico.estado)
 					    LEFT JOIN fechas ON (fechas.id=seguimiento_telefonico.ods)
+					    LEFT JOIN ods ON (fechas.id=ods.numero)
 					    LEFT JOIN empleados ON (empleados.id=fechas.id)
 					    LEFT JOIN descripcion ON (descripcion.id=fechas.id)
 					    LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
@@ -161,9 +163,11 @@
 					    WHERE 
 					    seguimiento_telefonico.ultimo IS NULL
 					    AND fechas.salidafinal IS NULL 
-					    AND (fechas.reparacion IS NOT NULL 
+					    AND (
+					        (fechas.reparacion IS NOT NULL AND (ods.datos&2)=2)
 							OR (fechas.reparacion IS NULL 
-							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)) 
+							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)
+                        )
 					    AND (@cac=0 OR @cac=empleados.sucursal) 
 					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
 					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) 

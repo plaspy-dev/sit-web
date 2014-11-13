@@ -80,8 +80,8 @@ public class AmdocsStatus {
     public enum Estado {
         [Description("New Case")]
         NewCase,
-        [Description("Analysis")]
-        Analysis,
+        [Description("Analisis")]
+        Analisis,
         [Description("Fixing")]
         Fixing,
         [Description("Pending Parts")]
@@ -90,12 +90,12 @@ public class AmdocsStatus {
         IMEIRepaired,
         [Description("Pending Change IMEI")]
         PendingChangeIMEI,
-        [Description("IMEI Replaced")]
+        [Description("IMEI Replace")]
         IMEIReplaced,
-        [Description("Rejected (external)")]
-        RejectedExternal,
-        [Description("Closed (external)")]
-        ClosedExternal
+        [Description("Rechazado")]
+        Rechazado,
+        [Description("Cerrado-Final")]
+        CerradoFinal
     }
 
     public static string GetNombreStatus(Estado valor)

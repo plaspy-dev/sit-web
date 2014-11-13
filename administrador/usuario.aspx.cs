@@ -68,7 +68,7 @@ public partial class administrador_usuario : System.Web.UI.Page
                         TNombres.Text = reader["nombre"].ToString();
                         TUsuario.Text = reader["login"].ToString();
                         TExpira.Text = Query.GetFromMySQLDate(reader["vigencia"]);
-                        CCambiar.Checked = reader["ucambio"].ToString().Length==0;
+                        CCambiar.Checked = reader["ucambio"].ToString().Length == 0;
 
                         string temp = reader["estados"].ToString();
                         string[] estados = null;
@@ -84,7 +84,8 @@ public partial class administrador_usuario : System.Web.UI.Page
 
                         string[] marcas = reader["marcas"].ToString().Split(',');
                         LMarcas.DataBind();
-                        foreach (ListItem item in LMarcas.Items) {
+                        foreach (ListItem item in LMarcas.Items)
+                        {
                             item.Selected = marcas.Contains(item.Value);
                         }
 
@@ -96,7 +97,7 @@ public partial class administrador_usuario : System.Web.UI.Page
                         CArchivo.Checked = reader["archivo"].ToString() == "1";
                         CEquipo.Checked = reader["nuevo_computador"].ToString() == "1";
                         DVersion.SelectedValue = reader["version"].ToString();
-                        
+
                         LCACs.DataBind();
                         foreach (string cac in reader["descripcion"].ToString().Split(','))
                         {
@@ -107,57 +108,57 @@ public partial class administrador_usuario : System.Web.UI.Page
                                     item.Selected = true;
                             }
                         }
-                    }
-
-                    horario = new List<CUsuario.Horario>();
-                    for (int i = 0; i < 7; i++)
-                    {
-                        CUsuario.Horario info = new CUsuario.Horario(i);
-                        info.Activo = false;
-                        horario.Add(info);
-                    }
-
-                    CTodosLosDias.Checked = true;
 
 
-                    query = new Query("usuariosh");
-
-                    query += "dia";
-                    query += "entrada";
-                    query += "salida";
-
-                    reader = conector.Query(query.GetSelect("usuario=" + Query.GetValor(ViewState["id"].ToString())));
-                    if (reader != null)
-                    {
-                        while (reader.Read())
-                        {
-
-                            CTodosLosDias.Checked = false;
-                            CUsuario.Horario info = horario[Convert.ToInt32(reader["dia"])];
-                            info.Activo = true;
-                            info.Desde = reader["entrada"].ToString();
-                            info.Hasta = reader["salida"].ToString();
-                        }
-                    }
-
-                    if (CTodosLosDias.Checked)
-                    {
+                        horario = new List<CUsuario.Horario>();
                         for (int i = 0; i < 7; i++)
-                            horario[i].Activo = true;
+                        {
+                            CUsuario.Horario info = new CUsuario.Horario(i);
+                            info.Activo = false;
+                            horario.Add(info);
+                        }
+
+                        CTodosLosDias.Checked = true;
+
+
+                        query = new Query("usuariosh");
+
+                        query += "dia";
+                        query += "entrada";
+                        query += "salida";
+
+                        reader = conector.Query(query.GetSelect("usuario=" + Query.GetValor(ViewState["id"].ToString())));
+                        if (reader != null)
+                        {
+                            while (reader.Read())
+                            {
+
+                                CTodosLosDias.Checked = false;
+                                CUsuario.Horario info = horario[Convert.ToInt32(reader["dia"])];
+                                info.Activo = true;
+                                info.Desde = reader["entrada"].ToString();
+                                info.Hasta = reader["salida"].ToString();
+                            }
+                        }
+
+                        if (CTodosLosDias.Checked)
+                        {
+                            for (int i = 0; i < 7; i++)
+                                horario[i].Activo = true;
+                        }
+
+                        RHorario.DataSource = horario;
+                        RHorario.DataBind();
+
+                        GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
+                        GEquipos.DataBind();
+
+
+                        conector.QueryMod("USE mysql");
+                        CEscritorio.Visible = conector.QueryString("SELECT User FROM user WHERE User=" + Query.GetValor(Crypt.GetMD5(TUsuario.Text).Substring(0, 15))).Length > 0;
+                        ((ing)Master).SetModificacion(ViewState["id"].ToString());
                     }
-
-                    RHorario.DataSource = horario;
-                    RHorario.DataBind();
-
-                    GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
-                    GEquipos.DataBind();
-
-
-                    conector.QueryMod("USE mysql");
-                    CEscritorio.Visible = conector.QueryString("SELECT User FROM user WHERE User=" + Query.GetValor(Crypt.GetMD5(TUsuario.Text).Substring(0, 15))).Length > 0;
                 }
-
-                ((ing)Master).SetModificacion(ViewState["id"].ToString());
             }
         }
     }

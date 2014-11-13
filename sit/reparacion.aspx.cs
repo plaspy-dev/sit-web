@@ -637,6 +637,48 @@ public partial class sit_reparacion : System.Web.UI.Page
             return;
         }
 
+        List<Reparacion> lReparacion = GetReparacion();
+
+        if (DEstado.SelectedValue != "") {
+                Shared estado = Shared.Get(DEstado.SelectedValue);
+                if (estado.nReservado == (int)Shared.Tipos.EstadoFinal) { // es un estado final
+                    List<string> estadosValidos= null;
+                    for (int i = 0; i < lReparacion.Count; i++)
+                    {
+                        if (string.IsNullOrEmpty(lReparacion[i].IdReparacion) || lReparacion[i].Eliminado)
+                            continue;
+
+                        Shared codigoReparacion = Shared.Get(lReparacion[i].IdReparacion);
+                        string[] estadosfinales = codigoReparacion.szParametro2.Split(',');
+                        if (estadosValidos == null)
+                        {
+                            estadosValidos = estadosfinales.ToList();
+                        } else {
+                            estadosValidos= estadosValidos.Intersect(estadosfinales).ToList();
+                        }
+                    }
+                    if (estadosValidos == null || estadosValidos.Find(x => x == estado.Id)==null) {
+
+                        if (estadosValidos == null || estadosValidos.Count == 0)
+                        {
+                            LMensaje.Text = "Códigos de reparación no coherentes.";
+                        } else {
+                            string nombre="";
+                            foreach(string i in estadosValidos) {
+                                if (i == "0")
+                                    continue;
+                                if(nombre.Length>0)
+                                    nombre+=", ";
+                                nombre += Shared.Get(i).Nombre;
+                            }
+                            LMensaje.Text = "Por favor seleccione un estado final valido (" + nombre + ").";
+                            DEstado.Focus();
+                        }
+                        return;
+                    }
+                }
+        }
+
         using (CConector conector = new CConector())
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
@@ -726,17 +768,15 @@ public partial class sit_reparacion : System.Web.UI.Page
                 return;
             }
 
-            List<Reparacion> reparacion = GetReparacion();
+            for (int i = 0; i < lReparacion.Count; i++) {
 
-            for (int i = 0; i < reparacion.Count; i++) {
-
-                if (string.IsNullOrEmpty(reparacion[i].IdSintoma))
+                if (string.IsNullOrEmpty(lReparacion[i].IdSintoma))
                     continue;
 
                 query = new Query("partes");
-                if (reparacion[i].Eliminado) {
-                    if (reparacion[i].IdTabla.Length != 0) {
-                        if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(reparacion[i].IdTabla))) == -1)
+                if (lReparacion[i].Eliminado) {
+                    if (lReparacion[i].IdTabla.Length != 0) {
+                        if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
                         {
                             LMensaje.Text = conector.GetLastError();
                             return;
@@ -745,14 +785,14 @@ public partial class sit_reparacion : System.Web.UI.Page
                     continue;
                 }
 
-                query["autorizado"]= reparacion[i].Autoriza ? "1" : "2"; // el dos no se porque va?
-                query["csintoma"] = reparacion[i].IdSintoma;
-                query["creparacion"] = reparacion[i].IdReparacion;
-                query["numeroparte"] = reparacion[i].IdRepuesto;
-                query["cfalla"] = reparacion[i].IdFalla;
+                query["autorizado"] = lReparacion[i].Autoriza ? "1" : "2"; // el dos no se porque va?
+                query["csintoma"] = lReparacion[i].IdSintoma;
+                query["creparacion"] = lReparacion[i].IdReparacion;
+                query["numeroparte"] = lReparacion[i].IdRepuesto;
+                query["cfalla"] = lReparacion[i].IdFalla;
                 query["ubicacion"] = "";
 
-                if (string.IsNullOrEmpty(reparacion[i].IdTabla))
+                if (string.IsNullOrEmpty(lReparacion[i].IdTabla))
                 {
                     query["ods"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
@@ -761,7 +801,7 @@ public partial class sit_reparacion : System.Web.UI.Page
                         return;
                     }
                 } else {
-                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(reparacion[i].IdTabla))) == -1)
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
                     {
                         LMensaje.Text = conector.GetLastError();
                         return;

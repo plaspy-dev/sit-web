@@ -859,14 +859,15 @@ public partial class sit_ingreso : System.Web.UI.Page
                         request.caseID = DAmdocsCase.SelectedValue;
                         request.updateDate = new DateTime();
                         request.oldStatus = estado;
-                        request.newStatus = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analysis);
+                        request.newStatus = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analisis);
                         request.receivedDate = DateTime.Parse(TFecha.Text);
                         request.sourceSystem = "SIT";
                         request.updateDate = DateTime.Now;
 
                         try
                         {
-                            updatecase.UpdateCase(request);
+                            Amdocs.UpdateCase.UpdateCaseResponse respuesta= updatecase.UpdateCase(request);
+                            // devuelve 0 en la respueta respuesta.status=="0"
                         }
                         /*catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
                         {
@@ -882,7 +883,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         }
 
 
-                        query["estado"] = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analysis);
+                        query["estado"] = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analisis);
                         query["ods"] = id;
                         if (conectorAmdocs.QueryMod(query.GetUpdate("id=" + Query.GetValor(DAmdocsCase.SelectedValue))) == -1)
                         {

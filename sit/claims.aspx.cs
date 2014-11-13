@@ -73,7 +73,8 @@ public partial class sit_claims : System.Web.UI.Page
         GClaims.Visible = true;
         GClaims.SelectedIndex = -1;
         LTotal.Text = "";
-        ScriptManager.RegisterClientScriptBlock(PTotal, typeof(string), "printe", "$(function() { $('.m_save,.m_print').hide(); });", true);
+        if (IsPostBack || string.IsNullOrEmpty(Request.QueryString["v"]))
+            ScriptManager.RegisterClientScriptBlock(PTotal, typeof(string), "printe", "$(function() { $('.m_save,.m_print').hide(); });", true);
     }
 
     protected void GClaims_SelectedIndexChanged(object sender, EventArgs e)
@@ -81,7 +82,8 @@ public partial class sit_claims : System.Web.UI.Page
         BVer.Visible = true;
         GResultados.Visible = false;
         LTotal.Text = "";
-        ScriptManager.RegisterClientScriptBlock(PTotal, typeof(string), "printe", "$(function() { $('.m_save,.m_print').hide(); });", true);
+        if (IsPostBack || string.IsNullOrEmpty(Request.QueryString["v"]))
+            ScriptManager.RegisterClientScriptBlock(PTotal, typeof(string), "printe", "$(function() { $('.m_save,.m_print').hide(); });", true);
     }
 
     protected void BVer_Click(object sender, EventArgs e)
@@ -153,12 +155,6 @@ public partial class sit_claims : System.Web.UI.Page
             SResultados.SelectCommand += " claim=CONCAT(TRIM(@marca),'?',@claim)";
             SResultados.SelectCommand = new TablasH().BuildFullQuery(SResultados.SelectCommand);
         }
-        
-        /*if (LTotal.Text != SResultados.SelectCommand)
-        {
-            LTotal.Text = SResultados.SelectCommand;
-            return;
-        }*/
 
         GResultados.Visible = true;
 
