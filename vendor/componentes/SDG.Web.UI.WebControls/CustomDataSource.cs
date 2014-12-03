@@ -9,9 +9,9 @@ using System.Web.UI.WebControls;
 
 namespace SDG.Web.UI.WebControls;
 
-[ParseChildren(true)]
 [Designer(typeof(CustomDataSourceDesigner))]
 [PersistChildren(false)]
+[ParseChildren(true)]
 public class CustomDataSource : DataSourceControl
 {
 	protected static readonly string[] _views = new string[1] { "DefaultView" };
@@ -30,8 +30,8 @@ public class CustomDataSource : DataSourceControl
 
 	protected CustomDataSourceView _view;
 
-	[DefaultValue("")]
 	[Category("ParentDataSource")]
+	[DefaultValue("")]
 	public string ParentDataSource
 	{
 		get
@@ -72,8 +72,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("DeleteCommand")]
+	[DefaultValue("")]
 	public string DeleteCommand
 	{
 		get
@@ -142,25 +142,25 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[MergableProperty(false)]
+	[DefaultValue(null)]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[Category("Data")]
-	[DefaultValue(null)]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
+	[MergableProperty(false)]
 	public ParameterCollection SelectParameters => View.SelectParameters;
 
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
-	[MergableProperty(false)]
-	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[Category("Data")]
 	[DefaultValue(null)]
+	[MergableProperty(false)]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
+	[Category("Data")]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
 	public ParameterCollection InsertParameters => View.InsertParameters;
 
+	[MergableProperty(false)]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[Category("Data")]
 	[DefaultValue(null)]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
-	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[MergableProperty(false)]
 	public ParameterCollection UpdateParameters => View.UpdateParameters;
 
 	protected CustomDataSourceView View

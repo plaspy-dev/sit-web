@@ -10,6 +10,7 @@ public partial class callcenter_claro : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         if (!IsPostBack)
         {

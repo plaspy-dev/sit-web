@@ -77,6 +77,7 @@ public class BusinessExceptionFault
 
 public class AmdocsStatus {
 
+    // importante para cualquier caso que sea cambio de IMEI es necesario parasarlo a Open.
     public enum Estado {
         [Description("New Case")]
         NewCase,
@@ -105,6 +106,16 @@ public class AmdocsStatus {
             return ((DescriptionAttribute)valor.GetType().GetField(valor.ToString()).GetCustomAttributes(typeof(DescriptionAttribute), true)[0]).Description;
         } catch { }
         return "";
+    }
+
+    public static List<string> GetEstados() {
+
+        List<string> lista = new List<string>();
+        foreach (Estado info in (Estado[])Enum.GetValues(typeof(Estado)))
+        {
+            lista.Add(GetNombreStatus(info));
+        }
+        return lista.OrderBy(x=>x).ToList();
     }
 
     public static Estado GetEnumProducto(string Nombre)

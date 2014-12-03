@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="Envíos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="envio.aspx.cs" Inherits="sit_envio" %>
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
+<%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -124,6 +125,12 @@ input[type="text"],textarea
                 event.preventDefault();
             }
         });
+        $("#<%= BBuscar.ClientID %>").click(function() {
+            var ods = $("#<%= TODS.ClientID %>").val();
+            if (ods)
+                $.goURL("ods=" + ods);
+            return false;
+        });
         $("#<%= TODSM.ClientID %>").keydown(function(event) {
             if (event.which == 13) {
                 $("#<%= IBuscarM.ClientID %>").click();
@@ -161,6 +168,7 @@ input[type="text"],textarea
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <Debug:WatchTime runat="server" ID="DWT" />
 <table class="tabla">
     <tr>
         <td class="nowrap"><asp:CheckBox runat="server" ID="CMultiple" Text="Multiples" CssClass="nowrap"
@@ -169,12 +177,8 @@ input[type="text"],textarea
 	        ID="RODSM" Visible="false" runat="server" Display="Dynamic" ValidationGroup="odsm" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
         <td class="nowrap">
             <asp:PlaceHolder runat="server" ID="PODS">
-                <asp:UpdatePanel runat="server" UpdateMode="Conditional">
-                    <ContentTemplate>
-                        <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-                        <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
-                    </ContentTemplate>
-                </asp:UpdatePanel>
+                <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+                <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
             </asp:PlaceHolder>
             <asp:TextBox runat="server"  ID="TODSM" Visible="false" CssClass="entero"></asp:TextBox>
             <asp:ImageButton runat="server" ID="IBuscarM" ImageUrl="~/img/buscar.gif" OnClick="BBuscarM_Clicked" Visible="false" ValidationGroup="odsm" />

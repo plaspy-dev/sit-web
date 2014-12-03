@@ -62,4 +62,30 @@ public class StringBuilderEx
 	{
 		return StringBuilder.Contains(value);
 	}
+
+	public int IndexOf(string value)
+	{
+		return StringBuilder.IndexOf(value);
+	}
+
+	public int IndexOf(string value, int startPosition)
+	{
+		return StringBuilder.IndexOf(value, startPosition);
+	}
+
+	public string Substring(int startIndex)
+	{
+		return Substring(startIndex, StringBuilder.Length - startIndex);
+	}
+
+	public string Substring(int startIndex, int length)
+	{
+		return StringBuilder.ToString(startIndex, length);
+	}
+
+	public StringBuilderEx Insert(int index, string value)
+	{
+		StringBuilder = StringBuilder.Insert(index, value);
+		return this;
+	}
 }

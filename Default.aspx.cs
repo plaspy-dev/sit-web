@@ -6,6 +6,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
 using SDG.Componentes;
+using System.Web.SessionState;
 
 public partial class _Default : System.Web.UI.Page
 {
@@ -17,19 +18,20 @@ public partial class _Default : System.Web.UI.Page
             if (end == "1")
             {
                 CUsuario.LogOut();
-                CConector.SetCookie("contrasena","");
+                CConector.SetCookie("contrasena", "");
                 Session.RemoveAll();
                 Response.Redirect("~/");
-                Response.End();
-            }
-            CUsuario usuario = (CUsuario)Usuario.Validate();
-            if(usuario!=null) {
-                string url = Request.QueryString["from"];
-                if (url == null || url.Length == 0)
-                    usuario.Redirect();
-                else Response.Redirect(url);
-                Response.End();
-                return;
+            } else {
+                CUsuario usuario = (CUsuario)Usuario.Validate();
+                if (usuario != null)
+                {
+                    string url = Request.QueryString["from"];
+                    if (url == null || url.Length == 0)
+                        usuario.Redirect();
+                    else Response.Redirect(url);
+                    Response.End();
+                    return;
+                }
             }
             m_EUsuario.Text = CConector.GetCookie("usuario");
             if (m_EUsuario.Text.Length == 0)

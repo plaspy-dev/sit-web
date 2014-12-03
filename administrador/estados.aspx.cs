@@ -8,6 +8,16 @@ using SDG.Componentes;
 
 public partial class administrador_estados : System.Web.UI.Page
 {
+    [Flags]
+    public enum FlagsEstado {
+        CerrarLlamada=              0x001,
+        GeneraDomicilio=            0x002,
+        GeneraPQR=                  0x004,
+        RequierePersonaContacto=    0x040,
+        RequiereDomicilio=          0x080,
+        NoRequiereStatus=           0x100,
+    }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         TNombre.Focus();
@@ -33,11 +43,12 @@ public partial class administrador_estados : System.Web.UI.Page
 
             query["nombre"] = TNombre.Text;
             query["descripcion"] = TDescripcion.Text;
-            int parametro1= CCerrarLlamada.Checked? 1 : 0;
-            parametro1 += Convert.ToInt32(RAccion.SelectedValue);
-            parametro1 += CPersonaContactada.Checked ? 64 : 0;
-            parametro1 += CDomicilio.Checked ? 128 : 0;
-            query["parametro1"] = parametro1.ToString();
+            FlagsEstado parametro1= CCerrarLlamada.Checked? FlagsEstado.CerrarLlamada : 0;
+            parametro1 |= (FlagsEstado)Convert.ToInt32(RAccion.SelectedValue);
+            parametro1 |= CPersonaContactada.Checked ? FlagsEstado.RequierePersonaContacto : 0;
+            parametro1 |= CDomicilio.Checked ? FlagsEstado.RequiereDomicilio : 0;
+            parametro1 |= CStatus.Checked ? FlagsEstado.NoRequiereStatus : 0;
+            query["parametro1"] = ((int)parametro1).ToString();
             query["extra"] = DEstado.SelectedValue;
 
             if (HId.Value.Length == 0)
@@ -79,6 +90,7 @@ public partial class administrador_estados : System.Web.UI.Page
         CCerrarLlamada.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CCierra")).Checked;
         CPersonaContactada.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CContacto")).Checked;
         CDomicilio.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CDom")).Checked;
+        CStatus.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CRS")).Checked;
 
         switch (GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Acción")].Text) {
             case "Genera PQR":

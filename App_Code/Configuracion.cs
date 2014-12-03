@@ -9,7 +9,8 @@ using System.Configuration;
 /// </summary>
 public class Configuracion
 {
-    public static int CONSULTA_TIMEOUT { get { try { if(!string.IsNullOrEmpty(ConfigurationSettings.AppSettings["Consulta.TimeOut"])) return Convert.ToInt32(ConfigurationSettings.AppSettings["Consulta.TimeOut"]); } catch { } return 300; } }// 5 minutos
+    public static readonly int CONSULTA_TIMEOUT = string.IsNullOrEmpty(ConfigurationManager.AppSettings["Consulta.TimeOut"]) ? 300 : Convert.ToInt32(ConfigurationManager.AppSettings["Consulta.TimeOut"]); // 5 minutos
+    public static readonly bool DEBUG = ConfigurationManager.AppSettings["debug.show"] == "1";
 
 	public Configuracion()
 	{

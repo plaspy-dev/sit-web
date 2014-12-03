@@ -246,16 +246,19 @@ public class Shared
 
     public static Shared Get(string id)
     {
+        if (string.IsNullOrEmpty(id))
+            return new Shared();
         Shared item = (Shared)Cache.Get("sh_" + id);
         if (item==null)
         {
+            item = new Shared();
             using (CConector conector = new CConector())
             {
-                item = new Shared();
+
                 Query query = new Query("shared");
                 query += "id";
                 query += "nombre";
-                query+="descripcion";
+                query += "descripcion";
                 query += "szReservado";
                 query += "nReservado";
                 query += "parametro1";
@@ -264,8 +267,9 @@ public class Shared
                 query += "szParametro2";
                 query += "extra";
 
-                MySqlDataReader reader= conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
-                if (reader != null && reader.Read()) {
+                MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
+                if (reader != null && reader.Read())
+                {
                     item.Nombre = reader["nombre"].ToString();
                     item.Id = reader["id"].ToString();
                     item.Descripcion = reader["descripcion"].ToString();
@@ -273,7 +277,7 @@ public class Shared
                     item.Extra = reader["extra"].ToString();
                     item.szParametro1 = reader["szParametro1"].ToString();
                     item.szParametro2 = reader["szParametro2"].ToString();
-                    if(reader["parametro1"]!=DBNull.Value)
+                    if (reader["parametro1"] != DBNull.Value)
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)
                         item.parametro2 = Convert.ToInt32(reader["parametro2"]);

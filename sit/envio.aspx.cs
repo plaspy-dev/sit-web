@@ -8,6 +8,7 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Text;
+using System.Diagnostics;
 
 public partial class sit_envio : System.Web.UI.Page
 {
@@ -23,6 +24,8 @@ public partial class sit_envio : System.Web.UI.Page
     }
     protected void Page_Load(object sender, EventArgs e)
     {
+        DWT.Start();
+
         if (!IsPostBack)
         {
             TODS.Focus();
@@ -70,6 +73,7 @@ public partial class sit_envio : System.Web.UI.Page
             CUsuario.FillDropDown(DEnviadoPor, CUsuario.Grupos.Digitadores, SDevuelve.SelectParameters["usuario"].DefaultValue);
             Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
 
+            DWT.AddTime();
             using (CConector conector = new CConector())
             {
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
@@ -96,6 +100,7 @@ public partial class sit_envio : System.Web.UI.Page
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
                         {
+                            DWT.AddTime();
                             PMultiple.Visible =
                             CMultiple.Visible = false;
 
@@ -125,7 +130,7 @@ public partial class sit_envio : System.Web.UI.Page
                             query += "ingreso";
                             query += "reparacion";
                             query += "salidafinal";
-
+                            DWT.AddTime();
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
@@ -148,7 +153,7 @@ public partial class sit_envio : System.Web.UI.Page
                             query += "digitadorEnvio";
 
                             object entregadoPor = null;
-
+                            DWT.AddTime();
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
@@ -169,7 +174,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 TInconsistencias.Text = reader["observaciones"].ToString();
                                 Conector.SelectInComboText(DIncosistencias, "inconsistencia");
                             }
-
+                            DWT.AddTime();
                             query = new Query("movimiento");
 
                             query += "id";
@@ -215,7 +220,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
                                     HGuiaE.NavigateUrl = URLServientrega + TGuiaEnvio.Text;
                             }
-
+                            DWT.AddTime();
                             query = new Query("telefono");
                             query += "modelo";
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
@@ -224,6 +229,19 @@ public partial class sit_envio : System.Web.UI.Page
                                 LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
                             }
 
+                            query = new Query("amdocs_case");
+
+                            query += "id";
+
+                            using (CConector conectorAmdocs = new CConector(true))
+                            {
+                                reader = conectorAmdocs.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                                if (reader != null && reader.Read())
+                                {
+                                    ViewState["idAmdocs"] = reader["id"].ToString();
+                                }
+                            }
+                            DWT.AddTime();
                             PDomicilio.Visible = GDomicilio.Rows.Count > 0;
                             int agendamiento = Utilidades.GetGridColumnIndex(GDomicilio, "Agendamiento");
                             if (ViewState["cac"] != null)
@@ -237,7 +255,7 @@ public partial class sit_envio : System.Web.UI.Page
                                     Shared.FillDropDown(DMensajero, Shared.Tipos.DomicilioMensajero, ciudad.Id);
                                 }
                             }
-
+                            DWT.AddTime();
                             for (int i = GDomicilio.Rows.Count - 1; i >= 0; i--)
                             {
                                 if (!string.IsNullOrEmpty(HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[agendamiento].Text).Trim()))
@@ -255,7 +273,7 @@ public partial class sit_envio : System.Web.UI.Page
                                     if (DStatus.SelectedValue.Length != 0)
                                     {
                                         Shared item = Shared.Get(DStatus.SelectedValue);
-                                        enabled = usuario.CanUpdate() || (item.parametro1 != 1 && usuario.CanInsert());
+                                        enabled = usuario.CanUpdate();// || (item.parametro1 != 1 && usuario.CanInsert());
                                     }
                                     DStatus_SelectedIndexChanged(sender, e);
 
@@ -281,7 +299,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                             EnableFields();
                             UpdateValidators();
-
+                            DWT.AddTime();
                             if (!BAceptar.Enabled)
                             {
                                 Shared.DisableAllControls(Page.Master.FindControl("c").Controls);
@@ -310,6 +328,7 @@ public partial class sit_envio : System.Web.UI.Page
         }
 
         JavaScriptUtil.RegisterStartUpBlock(this);
+        DWT.Stop();
     }
 
     protected bool RestoreState(Conector conector) {
@@ -618,6 +637,7 @@ public partial class sit_envio : System.Web.UI.Page
             }
         }
 
+        using (CConector conectorAmdocs = new CConector(true))
         using (CConector conector = new CConector())
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
@@ -717,6 +737,19 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }
 
+            if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
+            {
+                conectorAmdocs.StartTransaction();
+                if (TEntrega.Text.Length>0)
+                {
+                    if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
+                    {
+                        LMensaje.Text = conectorAmdocs.GetLastError();
+                        return;
+                    }
+                }
+            }
+
             if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
             {
                 LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "3");
@@ -737,6 +770,9 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             conector.Commit();
+            if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
+                conectorAmdocs.Commit();
+
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }

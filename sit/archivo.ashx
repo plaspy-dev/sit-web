@@ -17,7 +17,7 @@ public class archivo : IHttpHandler,IRequiresSessionState {
             throw new HttpException(404, "Page not found");
         try
         {
-            string url = System.Configuration.ConfigurationSettings.AppSettings["Digitalizacion.SIT"].Replace("archivos.php", "archivoweb.php");
+            string url = System.Configuration.ConfigurationManager.AppSettings["Digitalizacion.SIT"].Replace("archivos.php", "archivoweb.php");
             url += "?f=" + context.Request.QueryString["f"];
             
             WebClient client = new WebClient();

@@ -167,9 +167,80 @@ public partial class sit_planillas : System.Web.UI.Page
     }
 
     protected string GetAtributo(Consulta consulta, string atributo) {
-        try { return consulta.Atributos[atributo].Replace("\\r\\n", "<br/>"); } catch { }
+        try { return consulta.Atributos[atributo.ToLower()].Replace("\\r\\n", "<br/>"); } catch { }
         return "";
     }
+
+    public string RenderLiteral(GridView gridView, SqlDataSource sql, int repeatColumnas) {
+
+        StringBuilder resultado = new StringBuilder();
+
+        DataView resultados = (DataView)sql.Select(DataSourceSelectArguments.Empty);
+        DataTable tabla = resultados.Table;
+
+        if (tabla.Rows.Count == 0)
+            return gridView.EmptyDataText;
+
+        resultado.AppendFormat("<table id='{0}' class='tgrid'>", gridView.ID);
+        resultado.Append("<tr class='gh'>");
+        for (int j = 0; j < repeatColumnas; j++)
+        {
+            for (int i = 0; i < gridView.Columns.Count; i++)
+            {
+                if (!gridView.Columns[i].Visible)
+                    continue;
+                resultado.AppendFormat("<th class='h{0}' bgcolor='#EEEEEE'><b>{1}</b></th>", i, gridView.Columns[i].HeaderText);
+            }
+        }
+        resultado.Append("</tr>");
+        bool alternativo = true;
+        int total = (tabla.Rows.Count/repeatColumnas)+1;
+
+        for (int k = 0; k < total; k++)
+        {
+            int renderized = 0;
+            for (int i = k; i < tabla.Rows.Count; i += total)
+            {
+                DataRow row = tabla.Rows[i];
+                if (renderized == 0) 
+                {
+                    alternativo = !alternativo;
+                    resultado.Append(alternativo ? "<tr class='ga'>" : "<tr class='gr'>");
+                }
+                for (int j = 0; j < gridView.Columns.Count; j++)
+                {
+                    if (gridView.Columns[j].Visible)
+                        resultado.Append(GridUtils.GetGridRowCellHTML(gridView.Columns[j], row, j, true));
+                }
+                if (renderized == repeatColumnas-1)
+                {
+                    resultado.Append("</tr>");
+                    break;
+                }
+                renderized++;
+            }
+        }
+        /*if (gridView.ShowFooter && gridView.FooterRow != null)
+        {
+            resultado.Append("<tr class='gf'>");
+            for (int i = 0; i < gridView.Columns.Count; i++)
+            {
+                if (!gridView.Columns[i].Visible)
+                    continue;
+                if (gridView.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
+                    resultado.AppendFormat("<td align=right class='f{0}' style='text-align: right'>", i);
+                else if (gridView.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
+                    resultado.AppendFormat("<td align=center class='f{0}' style='text-align: center'>", i);
+                else resultado.AppendFormat("<td class='f{0}'>", i);
+                resultado.AppendFormat("<b>{0}</b></td>", gridView.FooterRow.Cells[i].Text);
+            }
+            resultado.Append("</tr>");
+        }*/
+        resultado.Append("</table>");
+
+        return resultado.ToString();
+    }
+
     protected void OnImprimir(object sender, EventArgs e)
     {
         LMarca.Text = LMarca.Text + ": ";
@@ -183,6 +254,11 @@ public partial class sit_planillas : System.Web.UI.Page
         if (consultas.Count == 0)
             return;
         Consulta consulta = consultas[0];
+        if (GetAtributo(consulta, "repeatColumns") != "") {
+            LResultados.Visible = true;
+            LResultados.Text = RenderLiteral(GResultados, SResultados, Convert.ToInt32(GetAtributo(consulta, "repeatColumns")));
+            GResultados.Visible = false;
+        }
         // parametros[0] // id consulta
         Enabled enabled = (Enabled)Convert.ToInt32(parametros[1]);
         TInicio.Visible = (enabled & Enabled.CAMPO_FECHAINICIAL) == Enabled.CAMPO_FECHAINICIAL;

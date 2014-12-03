@@ -5,9 +5,9 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Call Center</title>
+    <title>SIT</title>
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery-ui-1.11.1.css")%>" />
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.11.1.min.js")%>"></script>

@@ -3,6 +3,7 @@
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Tecnico.ascx" TagName="Tecnico" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
+<%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -71,7 +72,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         });
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
-    $(function() {
+    $(function () {
     setInterval(function() {
             try {
                 $("#<%= DTVAutorizacion.ClientID %>")[0].maximunValue = new Date();
@@ -79,6 +80,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                 $("#<%= DTVRevision.ClientID %>")[0].maximunValue = new Date();
             } catch (e) {}
         }, 5000);
+        $("#<%= TPropiedades.ClientID %>").val($("#<%= TPropiedades.ClientID %>").val().trim()); // corrige problema con el mono, que agrega un tabulador al renderizado del textobox
         $(".autogrow")
             .autoGrow();
         $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators);
@@ -93,8 +95,14 @@ input[type="text"],textarea { text-transform: uppercase; }
                 event.preventDefault();
             }
         });
+        $("#<%= BBuscar.ClientID %>").click(function() {
+            var ods = $("#<%= TODS.ClientID %>").val();
+            if (ods)
+                $.goURL("ods=" + ods);
+            return false;
+        });
     });
-    $inicio(function() {
+    $inicio(function () {
         $("#<%= DEstado.ClientID %>,.sintoma").change(fixValidatorPostBack); // fix para algun validador que falla, ASP y Mono.
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
         $("#<%= BRepuestos.ClientID %>").click(function() {
@@ -142,17 +150,14 @@ input[type="text"],textarea { text-transform: uppercase; }
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">
     <tr>
         <td width=1>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods">*</asp:RequiredFieldValidator></td>
         <td width=1 style="white-space:nowrap">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
-                    <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-                    <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
-                </ContentTemplate>
-            </asp:UpdatePanel>
+            <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+            <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
         </td>
         <td width=1></td>
         <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
@@ -177,7 +182,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:UpdatePanel runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:GridView ID="GR" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
-                        Width="100%" OnRowDeleting="GR_RowDeleting" OnRowDataBound="GR_RowDataBound">
+                        Width="100%" OnRowDeleting="GR_RowDeleting">
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>
                         <PagerStyle CssClass="GridPager"></PagerStyle>
@@ -197,7 +202,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="SSintoma" CssClass="sintoma" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DS_SelectedIndexChanged"
+                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="" sd="SSintoma" CssClass="sintoma" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DS_SelectedIndexChanged"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
@@ -214,11 +219,11 @@ input[type="text"],textarea { text-transform: uppercase; }
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Falla" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="SFalla" CssClass="falla"
+                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="" sd="SFalla" CssClass="falla"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
-	                                        ID="RFalla" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	                                        ID="RF" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SFalla" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
@@ -234,10 +239,10 @@ input[type="text"],textarea { text-transform: uppercase; }
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="" sd="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RReparacion" CssClass="vreparacion" Enabled="false"
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RR" CssClass="vreparacion" Enabled="false"
 	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SReparacion" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -256,7 +261,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Número parte">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DI" runat="server" DataSourceID="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DI" runat="server" DataSourceID="" sd="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList>

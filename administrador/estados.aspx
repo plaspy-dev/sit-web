@@ -55,6 +55,10 @@
             <td><asp:CheckBox runat="server" ID="CDomicilio" Text="Requiere domicilio" /></td>
           </tr>
           <tr>
+            <td></td>
+            <td><asp:CheckBox runat="server" ID="CStatus" Text="No requiere status" /></td>
+          </tr>
+          <tr>
               <td>Acción</td>
               <td><asp:RadioButtonList runat="server" ID="RAccion">
                 <asp:ListItem Text="(Ninguna)" Value="0" Selected="True"></asp:ListItem>
@@ -104,6 +108,11 @@
                     <asp:TemplateField HeaderText="Requiere domicilio" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
                             <asp:CheckBox runat="server" Enabled="false" ID="CDom" Checked='<%# Eval("parametro1")==DBNull.Value ? false : (Convert.ToInt32(Eval("parametro1"))&128)==128 %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="No requiere status" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" Enabled="false" ID="CRS" Checked='<%# Eval("parametro1")==DBNull.Value ? false : (Convert.ToInt32(Eval("parametro1"))&256)==256 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:BoundField DataField="parametro1" HeaderText="Acción" SortExpression="parametro1" ItemStyle-Wrap="false" />

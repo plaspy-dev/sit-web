@@ -203,6 +203,7 @@
             <td></td>
             <td><asp:CheckBox runat="server" ID="CEscritorio" Text="Bloquear usuario de escritorio" Visible="false" /></td>
         </tr>
+        <asp:PlaceHolder runat="server" ID="PVersion" Visible="false">
         <tr>
             <td>Versión</td>
             <td><asp:DropDownList runat="server" ID="DVersion">
@@ -211,6 +212,7 @@
                 <asp:ListItem Text="Ambas" Value="2"></asp:ListItem>
             </asp:DropDownList></td>
         </tr>
+        </asp:PlaceHolder>
         <tr>
             <td></td>
             <td class="GridHeader">Acceso</td>

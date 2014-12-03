@@ -442,12 +442,12 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
         if (bTieneDomicilio && string.IsNullOrEmpty((string)ViewState["rdomicilio"]))
         { 
-            // ya tenia agendado un domicilio y no esta con nuevos elementos
+            // ya tenia agendado un domicilio y no tiene un status configurado
             Cache.Remove("forceurl_" + usuario.GetID());
-            BAgregar.Enabled = false;
             PAlerta.Visible = true;
             PAlertaInside.CssClass = "ui-state-highlight ui-corner-all";
             LAlerta.Text = "ODS sin status. <a target='_blank' href='" + ResolveClientUrl("~/sit/envio.aspx?ods=" + TODS.Text) + "'>Editar</a>";
+            SEstado.SelectParameters["requiere_status"].DefaultValue = "1";
         }
 
         ViewState["ods"] =

@@ -24,14 +24,17 @@ public class Repuesto
 
     public static Repuesto Get(string id)
     {
+        if (string.IsNullOrEmpty(id))
+            return new Repuesto();
         Repuesto item = (Repuesto)Cache.Get("ri_" + id);
         if (item == null)
         {
             using (CConector conector = new CConector())
             {
                 item = new Repuesto();
-                Query query = new Query("items");
                 
+                Query query = new Query("items");
+
                 query += "id";
                 query += "nombre";
                 query += "descripcion";
@@ -47,8 +50,8 @@ public class Repuesto
                     item.Codigo = reader["codigo"].ToString();
                     item.Valor = Convert.ToDecimal(reader["valor"]);
                 }
+                Cache.Set("ri_" + id, item);
             }
-            Cache.Set("ri_" + id, item);
         }
         return item;
     }
@@ -66,7 +69,7 @@ public class Repuesto
             shared = new List<Shared>();
             if (string.IsNullOrEmpty(lista.DataSourceID))
                 lista.DataSourceID = lista.Attributes["sd"];
-            lista.DataBind();
+            try { lista.DataBind(); } catch { return;  }
             foreach (ListItem item in lista.Items)
             {
                 shared.Add(new Shared(item.Value, item.Text));

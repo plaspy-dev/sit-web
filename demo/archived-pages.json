@@ -1,10 +1,38 @@
 [
   {
+    "path": "App_Code/ESB.cs",
+    "sha256": "537ae6f711bdf65f78a4a94a2afdc68bbd8b78ba86ce18c562bc7533de8abe17"
+  },
+  {
+    "path": "sit/archivo.ashx",
+    "sha256": "380f782c246287289076cbb0774b4c8987b7369ad27f5c080f3387255fb3020a"
+  },
+  {
+    "path": "sit/envio.aspx",
+    "sha256": "f3494c15d42a541d02226baf1b7f69cfbfb6fa9f20c2bdfb16af50c53cc9752c"
+  },
+  {
+    "path": "sit/envio.aspx.cs",
+    "sha256": "886b8a4d4907cd1844b4334717f643490f96599cebce85fb41a4e81c3e331d3e"
+  },
+  {
     "path": "sit/ingreso.aspx",
-    "sha256": "45b977a63b5aa8414a9898361c12e1ee50dd25f982f8437868ed0b6f3b9f74bd"
+    "sha256": "9817e325ca4436ffd316c6aeead4bd0953dd0c2144c711031692eff081c862bc"
   },
   {
     "path": "sit/ingreso.aspx.cs",
-    "sha256": "081bcb6c21ad2e2519c43c2743cd67f7d6f8ce73c5174240e2bc5afcdfda2330"
+    "sha256": "b8475aea47ea4f29d374e600b94ec733f430a258043d4775190f575165006fd7"
+  },
+  {
+    "path": "sit/reparacion.aspx",
+    "sha256": "4df43adbb0e7015fc7beaa096ab21de3110b0af5611b9c5de751ff2a3c74d58e"
+  },
+  {
+    "path": "sit/reparacion.aspx.cs",
+    "sha256": "0af1f0027e0f89f7c16be05e2ee093cec21d989ca81a94c9acc36551c57613b5"
+  },
+  {
+    "path": "webservices/checkbus.ashx",
+    "sha256": "a1e3e55423ca964be7ac9268cb3574f4d73d77d734134e8a134a81b4347df779"
   }
 ]

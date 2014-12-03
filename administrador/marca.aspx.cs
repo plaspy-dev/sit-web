@@ -311,6 +311,8 @@ public partial class administrador_marca : System.Web.UI.Page
             conector.Commit();
             Shared.Remove(id);
             Shared.Remove(Shared.Tipos.Sintomas);
+            Shared.Remove(Shared.Tipos.CodigosReparacion);
+            Shared.Remove(Shared.Tipos.CodigoFalla);
             LMensaje.Text = TSintoma.Text + " editado.";
             GSintomas.DataBind();
             BCancelarS_Click(sender, e);
@@ -440,6 +442,7 @@ public partial class administrador_marca : System.Web.UI.Page
             conector.Commit();
             Shared.Remove(id);
             Shared.Remove(Shared.Tipos.CodigosReparacion);
+            Shared.Remove(Shared.Tipos.EstadoFinal);
             LMensaje.Text = TCodigo.Text + " editado.";
             GCodigos.DataBind();
             BCancelarC_Click(sender, e);

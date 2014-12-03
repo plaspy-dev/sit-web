@@ -92,18 +92,26 @@ public partial class administrador_Default : System.Web.UI.Page
                 case (int)Shared.Tipos.EstadoFinal:
                     DataControlField modelos= Utilidades.GetGridColumn(GResultado, "Necesita1");
                     Utilidades.GetGridColumn(GResultado, "Parámetro Adicional").Visible=
+                    Utilidades.GetGridColumn(GResultado, "Estado Amdocs").Visible= 
                     modelos.Visible =
                     PParametroAdicional.Visible =
+                    PAmdocs.Visible= 
                     CNecesita.Visible = true;
                     modelos.HeaderText =
                     CNecesita.Text = "Necesita modelo";
+                    DAmdocs.DataSource = AmdocsStatus.GetEstados();
+                    DAmdocs.DataBind();
                     break;
                 case (int)Shared.Tipos.EstadoIntermedio:
                     DataControlField repuestos = Utilidades.GetGridColumn(GResultado, "Necesita1");
+                    Utilidades.GetGridColumn(GResultado, "Estado Amdocs").Visible = 
+                    PAmdocs.Visible= 
                     repuestos.Visible =
                     CNecesita.Visible = true;
                     repuestos.HeaderText =
                     CNecesita.Text = "Necesita repuestos";
+                    DAmdocs.DataSource = AmdocsStatus.GetEstados();
+                    DAmdocs.DataBind();
                     break;
                 case (int)Shared.Tipos.Garantia:
                     Utilidades.GetGridColumn(GResultado, "Requiere fecha de compra").Visible=
@@ -203,6 +211,8 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["descripcion"] = DCiudad.SelectedItem.Text;
             if (PMotorola.Visible)
                 query["szParametro1"] = TMotorola.Text;
+            if (PAmdocs.Visible)
+                query["szParametro2"] = DAmdocs.SelectedValue;
 
             if (HId.Value.Length == 0)
             {
@@ -248,6 +258,7 @@ public partial class administrador_Default : System.Web.UI.Page
             case (int)Shared.Tipos.EstadoFinal:
                 CNecesita.Checked= ((CheckBox) GResultado.SelectedRow.FindControl("CN1")).Checked;
                 Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(Utilidades.GetGridCell(GResultado, "Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
+                Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(Utilidades.GetGridCell(GResultado, "Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
                 break;
             case (int)Shared.Tipos.Garantia:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;

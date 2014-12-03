@@ -2,6 +2,7 @@
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
+<%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -150,6 +151,12 @@ input[type="text"],textarea
                 event.preventDefault();
             }
         });
+        $("#<%= BBuscar.ClientID %>").click(function() {
+            var ods = $("#<%= TODS.ClientID %>").val();
+            if(ods)
+                $.goURL("ods=" + ods);
+            return false;
+        });
 
         if (typeof (urlprint) !== 'undefined') {
             window.open(urlprint);
@@ -157,7 +164,7 @@ input[type="text"],textarea
                 setTimeout(function() { window.open(urlprint); }, 2000);
         }
     });
-    $inicio(function() {
+    $inicio(function () {
         $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
         $("#inconsistencias").toggle($("#<%= TInconsistencias.ClientID %>").length == 1);
         $("#prestamo").toggle($("#<%= DMotivo.ClientID %>").length == 1);
@@ -176,6 +183,7 @@ input[type="text"],textarea
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">
     <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
@@ -197,12 +205,8 @@ input[type="text"],textarea
         <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td width=1 class="nowrap">
-            <asp:UpdatePanel ID="UO" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
-                    <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-                    <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
-                </ContentTemplate>
-            </asp:UpdatePanel>
+            <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+            <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
         </td>
         <td width=1>Fecha<sdg:DateTimeValidator runat="server" ID="DTVFecha" ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ID="R4" 

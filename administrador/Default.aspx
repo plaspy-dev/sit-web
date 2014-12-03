@@ -95,6 +95,14 @@
             <td></td>
           </tr>
           </asp:PlaceHolder>
+          <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
+          <tr>
+            <td>Estado SIT Web</td>
+            <td><asp:DropDownList runat="server" ID="DAmdocs" AppendDataBoundItems="true">
+                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+            </asp:DropDownList></td>
+          </tr>
+          </asp:PlaceHolder>
           <asp:PlaceHolder runat="server" ID="PMotorola" Visible="false">
           <tr>
             <td class="nowrap">MASCCode (SIT Web)</td>
@@ -146,6 +154,7 @@
                     <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%" />
                     <asp:BoundField DataField="parametroadicional" HeaderText="Parámetro Adicional" SortExpression="parametroadicional" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="szReservado" HeaderText="Código" SortExpression="szReservado" Visible="false" ItemStyle-Wrap="false" />
+                    <asp:BoundField HeaderText="Estado Amdocs" SortExpression="szParametro2" DataField="szParametro2" Visible="false" ItemStyle-Wrap="false" />
                     <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1">
                         <ItemTemplate>
                             <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1").ToString()=="1" %>' />
@@ -177,6 +186,7 @@
                         ,shared.extra
                         ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional
                         ,parametro1.nombre AS parametro1nombre
+                        ,shared.szParametro2
                         FROM shared 
                         LEFT JOIN shared AS parametro1 ON (parametro1.id=shared.parametro1)
                         WHERE shared.nReservado=@tipo AND (shared.szReservado IS NULL OR shared.szReservado!=-1)

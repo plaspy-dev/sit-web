@@ -4,16 +4,6 @@
 | --- | --- | --- | --- | --- | --- |
 | iTextSharp 5.4.4 | iText | [NuGet 5.4.4](https://www.nuget.org/packages/iTextSharp/5.4.4) | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `Bin/itextsharp.dll` | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
 
-## Matching archived assemblies / Ensamblados archivados cotejados
-
-| Component / Componente | Author / Autor | Origin / Origen | Notice / Aviso | Path / Ruta | SHA-256 |
-| --- | --- | --- | --- | --- | --- |
-| Archived case connector | Original assembly publisher | Archived edition 58 / Edición archivada 58 | Embedded notices / Avisos incorporados | `Bin/Amdocs.dll` | `125755c019c5d4a1e30f38ed34be69989df1173c5f7c8a87d1103ab9169c285b` |
-| BeIT Memcached client | BeIT | Archived edition 58 / Edición archivada 58 | Embedded notices / Avisos incorporados | `Bin/BeITMemcached.dll` | `423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c` |
-| Json.NET | James Newton-King and contributors | Archived edition 58 / Edición archivada 58 | Embedded notices / Avisos incorporados | `Bin/Newtonsoft.Json.dll` | `4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61` |
-| iText XML Worker | iText and contributors | Archived edition 58 / Edición archivada 58 | Embedded notices / Avisos incorporados | `Bin/itextsharp.xmlworker.dll` | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
-| MySQL Connector/NET | Oracle and contributors | Archived edition 58 / Edición archivada 58 | Embedded notices / Avisos incorporados | `Bin/mysql.data.dll` | `86525a33e425f2afbd00cbaedaa0135bb69145db51a042b65b0c46b1b5dbeb81` |
-
 ## Web libraries / Bibliotecas web
 
 | Component / Componente | Author / Autor | Original notice / Aviso original | Source / Origen | File / Archivo | SHA-256 |

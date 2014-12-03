@@ -32,8 +32,17 @@ public partial class administrador_usuario : System.Web.UI.Page
             RHorario.DataSource = horario;
             RHorario.DataBind();
 
-            if (!string.IsNullOrEmpty(Request.QueryString["uid"])) {
+            PVersion.Visible = usuario.CanAdmin() && Request.Url.ToString().Contains("beta");
+            if (!usuario.CanAdmin()) {
+                foreach (ListItem item in DGrupos.Items) {
+                    if (item.Value == "0") {
+                        DGrupos.Items.Remove(item);
+                        break;
+                    }
+                }
+            }
 
+            if (!string.IsNullOrEmpty(Request.QueryString["uid"])) {
 
                 using (CConector conector = new CConector())
                 {
@@ -63,7 +72,8 @@ public partial class administrador_usuario : System.Web.UI.Page
                         ViewState["id"] = reader["id"].ToString();
 
                         DGrupos.DataBind();
-                        Utilidades.SelectInDropDown(DGrupos, reader["grupo"]);
+                        if (!Utilidades.SelectInDropDown(DGrupos, reader["grupo"])) 
+                            Response.Redirect("~/administrador/usuario.aspx");
                         Utilidades.SelectInDropDown(DCAC, reader["descripcion"].ToString().Split(',')[0]);
                         TNombres.Text = reader["nombre"].ToString();
                         TUsuario.Text = reader["login"].ToString();

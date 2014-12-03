@@ -271,10 +271,12 @@
                         SelectCommand="SELECT CAST(CONCAT(id,';',parametro1) AS CHAR) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
                                         AND (extra IS NULL OR extra=@estado) 
                                         AND (@domicilio=1 OR (parametro1&128)!=128)
+                                        AND (@requiere_status=0 OR (parametro1&256)=256)
                                         ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:Parameter Name="estado" DefaultValue="0" />
                                             <asp:Parameter Name="domicilio" DefaultValue="0" />
+                                            <asp:Parameter Name="requiere_status" DefaultValue="0" />
                                         </SelectParameters>
                     </asp:SqlDataSource>
                 </td>

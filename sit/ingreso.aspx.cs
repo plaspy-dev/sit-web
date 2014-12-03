@@ -17,8 +17,8 @@ public partial class sit_ingreso : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        DWT.Start();
         if (!IsPostBack) {
-
 #if DEBUG
             PAmdocs.Visible = true;
 #endif
@@ -95,6 +95,8 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             Shared.FillCheckList(CP, Shared.Tipos.Problemas);
 
+            DWT.AddTime();
+
             using (CConector conector = new CConector()) {
 
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
@@ -121,6 +123,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
                         {
+                            DWT.AddTime();
+
                             DTVFecha.Enabled = !usuario.CanUpdate();
                             BAceptar.Enabled = usuario.CanUpdate();
                             BEliminar.Visible = usuario.CanDelete();
@@ -219,6 +223,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TIMEIP.Text = reader["prestamo_imei"].ToString();
                                 ViewState["motivo_prestamo"] = DMotivo.SelectedValue;
                             }
+                            DWT.AddTime();
 
                             query = new Query("descripcion");
                             query += "fisica";
@@ -251,6 +256,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TInconsistencias.Text = reader["observaciones"].ToString();
                                 TComentarios.Text = reader["observacionesUsuario"].ToString();
                             }
+                            DWT.AddTime();
 
                             query = new Query("amdocs_case");
 
@@ -277,6 +283,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                     DAmdocsCase.Items.Add(item);
                                 }
                             }
+                            DWT.AddTime();
 
                             if (!usuario.CanUpdate())
                             {
@@ -300,7 +307,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 if (usuario["archivo"] == "1")
                                 {
                                     Digitalizacion.SIT archivos = new Digitalizacion.SIT();
-                                    archivos.Url = ConfigurationSettings.AppSettings["Digitalizacion.SIT"];
+                                    archivos.Url = ConfigurationManager.AppSettings["Digitalizacion.SIT"];
                                     string[] szArchivos = archivos.getODS(TODS.Text).Split('/');
                                     if (szArchivos.Length == 1)
                                     {
@@ -325,6 +332,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 }
                             }
                             catch { }
+                            DWT.AddTime();
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
                         }
                     }
@@ -347,6 +355,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             Session["cacprint"] = null;
         }
         JavaScriptUtil.RegisterStartUpBlock(this);
+
+        DWT.Stop();
     }
 
     protected void DCAC_SelectedIndexChanged(object sender, EventArgs e)
@@ -710,9 +720,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         LMensaje.Text = conector.GetLastError();
                         return;
                     }
-                }
-                else
-                {
+                } else {
                     if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                     {
                         LMensaje.Text = conector.GetLastError();
@@ -840,57 +848,26 @@ public partial class sit_ingreso : System.Web.UI.Page
                     return;
                 }
 
-                // actualizamos la tabla de amdocs
-                query = new Query("amdocs_case");
-
                 if (DAmdocsCase.SelectedValue != "")
                 {
-                    using (CConector conectorAmdocs = new CConector(true))
+#if DEBUG
+#else
+                    if (string.IsNullOrEmpty((string)ViewState["ods"])) // el caso en amdocs solo se actualiza cuando es un ingreso nuevo
                     {
-                        string estado = conectorAmdocs.QueryString("SELECT estado FROM amdocs_case WHERE id=" + Query.GetValor(DAmdocsCase.SelectedValue));
-
-                        // Actualizacion del caso de amdocs
-                        Amdocs.UpdateCase.UpdateCaseService updatecase= new Amdocs.UpdateCase.UpdateCaseService();
-                        updatecase.Url= ConfigurationSettings.AppSettings["Amdocs.UpdateCase"];
-
-                        Amdocs.UpdateCase.UpdateCaseRequest request = new Amdocs.UpdateCase.UpdateCaseRequest();
-
-                        request.externalTicketId = DAmdocsCase.SelectedValue;
-                        request.caseID = DAmdocsCase.SelectedValue;
-                        request.updateDate = new DateTime();
-                        request.oldStatus = estado;
-                        request.newStatus = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analisis);
-                        request.receivedDate = DateTime.Parse(TFecha.Text);
-                        request.sourceSystem = "SIT";
-                        request.updateDate = DateTime.Now;
-
-                        try
+#endif
+                        using (CConector conectorAmdocs = new CConector(true))
                         {
-                            Amdocs.UpdateCase.UpdateCaseResponse respuesta= updatecase.UpdateCase(request);
-                            // devuelve 0 en la respueta respuesta.status=="0"
+                            if (!ESB.UpdateCaseAmdocs(conectorAmdocs, DAmdocsCase.SelectedValue, id, AmdocsStatus.Estado.Analisis, Convert.ToDateTime(TFecha.Text)))
+                            {
+                                LMensaje.Text = conectorAmdocs.GetLastError();
+                                return;
+                            }
+
                         }
-                        /*catch (FaultException<Amdocs.UpdateCase.MandatoryDataMissingException> ex)
-                        {
-                            LMensaje.Text = ex.Detail.errorMsg;
-                            return;
-                        } catch (FaultException<Amdocs.UpdateCase.DataNotFoundException> ex) {
-                            LMensaje.Text = ex.Detail.errorMsg;
-                            return;
-                        }*/  catch (Exception ex)
-                        {
-                            LMensaje.Text = ex.ToString();
-                            return;
-                        }
-
-
-                        query["estado"] = AmdocsStatus.GetNombreStatus(AmdocsStatus.Estado.Analisis);
-                        query["ods"] = id;
-                        if (conectorAmdocs.QueryMod(query.GetUpdate("id=" + Query.GetValor(DAmdocsCase.SelectedValue))) == -1)
-                        {
-                            LMensaje.Text = conectorAmdocs.GetLastError();
-                            return;
-                        }
+#if DEBUG
+#else
                     }
+#endif
                 }
 
                 if (!string.IsNullOrEmpty((string)ViewState["digitador"]))

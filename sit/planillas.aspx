@@ -7,8 +7,7 @@
         elemento.toggle(enable);
         $("label[for='" + $(elemento).attr('id') + "']").toggle(enable);
     }
-    $(function() {
-        
+    $(function () {
         var guiadevol = typeof (cacs) !== "undefined" && $("#<%= TGuia.ClientID %>").val().length == 0;
         $("#<%= DCAC.ClientID %>").change(function() {
             if (guiadevol) {
@@ -102,6 +101,7 @@
             <td class="nowrap"><asp:Label runat="server" ID="LTotal"></asp:Label></td>
         </tr>
     </table>
+    <asp:Literal runat="server" ID="LResultados"></asp:Literal>
     <asp:GridView ID="GResultados" runat="server" AutoGenerateColumns="False" DataSourceID="SResultados"
         EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" Width="100%"
         AllowPaging="true" PageSize="50">
@@ -120,9 +120,9 @@
         <SelectParameters>
             <asp:ControlParameter ControlID="TInicio" PropertyName="Text" Name="desde" DefaultValue="0" />
             <asp:ControlParameter ControlID="TFin" PropertyName="Text" Name="hasta" DefaultValue="0" />
-            <asp:ControlParameter ControlID="DCAC" PropertyName="SelectedValue" Name="cac" />
-            <asp:ControlParameter ControlID="DMarca" PropertyName="SelectedValue" Name="marca" />
-            <asp:ControlParameter ControlID="DDigitador" PropertyName="SelectedValue" Name="digitador" />
+            <asp:ControlParameter ControlID="DCAC" PropertyName="SelectedValue" Name="cac" Type="Int32" />
+            <asp:ControlParameter ControlID="DMarca" PropertyName="SelectedValue" Name="marca" Type="Int32" />
+            <asp:ControlParameter ControlID="DDigitador" PropertyName="SelectedValue" Name="digitador" Type="Int32" />
             <asp:ControlParameter ControlID="TGuia" PropertyName="Text" Name="guia" DefaultValue="0" />
             <asp:Parameter Name="usuario" DefaultValue="0" />
         </SelectParameters>
