@@ -453,6 +453,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
         ViewState["ods"] =
         SSeguimiento.SelectParameters["ods"].DefaultValue =
         SSeguimiento.DeleteParameters["ods"].DefaultValue = TODS.Text;
+
+        Shared.FillDropDown(DEstado, Shared.Tipos.ResultadoContacto, SEstado.SelectParameters["estado"].DefaultValue, SEstado.SelectParameters["domicilio"].DefaultValue, SEstado.SelectParameters["requiere_status"].DefaultValue);
     }
 
     protected void Buscar_Click(object sender, EventArgs e)
@@ -500,7 +502,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
         }
         else
         {
-            id = GSeguimiento.SelectedDataKey.Value.ToString();
+            id = GSeguimiento.DataKeys[GSeguimiento.SelectedIndex].Values["id"].ToString();
             if (conector.QueryMod(query.GetUpdate("id=" + id)) == -1)
             {
                 LMensaje.Text = conector.GetLastError();
@@ -606,7 +608,9 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
     protected void GSeguimiento_SelectedIndexChanged(object sender, EventArgs e)
     {
-        CConector.SelectInComboText(DEstado, HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Respuesta")].Text).Trim());
+        Shared.FillDropDown(DEstado, Shared.Tipos.ResultadoContacto, SEstado.SelectParameters["estado"].DefaultValue, SEstado.SelectParameters["domicilio"].DefaultValue, SEstado.SelectParameters["requiere_status"].DefaultValue);
+        string idEstado = GSeguimiento.DataKeys[GSeguimiento.SelectedIndex].Values["respuestaId"].ToString();
+        Utilidades.SelectInDropDown(DEstado, idEstado, Shared.Get(idEstado).Nombre);
         TContactada.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Persona contactada")].Text).Trim();
         TObservaciones.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Observaciones")].Text).Trim();
 
@@ -673,7 +677,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                                                 seguimiento_telefonico.ods={0}
                                                 AND DATE(seguimiento_domicilio.fecha)={1}", Query.GetValor(ViewState["ods"].ToString()), Query.GetValor(Query.GetMySQLDateFormat(UCDomicilio._TFecha.Text)));
                 if(GSeguimiento.SelectedIndex != -1) 
-                    query+=" AND seguimiento_telefonico.id!=" + GSeguimiento.SelectedDataKey.Value.ToString();
+                    query+=" AND seguimiento_telefonico.id!=" + GSeguimiento.DataKeys[GSeguimiento.SelectedIndex].Values["id"].ToString();
             
                 if (!string.IsNullOrEmpty(conector.QueryString(query)))
                 {

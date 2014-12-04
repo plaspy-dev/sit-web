@@ -58,7 +58,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2014-12-03.
+This snapshot records the changes retained for 2014-12-04.
 
 ### Contributing
 
@@ -128,7 +128,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2014-12-03.
+Este corte conserva los cambios registrados el 2014-12-04.
 
 ### Contribuir
 
@@ -158,9 +158,9 @@ The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary ha
 
 La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.
 
-The build compiles the 2014-12-03 Web Forms core with the original inputs matched to archived edition 60. In the temporary build, the manifest sets aside routes or integration code that require the missing archived digitization connector or access contract. The original files remain in Git and the manifest records each path and hash.
+The build compiles the 2014-12-04 Web Forms core with the original inputs matched to archived edition 60. In the temporary build, the manifest sets aside routes or integration code that require the missing archived digitization connector or access contract. The original files remain in Git and the manifest records each path and hash.
 
-La compilación prepara el núcleo Web Forms del 2014-12-03 con los insumos originales cotejados del respaldo 60. En la copia temporal, el manifiesto aparta las rutas o el código de integración que requieren el conector de digitalización archivado o el contrato de acceso ausentes. Git conserva los archivos originales y el manifiesto registra cada ruta y huella.
+La compilación prepara el núcleo Web Forms del 2014-12-04 con los insumos originales cotejados del respaldo 60. En la copia temporal, el manifiesto aparta las rutas o el código de integración que requieren el conector de digitalización archivado o el contrato de acceso ausentes. Git conserva los archivos originales y el manifiesto registra cada ruta y huella.
 
 ## Local view state / Estado de la vista local
 

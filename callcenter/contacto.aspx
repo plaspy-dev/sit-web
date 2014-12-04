@@ -218,7 +218,7 @@
                 <td colspan="4" class="tdr tdl">
                     <asp:GridView ID="GSeguimiento" runat="server" AutoGenerateColumns="False" 
                         DataSourceID="SSeguimiento" EmptyDataText="No se encontró seguimiento" 
-                        Width="100%" DataKeyNames="id" 
+                        Width="100%" DataKeyNames="id,respuestaId" 
                         onselectedindexchanged="GSeguimiento_SelectedIndexChanged" >
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -243,6 +243,7 @@
                             SelectCommand="SELECT seguimiento_telefonico.id,seguimiento_telefonico.fecha
                                 ,usuarios.nombre,seguimiento_telefonico.contactado,seguimiento_telefonico.observaciones
                                 ,respuesta.nombre AS respuesta
+                                ,respuesta.id AS respuestaId
                                 FROM seguimiento_telefonico
                                 LEFT JOIN usuarios ON (usuarios.id=seguimiento_telefonico.contactadopor)
                                 LEFT JOIN shared AS respuesta ON (respuesta.id=seguimiento_telefonico.estado)
@@ -261,18 +262,18 @@
             <tr>
                 <td class="tdl">Resultado<asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." ID="RequiredFieldValidator4" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                 <td>
-                   <asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" AppendDataBoundItems="true"
+                   <asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado"
                         DataTextField="nombre" DataValueField="id">
                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SEstado" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT CAST(CONCAT(id,';',parametro1) AS CHAR) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(CONCAT(id,';',parametro1) AS CHAR) AS id, nombre FROM shared WHERE nReservado=10001 AND szReservado IS NULL 
                                         AND (extra IS NULL OR extra=@estado) 
                                         AND (@domicilio=1 OR (parametro1&128)!=128)
                                         AND (@requiere_status=0 OR (parametro1&256)=256)
-                                        ORDER BY nombre">
+                                        ) ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:Parameter Name="estado" DefaultValue="0" />
                                             <asp:Parameter Name="domicilio" DefaultValue="0" />

@@ -12,6 +12,7 @@ using System.IO;
 using System.Configuration;
 using System.Text;
 using System.Diagnostics;
+using SDG.Web.UI;
 
 public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 {
@@ -422,7 +423,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
     protected void DS_SelectedIndexChanged(object sender, EventArgs e) {
 
-        GR_DataBind(GetReparacion());
+        GR_DataBind(GetReparacion().Where(x=>x.Eliminado==false).ToList());
     }
 
     public void GR_DataBind(List<Reparacion> lista) {

@@ -48,6 +48,7 @@ public class Shared
         DomicilioStatus=37,
         MotivoNoPrestamo=38,
         CodigoFalla=39,
+        ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };
 
