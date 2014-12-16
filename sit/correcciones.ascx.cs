@@ -25,8 +25,8 @@ public partial class sit_correcciones : System.Web.UI.UserControl
             if (CCorrecciones.Items[i].Selected)
             {
                 correccion["tipo"] = CCorrecciones.Items[i].Value;
-                if (conector.QueryMod(correccion.GetInsert()) == -1) 
-                    return conector.GetLastError();
+                if (conector.QueryMod(correccion.GetInsert()) == -1)
+                    return conector.LastError;
             }
 		}
         return null;

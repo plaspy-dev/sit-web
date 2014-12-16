@@ -50,7 +50,7 @@ public class PageState
                 valor += "_" + ((RepeaterItem)c.Parent).ItemIndex.ToString();
             else if (c.Parent is GridViewRow)
                 valor += "_" + ((GridViewRow)c.Parent).RowIndex.ToString();
-            else if (c.Parent.Parent is GridViewRow)
+            else if (c.Parent!=null && c.Parent.Parent is GridViewRow)
                 valor += "_" + ((GridViewRow)c.Parent.Parent).RowIndex.ToString();
             string currentID = valor;
             try

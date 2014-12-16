@@ -428,8 +428,8 @@ public class ods : IHttpHandler,IRequiresSessionState {
             query["usuario"]= usuario.GetID();
             query["fecha"]= "SYSDATE()";
 
-            if (conector.QueryMod(query.GetInsert()) == -1) 
-                throw new HttpException(500, conector.GetLastError());
+            if (conector.QueryMod(query.GetInsert()) == -1)
+                throw new HttpException(500, conector.LastError);
         }
         
         context.Response.Clear();

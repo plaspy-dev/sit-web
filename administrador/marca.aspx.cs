@@ -84,13 +84,13 @@ public partial class administrador_marca : System.Web.UI.Page
                 query["nReservado"] = ((int)Shared.Tipos.Marcas).ToString();
                 int res= conector.QueryMod(query.GetInsert(), true);
                 if (res == -1) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
             } else { 
                 if(conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id)))==-1) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -132,7 +132,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -141,7 +141,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -202,7 +202,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -211,7 +211,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -292,7 +292,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -301,7 +301,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -423,7 +423,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -432,7 +432,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -507,7 +507,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -516,7 +516,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -573,7 +573,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -582,7 +582,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -644,7 +644,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -653,7 +653,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -708,7 +708,7 @@ public partial class administrador_marca : System.Web.UI.Page
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
@@ -717,7 +717,7 @@ public partial class administrador_marca : System.Web.UI.Page
             {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }

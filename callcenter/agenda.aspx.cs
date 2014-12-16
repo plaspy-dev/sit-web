@@ -30,13 +30,13 @@ public partial class callcenter_agenda : System.Web.UI.Page
 
             if (conector.QueryMod("DELETE FROM seguimiento_domicilio WHERE seguimiento=" + TId.Text) == -1)
             {
-                // LMensaje.Text = conector.GetLastError();
+                // LMensaje.Text = conector.LastError;
                 return;
             }
 
             if (!UCDomicilio.GuardarDomicilio(conector, TId.Text))
             {
-                // LMensaje.Text = conector.GetLastError();
+                // LMensaje.Text = conector.LastError;
                 return;
             }
 

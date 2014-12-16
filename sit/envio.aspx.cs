@@ -531,7 +531,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetInsert()) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -539,7 +539,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(ods))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -656,7 +656,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
 
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -667,7 +667,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -678,7 +678,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -688,7 +688,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -710,13 +710,13 @@ public partial class sit_envio : System.Web.UI.Page
                 query["id"] = id;
                 if (conector.QueryMod(query.GetInsert()) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             } else {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -732,7 +732,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                 if (conector.QueryMod(query.GetUpdate("seguimiento=" + Query.GetValor(ViewState["iddomicilio"].ToString()))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
@@ -744,7 +744,7 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
                     {
-                        LMensaje.Text = conectorAmdocs.GetLastError();
+                        LMensaje.Text = conectorAmdocs.LastError;
                         return;
                     }
                 }
@@ -759,13 +759,13 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (!ODS.UpdateDomicilio(conector, id))
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
             if (!PageState.SaveODS(conector, id, PageState.TipoDigitacion.Envio, (byte[])ViewState["original"]))
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -1115,27 +1115,27 @@ public partial class sit_envio : System.Web.UI.Page
                     query["id"] = odss[i].ODS;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                     query.RemoveCampo("id");
                 } else {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(odss[i].IdMov))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
 
                 if (conector.QueryMod(empleados.GetUpdate("id=" + Query.GetValor(odss[i].ODS))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
 
                 if (!ODS.UpdateDomicilio(conector, odss[i].ODS))
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }

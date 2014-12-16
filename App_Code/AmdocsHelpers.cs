@@ -9,9 +9,14 @@ using System.ComponentModel;
 
 public class AmdocsHelpers
 {
-	public AmdocsHelpers()
-	{
-	}
+    public enum TipoSolicitud {
+        [Description("Reparación")]
+        Rep,
+        [Description("Ley 1480 Devolución del Precio pagado")]
+        DevValPagado,
+        [Description("Ley 1480 Cambio del equipo")]
+        CambEqp
+    }
 }
 
 [Serializable]

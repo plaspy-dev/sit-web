@@ -12,6 +12,7 @@ using System.ServiceModel;
 using System.ServiceModel.Channels;
 using System.Configuration;
 using System.Text;
+using System.Web.Routing;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -282,6 +283,21 @@ public partial class sit_ingreso : System.Web.UI.Page
                                     item.Selected = true;
                                     DAmdocsCase.Items.Add(item);
                                 }
+                            }
+                            DWT.AddTime();
+
+                            // actualizamos el caso de amdocs
+                            query = new Query("consultor");
+
+                            query += "id";
+                            query["nombre"] = "CONCAT(documento,' - ',nombres,' ',apellidos,'. ',creacion)";
+
+                            reader = conector.Query(query.GetSelect("ods={0}", null, Query.GetValor(TODS.Text)));
+                            if (reader != null && reader.Read()) {
+                                DCasoClaro.DataBind();
+                                ListItem item = new ListItem(reader["nombre"].ToString(), reader["id"].ToString());
+                                item.Selected = true;
+                                DCasoClaro.Items.Add(item);
                             }
                             DWT.AddTime();
 
@@ -615,7 +631,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(ods))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
 
@@ -626,7 +642,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(ods))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
 
@@ -636,12 +652,12 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(ods))) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
 
                 if (!PageState.SaveODS(conector, ods,PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"])) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             } else {
@@ -667,14 +683,14 @@ public partial class sit_ingreso : System.Web.UI.Page
                     int res = conector.QueryMod(query.GetInsert(), true);
                     if (res == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                     id = res.ToString();
                 } else {
                     if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -690,7 +706,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     query["id"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -698,7 +714,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -717,13 +733,13 @@ public partial class sit_ingreso : System.Web.UI.Page
                     query["ods"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 } else {
                     if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -734,7 +750,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     tablausuario["NoDocumento"] = TDocumento.Text;
                     if (conector.QueryMod(tablausuario.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -742,7 +758,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     if (conector.QueryMod(tablausuario.GetUpdate("NoDocumento=" + Query.GetValor(TDocumento.Text))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -758,7 +774,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     query["id"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -766,7 +782,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -787,7 +803,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     query["id"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -795,7 +811,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -829,7 +845,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     query["id"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -837,15 +853,29 @@ public partial class sit_ingreso : System.Web.UI.Page
                 {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor((string)ViewState["ods"]))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
 
                 if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
+                }
+
+                if (DCasoClaro.SelectedValue != "") {
+
+                    if (string.IsNullOrEmpty((string)ViewState["ods"])) {   // el caso en claro solo se actualiza cuando es un ingreso nuevo
+                        
+                        query = new Query("consultor");
+                        query["ods"] = id;
+                        if (conector.QueryMod(query.GetUpdate("id={0}", Query.GetValor(DCasoClaro.SelectedValue))) == -1)
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
                 }
 
                 if (DAmdocsCase.SelectedValue != "")
@@ -857,9 +887,10 @@ public partial class sit_ingreso : System.Web.UI.Page
 #endif
                         using (CConector conectorAmdocs = new CConector(true))
                         {
-                            if (!ESB.UpdateCaseAmdocs(conectorAmdocs, DAmdocsCase.SelectedValue, id, AmdocsStatus.Estado.Analisis, Convert.ToDateTime(TFecha.Text)))
+                            // Convert.ToDateTime(TFecha.Text)
+                            if (!ESB.UpdateCaseAmdocs(conectorAmdocs, DAmdocsCase.SelectedValue, id, AmdocsStatus.Estado.Analisis))
                             {
-                                LMensaje.Text = conectorAmdocs.GetLastError();
+                                LMensaje.Text = conectorAmdocs.LastError;
                                 return;
                             }
 
@@ -881,7 +912,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             // actualizamos las tablas de la ODS
             if (!ODS.Update(conector, id))
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             
@@ -976,58 +1007,58 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             if (conector.QueryMod(string.Format("DELETE FROM telefono WHERE id={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM empleados WHERE id={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM descripcion WHERE id={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM movimiento WHERE id={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM movimientos WHERE ods={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM fechas WHERE id={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM correccion WHERE ods={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM clienteods WHERE ods={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM partes WHERE ods={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (conector.QueryMod(string.Format("DELETE FROM ods WHERE numero={0}", id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
             // actualizamos las tablas de la ODS
             if (!ODS.Update(conector, id)) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -1138,5 +1169,43 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         DropDownList drop = (DropDownList)e.Item.FindControl("DI");
         Shared.FillDropDown(drop, Shared.Tipos.EstadoInspeccionFisica);
+    }
+
+    protected void DCasoClaro_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        Query query = new Query("consultor");
+
+        query += "id";
+        query += "cav";
+        query += "tipo";
+        query += "documento";
+        query += "nombres";
+        query += "apellidos";
+        query += "min";
+        query += "direccion";
+        query += "telefono";
+        query += "movil";
+        query += "email";
+        query += "falla";
+        query += "creacion";
+        query += "usuario";
+        query += "ods";
+
+        using (CConector conector = new CConector())
+        {
+            MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Query.GetValor(DCasoClaro.SelectedValue)));
+            if (reader != null && reader.Read())
+            {
+                TDocumento.Text= reader["documento"].ToString();
+                TNombre.Text= reader["nombres"].ToString() + " " + reader["apellidos"].ToString();
+                TMin.Text= reader["min"].ToString();
+                TDireccion.Text= reader["direccion"].ToString();
+                TTelefono.Text = reader["movil"].ToString();
+                if (string.IsNullOrEmpty(TTelefono.Text))
+                    TTelefono.Text= reader["telefono"].ToString();
+                TEmail.Text= reader["email"].ToString();
+                TComentarios.Text= reader["falla"].ToString();
+            }
+        }
     }
 }

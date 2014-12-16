@@ -46,7 +46,7 @@ public partial class modificaciones : System.Web.UI.UserControl
 
             query["usuario"] = "usuarios.nombre";
             query["fecha"] = "modificacionesweb.fecha";
-            string url = HttpContext.Current.Request.Url.AbsolutePath.Replace(HttpContext.Current.Request.ApplicationPath, "~");
+            string url = Page.AppRelativeVirtualPath;
             string condicion = "modificacionesweb.id=" + Query.GetValor(IdModificacion);
 
             condicion += " AND modificacionesweb.url=" + Query.GetValor(url);

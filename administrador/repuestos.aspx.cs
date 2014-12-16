@@ -203,18 +203,18 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 query["nReservado"] = ViewState["marca"].ToString();
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 id = res.ToString();
             } else {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
             if (conector.InsertModificacionWeb(id) == -1) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -224,7 +224,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
 
             if (conector.QueryMod(query.GetDelete("item=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -235,7 +235,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
                     query["codigo"]=text.Text;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }

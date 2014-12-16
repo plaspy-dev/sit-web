@@ -70,19 +70,19 @@ public partial class administrador_cliente : System.Web.UI.Page
             if (string.IsNullOrEmpty(id))
             {
                 if (conector.QueryMod(query.GetInsert()) == -1) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
             else
             {
                 if (conector.QueryMod(query.GetUpdate("documento=" + Query.GetValor(ViewState["id"].ToString()))) == -1) {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
             }
             if (conector.InsertModificacionWeb(TDocumento.Text) == -1) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             conector.Commit();
@@ -102,7 +102,7 @@ public partial class administrador_cliente : System.Web.UI.Page
         using (CConector conector = new CConector())
         {
             if (conector.QueryMod("DELETE FROM cliente WHERE documento=" + Query.GetValor(ViewState["id"].ToString())) == -1) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
         }

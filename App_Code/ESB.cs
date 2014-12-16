@@ -112,7 +112,7 @@ public class ESB
         return conector.QueryMod(query.GetInsert()) != -1;
     }
 
-    public static bool UpdateCaseAmdocs(Conector conectorAmdocs, string idAmdocs, string ods, AmdocsStatus.Estado eEstado, DateTime? fecha)
+    public static bool UpdateCaseAmdocs(Conector conectorAmdocs, string idAmdocs, string ods, AmdocsStatus.Estado eEstado, List<Amdocs.UpdateCase.FlexibleAttributeVO> atributosFlexibles = null)
     {
         string estado = conectorAmdocs.QueryString("SELECT estado FROM amdocs_case WHERE id=" + Query.GetValor(idAmdocs));
 
@@ -127,9 +127,11 @@ public class ESB
         request.newStatus = AmdocsStatus.GetNombreStatus(eEstado);
         request.sourceSystem = "SIT";
         request.updateDate = DateTime.Now;
+        if (atributosFlexibles!=null)
+            request.flexibleAttribute = atributosFlexibles.ToArray();
 
-        if(fecha!=null)
-            request.receivedDate = fecha.Value;
+        /*if(fecha!=null)
+            request.receivedDate = fecha.Value;*/
 
         if(!InsertWebService(conectorAmdocs, ods, Serializar.SerializeXML(request, false, false), NombreWebService.AmdocsUpdateCase))
             return false;

@@ -71,6 +71,7 @@ public partial class administrador_estados : System.Web.UI.Page
                 return;
 
             Shared.Remove(HId.Value);
+            Shared.Remove(Shared.Tipos.ResultadoContacto);
             Session["szMensaje"] = mensaje;
             Response.Redirect(Request.Url.AbsolutePath);
         }

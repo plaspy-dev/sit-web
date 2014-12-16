@@ -530,4 +530,13 @@ public class Utilidades
 		}
 		return result;
 	}
+
+	public static string QueryString(Page pagina, string valor)
+	{
+		if (string.IsNullOrEmpty((string)pagina.RouteData.Values[valor]))
+		{
+			return pagina.Request.QueryString[valor];
+		}
+		return (string)pagina.RouteData.Values[valor];
+	}
 }

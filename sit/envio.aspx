@@ -241,7 +241,7 @@ input[type="text"],textarea
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="(SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id OR descripcion=@cac) AND grupo=2 AND estado IS NULL
                                 ) UNION (
-                                    SELECT nombre,id FROM usuarios WHERE id=@domicilio
+                                    SELECT nombre,id FROM usuarios WHERE id=@domicilio OR id=15491
                                 ) ORDER BY nombre;">
                     <SelectParameters>
                         <asp:Parameter Name="usuario" />

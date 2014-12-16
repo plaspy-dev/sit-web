@@ -80,7 +80,7 @@ public partial class fabricante_imei : System.Web.UI.Page
             }
             else
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
             }
             GResultados.DataSource = resultado;
             GResultados.DataBind();

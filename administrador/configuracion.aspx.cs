@@ -48,13 +48,13 @@ public partial class administrador_configuracion : System.Web.UI.Page
             // borramos la configuracion actual.
             if (conector.QueryMod(query.GetDelete("nReservado=10003")) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
             // agregamos la configuracion nueva
             if (conector.QueryMod(query.GetInsert()) == -1) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 

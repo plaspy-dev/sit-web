@@ -59,7 +59,7 @@
 </head>
 <body onkeydown="return (event.keyCode!=13)">
     <div id="loading">Cargando ...</div>
-    <form id="form1" runat="server" class="cxc" >
+    <form id="form1" runat="server" class="cxc" autocomplete="off">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release" LoadScriptsBeforeUI="false">
     </asp:ScriptManager>
     <span class="dnombre">

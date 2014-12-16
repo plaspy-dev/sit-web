@@ -1,9 +1,11 @@
 ﻿<%@ Application Language="C#" %>
+<%@ Import Namespace="System.Web.Routing" %>
 
 <script runat="server">
     
     void Application_Start(object sender, EventArgs e) 
     {
+        RegisterRoutes(RouteTable.Routes);
         if(!string.IsNullOrEmpty(System.Configuration.ConfigurationManager.AppSettings["MemCachedServers"]))
             BeIT.MemCached.MemcachedClient.Setup("cache", new string[] { System.Configuration.ConfigurationManager.AppSettings["MemCachedServers"] });
     }
@@ -53,5 +55,19 @@
         // Nota: El evento Session_End se desencadena sólo con el modo sessionstate
         // se establece como InProc en el archivo Web.config. Si el modo de sesión se establece como StateServer 
         // o SQLServer, el evento no se genera.
+    }
+    
+    void RegisterRoutes(RouteCollection routes)
+    {
+        routes.MapPageRoute("~/sit/ingreso.aspx", "ODS/Ingreso/{ods}/{modid}", "~/sit/ingreso.aspx", false, new RouteValueDictionary { { "ods", null }, { "modid", null } });
+        routes.MapPageRoute("~/sit/reparacion.aspx", "ODS/Reparacion/{ods}/{modid}", "~/sit/reparacion.aspx", false, new RouteValueDictionary { { "ods", null }, { "modid", null } });
+        routes.MapPageRoute("~/sit/envio.aspx", "ODS/Envio/{ods}/{modid}", "~/sit/envio.aspx", false, new RouteValueDictionary { { "ods", null }, { "modid", null } });
+        routes.MapPageRoute("~/sit/planillas.aspx", "ODS/Planillas", "~/sit/planillas.aspx");
+        routes.MapPageRoute("~/sit/busquedas.aspx", "ODS/Busquedas", "~/sit/busquedas.aspx");
+        routes.MapPageRoute("~/sit/consultor.aspx", "ODS/Consultor", "~/sit/consultor.aspx");
+
+        // errores
+        routes.MapPageRoute("", "404", "~/error/404.aspx");
+        routes.MapPageRoute("", "403", "~/error/403.aspx");
     }
 </script>

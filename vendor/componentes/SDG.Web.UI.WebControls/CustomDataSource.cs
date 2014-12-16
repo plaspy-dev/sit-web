@@ -9,9 +9,9 @@ using System.Web.UI.WebControls;
 
 namespace SDG.Web.UI.WebControls;
 
-[Designer(typeof(CustomDataSourceDesigner))]
-[PersistChildren(false)]
 [ParseChildren(true)]
+[PersistChildren(false)]
+[Designer(typeof(CustomDataSourceDesigner))]
 public class CustomDataSource : DataSourceControl
 {
 	protected static readonly string[] _views = new string[1] { "DefaultView" };
@@ -30,8 +30,8 @@ public class CustomDataSource : DataSourceControl
 
 	protected CustomDataSourceView _view;
 
-	[Category("ParentDataSource")]
 	[DefaultValue("")]
+	[Category("ParentDataSource")]
 	public string ParentDataSource
 	{
 		get
@@ -44,8 +44,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("InsertCommand")]
+	[DefaultValue("")]
 	public string InsertCommand
 	{
 		get
@@ -58,8 +58,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[Category("SelectCommand")]
 	[DefaultValue("")]
+	[Category("SelectCommand")]
 	public string SelectCommand
 	{
 		get
@@ -100,8 +100,8 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue("")]
 	[Category("ConnectionString")]
+	[DefaultValue("")]
 	public string ConnectionString
 	{
 		get
@@ -142,25 +142,25 @@ public class CustomDataSource : DataSourceControl
 		}
 	}
 
-	[DefaultValue(null)]
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
-	[Category("Data")]
 	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[MergableProperty(false)]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
+	[DefaultValue(null)]
+	[Category("Data")]
 	public ParameterCollection SelectParameters => View.SelectParameters;
 
-	[DefaultValue(null)]
-	[MergableProperty(false)]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[Category("Data")]
-	[PersistenceMode(PersistenceMode.InnerProperty)]
+	[DefaultValue(null)]
+	[MergableProperty(false)]
 	public ParameterCollection InsertParameters => View.InsertParameters;
 
+	[Category("Data")]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
+	[DefaultValue(null)]
 	[MergableProperty(false)]
 	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[Category("Data")]
-	[DefaultValue(null)]
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	public ParameterCollection UpdateParameters => View.UpdateParameters;
 
 	protected CustomDataSourceView View

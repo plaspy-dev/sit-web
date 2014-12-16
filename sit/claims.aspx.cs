@@ -206,9 +206,21 @@ public partial class sit_claims : System.Web.UI.Page
 
     protected void BNuevo_Click(object sender, EventArgs e)
     {
+        LMensaje.Text = "";
         if (TNombre.Text.Length != 0) {
 
             using (CConector conector = new CConector()) {
+
+                string claim= conector.QueryString("SELECT numero FROM ods WHERE claim=CONCAT({0},'?',{1}) LIMIT 1", Query.GetValor(DMarca.SelectedItem.Text.Trim())
+                    , Query.GetValor(TNombre.Text.Trim()));
+                if(string.IsNullOrEmpty(claim)) {
+                    claim= conector.QueryString("SELECT numero FROM ods1 WHERE claim=CONCAT({0},'?',{1}) LIMIT 1", Query.GetValor(DMarca.SelectedItem.Text.Trim())
+                    , Query.GetValor(TNombre.Text.Trim()));
+                }
+                if(!string.IsNullOrEmpty(claim)) {
+                    LMensaje.Text="El claim " + TNombre.Text + " Ya existe, por favor intente con otro nombre.";
+                    return;
+                }
 
                 List<Consulta> consultas = Consulta.GetClaims().Where(x => x.Nombre == DMarca.SelectedItem.Text).ToList();
                 if (consultas.Count == 0)
@@ -227,12 +239,12 @@ public partial class sit_claims : System.Web.UI.Page
                     + " SET ods.claim=CONCAT({0},'?',{1}) " 
                     + " WHERE {2}"
                     , Query.GetValor(DMarca.SelectedItem.Text.Trim())
-                    , Query.GetValor(TNombre.Text)
+                    , Query.GetValor(TNombre.Text.Trim())
                     , GetCondiciones(consulta).Replace("@corte",Query.GetValor(TCorte.Text)));
 
                 if (conector.QueryMod(query) == -1) {
                     GResultados.Visible = false;
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                     return;
                 }
                 conector.Commit();

@@ -20,7 +20,7 @@ public class checkbus : IHttpHandler {
             query["transmision"] = Query.GetMySQLDateFormat(now, true);
             if (conector.QueryMod(query.GetUpdate("transmision IS NULL")) == -1)
             {
-                context.Response.Write(conector.GetLastError());
+                context.Response.Write(conector.LastError);
             }
 
             query = new Query("webservices_bus");

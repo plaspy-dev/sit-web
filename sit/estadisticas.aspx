@@ -19,7 +19,7 @@
         <td width="1">Hasta<asp:RequiredFieldValidator ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha." ID="RequiredFieldValidator1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
 <asp:RangeValidator ControlToValidate="THasta" runat="server" ErrorMessage="Por favor ingrese una fecha valida." MinimumValue="01/01/1930" MaximumValue="01/01/2100" ID="RangeValidator1" Display="Dynamic" Type="Date">*</asp:RangeValidator></td>
         <td width="1">Concepto</td>
-        <td width="1" nowrap="nowrap"><asp:CheckBox runat="server" ID="CAgrupar" Text="Agrupar" Checked="true" /></td>
+        <td width="1" class="nowrap"><asp:CheckBox runat="server" ID="CAgrupar" Text="Agrupar" Checked="true" /></td>
         <td width="100%"></td>
     </tr>
     <tr>

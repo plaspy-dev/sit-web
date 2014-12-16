@@ -19,7 +19,8 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
     public const int MaxLenPropiedades=84;
 
     [Serializable]
-    public class Reparacion {
+    public class Reparacion
+    {
         public int Id { get; set; }
         public string IdTabla { get; set; }
         public bool Autoriza { get; set; }
@@ -27,55 +28,33 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         public string IdReparacion { get; set; }
         public string IdRepuesto { get; set; }
         public string IdFalla { get; set; }
-        public Decimal Valor { 
-            get {
-                if(string.IsNullOrEmpty(IdRepuesto))
+        public Decimal Valor
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(IdRepuesto))
                     return 0;
                 return Repuesto.Get(IdRepuesto).Valor;
-            } 
+            }
         }
         public bool Eliminado { get; set; }
 
-        public Reparacion(int row) {
+        public Reparacion(int row)
+        {
             Id = row;
         }
 
-        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla) {
+        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla)
+        {
             Id = row;
             Autoriza = autoriza;
-            IdTabla= idtabla;
+            IdTabla = idtabla;
             IdSintoma = sintoma;
             IdReparacion = reparacion;
             IdRepuesto = repuesto;
             IdFalla = falla;
         }
     };
-
-    protected bool RestoreState(Conector conector, List<Reparacion> reparacion, string guardado)
-    {
-        PD.Visible = true;
-        BAceptar.Enabled = false;
-        UpdateReparacion(reparacion);
-        PageState.RestoreState(Page.Controls, "", guardado);
-        Shared.DisableAllControls(Page.Master.FindControl("c").Controls); // volvemos a desactivar los campos porque enablefields activa algunos
-        FFoto.Visible=
-        FFoto2.Visible=
-        UFoto2.Visible= 
-        UFoto.Visible = false;
-
-        DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
-        string valores = "var repuestos=new Array();";
-        for (int i = 0; i < repuestos.Items.Count; i++)
-        {
-            if (repuestos.Items[i].Value.Length > 0)
-                valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
-        }
-        JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
-
-        string szObligatorios = "var ob= new Array();";
-        JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
-        return true;
-    }
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -118,7 +97,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                         UCAlerta.Visible = true;
                         string guardado= UCAlerta.SetModificacion(conector, PageState.TipoDigitacion.Reparacion);
                         ((ing)(Page.Master)).SetODS(Request.QueryString["ods"]);
-                        RestoreState(conector, reparacion, guardado);
+                        RestoreState(conector, guardado);
                     } else {
                         TablasH tablas = new TablasH();
                         Query query = new Query("ods");
@@ -173,6 +152,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
+                                ViewState["fecha_ingreso"] = (DateTime) reader["ingreso"];
                                 ViewState["ingreso"] = Shared.GetMaximunDateTime(reader["ingreso"], usuario.CanUpdate() ? DateTime.MinValue : Shared.QuitarDiasHabiles(3));
                                 JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
 
@@ -189,11 +169,13 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             query = new Query("telefono");
                             query += "modelo";
                             query += "esn";
+                            query += "numero";
                             DWT.AddTime();
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
+                                ViewState["telefono_numero"] = reader["numero"].ToString();
                                 ViewState["imei"] = reader["esn"].ToString().ToLower();
                                 HModelo.Value = reader["modelo"].ToString();
                                 Shared modelo = Shared.Get(HModelo.Value);
@@ -292,9 +274,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                                     DEstado_SelectedIndexChanged(sender, e);
                                     if (estado.Length > 1)
                                         TPropiedades.Text = estado[1];
-                                }
-                                else
-                                {
+                                } else {
                                     Utilidades.SelectInDropDown(DEstado, reader["estado"], Shared.Get(reader["estado"].ToString()).Nombre);
                                     DEstado_SelectedIndexChanged(sender, e);
                                     TPropiedades.Text = reader["pendiente"].ToString();
@@ -423,16 +403,19 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
     protected void DS_SelectedIndexChanged(object sender, EventArgs e) {
 
-        GR_DataBind(GetReparacion().Where(x=>x.Eliminado==false).ToList());
+        if (string.IsNullOrEmpty(Request.QueryString["modid"]))
+            GR_DataBind(GetReparacion().Where(x=>x.Eliminado==false).ToList());
     }
 
     public void GR_DataBind(List<Reparacion> lista) {
 
         DWT.AddTime();
         List<Reparacion> dataSource = new List<Reparacion>();
-        bool inicial = false;
-        for (int i = 0; i < lista.Count; i++) {
-            if (string.IsNullOrEmpty(lista[i].IdSintoma)) {
+        bool inicial = !string.IsNullOrEmpty(Request.QueryString["modid"]);
+        for (int i = 0; i < lista.Count; i++)
+        {
+            if (string.IsNullOrEmpty(lista[i].IdSintoma))
+            {
                 if (inicial)
                     continue;
                 inicial = true;
@@ -441,6 +424,8 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         }
         GR.DataSource = dataSource;
         GR.DataBind();
+        if (dataSource.Count == 0)
+            return;
 
         Shared estado = Shared.Get(DEstado.SelectedValue);
         bool requireFalla = Utilidades.GetGridColumn(GR, "Falla").Visible;
@@ -491,6 +476,98 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         DWT.AddTime();
     }
 
+    protected List<Reparacion> GetReparacion()
+    {
+        List<Reparacion> reparacion = (List<Reparacion>)ViewState["partes"];
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+        for (int i = 0; i < GR.Rows.Count; i++)
+        {
+            DropDownList dsintoma = (DropDownList)GR.Rows[i].FindControl("DS");
+            DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
+            DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
+            DropDownList dfalla = (DropDownList)GR.Rows[i].FindControl("DF");
+            CheckBox caut = (CheckBox)GR.Rows[i].FindControl("CA");
+
+            Reparacion info = reparacion.Where(x => x.Id.ToString() == GR.DataKeys[i].Values["Id"].ToString()).ToList().First();
+            info.Autoriza = caut.Checked;
+            if (string.IsNullOrEmpty(info.IdTabla) || usuario.CanUpdate())
+            {
+                if (!string.IsNullOrEmpty(Request.QueryString["modid"]))
+                {
+                    info.IdSintoma = dsintoma.SelectedValue;
+                    info.IdReparacion = dreparacion.SelectedValue;
+                    info.IdRepuesto = drepuesto.SelectedValue;
+                    info.IdFalla = dfalla.SelectedValue;
+                } else {
+                    info.IdSintoma = Request.Form[dsintoma.UniqueID];
+                    info.IdReparacion = Request.Form[dreparacion.UniqueID];
+                    info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                    info.IdFalla = Request.Form[dfalla.UniqueID];
+                }
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(info.IdReparacion))
+                    info.IdReparacion = Request.Form[dreparacion.UniqueID];
+                // info.IdReparacion = dreparacion.SelectedValue;
+                if (string.IsNullOrEmpty(info.IdRepuesto))
+                    info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                // info.IdRepuesto = drepuesto.SelectedValue;
+                if (string.IsNullOrEmpty(info.IdFalla))
+                    info.IdFalla = Request.Form[dfalla.UniqueID];
+            }
+        }
+        return reparacion;
+    }
+
+    protected bool RestoreState(Conector conector, string guardado)
+    {
+        PD.Visible = true;
+        BAceptar.Enabled = false;
+        List<Reparacion> reparacion = new List<Reparacion>();
+        for (int i = 0; i < 10; i++)
+            reparacion.Add(new Reparacion(i) { IdSintoma = "0" });
+        UpdateReparacion(reparacion);
+        PageState.RestoreState(Page.Controls, "", guardado);
+
+        reparacion = GetReparacion();
+        for (int i = 0; i < reparacion.Count; i++)
+        {
+            if (string.IsNullOrEmpty(reparacion[i].IdSintoma) || reparacion[i].IdSintoma == "0")
+            {
+                reparacion.RemoveAt(i);
+                i--;
+            }
+        }
+        UpdateReparacion(reparacion);
+
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls); // volvemos a desactivar los campos porque enablefields activa algunos
+        FFoto.Visible =
+        FFoto2.Visible =
+        UFoto2.Visible =
+        UFoto.Visible = false;
+
+        DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
+        string valores = "var repuestos=new Array();";
+        for (int i = 0; i < repuestos.Items.Count; i++)
+        {
+            if (repuestos.Items[i].Value.Length > 0)
+                valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+        }
+        JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
+
+        string szObligatorios = "var ob= new Array();";
+        JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
+
+        Shared modelo = Shared.Get(HModelo.Value);
+        bool requiereFalla = Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
+        Utilidades.GetGridColumn(GR, "Falla").Visible = requiereFalla;
+        if (requiereFalla)
+            CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
+
+        return true;
+    }
+
     protected void UpdateReparacion(List<Reparacion> reparacion) {
 
         for (int i = reparacion.Count; i < 10; i++)
@@ -532,50 +609,13 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             DropDownList dsintoma = (DropDownList)GR.Rows[i].FindControl("DS");
             DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
             DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
-            RequiredFieldValidator val = (RequiredFieldValidator)GR.Rows[i].FindControl("RReparacion");
+            RequiredFieldValidator val = (RequiredFieldValidator)GR.Rows[i].FindControl("RR");
             val.Enabled = drepuesto.SelectedValue!="" || (dsintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
             val = (RequiredFieldValidator)GR.Rows[i].FindControl("RSintoma");
             val.Enabled = dreparacion.SelectedValue != "";
             val = (RequiredFieldValidator)GR.Rows[i].FindControl("RF");
             val.Enabled = dreparacion.SelectedValue != "";
         }
-    }
-
-    protected List<Reparacion> GetReparacion() {
-
-        List<Reparacion> reparacion = (List<Reparacion>)ViewState["partes"];
-        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
-        for (int i = 0; i < GR.Rows.Count; i++)
-        {
-            DropDownList dsintoma = (DropDownList)GR.Rows[i].FindControl("DS");
-            DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
-            DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
-            DropDownList dfalla = (DropDownList)GR.Rows[i].FindControl("DF");
-            CheckBox caut = (CheckBox)GR.Rows[i].FindControl("CA");
-
-            Reparacion info = reparacion.Where(x => x.Id.ToString() == GR.DataKeys[i].Values["Id"].ToString()).ToList().First();
-            info.Autoriza = caut.Checked;
-            if (string.IsNullOrEmpty(info.IdTabla) || usuario.CanUpdate())
-            {
-                info.IdSintoma = Request.Form[dsintoma.UniqueID];
-                info.IdReparacion = Request.Form[dreparacion.UniqueID];
-                info.IdRepuesto = Request.Form[drepuesto.UniqueID];
-                info.IdFalla = Request.Form[dfalla.UniqueID];
-                /*dsintoma.SelectedValue;
-                dreparacion.SelectedValue;
-                drepuesto.SelectedValue;*/
-            } else { 
-                if(string.IsNullOrEmpty(info.IdReparacion))
-                    info.IdReparacion = Request.Form[dreparacion.UniqueID];
-                    // info.IdReparacion = dreparacion.SelectedValue;
-                if (string.IsNullOrEmpty(info.IdRepuesto))
-                    info.IdRepuesto = Request.Form[drepuesto.UniqueID];
-                    // info.IdRepuesto = drepuesto.SelectedValue;
-                if(string.IsNullOrEmpty(info.IdFalla))
-                    info.IdFalla= Request.Form[dfalla.UniqueID];
-            }
-        }
-        return reparacion;
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -710,7 +750,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             query["observacionUsuario"] = szUsuario.ToUpper();
 
             if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -722,7 +762,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             query["lastAccess"] = "SYSDATE()";
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -733,7 +773,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -774,7 +814,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
@@ -788,7 +828,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                     if (lReparacion[i].IdTabla.Length != 0) {
                         if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
                         {
-                            LMensaje.Text = conector.GetLastError();
+                            LMensaje.Text = conector.LastError;
                             return;
                         }
                     }
@@ -807,13 +847,13 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                     query["ods"] = id;
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 } else {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
                     {
-                        LMensaje.Text = conector.GetLastError();
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -827,9 +867,49 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                     Shared estado = Shared.Get(DEstado.SelectedValue);
                     if (!string.IsNullOrEmpty(estado.szParametro2)) // solo cambiamos el estado si en amdocs esta sin estado
                     {
-                        if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumProducto(estado.szParametro2), null))
+                        List<Amdocs.UpdateCase.FlexibleAttributeVO> atributosFlexibles = new List<Amdocs.UpdateCase.FlexibleAttributeVO>();
+                        AmdocsHelpers.TipoSolicitud tipoSolicitud = AmdocsHelpers.TipoSolicitud.Rep;
+
+                        string estadoamdocs = LEstadoI.Text.ToLower();
+                        if (DEstado.SelectedItem != null) {
+                            if (DEstado.SelectedItem.Text.ToLower().Contains("1480"))
+                                estadoamdocs = DEstado.SelectedItem.Text.ToLower();
+                        }
+                        if (estadoamdocs.Contains("1480"))
                         {
-                            LMensaje.Text = conectorAmdocs.GetLastError();
+                            if (estadoamdocs.Contains("cambio"))
+                                tipoSolicitud = AmdocsHelpers.TipoSolicitud.CambEqp;
+                            else tipoSolicitud = AmdocsHelpers.TipoSolicitud.DevValPagado;
+                        }
+
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_CausaRepa", flexAttriValue = "335" }); // este es un elemento estatico
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_SistRepa", flexAttriValue = "SIT" });
+                        if (!string.IsNullOrEmpty(UCModelo.IdModelo))
+                        {
+                            Shared modelo = Shared.Get(UCModelo.IdModelo);
+                            Shared marca = Shared.Get(modelo.parametro1.ToString());
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Marca", flexAttriValue = marca.Nombre }); // marca
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = modelo.Descripcion }); // modelo
+                        }
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = "" }); // no usamos color para la devolucion
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = TReparacion.Text });
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_MSISDN", flexAttriValue = ViewState["telefono_numero"].ToString() }); // min
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_TipoSolicitud", flexAttriValue = tipoSolicitud.ToString() }); // un listado de atributos
+                        if (TPropiedades.Text.Contains("IMEI:"))
+                        {
+                            int pos = TPropiedades.Text.IndexOf("IMEI:");
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_NuevoIMEI", flexAttriValue = TPropiedades.Text.Substring(pos + 5).Trim().Substring(0, 15) });
+                        }
+                        try
+                        {
+                            TimeSpan ts = Convert.ToDateTime(TReparacion.Text) - (DateTime)ViewState["fecha_ingreso"];
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
+                        } catch { }
+                        // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
+
+                        if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumProducto(estado.szParametro2), atributosFlexibles))
+                        {
+                            LMensaje.Text = conectorAmdocs.LastError;
                             return;
                         }
                     }
@@ -838,7 +918,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                 {
                     if (!ESB.AmdocsAddNotesToCase(conectorAmdocs, (string)ViewState["idAmdocs"], id, TUsuario.Text))
                     {
-                        LMensaje.Text = conectorAmdocs.GetLastError();
+                        LMensaje.Text = conectorAmdocs.LastError;
                         return;
                     }
                 }
@@ -853,14 +933,14 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
             if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Reparacion, (byte[])ViewState["original"]))
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 
             // actualizamos las tablas de la ODS
             if (!ODS.Update(conector, id))
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
 

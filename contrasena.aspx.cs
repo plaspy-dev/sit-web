@@ -40,7 +40,7 @@ public partial class contrasena : System.Web.UI.Page
                 query["ucambio"] = "SYSDATE()";
                 if (conector.QueryMod(query.GetUpdate("id=" + usuario.GetID())) == -1)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                 }
                 else
                 {

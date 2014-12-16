@@ -88,7 +88,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             {
                 if (reader == null)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                 }
                 else
                 {

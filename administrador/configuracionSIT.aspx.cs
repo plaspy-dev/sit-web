@@ -34,7 +34,7 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
 
         if (conector.QueryMod(query.GetUpdate("nReservado=16 AND nombre=" + Query.GetValor(nombre))) == -1)
         {
-            LMensaje.Text = conector.GetLastError();
+            LMensaje.Text = conector.LastError;
             return false;
         }
         Shared.RemoveConfiguracion(nombre);
@@ -103,11 +103,11 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
             conector.StartTransaction();
             if (!ODS.RebuildTableGarantias(conector))
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (!ODS.RebuildTableDomicilios(conector)) {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             conector.Commit();

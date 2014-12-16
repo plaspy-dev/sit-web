@@ -81,7 +81,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             {
                 if (reader == null)
                 {
-                    LMensaje.Text = conector.GetLastError();
+                    LMensaje.Text = conector.LastError;
                 }
                 else
                 {
@@ -484,7 +484,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             int res=conector.QueryMod(query.GetInsert(), true);
             if ( res== -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return null;
             }
             id = res.ToString();
@@ -496,7 +496,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(ViewState["ods"].ToString())
                                             + " AND ultimo IS NULL AND id!=" + Query.GetValor(id))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return null;
             }
         }
@@ -505,26 +505,26 @@ public partial class callcenter_contacto : System.Web.UI.Page
             id = GSeguimiento.DataKeys[GSeguimiento.SelectedIndex].Values["id"].ToString();
             if (conector.QueryMod(query.GetUpdate("id=" + id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return null;
             }
 
             // eliminamos las opciones adicionales al seguimiento
             if (conector.QueryMod("DELETE FROM seguimiento_domicilio WHERE seguimiento=" + id) == -1) {
-                
-                LMensaje.Text = conector.GetLastError();
+
+                LMensaje.Text = conector.LastError;
                 return null;
             }
 
             if (conector.QueryMod("DELETE FROM seguimiento_pqr WHERE seguimiento=" + id) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return null;
             }
         }
         if (conector.InsertModificacionWeb(ViewState["ods"].ToString()) == -1)
         {
-            LMensaje.Text = conector.GetLastError();
+            LMensaje.Text = conector.LastError;
             return null;
         }
         
@@ -535,7 +535,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             query["agente"] = Usuario.GetInstance().GetID();
             if (conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(ViewState["ods"].ToString()))) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return null;
             }
         }
@@ -644,7 +644,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if (!UCPQR.GuardarPQR(conector, id))
             {
                 UCPQR.Hide();
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
                 return;
             }
@@ -695,7 +695,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             if (!UCDomicilio.GuardarDomicilio(conector, id))
             {
                 UCDomicilio.Hide();
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 BAgregar.Enabled = GSeguimiento.SelectedIndex == -1 ? CUsuario.GetInstance().CanInsert() : CUsuario.GetInstance().CanUpdate();
                 return;
             }

@@ -260,7 +260,7 @@ public partial class administrador_usuario : System.Web.UI.Page
             // agregamos los horarios
             if (conector.QueryMod("DELETE FROM usuariosh WHERE usuario=" + Query.GetValor(id)) == -1)
             {
-                LMensaje.Text = conector.GetLastError();
+                LMensaje.Text = conector.LastError;
                 return;
             }
             if (!CTodosLosDias.Checked)
@@ -281,7 +281,7 @@ public partial class administrador_usuario : System.Web.UI.Page
 
                         if (conector.QueryMod(horario.GetInsert()) == -1)
                         {
-                            LMensaje.Text = conector.GetLastError();
+                            LMensaje.Text = conector.LastError;
                             return;
                         }
                     }

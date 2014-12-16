@@ -155,7 +155,7 @@ public partial class sit_prestamos : System.Web.UI.Page
 
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(currentODS))) == -1)
                     {
-                        LMensaje.Text = "Error actualizando prestamos en la línea " + linea + " <br/>" + conector.GetLastError();
+                        LMensaje.Text = "Error actualizando prestamos en la línea " + linea + " <br/>" + conector.LastError;
                         return;
                     }
 
@@ -166,7 +166,7 @@ public partial class sit_prestamos : System.Web.UI.Page
 
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(currentODS))) == -1)
                     {
-                        LMensaje.Text = "Error actualizando fechas en la línea " + linea + " <br/>" + conector.GetLastError();
+                        LMensaje.Text = "Error actualizando fechas en la línea " + linea + " <br/>" + conector.LastError;
                         return;
                     }
 
@@ -176,7 +176,7 @@ public partial class sit_prestamos : System.Web.UI.Page
 
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(currentODS))) == -1)
                     {
-                        LMensaje.Text = "Error actualizando digitador en la línea " + linea + " <br/>" + conector.GetLastError();
+                        LMensaje.Text = "Error actualizando digitador en la línea " + linea + " <br/>" + conector.LastError;
                         return;
                     }*/
 

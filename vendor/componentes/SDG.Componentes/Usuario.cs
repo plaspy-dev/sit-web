@@ -6,6 +6,7 @@ using System.IO;
 using System.Reflection;
 using System.ServiceModel;
 using System.Web;
+using System.Web.UI;
 using System.Web.UI.WebControls;
 
 namespace SDG.Componentes;
@@ -189,13 +190,22 @@ public class Usuario
 		return m_pGrupo.GetPermisos(url);
 	}
 
+	public static string GetCurrentURL()
+	{
+		if (HttpContext.Current.Handler is Page)
+		{
+			return ((Page)HttpContext.Current.Handler).AppRelativeVirtualPath;
+		}
+		return "~/" + HttpContext.Current.Request.Url.AbsolutePath.Substring(HttpContext.Current.Request.ApplicationPath.Length - 1);
+	}
+
 	public virtual int GetPermisos()
 	{
 		if (m_nGrupo == 0)
 		{
 			return 255;
 		}
-		return GetPermisos(HttpContext.Current.Request.Url.AbsolutePath);
+		return GetPermisosRaiz(GetCurrentURL());
 	}
 
 	public virtual bool CanRead()
@@ -258,11 +268,11 @@ public class Usuario
 		{
 			return true;
 		}
-		if (HttpContext.Current.Request.Url.AbsolutePath.IndexOf(".asmx") != -1)
+		if (GetCurrentURL().IndexOf(".asmx") != -1)
 		{
 			return true;
 		}
-		if (HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/inicio.aspx")
+		if (GetCurrentURL() == "~/inicio.aspx")
 		{
 			return true;
 		}

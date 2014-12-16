@@ -202,6 +202,37 @@ input[type="text"],textarea
     </tr>
     </asp:PlaceHolder>
     <tr>
+        <td>Caso Claro</td>
+        <td colspan="3">
+            <asp:UpdatePanel ID="UCC" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DCasoClaro" runat="server" DataSourceID="SCasoClaro" Width="100%"
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DCasoClaro_SelectedIndexChanged">
+                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SCasoClaro" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id, CONCAT(documento,' - ',nombres,' ',apellidos,'. ',creacion) AS nombre 
+                                FROM consultor
+                                WHERE cav=@cac
+                                AND ods IS NULL
+                                AND creacion>SYSDATE()-INTERVAL 1 HOUR
+                                ORDER BY documento">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                    <asp:PostBackTrigger ControlID="DCasoClaro" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
         <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td width=1 class="nowrap">
