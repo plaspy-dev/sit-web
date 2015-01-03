@@ -1,5 +1,6 @@
 ﻿<%@ Application Language="C#" %>
 <%@ Import Namespace="System.Web.Routing" %>
+<%@ Import Namespace="SDG.Web" %>
 
 <script runat="server">
     
@@ -65,6 +66,8 @@
         routes.MapPageRoute("~/sit/planillas.aspx", "ODS/Planillas", "~/sit/planillas.aspx");
         routes.MapPageRoute("~/sit/busquedas.aspx", "ODS/Busquedas", "~/sit/busquedas.aspx");
         routes.MapPageRoute("~/sit/consultor.aspx", "ODS/Consultor", "~/sit/consultor.aspx");
+        
+        RouteTable.Routes.Add(new Route("ODS/Archivo/{f}", new HttpHandlerRoute("~/sit/archivo.ashx")));
 
         // errores
         routes.MapPageRoute("", "404", "~/error/404.aspx");

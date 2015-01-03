@@ -7,30 +7,32 @@ using System.Text;
 using System.IO;
 using System.Web.SessionState;
 using SDG.Componentes;
+using SDG.Web;
 
-public class archivo : IHttpHandler,IRequiresSessionState {
+public class archivo : IHttpHandlerEx, IRequiresSessionState {
     
     public void ProcessRequest (HttpContext context) {
 
         CUsuario usuario = (CUsuario)CUsuario.GetInstance();
-        if(string.IsNullOrEmpty(context.Request.QueryString["f"]))
+        if(string.IsNullOrEmpty(Utilidades.QueryString(context,"f")))
             throw new HttpException(404, "Page not found");
         try
         {
             string url = System.Configuration.ConfigurationManager.AppSettings["Digitalizacion.SIT"].Replace("archivos.php", "archivoweb.php");
-            url += "?f=" + context.Request.QueryString["f"];
+            url += "?f=" + Utilidades.QueryString(context, "f");
             
             WebClient client = new WebClient();
 
             context.Response.ContentType = "application/octet-stream";
-            context.Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlEncode(context.Request.QueryString["f"]));
+            context.Response.AddHeader("Content-Disposition", "attachment; filename=" + Utilidades.QueryString(context, "f"));
 
             context.Response.BinaryWrite(client.DownloadData(url));
         } catch {
             throw new HttpException(404, "Page not found");
         }
     }
- 
+    
+    public string AppRelativeVirtualPath { get; set; }
     public bool IsReusable {
         get {
             return false;

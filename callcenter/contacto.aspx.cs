@@ -446,7 +446,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             Cache.Remove("forceurl_" + usuario.GetID());
             PAlerta.Visible = true;
             PAlertaInside.CssClass = "ui-state-highlight ui-corner-all";
-            LAlerta.Text = "ODS sin status. <a target='_blank' href='" + ResolveClientUrl("~/sit/envio.aspx?ods=" + TODS.Text) + "'>Editar</a>";
+            LAlerta.Text = "ODS sin status. <a target='_blank' href='" + ResolveClientUrl("~/ODS/Envio?ods=" + TODS.Text) + "'>Editar</a>";
             SEstado.SelectParameters["requiere_status"].DefaultValue = "1";
         }
 

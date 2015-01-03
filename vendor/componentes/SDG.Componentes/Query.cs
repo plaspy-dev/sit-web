@@ -258,12 +258,7 @@ public class Query
 		return text;
 	}
 
-	public static string GetMySQLDateFormat(DateTime fecha)
-	{
-		return GetMySQLDateFormat(fecha, horas: false);
-	}
-
-	public static string GetMySQLDateFormat(DateTime fecha, bool horas)
+	public static string GetMySQLDateFormat(DateTime fecha, bool horas = false)
 	{
 		string text = fecha.ToString("yyyy-MM-dd");
 		if (horas)
@@ -273,12 +268,7 @@ public class Query
 		return text;
 	}
 
-	public static string GetMySQLDateFormat(string text)
-	{
-		return GetMySQLDateFormat(text, horas: false);
-	}
-
-	public static string GetMySQLDateFormat(string text, bool horas)
+	public static string GetMySQLDateFormat(string text, bool horas = false)
 	{
 		try
 		{
@@ -286,6 +276,7 @@ public class Query
 		}
 		catch
 		{
+			Logs.WriteClassLog(text);
 		}
 		return "";
 	}
@@ -298,11 +289,12 @@ public class Query
 		}
 		catch
 		{
+			Logs.WriteClassLog(fecha);
 		}
 		return DateTime.MinValue;
 	}
 
-	public static string GetFromMySQLDate(object fecha, bool horas)
+	public static string GetFromMySQLDate(object fecha, bool horas = false)
 	{
 		try
 		{
@@ -317,11 +309,6 @@ public class Query
 		{
 		}
 		return "";
-	}
-
-	public static string GetFromMySQLDate(object fecha)
-	{
-		return GetFromMySQLDate(fecha, horas: false);
 	}
 
 	public static string TryGetCurrency(string valor)

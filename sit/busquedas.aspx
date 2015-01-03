@@ -108,7 +108,7 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/ODS/Ingreso?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" />
         <asp:BoundField DataField="Propiedades" HeaderText="IMEI Ingreso" SortExpression="Propiedades" ItemStyle-Wrap="false" />
         <asp:BoundField DataField="efinal" HeaderText="Estado final" SortExpression="efinal" ItemStyle-Wrap="false" />
@@ -160,7 +160,7 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/ODS/Ingreso?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
         <asp:BoundField DataField="ingreso" HeaderText="Ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" />
         <asp:BoundField DataField="documento" HeaderText="Documento" SortExpression="documento" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false"/>
         <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" ItemStyle-Wrap="false" />
@@ -187,7 +187,7 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/ODS/Ingreso?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
         <asp:BoundField DataField="MIN" HeaderText="MIN" SortExpression="MIN" ItemStyle-HorizontalAlign="Right"/>
         <asp:BoundField DataField="Nombredeusuario" HeaderText="Nombre de usuario" SortExpression="Nombredeusuario" />
         <asp:BoundField DataField="Marca" HeaderText="Marca" SortExpression="Marca" />
@@ -243,7 +243,7 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/sit/ingreso.aspx?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
+        <asp:HyperLinkField HeaderText="ODS" DataTextField="ods" SortExpression="ods" DataNavigateUrlFields="ods" DataNavigateUrlFormatString="~/ODS/Ingreso?ods={0}" Target="_blank" ItemStyle-HorizontalAlign="Right" />
         <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" ItemStyle-Wrap="false" />
     </Columns>
 </asp:GridView>

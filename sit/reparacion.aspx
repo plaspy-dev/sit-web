@@ -80,7 +80,9 @@ input[type="text"],textarea { text-transform: uppercase; }
                 $("#<%= DTVRevision.ClientID %>")[0].maximunValue = new Date();
             } catch (e) {}
         }, 5000);
-        $("#<%= TPropiedades.ClientID %>").val($("#<%= TPropiedades.ClientID %>").val().trim()); // corrige problema con el mono, que agrega un tabulador al renderizado del textobox
+        try {
+            $("#<%= TPropiedades.ClientID %>").val($("#<%= TPropiedades.ClientID %>").val().trim()); // corrige problema con el mono, que agrega un tabulador al renderizado del textobox
+        } catch (e) { }
         $(".autogrow")
             .autoGrow();
         $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators);
@@ -229,17 +231,20 @@ input[type="text"],textarea { text-transform: uppercase; }
                                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                         SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,CONCAT(shared.nombre, ' - ', shared.descripcion) AS nombre FROM shared AS sintoma
                                                     LEFT JOIN shared ON (shared.nReservado=39 AND shared.parametro1=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro2)!=0)
-                                                    WHERE sintoma.id=@sintoma AND shared.id IS NOT NULL ORDER BY nombre)">
+                                                    WHERE 
+                                                    (@matriz=0 OR sintoma.id=@sintoma)
+                                                    AND shared.id IS NOT NULL) ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
                                             <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" />
+                                            <asp:ControlParameter ControlID="CM" PropertyName="Checked" Name="matriz" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="" sd="SReparacion" CssClass="reparacion" AppendDataBoundItems="true" 
+                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="" sd="SReparacion" CssClass="reparacion"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RR" CssClass="vreparacion" Enabled="false"
@@ -250,11 +255,13 @@ input[type="text"],textarea { text-transform: uppercase; }
                                         SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,IFNULL(CONCAT(shared.nombre, ' - ',SUBSTRING_INDEX(shared.descripcion,'?', 1)),'') AS nombre 
                                                         FROM shared AS sintoma
                                                         LEFT JOIN shared ON (shared.nReservado=8 AND shared.szReservado=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro1)!=0)
-                                                        WHERE sintoma.id=@sintoma AND shared.id IS NOT NULL
-                                                        ORDER BY nombre)">
+                                                        WHERE 
+                                                        (@matriz=0 OR sintoma.id=@sintoma)
+                                                        AND shared.id IS NOT NULL) ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
                                             <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" />
+                                            <asp:ControlParameter ControlID="CM" PropertyName="Checked" Name="matriz" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
                                 </ItemTemplate>
@@ -550,7 +557,8 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td colspan="4" align="right">
+        <td colspan="2"><asp:CheckBox runat="server" Text="Habilitar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
+        <td colspan="2" align="right">
             <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
                 Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 

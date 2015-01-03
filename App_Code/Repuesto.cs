@@ -95,6 +95,6 @@ public class Repuesto
         Cache.Remove("ri_" + id);
         string key = "rpq_" + id;
         Cache.Remove(key); // las consultas
-        Cache.FlushAll(key);
+        Cache.FlushAll("rpq_");
     }
 }

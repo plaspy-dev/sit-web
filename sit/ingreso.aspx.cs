@@ -20,6 +20,7 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         DWT.Start();
         if (!IsPostBack) {
+            PCasoClaro.Visible = ConfigurationManager.AppSettings["CasoClaro.show"] == "1";
 #if DEBUG
             PAmdocs.Visible = true;
 #endif
@@ -328,7 +329,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                     if (szArchivos.Length == 1)
                                     {
                                         MenuItem item = new MenuItem(szArchivos[0]);
-                                        item.NavigateUrl = "~/sit/archivo.ashx?f=" + HttpUtility.UrlEncode(szArchivos[0]);
+                                        item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(szArchivos[0]);
                                         MArchivos.Items.Add(item);
                                         MArchivos.Visible = true;
                                     }
@@ -340,7 +341,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                         foreach (string archivo in szArchivos)
                                         {
                                             MenuItem item = new MenuItem(archivo);
-                                            item.NavigateUrl = "~/sit/archivo.ashx?f=" + HttpUtility.UrlEncode(archivo);
+                                            item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(archivo);
                                             padre.ChildItems.Add(item);
                                         }
                                         MArchivos.Visible = true;
@@ -379,8 +380,9 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         Shared cac = Shared.Get(DCAC.SelectedValue);
         LCiudad.Text = cac.Descripcion;
-        PInconsistencias.Visible = cac.szReservado.Length == 0;
-        PPrestamo.Visible = cac.szReservado.Length != 0;
+        bool regional = string.IsNullOrEmpty(cac.szReservado) || cac.szReservado.ToLower().StartsWith("r");
+        PInconsistencias.Visible = regional;
+        PPrestamo.Visible = !regional;
     }
 
     protected void DMotivo_SelectedIndexChanged(object sender, EventArgs e) {
@@ -575,7 +577,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                         + " LEFT JOIN movimiento ON (movimiento.id=fechas.id)"
                                         + "  WHERE telefono.esn=" + Query.GetValor(TImei.Text) + ")");
 
-            MenuItem padre = new MenuItem("", null, null, "#");
+            MenuItem padre = new MenuItem("", null, null, "javascript:void()");
 
             if (string.IsNullOrEmpty((string)ViewState["ods"]))
             {
@@ -1071,7 +1073,7 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         MReingresos.Items.Clear();
         HCambio.Visible = false;
-        MenuItem padre= new MenuItem("", null, null, "#");
+        MenuItem padre = new MenuItem("", null, null, "javascript:void()");
 
         ViewState["enlaboratorio"] = null;
         if (ViewState["mimei"] == null)

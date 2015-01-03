@@ -119,7 +119,7 @@ public partial class sit_planillas : System.Web.UI.Page
                 field.SortExpression =
                     field.DataTextField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");
                 field.HeaderText = consulta.Columnas[i].Titulo;
-                field.DataNavigateUrlFormatString = "~/sit/ingreso.aspx?ods={0}";
+                field.DataNavigateUrlFormatString = "~/ODS/Ingreso?ods={0}";
                 field.DataNavigateUrlFields = new string[] { field.DataTextField };
                 field.Target = "_blank";
                 field.ItemStyle.HorizontalAlign = HorizontalAlign.Right;

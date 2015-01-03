@@ -79,6 +79,8 @@ public class PageState
                 ((CheckBox)c).Checked = valor == "1";
             } else if (c is HiddenField) {
                 ((HiddenField)c).Value = valor;
+            } else if (c is Label) {
+                ((Label)c).Text = valor;
             }
         }
         return true;
@@ -99,7 +101,7 @@ public class PageState
         return RestoreState(controles, parent, diccionario);
     }
 
-    public static string SaveState(ControlCollection controles, string parent)
+    public static string SaveState(ControlCollection controles, string parent, params string []controlesAdicionales)
     {
         string resultado = "";
         string valor;
@@ -125,7 +127,7 @@ public class PageState
                             }
                         }
                     }
-                    else valor = SaveState(c.Controls, parent + c.ID + "_");
+                    else valor = SaveState(c.Controls, parent + c.ID + "_", controlesAdicionales);
                 }
             } else {
                 valor = parent + c.ID;
@@ -157,7 +159,17 @@ public class PageState
                 }
                 else
                 {
-                    valor = "";
+                    bool empty = true;
+                    if (controlesAdicionales != null && controlesAdicionales.Contains(c.ID))
+                    {
+                        if (c is Label)
+                        {
+                            valor+= "=" + ((Label)c).Text;
+                            empty = false;
+                        }
+                    }
+                    if(empty)
+                        valor = "";
                 }
             }
             if (valor.Length > 0 && CurrentId != valor && valor.Contains("="))

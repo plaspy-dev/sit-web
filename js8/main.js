@@ -187,7 +187,7 @@ function lpad(n, width, z) {
 }
 
 function onIncompleteDateFormat(valor) {
-
+    
     var fecha = new Date();
     valor = valor.replace(/d/g, '').replace(/m/g, '').replace(/y/g, '').replace(/\//g, '');
     if (valor.length > 3) // tiene mes y año.
@@ -233,8 +233,10 @@ function inicio() {
     // $(".fecha").datepicker({ onSelect: function() { } });
     $.datepicker.setDefaults($.datepicker.regional["es"]);
     // $(".fecha").datepicker({ onSelect: function() { } });
-    $(".fecha:not(.rfecha):not([readonly='readonly'])").datepicker({ onSelect: function() { } }).inputmask('date', { "onincomplete": function() { if ($(this).val() != "") $(this).val(onIncompleteDateFormat($(this).val())); } }).addClass("rfecha");
-    $(".fechahora:not(.rfechahora):not([readonly='readonly'])").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: function() { } }).inputmask('datetime', { "onincomplete": function() { if ($(this).val() != "") $(this).val(onIncompleteDateTimeFormat($(this).val())); } }).addClass("rfechahora");
+    $(".fecha:not(.rfecha):not([readonly='readonly'])").datepicker({ onSelect: function () { } })
+        .inputmask('date', { "onincomplete": function () { if ($(this).val() != "") { var $This = $(this); setTimeout(function () { $This.val(onIncompleteDateFormat($This.val())); }, 0); } } }).addClass("rfecha");
+    $(".fechahora:not(.rfechahora):not([readonly='readonly'])").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: function() { } })
+        .inputmask('datetime', { "onincomplete": function () { if ($(this).val() != "") { var $This = $(this); setTimeout(function () { $This.val(onIncompleteDateTimeFormat($This.val())); }, 0); } } }).addClass("rfechahora");
     $(".hora:not(.rhora):not([readonly='readonly'])").timepicker({ onSelect: function() { } }).addClass("rhora");
 
     // todos los campos entero

@@ -99,7 +99,7 @@ public partial class ing : System.Web.UI.MasterPage
         try
         {
             if (!string.IsNullOrEmpty(Request.QueryString["ss"]))
-                return Utilidades.RestoreState(c.Controls, Crypt.DesencriptarDES(Request.QueryString["ss"], System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
+                return Utilidades.RestoreState(c.Controls, Crypt.DesencriptarDES(Request.QueryString["ss"], System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
         } catch {}
         return false;
     }
@@ -111,8 +111,8 @@ public partial class ing : System.Web.UI.MasterPage
         HGuardar.NavigateUrl += Request.Url.Query.Length == 0 ? "?e=1" : "&e=1";
 
         if(savestate) {
-            HImprimir.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
-            HGuardar.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
+            HImprimir.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
+            HGuardar.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
         }
 
         ViewState["printfile"] = archivo;
@@ -179,7 +179,13 @@ public partial class ing : System.Web.UI.MasterPage
     protected void LImprimir_Click(object sender, EventArgs e)
     {
         PrintEventArgs evento = new PrintEventArgs();
-        using (StreamReader reader = new StreamReader(Server.MapPath(ViewState["printfile"].ToString())))
+        string archivo = (string)ViewState["printfile"];
+        if (string.IsNullOrEmpty(archivo))
+            return;
+        if (!archivo.StartsWith("~/"))
+            archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
+        else archivo = Server.MapPath(archivo);
+        using (StreamReader reader = new StreamReader(archivo))
         {
             evento.Contenido = reader.ReadToEnd();
             reader.Close();
@@ -210,7 +216,13 @@ public partial class ing : System.Web.UI.MasterPage
     protected void LGuardar_Click(object sender, EventArgs e)
     {
         PrintEventArgs evento = new PrintEventArgs();
-        using (StreamReader reader = new StreamReader(Server.MapPath(ViewState["printfile"].ToString())))
+        string archivo = (string)ViewState["printfile"];
+        if (string.IsNullOrEmpty(archivo))
+            return;
+        if (!archivo.StartsWith("~/"))
+            archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
+        else archivo = Server.MapPath(archivo);
+        using (StreamReader reader = new StreamReader(archivo))
         {
             evento.Contenido = reader.ReadToEnd();
             reader.Close();

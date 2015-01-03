@@ -138,7 +138,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 ViewState["reparacion"] = reader["reparacion"];
 
                                 JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
-                                JavaScriptUtil.RegisterScriptBlock(this, "reparacion", "var reparacion='" + Query.GetFromMySQLDate(ViewState["reparacion"], true) + "';");
+                                JavaScriptUtil.RegisterScriptBlock(this, "reparacion", "var reparacion='" + Query.GetFromMySQLDate(usuario.CanUpdate() ? null : ViewState["reparacion"], true) + "';");
 
                                 TEntrega.Text = Query.GetFromMySQLDate(reader["salidafinal"], true);
                                 if (reader["reparacion"] != DBNull.Value)
@@ -321,7 +321,7 @@ public partial class sit_envio : System.Web.UI.Page
                             }
                         }
                         if (!string.IsNullOrEmpty((string)ViewState["digitador"])) // la ODS ya tenia digitador
-                            ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
+                            ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LObservaciones.ID)));
                     }
                 }
             }
@@ -550,6 +550,8 @@ public partial class sit_envio : System.Web.UI.Page
 
     protected void UpdateValidators() {
 
+        Usuario usuario = Usuario.GetInstance();
+
         DTVEntrega.MaximunValue =
                 DTVEnvio.MaximunValue =
                 DTVRegreso.MaximunValue =
@@ -558,9 +560,9 @@ public partial class sit_envio : System.Web.UI.Page
 
         DTVEnvio.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
         DTVLlegada.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TEnvio.Text);
-        DTVDevolucion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text);
-        DTVRegreso.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text);
-        DTVEntrega.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text, TRegreso.Text);
+        DTVDevolucion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text);
+        DTVRegreso.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text);
+        DTVEntrega.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text, TRegreso.Text);
 
         REnviadoPor.Enabled=
             RGuiaEnvio.Enabled= 

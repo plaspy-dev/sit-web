@@ -156,11 +156,11 @@ public class CustomDataSource : DataSourceControl
 	[MergableProperty(false)]
 	public ParameterCollection InsertParameters => View.InsertParameters;
 
-	[Category("Data")]
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[DefaultValue(null)]
-	[MergableProperty(false)]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[PersistenceMode(PersistenceMode.InnerProperty)]
+	[Category("Data")]
+	[MergableProperty(false)]
 	public ParameterCollection UpdateParameters => View.UpdateParameters;
 
 	protected CustomDataSourceView View

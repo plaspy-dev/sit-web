@@ -28,6 +28,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         public string IdReparacion { get; set; }
         public string IdRepuesto { get; set; }
         public string IdFalla { get; set; }
+        public int GeneratedKey { get; set; }
         public Decimal Valor
         {
             get
@@ -42,6 +43,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         public Reparacion(int row)
         {
             Id = row;
+            GeneratedKey = new Random().Next();
         }
 
         public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla)
@@ -53,6 +55,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             IdReparacion = reparacion;
             IdRepuesto = repuesto;
             IdFalla = falla;
+            GeneratedKey = new Random().Next();
         }
     };
 
@@ -61,13 +64,22 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         DWT.Start();
 
         if (!IsPostBack) {
-            
+
+            /*foreach (System.Collections.DictionaryEntry entry in HttpContext.Current.Cache){
+                HttpContext.Current.Cache.Remove((string)entry.Key);
+            }*/
+
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
             if (UsuarioEquipo.IsIE8orLower(Request.UserAgent))
             {
                 TPropiedades.TextMode= TextBoxMode.SingleLine;
                 TPropiedades.CssClass="";
+            }
+
+            if (usuario.CanAdmin()) {
+                CM.Visible = true;
+                CM.Checked = Request.QueryString["m"] != "0";
             }
 
             STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
@@ -391,7 +403,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                             }
-                            ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
+                            ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LConsolidadasUsuario.ID, LConsolidadasCentro.ID)));
                         }
                     }
                 }
@@ -447,14 +459,14 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             Utilidades.SelectInDropDown(dropSintoma, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             DropDownList drop = (DropDownList)Row.FindControl("DF");
-            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, dropSintoma.SelectedValue);
+            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, CM.Checked ? dropSintoma.SelectedValue : "F");
             id = reparacion.IdFalla;
             if (id == null)
                 id = "";
             Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             drop = (DropDownList)Row.FindControl("DR");
-            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, dropSintoma.SelectedValue);
+            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, CM.Checked ? dropSintoma.SelectedValue : "F");
             id = reparacion.IdReparacion;
             if (id == null)
                 id = "";
@@ -688,7 +700,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
         List<Reparacion> lReparacion = GetReparacion();
 
-        if (DEstado.SelectedValue != "") {
+        if (DEstado.SelectedValue != "" && !CM.Checked) {
                 Shared estado = Shared.Get(DEstado.SelectedValue);
                 if (estado.nReservado == (int)Shared.Tipos.EstadoFinal) { // es un estado final
                     List<string> estadosValidos= null;
@@ -821,11 +833,18 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             for (int i = 0; i < lReparacion.Count; i++) {
 
                 if (string.IsNullOrEmpty(lReparacion[i].IdSintoma))
-                    continue;
+                {
+                    if (usuario.CanDelete() && !string.IsNullOrEmpty(lReparacion[i].IdTabla))
+                    {
+                        lReparacion[i].Eliminado=true;
+                    } else {
+                        continue;
+                    }
+                }
 
                 query = new Query("partes");
                 if (lReparacion[i].Eliminado) {
-                    if (lReparacion[i].IdTabla.Length != 0) {
+                    if (!string.IsNullOrEmpty(lReparacion[i].IdTabla)) {
                         if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
                         {
                             LMensaje.Text = conector.LastError;
@@ -844,7 +863,12 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
                 if (string.IsNullOrEmpty(lReparacion[i].IdTabla))
                 {
+                    // verificamos que no exista
+                    if (!string.IsNullOrEmpty(conector.QueryString("SELECT 1 FROM partes WHERE ods={0} AND csintoma={1} AND generatedkey={2}", Query.GetValor(id), Query.GetValor(lReparacion[i].IdSintoma), lReparacion[i].GeneratedKey))) // ya existe
+                        continue;
+
                     query["ods"] = id;
+                    query["generatedkey"] = lReparacion[i].GeneratedKey.ToString();
                     if (conector.QueryMod(query.GetInsert()) == -1)
                     {
                         LMensaje.Text = conector.LastError;
@@ -1208,5 +1232,10 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             reparacion.Add(new Reparacion(reparacion.Count));
         }
         UpdateReparacion(reparacion);
+    }
+
+    protected void CM_CheckedChanged(object sender, EventArgs e) {
+
+        Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text + "&m=" + (CM.Checked ? 1 : 0));
     }
 }

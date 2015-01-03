@@ -12,7 +12,7 @@ public partial class sit_claims : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*2;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         if (!IsPostBack) {
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
@@ -109,7 +109,7 @@ public partial class sit_claims : System.Web.UI.Page
                 field.SortExpression =
                     field.DataTextField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");    
                 field.HeaderText = consulta.Columnas[i].Titulo;
-                field.DataNavigateUrlFormatString = "~/sit/ingreso.aspx?ods={0}";
+                field.DataNavigateUrlFormatString = "~/ODS/Ingreso?ods={0}";
                 field.DataNavigateUrlFields = new string[] { field.DataTextField };
                 field.Target = "_blank";
                 field.ItemStyle.HorizontalAlign = HorizontalAlign.Right;

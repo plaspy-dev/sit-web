@@ -59,9 +59,9 @@
         <table cellspacing="0">
             <tr>
                 <td colspan="4" align="right">
-                    <asp:HyperLink runat="server" ID="HI" NavigateUrl="~/sit/ingreso.aspx" Target="_blank" Text="Ingreso"></asp:HyperLink>
-                    <asp:HyperLink runat="server" ID="HR" NavigateUrl="~/sit/reparacion.aspx" Target="_blank" Text="Reparación"></asp:HyperLink>
-                    <asp:HyperLink runat="server" ID="HE" NavigateUrl="~/sit/envio.aspx" Target="_blank" Text="Envío"></asp:HyperLink>
+                    <asp:HyperLink runat="server" ID="HI" NavigateUrl="~/ODS/Ingreso" Target="_blank" Text="Ingreso"></asp:HyperLink>
+                    <asp:HyperLink runat="server" ID="HR" NavigateUrl="~/ODS/Reparacion" Target="_blank" Text="Reparación"></asp:HyperLink>
+                    <asp:HyperLink runat="server" ID="HE" NavigateUrl="~/ODS/Envio" Target="_blank" Text="Envío"></asp:HyperLink>
                 </td>
             </tr>
             <tr>

@@ -201,6 +201,7 @@ input[type="text"],textarea
         </td>
     </tr>
     </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PCasoClaro" Visible="false">
     <tr>
         <td>Caso Claro</td>
         <td colspan="3">
@@ -232,6 +233,7 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
     </tr>
+    </asp:PlaceHolder>
     <tr>
         <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
@@ -250,7 +252,7 @@ input[type="text"],textarea
         <td width=1>CAC</td>
         <td style="white-space:nowrap">
             <asp:UpdatePanel runat="server" ID="UCAC" UpdateMode="Conditional">
-                <ContentTemplate>        
+                <ContentTemplate>
                     <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
                         DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
                     onselectedindexchanged="DCAC_SelectedIndexChanged">

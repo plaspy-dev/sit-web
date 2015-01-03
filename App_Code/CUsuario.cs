@@ -230,11 +230,12 @@ public class CUsuario : Usuario
     }
 
     public override bool CanAccess() {
+        
         // esta en su horario habil.
-        if (HorarioHabil() && EquipoRegistrado() && !UsuarioEquipo.IsIE8orLower(HttpContext.Current.Request.UserAgent))
-            return base.CanAccess();
-        if (HttpContext.Current.Request.Url.AbsolutePath == HttpContext.Current.Request.ApplicationPath + "/inicio.aspx")
+        if (Usuario.GetCurrentURL() == "~/inicio.aspx")
             return true;
+        if (HorarioHabil() && EquipoRegistrado() && (GetPermisosRaiz("~/App_Code/IE8.cs") > 0 || !UsuarioEquipo.IsIE8orLower(HttpContext.Current.Request.UserAgent)))
+            return base.CanAccess();
         if (HttpContext.Current.Request.Url.AbsolutePath.Contains(".asmx"))
             return true;
         return false;

@@ -77,7 +77,7 @@ public class chat : System.Web.Services.WebService {
                             {
                                 int numero = Convert.ToInt32(texto);
                                 if (numero < 100000000)
-                                    msg = msg.Replace(texto, string.Format("<a href='{0}?ods={1}' target='_blank'>{1}</a>", control.ResolveUrl("~/sit/ingreso.aspx"), numero));
+                                    msg = msg.Replace(texto, string.Format("<a href='{0}?ods={1}' target='_blank'>{1}</a>", control.ResolveUrl("~/ODS/Ingreso"), numero));
                             }
                             catch { }
                         }

@@ -53,7 +53,7 @@
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=@nReservado AND szReservado IS NULL AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=@nReservado AND (szReservado IS NULL OR szReservado LIKE 'R%') AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 <SelectParameters>
                     <asp:Parameter Name="nReservado" DefaultValue="0" />
                 </SelectParameters>

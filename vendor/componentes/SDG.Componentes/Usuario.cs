@@ -8,6 +8,7 @@ using System.ServiceModel;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using SDG.Web;
 
 namespace SDG.Componentes;
 
@@ -24,8 +25,6 @@ public class Usuario
 		Admin = 0x20,
 		Todos = 0xFF
 	}
-
-	private static bool bHeaderCache;
 
 	private static bool bGetKey;
 
@@ -196,7 +195,11 @@ public class Usuario
 		{
 			return ((Page)HttpContext.Current.Handler).AppRelativeVirtualPath;
 		}
-		return "~/" + HttpContext.Current.Request.Url.AbsolutePath.Substring(HttpContext.Current.Request.ApplicationPath.Length - 1);
+		if (HttpContext.Current.Handler is IHttpHandlerEx)
+		{
+			return ((IHttpHandlerEx)HttpContext.Current.Handler).AppRelativeVirtualPath;
+		}
+		return HttpContext.Current.Request.AppRelativeCurrentExecutionFilePath;
 	}
 
 	public virtual int GetPermisos()
@@ -334,17 +337,17 @@ public class Usuario
 
 	public static Usuario GetInstance(bool redirect = true)
 	{
-		if (!bHeaderCache)
+		try
 		{
-			try
-			{
-				HttpContext.Current.Response.Headers["pragma"] = "no-cache";
-			}
-			catch
+			HttpContext.Current.Response.Cache.SetCacheability(HttpCacheability.NoCache);
+			HttpContext.Current.Response.Headers["pragma"] = "no-cache";
+		}
+		catch
+		{
+			if (HttpContext.Current.Response.Headers["pragma"] != "no-cache")
 			{
 				HttpContext.Current.Response.AddHeader("pragma", "no-cache");
 			}
-			bHeaderCache = true;
 		}
 		HttpContext.Current.Response.CacheControl = "Private";
 		HttpContext.Current.Response.Expires = 0;

@@ -177,7 +177,7 @@ public class servicios : System.Web.Services.WebService
 
         Regex rgx = new Regex(pattern, RegexOptions.IgnoreCase);
         List<JSon> lista = new List<JSon>();
-        List<Shared> resultado = Shared.Get(Shared.Tipos.Modelos).Where(x => rgx.Match(x.Nombre).Success || rgx.Match(x.Descripcion).Success).OrderBy(x => x.Nombre).ToList();
+        List<Shared> resultado = Shared.Get(Shared.Tipos.Modelos).Where(x => (rgx.Match(x.Nombre).Success || rgx.Match(x.Descripcion).Success) && x.szReservado!="-2").OrderBy(x => x.Nombre).ToList();
         foreach (Shared info in resultado)
         {
             lista.Add(new JSon(info.Id, info.Nombre + " - " + info.Descripcion));
