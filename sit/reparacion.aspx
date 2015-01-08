@@ -236,7 +236,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                                                     AND shared.id IS NOT NULL) ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
-                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" DefaultValue="-7" />
                                             <asp:ControlParameter ControlID="CM" PropertyName="Checked" Name="matriz" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
@@ -260,7 +260,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                                                         AND shared.id IS NOT NULL) ORDER BY nombre">
                                         <SelectParameters>
                                             <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
-                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" DefaultValue="-7" />
                                             <asp:ControlParameter ControlID="CM" PropertyName="Checked" Name="matriz" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
@@ -557,7 +557,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td colspan="2"><asp:CheckBox runat="server" Text="Habilitar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
+        <td colspan="2"><asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
         <td colspan="2" align="right">
             <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 

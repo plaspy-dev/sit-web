@@ -6,6 +6,8 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using System.IO;
+using System.Configuration;
 
 public partial class sit_consultor : System.Web.UI.Page
 {
@@ -19,7 +21,7 @@ public partial class sit_consultor : System.Web.UI.Page
             BAceptar.Enabled = usuario.CanInsert();
             TDocumento.Focus();
 
-            if (!string.IsNullOrEmpty(Request.QueryString["idCaso"])) {
+            if (!string.IsNullOrEmpty(Utilidades.QueryString(this, "idCaso"))) {
 
                 Query query = new Query("consultor");
 
@@ -41,10 +43,11 @@ public partial class sit_consultor : System.Web.UI.Page
 
                 using (CConector conector = new CConector())
                 {
-                    MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Query.GetValor(Request.QueryString["idCaso"])));
+                    MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Utilidades.QueryString(this, "idCaso")));
                     if (reader != null && reader.Read())
                     {
-                        ViewState["id"] = reader["id"].ToString();
+                        string id = reader["id"].ToString();
+                        ViewState["id"] = id;
                         BAceptar.Enabled = usuario.CanUpdate();
                         PM.Visible = true;
 
@@ -59,9 +62,17 @@ public partial class sit_consultor : System.Web.UI.Page
                         TMovil.Text= reader["movil"].ToString();
                         TCorreo.Text= reader["email"].ToString();
                         TFalla.Text= reader["falla"].ToString();
-                        LCreacion.Text= reader["creacion"].ToString();
-                        LUsuario.Text = CUsuario.GetNombre(reader["usuario"].ToString());
-                        LODS.Text = reader["ods"].ToString();
+                        HODS.Text = reader["ods"].ToString();
+                        HODS.NavigateUrl += reader["ods"].ToString();
+
+                        if(usuario.CanUpdate())
+                            ((ing)Master).SetModificacion(id);
+
+                        FArchivo.Visible = usuario.CanUpdate();
+                        if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos",  id + ".jpg")))
+                        {
+                            HArchivo.NavigateUrl = "~/Imagen/Casos/" + id + ".jpg";
+                        }
                     }
                 }
             }
@@ -76,6 +87,7 @@ public partial class sit_consultor : System.Web.UI.Page
 
         using (CConector conector = new CConector())
         {
+            conector.StartTransaction();
             string id = (string)ViewState["id"];
             Query query = new Query("consultor");
 
@@ -101,6 +113,7 @@ public partial class sit_consultor : System.Web.UI.Page
                     LMensaje.Text = conector.LastError;
                     return;
                 }
+                id = res.ToString();
             } else { 
                 if(conector.QueryMod(query.GetUpdate("id={0}", Query.GetValor(id)))==-1) {
                     LMensaje.Text = conector.LastError;
@@ -108,7 +121,22 @@ public partial class sit_consultor : System.Web.UI.Page
                 }
             }
 
-            ((ing)Master).SetResultado("Se ha editado el caso " + id);
+            if (conector.InsertModificacionWeb(id) == -1)
+            {
+                LMensaje.Text= conector.LastError;
+                return;
+            }
+
+            if (FArchivo.HasFile) {
+                string archivo = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", id + ".jpg");
+                if (File.Exists(archivo))
+                    File.Delete(archivo);
+                FArchivo.SaveAs(archivo);
+            }
+
+            conector.Commit();
+            id= id.PadLeft(2, '0');
+            ((ing)Master).SetResultado("Se ha editado el caso " + id.Substring(id.Length-2));
         }
     }
 

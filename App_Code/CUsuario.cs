@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Collections;
+using SDG.SIT;
 
 public class CUsuario : Usuario
 {

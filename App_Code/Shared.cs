@@ -8,6 +8,7 @@ using System.Web.UI.WebControls;
 using System.Web.UI;
 using System.Collections;
 using System.Configuration;
+using SDG.SIT;
 
 /// <summary>
 /// Descripción breve de Shared

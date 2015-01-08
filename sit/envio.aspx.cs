@@ -28,6 +28,10 @@ public partial class sit_envio : System.Web.UI.Page
 
         if (!IsPostBack)
         {
+            /*foreach (System.Collections.DictionaryEntry entry in HttpContext.Current.Cache){
+                HttpContext.Current.Cache.Remove((string)entry.Key);
+            }*/
+
             TODS.Focus();
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled = usuario.CanInsert();
@@ -59,8 +63,8 @@ public partial class sit_envio : System.Web.UI.Page
                 extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
             JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { setTimeout(function() { " + extension + " $('.factura').inputmask('" + factura + "');},100); });");
 
-            SDevuelve.SelectParameters["usuario"].DefaultValue = 
-            SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? "0" : usuario.GetID();
+            SDevuelve.SelectParameters["usuario"].DefaultValue =
+            SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? ("-" + usuario.Id) : usuario.Id;
             SEntrega.SelectParameters["cac"].DefaultValue = usuario.GetCaCPrincipal();
 
             CUsuario.FillDropDown(DEntregadoPor, CUsuario.Grupos.Digitadores, SEntrega.SelectParameters["usuario"].DefaultValue, SEntrega.SelectParameters["cac"].DefaultValue, "");
@@ -200,8 +204,8 @@ public partial class sit_envio : System.Web.UI.Page
                                     Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
                                 Utilidades.SelectInDropDown(DEnviadoPor, reader["enviadopor"], CUsuario.GetNombre(reader["enviadopor"].ToString()));
                                 Utilidades.SelectInDropDown(DDevueltoPor, reader["devueltopor"], CUsuario.GetNombre(reader["devueltopor"].ToString()));
-                                TGuiaEnvio.Text = reader["guia"].ToString();
-                                TGuiaDevol.Text = reader["guiaf"].ToString();
+                                TGuiaEnvio.Text = reader["guia"].ToString().Trim();
+                                TGuiaDevol.Text = reader["guiaf"].ToString().Trim();
 
                                 TEnvio.Text = Query.GetFromMySQLDate(reader["envio"]);
                                 TLlegada.Text = Query.GetFromMySQLDate(reader["enviof"]);
@@ -376,7 +380,7 @@ public partial class sit_envio : System.Web.UI.Page
         PInconsistencias.Visible = TEnvio.Text.Length > 0;
         PInconsistencias.Visible = TLlegada.Text.Length > 0 && (TInconsistencias.Text.Length > 0 || DIncosistencias.SelectedValue != "" || usuario.CanUpdate());
         PEntregaAlUsuario.Visible = cac.szReservado.Length != 0 && reparado;
-        PFactura.Visible = reparado;
+        PFactura.Visible = reparado || usuario.CanUpdate();
         BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && ((cac.szReservado.Length==0 && TDevolucion.Text.Length==0) || (cac.szReservado.Length!=0 && TEntrega.Text.Length==0)));
         BAgregar.Visible = usuario.CanUpdate() && TEntrega.Text.Length == 0;
 
@@ -392,7 +396,7 @@ public partial class sit_envio : System.Web.UI.Page
             TGuiaDevol.Enabled =
             TDevolucion.Enabled =
             TRegreso.Enabled =
-            reparado;
+            reparado || usuario.CanUpdate();
 
         REntregadoPor.Visible=
             REntrega.Visible=
@@ -443,7 +447,7 @@ public partial class sit_envio : System.Web.UI.Page
         // es una regional?
         DDestino.Enabled =
             DEnviadoPor.Enabled =
-            TEnvio.Enabled = cac.szReservado.Length != 0;
+            TEnvio.Enabled = cac.szReservado.Length != 0 || usuario.CanUpdate();
 
         RDestino.Visible =
             REnviadoPor.Visible =
@@ -521,8 +525,8 @@ public partial class sit_envio : System.Web.UI.Page
             query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"] = DEnviadoPor.SelectedValue;
             query["devueltopor"] = DDevueltoPor.SelectedValue;
-            query["guia"] = TGuiaEnvio.Text.ToUpper();
-            query["guiaf"] = TGuiaDevol.Text.ToUpper();
+            query["guia"] = TGuiaEnvio.Text.Trim().ToUpper();
+            query["guiaf"] = TGuiaDevol.Text.Trim().ToUpper();
             query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
@@ -700,8 +704,8 @@ public partial class sit_envio : System.Web.UI.Page
             query["ciudadf"] = DRetorno.SelectedValue;
             query["enviadopor"]= DEnviadoPor.SelectedValue;
             query["devueltopor"]= DDevueltoPor.SelectedValue;
-            query["guia"] = TGuiaEnvio.Text.ToUpper();
-            query["guiaf"] = TGuiaDevol.Text.ToUpper();
+            query["guia"] = TGuiaEnvio.Text.Trim().ToUpper();
+            query["guiaf"] = TGuiaDevol.Text.Trim().ToUpper();
             query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
@@ -1085,9 +1089,9 @@ public partial class sit_envio : System.Web.UI.Page
             if(DDevueltoPor.Enabled)
                 query["devueltopor"] = DDevueltoPor.SelectedValue;
             if(TGuiaEnvio.Enabled)
-                query["guia"] = TGuiaEnvio.Text.ToUpper();
+                query["guia"] = TGuiaEnvio.Text.Trim().ToUpper();
             if(TGuiaDevol.Enabled)
-                query["guiaf"] = TGuiaDevol.Text.ToUpper();
+                query["guiaf"] = TGuiaDevol.Text.Trim().ToUpper();
             if(TEnvio.Enabled)
                 query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             if(TLlegada.Enabled)

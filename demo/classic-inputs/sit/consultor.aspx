@@ -15,6 +15,10 @@
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 </asp:SqlDataSource>
             </td>
+            <asp:PlaceHolder runat="server" ID="PM" Visible="false">
+            <td>ODS</td>
+            <td><asp:HyperLink runat="server" ID="HODS" NavigateUrl="~/ODS/Ingreso?ods=" Target="_blank"></asp:HyperLink></td>
+            </asp:PlaceHolder>
         </tr>
         <tr>
             <td colspan="4" class="tdHeader">Datos de usuario</td>
@@ -69,22 +73,13 @@
         <tr>
             <td colspan="4" class="tdl tdr"><asp:TextBox runat="server" ID="TFalla" Width="99%" TextMode="MultiLine"></asp:TextBox></td>
         </tr>
-        <asp:PlaceHolder runat="server" ID="PM" Visible="false">
-        <tr>
-            <td colspan="4" class="tdHeader">Creación</td>
+        <tr class="altrow">
+            <td>
+                <asp:HyperLink runat="server" ID="HArchivo" Text="Soporte"></asp:HyperLink>
+                <asp:RegularExpressionValidator ControlToValidate="FArchivo" ID="RA" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
+            </td>
+            <td><asp:FileUpload runat="server" ID="FArchivo" /></td>
         </tr>
-        <tr>
-            <td class="tdl">ODS</td>
-            <td><asp:Label runat="server" ID="LODS"></asp:Label></td>
-            <td colspan="2" class="tdr"></td>
-        </tr>
-        <tr>
-            <td class="tdl">Usuario</td>
-            <td><asp:Label runat="server" ID="LUsuario"></asp:Label></td>
-            <td>Creación</td>
-            <td class="tdr"><asp:Label runat="server" ID="LCreacion"></asp:Label></td>
-        </tr>
-        </asp:PlaceHolder>
         <tr class="altrow">
             <td colspan="4"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label> <asp:ValidationSummary runat="server" ID="V" /></td>
         </tr>

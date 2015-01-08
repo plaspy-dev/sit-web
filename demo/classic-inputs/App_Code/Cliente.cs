@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using SDG.SIT;
 
 /// <summary>
 /// Descripción breve de Cliente

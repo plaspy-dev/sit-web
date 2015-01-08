@@ -239,12 +239,12 @@ input[type="text"],textarea
                 <asp:SqlDataSource ID="SEntrega" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="(SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id OR descripcion=@cac) AND grupo=2 AND estado IS NULL
+                    SelectCommand="(SELECT nombre,id FROM usuarios WHERE id=ABS(@usuario) OR ((@usuario<0 OR descripcion=@cac) AND grupo=2 AND estado IS NULL) 
                                 ) UNION (
                                     SELECT nombre,id FROM usuarios WHERE id=@domicilio OR id=15491
                                 ) ORDER BY nombre;">
                     <SelectParameters>
-                        <asp:Parameter Name="usuario" />
+                        <asp:Parameter Name="usuario" Type="Int32" />
                         <asp:Parameter Name="cac" />
                         <asp:Parameter Name="domicilio" DefaultValue="0" />
                     </SelectParameters>
@@ -514,9 +514,9 @@ input[type="text"],textarea
                 <asp:SqlDataSource ID="SDevuelve" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id FROM usuarios WHERE (@usuario=0 OR @usuario=id) AND grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    SelectCommand="SELECT nombre,id FROM usuarios WHERE id=ABS(@usuario) OR (@usuario<0 AND grupo=2 AND estado IS NULL) ORDER BY nombre;">
                     <SelectParameters>
-                        <asp:Parameter Name="usuario" />
+                        <asp:Parameter Name="usuario" Type="Int32" />
                     </SelectParameters>
                 </asp:SqlDataSource>
                 </td>

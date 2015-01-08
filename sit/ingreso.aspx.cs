@@ -13,6 +13,7 @@ using System.ServiceModel.Channels;
 using System.Configuration;
 using System.Text;
 using System.Web.Routing;
+using System.IO;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -291,7 +292,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query = new Query("consultor");
 
                             query += "id";
-                            query["nombre"] = "CONCAT(documento,' - ',nombres,' ',apellidos,'. ',creacion)";
+                            query["nombre"] = "CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',nombres,' ',apellidos,'. (',creacion, ')')";
 
                             reader = conector.Query(query.GetSelect("ods={0}", null, Query.GetValor(TODS.Text)));
                             if (reader != null && reader.Read()) {
@@ -299,6 +300,14 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 ListItem item = new ListItem(reader["nombre"].ToString(), reader["id"].ToString());
                                 item.Selected = true;
                                 DCasoClaro.Items.Add(item);
+                                HCasoClaro.Visible = true;
+                                HCasoClaro.NavigateUrl += "/" + reader["id"].ToString();
+
+                                if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))
+                                {
+                                    HArchivo.NavigateUrl = "~/Imagen/Casos/" + DCasoClaro.SelectedValue + ".jpg";
+                                    HArchivo.Visible = true;
+                                }
                             }
                             DWT.AddTime();
 
@@ -1175,6 +1184,8 @@ public partial class sit_ingreso : System.Web.UI.Page
 
     protected void DCasoClaro_SelectedIndexChanged(object sender, EventArgs e)
     {
+        HArchivo.Visible = false;
+
         Query query = new Query("consultor");
 
         query += "id";
@@ -1207,6 +1218,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                     TTelefono.Text= reader["telefono"].ToString();
                 TEmail.Text= reader["email"].ToString();
                 TComentarios.Text= reader["falla"].ToString();
+
+                if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))
+                {
+                    HArchivo.NavigateUrl = "~/Imagen/Casos/" + DCasoClaro.SelectedValue + ".jpg";
+                    HArchivo.Visible = true;
+                }
             }
         }
     }

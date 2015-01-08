@@ -77,7 +77,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                 TPropiedades.CssClass="";
             }
 
-            if (usuario.CanAdmin()) {
+            if (usuario.CanUpdate()) {
                 CM.Visible = true;
                 CM.Checked = Request.QueryString["m"] != "0";
             }
@@ -129,6 +129,17 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             ViewState["ods"] =
                                 TODS.Text = reader["numero"].ToString();
                             ((ing)Master).SetODS(TODS.Text);
+
+
+                            // Deshabilitamos la matriz en caso de algo.
+                            if (SDG.SIT.Cache.Get("ODS_SkipMatrix_" + TODS.Text) != null)
+                            {
+                                CM.Visible = true;
+                                CM.Enabled = usuario.CanUpdate();
+                                CM.Checked = false;
+                                if (!usuario.CanUpdate())
+                                    CM.Text = "Omitiendo matriz de sintomas";
+                            }
 
                             try
                             {
@@ -361,7 +372,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             BFoto.Visible = false;
                             if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], TODS.Text + ".jpg")))
                             {
-                                HFoto.NavigateUrl = "~/foto/foto.ashx?ods=" + TODS.Text;
+                                HFoto.NavigateUrl = "~/Imagen/ODS/" + TODS.Text + ".jpg";
                                 BFoto.Visible = usuario.CanDelete();
                                 FFoto.Visible = usuario.CanUpdate();
                                 RFoto.Visible = false;
@@ -370,7 +381,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             BFoto2.Visible = false;
                             if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], TODS.Text + "-2.jpg")))
                             {
-                                HFoto2.NavigateUrl = "~/foto/foto.ashx?ods=" + TODS.Text + "-2";
+                                HFoto2.NavigateUrl = "~/Imagen/ODS/" + TODS.Text + "-2.jpg";
                                 BFoto2.Visible = usuario.CanDelete();
                                 FFoto2.Visible = usuario.CanUpdate();
                             }
@@ -403,6 +414,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                             }
+
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LConsolidadasUsuario.ID, LConsolidadasCentro.ID)));
                         }
                     }
@@ -459,14 +471,14 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             Utilidades.SelectInDropDown(dropSintoma, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             DropDownList drop = (DropDownList)Row.FindControl("DF");
-            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, CM.Checked ? dropSintoma.SelectedValue : "F");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, CM.Checked ? dropSintoma.SelectedValue : HMarca.Value);
             id = reparacion.IdFalla;
             if (id == null)
                 id = "";
             Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             drop = (DropDownList)Row.FindControl("DR");
-            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, CM.Checked ? dropSintoma.SelectedValue : "F");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, CM.Checked ? dropSintoma.SelectedValue : HMarca.Value);
             id = reparacion.IdReparacion;
             if (id == null)
                 id = "";
@@ -700,44 +712,45 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
         List<Reparacion> lReparacion = GetReparacion();
 
-        if (DEstado.SelectedValue != "" && !CM.Checked) {
-                Shared estado = Shared.Get(DEstado.SelectedValue);
-                if (estado.nReservado == (int)Shared.Tipos.EstadoFinal) { // es un estado final
-                    List<string> estadosValidos= null;
-                    for (int i = 0; i < lReparacion.Count; i++)
+        if (DEstado.SelectedValue != "" && CM.Checked) {
+            
+            Shared estado = Shared.Get(DEstado.SelectedValue);
+            if (estado.nReservado == (int)Shared.Tipos.EstadoFinal) { // es un estado final
+                List<string> estadosValidos= null;
+                for (int i = 0; i < lReparacion.Count; i++)
+                {
+                    if (string.IsNullOrEmpty(lReparacion[i].IdReparacion) || lReparacion[i].Eliminado)
+                        continue;
+
+                    Shared codigoReparacion = Shared.Get(lReparacion[i].IdReparacion);
+                    string[] estadosfinales = codigoReparacion.szParametro2.Split(',');
+                    if (estadosValidos == null)
                     {
-                        if (string.IsNullOrEmpty(lReparacion[i].IdReparacion) || lReparacion[i].Eliminado)
-                            continue;
-
-                        Shared codigoReparacion = Shared.Get(lReparacion[i].IdReparacion);
-                        string[] estadosfinales = codigoReparacion.szParametro2.Split(',');
-                        if (estadosValidos == null)
-                        {
-                            estadosValidos = estadosfinales.ToList();
-                        } else {
-                            estadosValidos= estadosValidos.Intersect(estadosfinales).ToList();
-                        }
-                    }
-                    if (estadosValidos == null || estadosValidos.Find(x => x == estado.Id)==null) {
-
-                        if (estadosValidos == null || estadosValidos.Count == 0)
-                        {
-                            LMensaje.Text = "Códigos de reparación no coherentes.";
-                        } else {
-                            string nombre="";
-                            foreach(string i in estadosValidos) {
-                                if (i == "0")
-                                    continue;
-                                if(nombre.Length>0)
-                                    nombre+=", ";
-                                nombre += Shared.Get(i).Nombre;
-                            }
-                            LMensaje.Text = "Por favor seleccione un estado final valido (" + nombre + ").";
-                            DEstado.Focus();
-                        }
-                        return;
+                        estadosValidos = estadosfinales.ToList();
+                    } else {
+                        estadosValidos= estadosValidos.Intersect(estadosfinales).ToList();
                     }
                 }
+                if (estadosValidos == null || estadosValidos.Find(x => x == estado.Id)==null) {
+
+                    if (estadosValidos == null || estadosValidos.Count == 0)
+                    {
+                        LMensaje.Text = "Códigos de reparación no coherentes.";
+                    } else {
+                        string nombre="";
+                        foreach(string i in estadosValidos) {
+                            if (i == "0")
+                                continue;
+                            if(nombre.Length>0)
+                                nombre+=", ";
+                            nombre += Shared.Get(i).Nombre;
+                        }
+                        LMensaje.Text = "Por favor seleccione un estado final valido (" + nombre + ").";
+                        DEstado.Focus();
+                    }
+                    return;
+                }
+            }
         }
 
         using (CConector conectorAmdocs= new CConector(true))
@@ -986,6 +999,10 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                     File.Delete(foto);
                 FFoto2.SaveAs(foto);
             }
+
+            if (usuario.CanUpdate() && !CM.Checked)
+                SDG.SIT.Cache.Set("ODS_SkipMatrix_" + id, "1");
+            else SDG.SIT.Cache.Remove("ODS_SkipMatrix_" + id);
 
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");

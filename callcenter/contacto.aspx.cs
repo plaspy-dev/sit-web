@@ -76,9 +76,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LObservacionesReparacion.Text = reader["observacionUsuario"].ToString();
 
                 Panel2.Visible = true;
-            }
-            else
-            {
+            } else {
                 if (reader == null)
                 {
                     LMensaje.Text = conector.LastError;

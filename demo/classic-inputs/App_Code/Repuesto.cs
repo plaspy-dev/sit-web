@@ -6,6 +6,7 @@ using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Web.UI.WebControls;
 using System.Collections;
+using SDG.SIT;
 
 /// <summary>
 /// Descripción breve de Repuesto

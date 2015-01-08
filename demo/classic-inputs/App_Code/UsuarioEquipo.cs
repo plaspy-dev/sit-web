@@ -5,6 +5,7 @@ using System.Web;
 using System.Globalization;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using SDG.SIT;
 
 [Serializable]
 public class UsuarioEquipo

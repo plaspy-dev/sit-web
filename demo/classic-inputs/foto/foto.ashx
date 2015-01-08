@@ -5,15 +5,22 @@ using System.Web;
 using System.IO;
 using System.Configuration;
 using System.Globalization;
+using SDG.Componentes;
 
 public class foto : IHttpHandler {
     
     public void ProcessRequest (HttpContext context) {
 
-        if (string.IsNullOrEmpty(context.Request.QueryString["ods"]))
+        if (string.IsNullOrEmpty(Utilidades.QueryString(context, "id")) || string.IsNullOrEmpty(Utilidades.QueryString(context, "tipo")))
             throw new HttpException(404, "Page not found");
 
-        string file = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], context.Request.QueryString["ods"] + ".jpg");
+        string id = Utilidades.QueryString(context, "id");
+        
+        string file = "";
+        if (Utilidades.QueryString(context, "tipo").ToLower()=="ods")
+            file = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], id);
+        else file = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], Utilidades.QueryString(context, "tipo").ToLower(), id);
+        
         if (!File.Exists(file))
             throw new HttpException(404, "Page not found");
 

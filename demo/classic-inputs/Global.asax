@@ -65,9 +65,10 @@
         routes.MapPageRoute("~/sit/envio.aspx", "ODS/Envio/{ods}/{modid}", "~/sit/envio.aspx", false, new RouteValueDictionary { { "ods", null }, { "modid", null } });
         routes.MapPageRoute("~/sit/planillas.aspx", "ODS/Planillas", "~/sit/planillas.aspx");
         routes.MapPageRoute("~/sit/busquedas.aspx", "ODS/Busquedas", "~/sit/busquedas.aspx");
-        routes.MapPageRoute("~/sit/consultor.aspx", "ODS/Consultor", "~/sit/consultor.aspx");
+        routes.MapPageRoute("~/sit/consultor.aspx", "ODS/Consultor/{idCaso}", "~/sit/consultor.aspx", false, new RouteValueDictionary { { "idCaso", null } });
         
         RouteTable.Routes.Add(new Route("ODS/Archivo/{f}", new HttpHandlerRoute("~/sit/archivo.ashx")));
+        RouteTable.Routes.Add(new Route("Imagen/{tipo}/{id}", new HttpHandlerRoute("~/foto/foto.ashx")));
 
         // errores
         routes.MapPageRoute("", "404", "~/error/404.aspx");

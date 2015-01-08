@@ -32,6 +32,9 @@ input[type="text"],textarea
 {
     padding: 1px;
 }
+.archivo {
+    padding-right: 10px;
+}
 #<%= UCiudad.ClientID %> 
 {
     position: absolute;
@@ -214,7 +217,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SCasoClaro" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id, CONCAT(documento,' - ',nombres,' ',apellidos,'. ',creacion) AS nombre 
+                        SelectCommand="SELECT id, CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',nombres,' ',apellidos,'. (',creacion, ')') AS nombre 
                                 FROM consultor
                                 WHERE cav=@cac
                                 AND ods IS NULL
@@ -231,6 +234,10 @@ input[type="text"],textarea
                     <asp:PostBackTrigger ControlID="DCasoClaro" />
                 </Triggers>
             </asp:UpdatePanel>
+        </td>
+        <td colspan="2">
+            <asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
+            <asp:HyperLink runat="server" ID="HCasoClaro" NavigateUrl="~/ODS/Consultor" Visible="false" Target="_blank" Text="Ver caso"></asp:HyperLink>
         </td>
     </tr>
     </asp:PlaceHolder>
@@ -359,7 +366,7 @@ input[type="text"],textarea
         <td>
         <asp:UpdatePanel ID="UR" runat="server" UpdateMode="Conditional">
             <ContentTemplate>
-                <asp:Menu runat="server" ID="MReingresos" Visible="false">
+                <asp:Menu runat="server" ID="MReingresos">
                     <DynamicHoverStyle CssClass="GridAltRow"/>
                     <DynamicMenuItemStyle  CssClass="GridRow" />
                 </asp:Menu>
