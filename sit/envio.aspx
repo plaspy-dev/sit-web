@@ -286,6 +286,7 @@ input[type="text"],textarea
                     <asp:AsyncPostBackTrigger ControlID="DStatus" />
                 </Triggers>
             </asp:UpdatePanel>
+        </td>
         <td></td>
         <td></td>
         <td class="tdr"></td>
@@ -349,7 +350,6 @@ input[type="text"],textarea
         </td>
         <td colspan="5" class="tdr">
             <asp:TextBox runat="server" ID="TComentarios" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox>
-            <asp:RequiredFieldValidator 
         </td>
     </tr>
     </asp:PlaceHolder>

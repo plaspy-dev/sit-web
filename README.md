@@ -11,62 +11,67 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-This edition was recorded on 2015-01-08. It keeps the equipment and repair details of each service order in one place for workshop operators.
+SIT Web is the browser application for a technical support team. A service order is the record that follows a piece of equipment from a request for help through the work done on it. This archived edition contains the web pages and source used at that point in the project.
 
 ### Features
 
-- Consult service orders and their equipment details.
-- Check the telephone number, select the equipment model and access photographs when preparing an order notification.
-- Sign in and register the test device against a workshop account.
+- Sign in as an operator before using pages that require an account.
+- Look up existing records from the searches screen.
+- Use service-order pages to access records of equipment received for diagnosis or repair.
+- Open the warehouse and replacement-parts pages to review the records used by service staff.
+- Use the administration pages to review settings and the access assigned to operators.
+- Review the delivery and dispatch pages used to follow an equipment handoff.
 
 ### Requirements
 
-The standard build starts without a serial number or activation. The historical license check remains under `ENABLE_LICENSE_CHECK`. It is disabled in the default build.
+The archived files do not identify the original .NET Framework or IIS revision.
 
-Use Windows with .NET Framework 4.8 and its ASP.NET compiler, the .NET SDK, Python 3 and Git. The test used .NET SDK 11.0.100, IIS Express and disposable MySQL 5.7.44. The exact original SDK and IIS Express patch versions are unknown.
+### Build and run
 
-### Getting started
+The Web Forms sources are in `.`. To diagnose missing inputs, use the ASP.NET compiler from .NET Framework on a disposable copy of that directory. The historical toolchain release is unknown. The first diagnostic is expected until the archived references are present.
 
-Run `python demo/build-classic-core.py --output <new-directory>` in a Git checkout. The recipe verifies the recovered inputs, rebuilds the shared library of this edition and precompiles the local site under `/sit`.
+```powershell
+aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+```
 
 ### Usage
 
-Open the sign-in page and sign in with a fictional workshop account. The protected homepage returned HTTP 200, and the local server recorded the test equipment. The archived case integrations still need original service contracts. Their source files remain in Git and the local recipe sets aside the affected files in its temporary build copy. The test covered account validation and the protected homepage.
+Review the retained pages and their code-behind in `.`. A runnable demo needs matching inputs and a fictional MySQL instance.
+
+### Verification
+
+The local documentation identifies the archived Web Forms entry point. Verification of the full application is pending for this cut.
 
 ### Project structure
 
+- Service-order site, beta, contact-center or mobile pages · `movil/`, `sit/`.
+- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `fabricante/`, `mensajero/`, `notificaciones/`, `propiedades/`.
+- Shared server code and page controls · `App_Code/`.
+- Integration references and service endpoints · `amdocs/`, `motorola/`, `webservices/`.
+- Error pages, conversations and document or image output · `chat/`, `error/`, `foto/`, `imprimir/`.
+- Assemblies, recovered reusable dependencies and third-party notices · `Bin/`, `vendor/`.
+- Local test recipes and project documentation · `demo/`.
+- Browser stylesheets and scripts · `css8/`, `js8/`.
+
 - `THIRD-PARTY-LICENSES/` contains the original iTextSharp 5.4.4 AGPL license text.
 
-- `App_Code/` — Shared C# classes used by the Web Forms pages.
-- `administrador/` — User and application administration pages.
-- `amdocs/` — Archived case-service endpoint. Entry point `amdocs.asmx`.
-- `callcenter/` — Call-center pages. The agenda starts at `agenda.aspx`.
-- `chat/` — Chat user controls and service endpoint `chat.asmx`.
-- `css8/` — Stylesheets loaded by this edition.
-- `demo/` — Local build, example configuration and intake-file manifest.
-- `error/` — Error pages used by the site.
-- `fabricante/` — Manufacturer-facing views, including `imei.aspx`.
-- `js8/` — Browser scripts loaded by this edition.
-- `propiedades/` — Web Forms controls for service-record properties.
-- `sit/` — Workshop-specific Web Forms controls and handlers.
-- `vendor/` — Recovered source of the application’s shared library.
-- `webservices/` — Archived web services. Entry point `servicios.asmx`.
+The retained site is in the root directory.
 
 ### History
 
-The reconstruction keeps the author and commit dates of the archived editions. The build recipe and dependency records were added in 2026.
+This snapshot records the changes retained for 2015-01-09.
 
 ### Contributing
 
-Include the commit and a fictional example that reproduces the change.
+Include the Git revision, the page involved and the steps to reproduce the behavior with fictional records.
 
 ### Support
 
-Use repository issues to report a build error or a missing historical dependency.
+Report build or usage problems through the repository issues. Attach the compiler name and the first relevant diagnostic.
 
 ### License
 
-The application's own code uses the [MIT license](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.md) for the distributed build inputs.
+Original project code uses the [MIT license](LICENSE). Third-party files retain their notices.
 
 ## Español
 
@@ -75,61 +80,86 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 > [!WARNING]
 > Estado: legado
 
-### Descripción general
+### Descripción
 
-Esta edición quedó registrada el 2015-01-08. Reúne los datos del equipo y su reparación en la ficha de cada orden de servicio del taller.
+SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegador. Una orden de servicio es el registro que acompaña un equipo desde que se solicita ayuda hasta que se completa el trabajo. Esta edición conserva las pantallas web y el código de esa etapa del proyecto.
 
 ### Funciones
 
-- Consulta órdenes de servicio y los detalles de sus equipos.
-- Comprueba el teléfono, elige el modelo y accede a las fotografías al preparar la notificación de una orden.
-- Inicia sesión y registra el equipo de prueba de una cuenta del taller.
+- Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
+- Busca registros existentes desde la pantalla de consultas.
+- Accede a las órdenes de servicio que registran equipos recibidos para diagnóstico o reparación.
+- Abre las pantallas de almacén y repuestos para consultar los registros que usa el personal de servicio.
+- Usa las pantallas de administración para revisar la configuración y los accesos de los operadores.
+- Consulta las pantallas de entrega y despacho que permiten seguir el traslado de un equipo.
 
 ### Requisitos
 
-La compilación normal inicia sin serial ni activación. La comprobación histórica queda bajo `ENABLE_LICENSE_CHECK` y está desactivada al compilar con la configuración normal.
+Los archivos conservados no identifican las revisiones originales de .NET Framework ni de IIS.
 
-Usa Windows con .NET Framework 4.8 y su compilador de ASP.NET, el SDK de .NET, Python 3 y Git. La prueba usó el SDK de .NET 11.0.100, IIS Express y MySQL 5.7.44 desechable. Se desconocen la versión original del SDK y la revisión exacta de IIS Express.
+### Compilar y ejecutar
 
-### Cómo empezar
+Las fuentes de Web Forms están en `.`. Para identificar referencias ausentes, ejecuta el compilador de ASP.NET de .NET Framework en una copia desechable de esa carpeta. Se desconoce la revisión original de las herramientas. El compilador informa qué referencias siguen pendientes.
 
-Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en una copia de Git. La receta verifica los insumos recuperados, recompila la biblioteca compartida de esta edición y precompila el sitio local bajo `/sit`.
+```powershell
+aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+```
 
 ### Uso
 
-Abre el formulario de ingreso e inicia sesión con una cuenta ficticia del taller. La portada protegida devolvió HTTP 200 y el servidor local registró el equipo de prueba. Las integraciones archivadas de casos todavía necesitan sus contratos originales. Sus fuentes siguen en Git y la receta local aparta de la copia temporal los archivos afectados. La prueba cubrió la validación de la cuenta y la portada protegida.
+Revisa las pantallas y su código en `.`. Para ejecutar una demo hacen falta los insumos correspondientes y una instancia ficticia de MySQL.
+
+### Verificación
+
+La documentación identifica el punto de entrada archivado de Web Forms. La verificación de la aplicación completa sigue pendiente para este corte.
 
 ### Estructura del proyecto
 
+- Páginas de órdenes, beta, centro de contacto o sitio móvil · `movil/`, `sit/`.
+- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `fabricante/`, `mensajero/`, `notificaciones/`, `propiedades/`.
+- Código de servidor y controles de página compartidos · `App_Code/`.
+- Referencias de integración y servicios web · `amdocs/`, `motorola/`, `webservices/`.
+- Páginas de error, conversaciones y salida de documentos o imágenes · `chat/`, `error/`, `foto/`, `imprimir/`.
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `Bin/`, `vendor/`.
+- Recetas de prueba local y documentación del proyecto · `demo/`.
+- Hojas de estilo y scripts del navegador · `css8/`, `js8/`.
+
 - `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp 5.4.4.
 
-- `App_Code/` — Clases C# compartidas por las páginas Web Forms.
-- `administrador/` — Páginas de administración de usuarios y de la aplicación.
-- `amdocs/` — Servicio archivado de casos. Entrada `amdocs.asmx`.
-- `callcenter/` — Páginas del centro de atención. La agenda abre en `agenda.aspx`.
-- `chat/` — Controles del chat y servicio `chat.asmx`.
-- `css8/` — Hojas de estilo que carga esta edición.
-- `demo/` — Compilación local, configuración de ejemplo y manifiesto de recepción.
-- `error/` — Páginas de error del sitio.
-- `fabricante/` — Vistas para el fabricante, entre ellas `imei.aspx`.
-- `js8/` — Scripts de navegador que carga esta edición.
-- `propiedades/` — Controles Web Forms para las propiedades de la ficha de servicio.
-- `sit/` — Controles y controladores Web Forms del taller.
-- `vendor/` — Fuentes recuperadas de la biblioteca compartida de la aplicación.
-- `webservices/` — Servicios web archivados. Entrada `servicios.asmx`.
+El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-La reconstrucción conserva las fechas de autoría y confirmación de las ediciones archivadas. La receta de compilación y el registro de dependencias se agregaron en 2026.
+Este corte conserva los cambios registrados el 2015-01-09.
 
 ### Contribuir
 
-Incluye el commit y un ejemplo ficticio que permita reproducir el cambio.
+Incluye el corte de Git, la página afectada y los pasos para reproducir el comportamiento con registros ficticios.
 
 ### Soporte
 
-Usa los issues del repositorio para informar fallos de compilación o dependencias históricas ausentes.
+Reporta los problemas de compilación o de uso en los issues del repositorio. Incluye el nombre del compilador y el primer diagnóstico pertinente.
 
 ### Licencia
 
-El código propio usa la [licencia MIT](LICENSE). Consulta los [avisos de terceros](THIRD-PARTY-NOTICES.md) para identificar los insumos de compilación incluidos.
+El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos.
+
+## Login setup / Configuración de ingreso
+
+Set `SIT_WEB_SESSION_KEY_2` in the IIS process before signing in. Use an independent session key for each installation. This edition matches the submitted password using its historical MySQL password function.
+
+Define `SIT_WEB_SESSION_KEY_2` en el proceso de IIS antes de iniciar sesión. Usa una clave propia para cada instalación. Esta edición comprueba la contraseña que se escribe mediante la función histórica de MySQL.
+
+## Recovered local build / Compilación local recuperada
+
+The recovered Web Forms site is in `.`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the recovered shared library and uses the sample Web.config in the copy.
+
+El sitio Web Forms recuperado se encuentra en `.`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia cotejada y usa Web.config de ejemplo en la copia.
+
+The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary hash. Set `SIT_ITEXTSHARP_PACKAGE` to a downloaded copy of the same package for an offline build.
+
+La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.
+
+The build compiles the 2015-01-09 Web Forms core with the original inputs matched to archived edition 64. In the temporary build, the manifest sets aside routes or integration code that require the missing archived digitization connector or access contract. The original files remain in Git and the manifest records each path and hash.
+
+La compilación prepara el núcleo Web Forms del 2015-01-09 con los insumos originales cotejados del respaldo 64. En la copia temporal, el manifiesto aparta las rutas o el código de integración que requieren el conector de digitalización archivado o el contrato de acceso ausentes. Git conserva los archivos originales y el manifiesto registra cada ruta y huella.

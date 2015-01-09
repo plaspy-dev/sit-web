@@ -92,6 +92,7 @@ public partial class ing : System.Web.UI.MasterPage
     }
 
     public void SetParametros(string parametro) {
+
         Session["parametros"] = parametro;
     }
 

@@ -11,7 +11,7 @@ public class foto : IHttpHandler {
     
     public void ProcessRequest (HttpContext context) {
 
-        if (string.IsNullOrEmpty(Utilidades.QueryString(context, "id")) || string.IsNullOrEmpty(Utilidades.QueryString(context, "tipo")))
+        if (string.IsNullOrEmpty(Utilidades.QueryString(context, "id")) || string.IsNullOrEmpty(Utilidades.QueryString(context, "tipo")) || Usuario.GetInstance(false)==null)
             throw new HttpException(404, "Page not found");
 
         string id = Utilidades.QueryString(context, "id");

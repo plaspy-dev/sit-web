@@ -66,6 +66,10 @@
         routes.MapPageRoute("~/sit/planillas.aspx", "ODS/Planillas", "~/sit/planillas.aspx");
         routes.MapPageRoute("~/sit/busquedas.aspx", "ODS/Busquedas", "~/sit/busquedas.aspx");
         routes.MapPageRoute("~/sit/consultor.aspx", "ODS/Consultor/{idCaso}", "~/sit/consultor.aspx", false, new RouteValueDictionary { { "idCaso", null } });
+
+        // mensajeros
+        routes.MapPageRoute("~/mensajero/resultado.aspx", "Mensajero/ODS/{ods}", "~/mensajero/resultado.aspx", false, new RouteValueDictionary { {"ods", null}});
+        routes.MapPageRoute("~/mensajero/domicilios.aspx", "Mensajero/Domicilios", "~/mensajero/domicilios.aspx");
         
         RouteTable.Routes.Add(new Route("ODS/Archivo/{f}", new HttpHandlerRoute("~/sit/archivo.ashx")));
         RouteTable.Routes.Add(new Route("Imagen/{tipo}/{id}", new HttpHandlerRoute("~/foto/foto.ashx")));

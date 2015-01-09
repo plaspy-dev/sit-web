@@ -1,28 +1,8 @@
 # Third-party notices / Avisos de terceros
 
-| Component / Componente | Author / Autor | Origin / Origen | Notice / Aviso | Path / Ruta | SHA-256 |
+| Component / Componente | Author / Autor | Source / Origen | License / Licencia | Build path / Ruta de compilación | SHA-256 |
 | --- | --- | --- | --- | --- | --- |
-| AWSSDK.Core.dll | Amazon Web Services | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/AWSSDK.Core.dll` | `e552172ab65d8130a6beafd2bdcd4f89117c171f8dade499e77a6fafd36a2825` |
-| AWSSDK.S3.dll | Amazon Web Services | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/AWSSDK.S3.dll` | `d6b76545c555472eb0783c11b5f0454c05e4e8af24333315187a7c55a737b817` |
-| Amdocs.dll | Original assembly publisher | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Amdocs.dll` | `125755c019c5d4a1e30f38ed34be69989df1173c5f7c8a87d1103ab9169c285b` |
-| Antlr3.Runtime.dll | ANTLR contributors | [NuGet 3.4.1.9004](https://www.nuget.org/packages/Antlr/3.4.1.9004) | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Antlr3.Runtime.dll` | `8c073bb62edf517b5476c68197c4742ca921bfaad423e18c3031d70336a0ec29` |
-| BeITMemcached.dll | BeIT | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/BeITMemcached.dll` | `423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c` |
-| FileHelpers.dll | FileHelpers contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/FileHelpers.dll` | `163afc9e38ce75071c914d0b57a8be9945bb64451194c8204001b17927645c93` |
-| Google.Apis.Auth.PlatformServices.dll | Google API Client contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Google.Apis.Auth.PlatformServices.dll` | `3d6671dd0a84490c4b72e556f8a8a25d962b4582f90e3cbbb2b5089826db3997` |
-| Google.Apis.Auth.dll | Google API Client contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Google.Apis.Auth.dll` | `4faf9bdd928d281621991435cc77040b9cbfafb978f0a6d64dd3a13a18c51bba` |
-| Google.Apis.Core.dll | Google API Client contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Google.Apis.Core.dll` | `fb160116c67441b63d8a540f16193f94331dcee67920cc35b8552ad245be484d` |
-| Google.Apis.PlatformServices.dll | Google API Client contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Google.Apis.PlatformServices.dll` | `9a65ee1d226d54346baf66972ca95a03853c0eac1a64914b545b9794472d2519` |
-| Google.Apis.Storage.v1.dll | Google API Client contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Google.Apis.Storage.v1.dll` | `203b441b57df92bac1b163cb522488b2d300c4bab634fe9ef3813ea33df29ec6` |
-| Google.Apis.dll | Google API Client contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Google.Apis.dll` | `023fc527991e13fff4111c89e12c558a396d34b80e3c814513447e52d1276a80` |
-| HtmlAgilityPack.dll | Html Agility Pack contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/HtmlAgilityPack.dll` | `48d0ae38add888e4a98e3f655b6276a56a682311f99d35e6b67fc372ab5d1de3` |
-| Microsoft.Web.Infrastructure.dll | Microsoft and contributors | [NuGet 1.0.0](https://www.nuget.org/packages/Microsoft.Web.Infrastructure/1.0.0) | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Microsoft.Web.Infrastructure.dll` | `fe18f4259c947c1fd6d74f1827370e72d7ad09aefb4b720af227333583e0169f` |
-| MySql.Data.dll | Oracle and contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/MySql.Data.dll` | `86525a33e425f2afbd00cbaedaa0135bb69145db51a042b65b0c46b1b5dbeb81` |
-| Newtonsoft.Json.dll | James Newton-King and contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Newtonsoft.Json.dll` | `4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61` |
-| Renci.SshNet.dll | SSH.NET contributors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/Renci.SshNet.dll` | `433e4381b304b66281a02c5ab015e026aea7058e94527e407801354fec4bc2ec` |
-| System.Web.Optimization.dll | Microsoft and contributors | [NuGet 1.1.3](https://www.nuget.org/packages/Microsoft.AspNet.Web.Optimization/1.1.3) | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/System.Web.Optimization.dll` | `321b29486a5c3195574552ad05dba2199572db3a3ba3952bd1ee768cc3f8cedd` |
-| WebGrease.dll | Microsoft and contributors | [NuGet 1.5.2](https://www.nuget.org/packages/WebGrease/1.5.2) | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/WebGrease.dll` | `bbe6b3b04a07561f362ffbcb7b20dce1fa30090394e3f7fd32541fcb80ffd29d` |
-| itextsharp.dll | iText authors | Archived edition 63 / Edición archivada 63 | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `demo/classic-inputs/Bin/itextsharp.dll` | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
-| itextsharp.xmlworker.dll | iText XML Worker authors | Archived edition 63 / Edición archivada 63 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/itextsharp.xmlworker.dll` | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
+| iTextSharp 5.4.4 | iText | [NuGet 5.4.4](https://www.nuget.org/packages/iTextSharp/5.4.4) | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `Bin/itextsharp.dll` | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
 
 ## Web libraries / Bibliotecas web
 
@@ -31,3 +11,4 @@
 | FullCalendar | Adam Shaw | Original archive header / encabezado archivado | https://github.com/fullcalendar/fullcalendar | `js8/fullcalendar/fullcalendar.css` | `a6c0e24c9f321b4296c2b32470e25378b7bdedb059a86329501d374208fafaf1` |
 | FullCalendar | Adam Shaw | Original archive header / encabezado archivado | https://github.com/fullcalendar/fullcalendar | `js8/fullcalendar/fullcalendar.js` | `55dac03e518f639c27e4a4480a46a795799f283d357871b56e28b5afc1e88694` |
 | FullCalendar | Adam Shaw | Original archive header / encabezado archivado | https://github.com/fullcalendar/fullcalendar | `js8/fullcalendar/fullcalendar.print.css` | `1a54fc260af78ede3e7dada8e2688d7d2aebedf29675669b142ea58d8dd799bc` |
+| jQuery Mobile | jQuery Foundation and contributors | MIT, source header / encabezado | https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.css | `movil/css/themes/m.css` | `a94864ff19a4e47961c2a195f5aabf2d426f34db4a18389f49e19baec79c7447` |
