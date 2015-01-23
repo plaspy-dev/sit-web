@@ -57,7 +57,7 @@
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<asp:Label runat="server" id="LMensaje"></asp:Label>
+<asp:Label runat="server" id="LMensaje" ForeColor="Red"></asp:Label>
 <table>
     <tr>
         <td>
@@ -65,6 +65,7 @@
         <td>
             <asp:TextBox ID="m_EActual" runat="server" TextMode="Password"></asp:TextBox></td>
         <td rowspan="8">
+            <asp:PlaceHolder runat="server" ID="PAyuda">
              <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="m_EContrasena"
                     Display="Dynamic" ErrorMessage="Por favor ingrese una contraseña" SetFocusOnError="True"></asp:RequiredFieldValidator>
                     <asp:RegularExpressionValidator ID="RegularExpressionValidator1" runat="server" 
@@ -88,6 +89,7 @@
 		                    <li id="length" class="invalid">Al menos <strong>8 caracteres</strong></li>
 	                    </ul>
                     </div>
+            </asp:PlaceHolder>
         </td>
     </tr>
         <tr>
@@ -103,10 +105,8 @@
                 <asp:TextBox ID="m_EConfirmar" runat="server" TextMode="Password"></asp:TextBox></td>
         </tr>
     <tr>
-        <td>
-            &nbsp;</td>
-        <td align="right">
-            <asp:Button ID="m_BCambiar" runat="server" OnClick="m_BCambiar_Click" Text="Cambiar" />
+        <td align="right" colspan="2">
+            <asp:Button ID="m_BCambiar" runat="server" OnClick="m_BCambiar_Click" Text="Cambiar" CssClass="ui-btn ui-btn-active" />
             <asp:Button ID="BCancelar" runat="server" CausesValidation="False" onclick="Button1_Click" Text="Cancelar" />
         </td>
     </tr>

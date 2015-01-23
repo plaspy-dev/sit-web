@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 
 public partial class callcenter_agenda : System.Web.UI.Page
 {
@@ -95,8 +96,8 @@ public partial class callcenter_agenda : System.Web.UI.Page
         print.Contenido = print.Contenido.Replace("$szTipo$", tipo);
         GAgenda.Visible = true;
 
-        Utilidades.GetGridColumn(GAgenda, "Mensajero").Visible = DMensajero.SelectedValue == "0";
-        Utilidades.GetGridColumn(GAgenda, "Ciudad").Visible = DCiudad.SelectedValue == "0";
+        GAgenda.GetGridColumn("Mensajero").Visible = DMensajero.SelectedValue == "0";
+        GAgenda.GetGridColumn("Ciudad").Visible = DCiudad.SelectedValue == "0";
 
         SAgenda.SelectParameters.Add("desde", Query.GetMySQLDateFormat(desde, true));
         SAgenda.SelectParameters.Add("hasta", Query.GetMySQLDateFormat(hasta.AddDays(1), true));

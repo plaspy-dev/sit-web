@@ -10,9 +10,16 @@ using MySql.Data.MySqlClient;
 
 public partial class contrasena : System.Web.UI.Page
 {
+    protected void Page_PreInit(object sender, EventArgs e)
+    {
+        if (UsuarioEquipo.IsMobileVersion(Request.UserAgent))
+            MasterPageFile = "~/movil/MasterPage.master";
+    }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         if(!IsPostBack) {
+            PAyuda.Visible = !UsuarioEquipo.IsMobileVersion(Request.UserAgent);
             m_EActual.Focus();
             if (Request.QueryString["m"] == "1")
                 LMensaje.Text = "Su contraseña ha expirado.";

@@ -4,6 +4,7 @@ using System;
 using System.Web;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Collections;
 using System.Web.SessionState;
 using SDG.Componentes;
@@ -19,7 +20,7 @@ public class ods : IHttpHandler,IRequiresSessionState {
         context.Response.CacheControl = "Private";
         context.Response.Expires = 0;
         
-        if (string.IsNullOrEmpty(context.Request.QueryString["ods"])) {
+        if (string.IsNullOrEmpty(Utilidades.QueryString(context, "ods"))) {
                 throw new HttpException(404, "Page not found.");
         }
 
@@ -30,12 +31,16 @@ public class ods : IHttpHandler,IRequiresSessionState {
         }
         
         // StreamReader filereader = new StreamReader(context.Server.MapPath(System.Configuration.ConfigurationSettings.AppSettings["BaseDeDatos"].ToString() + ".htm"));
-        StreamReader filereader = new StreamReader(context.Server.MapPath("sit.htm"));
-        StringBuilder szContenido = new StringBuilder(filereader.ReadToEnd());
+        StreamReader filereader = new StreamReader(context.Server.MapPath("~/imprimir/sit.htm"));
+        StringBuilder szContenido = new StringBuilder();
+
+        Regex rgx = new Regex("(src|href)=\"((?!http)(?!~/)(?!//).*?)\"", RegexOptions.IgnoreCase);
+        szContenido = new StringBuilder(rgx.Replace(filereader.ReadToEnd(), "$1=\"" + VirtualPathUtility.ToAbsolute("~/imprimir/") + "$2\"")
+            .Replace("~/", VirtualPathUtility.ToAbsolute("~/")));
         
         filereader.Close();
 
-        string ods = context.Request.QueryString["ods"];
+        string ods = Utilidades.QueryString(context, "ods");
         bool bSalida = false;
         bool bReparacion = false;
         string IdCAC = "";

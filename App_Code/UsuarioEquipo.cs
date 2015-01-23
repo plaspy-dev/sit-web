@@ -6,6 +6,7 @@ using System.Globalization;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using SDG.SIT;
+using System.Text.RegularExpressions;
 
 [Serializable]
 public class UsuarioEquipo
@@ -149,6 +150,12 @@ public class UsuarioEquipo
             return info.Browser == "Internet Explorer" && Convert.ToDouble(info.BrowserVersion, CultureInfo.InvariantCulture) < 9;
         } catch { }
         return false;
+    }
+
+    public static bool IsMobileVersion(string UserAgent) {
+
+        Regex regex= new Regex("phone|iphone|itouch|ipod|symbian|android|htc_|htc-|palmos|blackberry|opera mini|iemobile|windows ce|nokia|fennec|hiptop|kindle|mot |mot-|webos\\/|samsung|sonyericsson|^sie-|nintendo", RegexOptions.IgnoreCase);
+        return regex.IsMatch(UserAgent);
     }
 
     public static List<UsuarioEquipo> GetEquipos(string usuario) {

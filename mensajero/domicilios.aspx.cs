@@ -8,14 +8,6 @@ using SDG.Componentes;
 
 public partial class mensajero_domicilios : System.Web.UI.Page
 {
-    protected void Page_PreInit(object sender, EventArgs e)
-    {
-        /*if (Membership.GetUser() == null) //check the user weather user is logged in or not
-            this.Page.MasterPageFile = "~/General.master";
-        else
-            this.Page.MasterPageFile = "~/myMaster.master";*/
-    }
-
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {

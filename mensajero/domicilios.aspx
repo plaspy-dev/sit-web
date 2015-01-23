@@ -57,7 +57,8 @@
                         FROM seguimiento_domicilio
                         LEFT JOIN seguimiento_telefonico ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
                         WHERE
-                        seguimiento_domicilio.fecha>'2015-01-01' -- este tiene que ser el dia de hoy, seguimiento_domicilio.fecha=DATE(SYSDATE())
+                        /*seguimiento_domicilio.fecha>'2015-01-01'*/
+                        DATE(seguimiento_domicilio.fecha)=DATE(SYSDATE())
                         AND (@mensajero=0 OR seguimiento_domicilio.mensajero=@mensajero)
                         AND (@estado=0 OR  (@estado=1 AND seguimiento_domicilio.status IS NOT NULL) OR (@estado=2 AND seguimiento_domicilio.status IS NULL))
                         ORDER BY seguimiento_domicilio.fecha">
@@ -69,6 +70,6 @@
     <a id="hPI" href="#"></a>
     <asp:Panel data-role="popup" runat="server" ID="PI" CssClass="ui-content">
         <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-shadow ui-btn-a ui-icon-delete ui-btn-icon-notext ui-btn-right">Cerrar</a>
-        <asp:Label runat="server" ID="LN" Font-Bold="true" Text="Prueba"></asp:Label>
+        <asp:Label runat="server" ID="LN" Font-Bold="true" Text=""></asp:Label>
     </asp:Panel>
 </asp:Content>

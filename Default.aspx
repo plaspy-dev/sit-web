@@ -21,7 +21,7 @@
                 <asp:Panel runat="server" ID="PLogin" DefaultButton="m_BIngresar">
      <table>
         <tr>
-            <td>Usuario</td>
+            <td><asp:Label runat="server" ID="LE" AssociatedControlID="m_EUsuario" Text="Usuario"></asp:Label></td>
             <td>
                 <asp:TextBox ID="m_EUsuario" runat="server"></asp:TextBox>
             </td>
@@ -30,17 +30,14 @@
                     ErrorMessage="Por favor ingrese un nombre de usuario" SetFocusOnError="True" ControlToValidate="m_EUsuario"></asp:RequiredFieldValidator>&nbsp;</td>
         </tr>
         <tr>
-            <td>
-                Contrase&ntilde;a</td>
+            <td><asp:Label runat="server" ID="LC" AssociatedControlID="m_EContrasena" Text="Contraseña"></asp:Label></td>
             <td style="text-align: right">
                 <asp:TextBox ID="m_EContrasena" runat="server" TextMode="Password"></asp:TextBox></td>
             <td>
             </td>
         </tr>
         <tr>
-            <td>
-            </td>
-            <td style="text-align: right">
+            <td colspan="2" style="text-align: right">
                 <asp:Button ID="m_BIngresar" runat="server" OnClick="m_BIngresar_Click" Text="Ingresar" /></td>
             <td>
             </td>

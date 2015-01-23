@@ -149,18 +149,18 @@ public class CustomDataSource : DataSourceControl
 	[Category("Data")]
 	public ParameterCollection SelectParameters => View.SelectParameters;
 
-	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
+	[MergableProperty(false)]
+	[PersistenceMode(PersistenceMode.InnerProperty)]
 	[Category("Data")]
 	[DefaultValue(null)]
-	[MergableProperty(false)]
 	public ParameterCollection InsertParameters => View.InsertParameters;
 
-	[DefaultValue(null)]
-	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[PersistenceMode(PersistenceMode.InnerProperty)]
-	[Category("Data")]
+	[Editor(typeof(ParameterCollectionEditor), typeof(UITypeEditor))]
 	[MergableProperty(false)]
+	[Category("Data")]
+	[DefaultValue(null)]
 	public ParameterCollection UpdateParameters => View.UpdateParameters;
 
 	protected CustomDataSourceView View

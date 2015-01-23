@@ -321,7 +321,7 @@ public class CUsuario : Usuario
                     try { if(reader["expira"].ToString()!="0") pUsuario.ContrasenaExpira=((DateTime)reader["ucambio"]).AddDays(Convert.ToInt32(reader["expira"])); } catch {}
                     if (reader["ucambio"] == DBNull.Value || pUsuario.ContrasenaExpiraEn<0) // nunca la ha cambiado o ya expiro
                     {
-                        pUsuario.SetForceURL("~/contrasena.aspx?m=1");
+                        pUsuario.SetForceURL("~/Contrasena?m=1");
                     }
 
                     CConector.SetCookie("usuario", usuario);
@@ -348,7 +348,7 @@ public class CUsuario : Usuario
                             }
                         }
                         // agregmos los permisos extras
-                        pUsuario.AddPermiso("__no__", "Contraseña", "~/contrasena.aspx", 1);
+                        pUsuario.AddPermiso("__no__", "Contraseña", "~/Contrasena", 1);
                         if (pUsuario["archivo"]=="1")
                             pUsuario.AddPermiso("__no__", "archivo", "~/sit/archivo.ashx", 1);
                         /*pUsuario.AddPermiso("__no__", "formato", "~/formatos/formato.ashx", 1);

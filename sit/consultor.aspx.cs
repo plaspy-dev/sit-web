@@ -64,6 +64,8 @@ public partial class sit_consultor : System.Web.UI.Page
                         TFalla.Text= reader["falla"].ToString();
                         HODS.Text = reader["ods"].ToString();
                         HODS.NavigateUrl += reader["ods"].ToString();
+                        if (usuario.GetPermisosRaiz("~/sit/ingreso.aspx") > 0)
+                            HODS.NavigateUrl = "";
 
                         if(usuario.CanUpdate())
                             ((ing)Master).SetModificacion(id);

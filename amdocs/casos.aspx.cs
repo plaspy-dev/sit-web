@@ -33,7 +33,7 @@ public partial class amdocs_casos : System.Web.UI.Page
 
         using (CConector conector = new CConector(true))
         {
-            if (!ESB.UpdateCaseAmdocs(conector, DAmdocsCase.SelectedValue, "1", AmdocsStatus.GetEnumProducto(DNuevoEstado.SelectedValue)))
+            if (!ESB.UpdateCaseAmdocs(conector, DAmdocsCase.SelectedValue, conector.QueryString("SELECT ods FROM amdocs_case WHERE id={0}", Query.GetValor(DAmdocsCase.SelectedValue)), AmdocsStatus.GetEnumProducto(DNuevoEstado.SelectedValue)))
             {
                 LMensaje.Text = conector.LastError;
                 return;

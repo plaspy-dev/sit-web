@@ -13,6 +13,7 @@ using System.Configuration;
 using System.Text;
 using System.Diagnostics;
 using SDG.Web.UI;
+using System.Text.RegularExpressions;
 
 public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 {
@@ -76,6 +77,10 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                 TPropiedades.TextMode= TextBoxMode.SingleLine;
                 TPropiedades.CssClass="";
             }
+#if DEBUG
+            TPropiedades.TextMode= TextBoxMode.SingleLine;
+            TPropiedades.CssClass="";
+#endif
 
             if (usuario.CanUpdate()) {
                 CM.Visible = true;
@@ -207,7 +212,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                                 LModelo.Text = modelo.Nombre;
 
                                 bool requiereFalla=Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
-                                Utilidades.GetGridColumn(GR, "Falla").Visible = requiereFalla;
+                                GR.GetGridColumn("Falla").Visible = requiereFalla;
                                 if (requiereFalla)
                                     CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
 
@@ -285,7 +290,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                                         LDOA.Text = "No aplica como DOA";
                                         break;
                                 }
-                                if (TDOA.Visible && reader["doa"].ToString().Length != 0)
+                                if (TDOA.Visible && reader["doa"].ToString().Length != 0 && !usuario.CanUpdate())
                                 {
                                     TDOA.Visible = false;
                                     BAceptar.OnClientClick = "";
@@ -452,7 +457,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             return;
 
         Shared estado = Shared.Get(DEstado.SelectedValue);
-        bool requireFalla = Utilidades.GetGridColumn(GR, "Falla").Visible;
+        bool requireFalla = GR.GetGridColumn("Falla").Visible;
 
         foreach (GridViewRow Row in GR.Rows)
         {
@@ -585,7 +590,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
         Shared modelo = Shared.Get(HModelo.Value);
         bool requiereFalla = Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
-        Utilidades.GetGridColumn(GR, "Falla").Visible = requiereFalla;
+        GR.GetGridColumn("Falla").Visible = requiereFalla;
         if (requiereFalla)
             CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
 
@@ -753,6 +758,32 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             }
         }
 
+        // validamos primero el imei que se encuentre en la lista
+        if (UCModelo.Visible)
+        {
+            List<Shared> imeis = Shared.Get(Shared.Tipos.Imeis).Where(x => x.parametro1.ToString() == UCModelo.IdModelo).ToList();
+            if (imeis.Count > 0)
+            {
+                bool coincide = false;
+                foreach (Shared imei in imeis)
+                {
+                    Regex regex = new Regex("IMEI:" + imei.Nombre.Replace("*", ".*") + "$", RegexOptions.IgnoreCase);
+                    if (regex.IsMatch(TPropiedades.Text))
+                    {
+                        coincide = true;
+                        break;
+                    }
+                }
+                if (!coincide)
+                {
+                    LMensaje.Text = "Por favor ingrese un IMEI para el modelo valido.";
+                    TPropiedades.Focus();
+                    return;
+                }
+            }
+        }
+
+
         using (CConector conectorAmdocs= new CConector(true))
         using (CConector conector = new CConector())
         {
@@ -919,7 +950,6 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             else tipoSolicitud = AmdocsHelpers.TipoSolicitud.DevValPagado;
                         }
 
-                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_CausaRepa", flexAttriValue = "335" }); // este es un elemento estatico
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_SistRepa", flexAttriValue = "SIT" });
                         if (!string.IsNullOrEmpty(UCModelo.IdModelo))
                         {
@@ -928,7 +958,6 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Marca", flexAttriValue = marca.Nombre }); // marca
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = modelo.Descripcion }); // modelo
                         }
-                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = "" }); // no usamos color para la devolucion
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = TReparacion.Text });
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_MSISDN", flexAttriValue = ViewState["telefono_numero"].ToString() }); // min
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_TipoSolicitud", flexAttriValue = tipoSolicitud.ToString() }); // un listado de atributos
@@ -936,6 +965,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                         {
                             int pos = TPropiedades.Text.IndexOf("IMEI:");
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_NuevoIMEI", flexAttriValue = TPropiedades.Text.Substring(pos + 5).Trim().Substring(0, 15) });
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_CausaRepa", flexAttriValue = "335" }); // este es un elemento estatico para los cambios de servicio
                         }
                         try
                         {
@@ -943,6 +973,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
                         } catch { }
                         // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
+                        // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = "" }); // no usamos color para la devolucion
 
                         if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumProducto(estado.szParametro2), atributosFlexibles))
                         {
@@ -1159,7 +1190,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                 break;
             }
         }
-        if (Utilidades.GetGridColumn(GR, "Falla").Visible)
+        if (GR.GetGridColumn("Falla").Visible)
         {
             args.IsValid = false;
             for (int i = 0; i < GR.Rows.Count; i++)

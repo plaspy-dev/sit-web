@@ -8,6 +8,7 @@ using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Data.Common;
 using System.Collections;
+using SDG.Web.UI.WebControls;
 
 public partial class callcenter_contacto : System.Web.UI.Page
 {
@@ -564,7 +565,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                     int total = 0;
                     for (int i = 0; i < GSeguimiento.Rows.Count; i++)
                     {
-                        TableCell cell = Utilidades.GetGridCell(GSeguimiento, "Respuesta", i);
+                        TableCell cell = GSeguimiento.GetGridCell("Respuesta", i);
                         if (HttpUtility.HtmlDecode(cell.Text) == item.Nombre)
                             total++;
                     }
@@ -609,8 +610,8 @@ public partial class callcenter_contacto : System.Web.UI.Page
         Shared.FillDropDown(DEstado, Shared.Tipos.ResultadoContacto, SEstado.SelectParameters["estado"].DefaultValue, SEstado.SelectParameters["domicilio"].DefaultValue, SEstado.SelectParameters["requiere_status"].DefaultValue);
         string idEstado = GSeguimiento.DataKeys[GSeguimiento.SelectedIndex].Values["respuestaId"].ToString();
         Utilidades.SelectInDropDown(DEstado, idEstado, Shared.Get(idEstado).Nombre);
-        TContactada.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Persona contactada")].Text).Trim();
-        TObservaciones.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GSeguimiento, "Observaciones")].Text).Trim();
+        TContactada.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[GSeguimiento.GetGridColumnIndex("Persona contactada")].Text).Trim();
+        TObservaciones.Text = HttpUtility.HtmlDecode(GSeguimiento.SelectedRow.Cells[GSeguimiento.GetGridColumnIndex("Observaciones")].Text).Trim();
 
         BAgregar.Enabled = Usuario.GetInstance().CanUpdate();
 

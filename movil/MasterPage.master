@@ -1,7 +1,5 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="MasterPage.master.cs" Inherits="movil_MasterPage" %>
-
 <!DOCTYPE html>
-
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title></title>
@@ -26,7 +24,7 @@
     <div data-role="page">
         <div data-role="header">
             <h1><asp:Label runat="server" ID="LTitulo"></asp:Label></h1>
-            <a href="#nav-panel" data-icon="bars" data-iconpos="notext">Menu</a>
+            <a href="#nav-panel" id="nav-btn" data-icon="bars" data-iconpos="notext">Menu</a>
             <asp:HyperLink runat="server" ID="O" NavigateUrl="#add-form" Visible="false" data-icon="gear" data-iconpos="notext" Text="Opciones"></asp:HyperLink>
         </div>
         <div role="main" class="ui-content">

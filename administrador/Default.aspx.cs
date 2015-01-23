@@ -6,6 +6,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Collections;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 
 public partial class administrador_Default : System.Web.UI.Page
 {
@@ -84,15 +85,15 @@ public partial class administrador_Default : System.Web.UI.Page
 
             switch(Convert.ToInt32(HTipo.Value)) {
                 case (int)Shared.Tipos.DiasFestivos:
-                    Utilidades.GetGridColumn(GResultado, "Nombre").HeaderText=
+                    GResultado.GetGridColumn("Nombre").HeaderText =
                     LNombre.Text = "Día";
                     TNombre.CssClass = "fecha";
                     RNombre.Text = "Por favor ingrese una fecha.";
                     break;
                 case (int)Shared.Tipos.EstadoFinal:
-                    DataControlField modelos= Utilidades.GetGridColumn(GResultado, "Necesita1");
-                    Utilidades.GetGridColumn(GResultado, "Parámetro Adicional").Visible=
-                    Utilidades.GetGridColumn(GResultado, "Estado Amdocs").Visible= 
+                    DataControlField modelos = GResultado.GetGridColumn("Necesita1");
+                    GResultado.GetGridColumn("Parámetro Adicional").Visible =
+                    GResultado.GetGridColumn("Estado Amdocs").Visible = 
                     modelos.Visible =
                     PParametroAdicional.Visible =
                     PAmdocs.Visible= 
@@ -103,8 +104,8 @@ public partial class administrador_Default : System.Web.UI.Page
                     DAmdocs.DataBind();
                     break;
                 case (int)Shared.Tipos.EstadoIntermedio:
-                    DataControlField repuestos = Utilidades.GetGridColumn(GResultado, "Necesita1");
-                    Utilidades.GetGridColumn(GResultado, "Estado Amdocs").Visible = 
+                    DataControlField repuestos = GResultado.GetGridColumn("Necesita1");
+                    GResultado.GetGridColumn("Estado Amdocs").Visible = 
                     PAmdocs.Visible= 
                     repuestos.Visible =
                     CNecesita.Visible = true;
@@ -114,52 +115,52 @@ public partial class administrador_Default : System.Web.UI.Page
                     DAmdocs.DataBind();
                     break;
                 case (int)Shared.Tipos.Garantia:
-                    Utilidades.GetGridColumn(GResultado, "Requiere fecha de compra").Visible=
-                        Utilidades.GetGridColumn(GResultado, "Excluyente").Visible = 
+                    GResultado.GetGridColumn("Requiere fecha de compra").Visible =
+                        GResultado.GetGridColumn("Excluyente").Visible = 
                     CNecesita2.Visible= 
                     CNecesita.Visible = true;
                     CNecesita.Text = "Requiere fecha de compra";
                     CNecesita2.Text = "Excluyente";
                     break;
                 case (int)Shared.Tipos.ModeloCompatibles:
-                    Utilidades.GetGridColumn(GResultado, "Nombre").SortExpression = "";
-                    Utilidades.GetGridColumn(GResultado, "Descripción").SortExpression = "";
-                    Utilidades.GetGridColumn(GResultado, "Descripción").HeaderText =
+                    GResultado.GetGridColumn("Nombre").SortExpression = "";
+                    GResultado.GetGridColumn("Descripción").SortExpression = "";
+                    GResultado.GetGridColumn("Descripción").HeaderText =
                         LDescripcion.Text= "Reemplazo";
                     TNombre.Visible = TDescripcion.Visible = false;
                     DReemplazo.Visible=
                     DModelo.Visible = true;
                     break;
                 case (int)Shared.Tipos.Regionales:
-                    DataControlField regional = Utilidades.GetGridColumn(GResultado, "Parametro1");
+                    DataControlField regional = GResultado.GetGridColumn("Parametro1");
                     regional.Visible=
                     PRegional.Visible = true;
                     regional.HeaderText = "Regional";
                     SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.Sucursales).ToString();
                     break;
                 case (int)Shared.Tipos.Sucursales:
-                    Utilidades.GetGridColumn(GResultado, "Código").Visible =
-                        Utilidades.GetGridColumn(GResultado, "Oculto").Visible =
+                    GResultado.GetGridColumn("Código").Visible =
+                        GResultado.GetGridColumn("Oculto").Visible =
                     DCiudad.Visible=
                     PCodigo.Visible= 
                     CNecesita.Visible = true;
                     CNecesita.Text = "Oculto";
                     TDescripcion.Visible = false;
-                    Utilidades.GetGridColumn(GResultado, "Descripción").HeaderText =
+                    GResultado.GetGridColumn("Descripción").HeaderText =
                         LDescripcion.Text= "Ciudad";
                     PMotorola.Visible = true;
                     break;
                 case (int)Shared.Tipos.DomicilioStatus:
-                    Utilidades.GetGridColumn(GResultado, "Necesita1").Visible = 
+                    GResultado.GetGridColumn("Necesita1").Visible = 
                     CNecesita.Visible = true;
                     CNecesita.Text = "Cierra el domicilio";
-                    Utilidades.GetGridColumn(GResultado, "Necesita1").HeaderText = "Cierra el domicilio";
+                    GResultado.GetGridColumn("Necesita1").HeaderText = "Cierra el domicilio";
                     break;
                 case (int)Shared.Tipos.DomicilioObservaciones:
                     LRegional.Text = "Status";
-                    Utilidades.GetGridColumn(GResultado, "Parametro1").Visible =
+                    GResultado.GetGridColumn("Parametro1").Visible =
                         PRegional.Visible= true;
-                    Utilidades.GetGridColumn(GResultado, "Parametro1").HeaderText = "Status";
+                    GResultado.GetGridColumn("Parametro1").HeaderText = "Status";
                     SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.DomicilioStatus).ToString();
                     break;
 
@@ -250,38 +251,38 @@ public partial class administrador_Default : System.Web.UI.Page
         HId.Value= GResultado.SelectedDataKey.Value.ToString();
         TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[2].Text).Trim();
         Shared info= Shared.Get(HId.Value);
-        if(Utilidades.GetGridColumnIndex(GResultado, "Descripción")!=-1)
-            TDescripcion.Text = Utilidades.GetGridCellText(GResultado,"Descripción", GResultado.SelectedIndex);
+        if (GResultado.GetGridColumnIndex("Descripción") != -1)
+            TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
 
         switch(Convert.ToInt32(HTipo.Value)) {
             case (int)Shared.Tipos.EstadoIntermedio:
             case (int)Shared.Tipos.EstadoFinal:
                 CNecesita.Checked= ((CheckBox) GResultado.SelectedRow.FindControl("CN1")).Checked;
-                Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(Utilidades.GetGridCell(GResultado, "Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
-                Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(Utilidades.GetGridCell(GResultado, "Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
+                Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
+                Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
                 break;
             case (int)Shared.Tipos.Garantia:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;
                 CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CE")).Checked;
                 break;
             case (int)Shared.Tipos.Regionales:
-                Conector.SelectInComboText(DCAC, Utilidades.GetGridCellText(GResultado, "Regional", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Regional", GResultado.SelectedIndex));
                 break;
             case (int)Shared.Tipos.Sucursales:
-                TCodigo.Text = Utilidades.GetGridCellText(GResultado, "Código", GResultado.SelectedIndex);
+                TCodigo.Text = GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CO")).Checked;
-                Conector.SelectInComboText(DCiudad, Utilidades.GetGridCellText(GResultado,"Ciudad", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DCiudad, GResultado.GetGridCellText("Ciudad", GResultado.SelectedIndex));
                 TMotorola.Text = info.szParametro1;
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
-                Conector.SelectInComboText(DModelo, Utilidades.GetGridCellText(GResultado, "Nombre", GResultado.SelectedIndex));
-                Conector.SelectInComboText(DReemplazo, Utilidades.GetGridCellText(GResultado, "Reemplazo", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DModelo, GResultado.GetGridCellText("Nombre", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DReemplazo, GResultado.GetGridCellText("Reemplazo", GResultado.SelectedIndex));
                 break;
             case (int)Shared.Tipos.DomicilioStatus:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;
                 break;
             case (int)Shared.Tipos.DomicilioObservaciones:
-                Conector.SelectInComboText(DCAC, Utilidades.GetGridCellText(GResultado, "Status", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Status", GResultado.SelectedIndex));
                 break;
         }
         ((ing)Master).SetModificacion(HId.Value);
@@ -296,9 +297,9 @@ public partial class administrador_Default : System.Web.UI.Page
                 switch (Convert.ToInt32(HTipo.Value))
                 {
                     case (int)Shared.Tipos.ModeloCompatibles:
-                        TableCell cell = e.Row.Cells[Utilidades.GetGridColumnIndex(GResultado, "Nombre")];
+                        TableCell cell = e.Row.Cells[GResultado.GetGridColumnIndex("Nombre")];
                         cell.Text = Shared.Get(cell.Text).Nombre;
-                        cell = e.Row.Cells[Utilidades.GetGridColumnIndex(GResultado, "Reemplazo")];
+                        cell = e.Row.Cells[GResultado.GetGridColumnIndex("Reemplazo")];
                         cell.Text = Shared.Get(cell.Text).Nombre;
                         break;
                 }

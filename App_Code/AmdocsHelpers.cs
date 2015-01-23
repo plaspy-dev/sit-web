@@ -101,7 +101,15 @@ public class AmdocsStatus {
         [Description("Rechazado")]
         Rechazado,
         [Description("Cerrado-Final")]
-        CerradoFinal
+        CerradoFinal,
+        [Description("Domicilio")]
+        Domicilio,
+        [Description("Enviado Cambiado")]
+        EnviadoCambiado,
+        [Description("Enviado Rechazado")]
+        EnviadoRechazado,
+        [Description("Enviado Reparado")]
+        EnviadoReparado
     }
 
     public static string GetNombreStatus(Estado valor)

@@ -12,7 +12,7 @@
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.11.1.min.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.inputmask.bundle.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-timepicker-addon.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-timepicker-addon-1.4.5.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.ui.datepicker-es.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autonumeric.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.cookie.js")%>"></script>
@@ -78,7 +78,7 @@
                         Text="Imprimir" Visible="false" CssClass="m_print" onclick="LImprimir_Click"></asp:LinkButton>
                     <asp:HyperLink ID="HImprimir" runat="server" Visible="false" CssClass="m_print">Imprimir</asp:HyperLink></li>
                 <li>
-                    <asp:HyperLink ID="HContrasena" runat="server" NavigateUrl="~/contrasena.aspx">Contraseña</asp:HyperLink>
+                    <asp:HyperLink ID="HContrasena" runat="server" NavigateUrl="~/Contrasena">Contraseña</asp:HyperLink>
                 </li>
                 <li>
                     <asp:HyperLink ID="HSalir" runat="server" NavigateUrl="~/Default.aspx?end=1">Salir</asp:HyperLink>

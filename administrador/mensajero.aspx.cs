@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 
 public partial class administrador_mensajero : System.Web.UI.Page
 {
@@ -68,9 +69,9 @@ public partial class administrador_mensajero : System.Web.UI.Page
     protected void GResultado_SelectedIndexChanged(object sender, EventArgs e)
     {
         HId.Value = GResultado.SelectedDataKey.Value.ToString();
-        TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Nombre")].Text).Trim();
-        TDescripcion.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Descripción")].Text).Trim();
-        Conector.SelectInComboText(DCiudad, HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Ciudad")].Text).Trim());
+        TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Nombre")].Text).Trim();
+        TDescripcion.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Descripción")].Text).Trim();
+        Conector.SelectInComboText(DCiudad, HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Ciudad")].Text).Trim());
 
         ((ing)Master).SetModificacion(HId.Value);
     }

@@ -79,8 +79,8 @@ public class JavaScriptUtil
                 + "').inputmask('"
                 + mascara
                 + "', {"
-                + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false,")
-                + "onBeforePaste: function (pastedValue) { return ''; }"
+                + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false")
+                + (CUsuario.GetInstance().CanUpdate() ? "" : ",onBeforePaste: function (pastedValue) { return false; }")
                 + ",onKeyValidation: function (result) { onChangeMask('#"
                 + text.ClientID
                 + "', '"

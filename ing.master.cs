@@ -135,7 +135,7 @@ public partial class ing : System.Web.UI.MasterPage
 
         PPropiedades.Visible = 
         UCModSIT.Visible = !string.IsNullOrEmpty(ods);
-        HImprimir.NavigateUrl = "~/imprimir/ods.ashx?ods=" + ods;
+        HImprimir.NavigateUrl = "~/ODS/Imprimir/" + ods;
         HImprimir.Visible = Usuario.GetInstance().CanPrint();
         SetParametros("?ods=" + ods);
     }

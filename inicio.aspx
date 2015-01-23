@@ -3,6 +3,6 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<asp:HyperLink runat="server" ID="HContrasena" NavigateUrl="~/contrasena.aspx"></asp:HyperLink>
+<asp:HyperLink runat="server" ID="HContrasena" NavigateUrl="~/Contrasena"></asp:HyperLink>
 <asp:Label runat="server" ID="LExpira"></asp:Label>
 </asp:Content>

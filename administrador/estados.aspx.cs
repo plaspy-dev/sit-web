@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 
 public partial class administrador_estados : System.Web.UI.Page
 {
@@ -85,15 +86,15 @@ public partial class administrador_estados : System.Web.UI.Page
     protected void GResultado_SelectedIndexChanged(object sender, EventArgs e)
     {
         HId.Value = GResultado.SelectedDataKey.Value.ToString();
-        TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Nombre")].Text).Trim();
-        TDescripcion.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Descripción")].Text).Trim();
-        Conector.SelectInComboText(DEstado, HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Estado")].Text).Trim());
+        TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Nombre")].Text).Trim();
+        TDescripcion.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Descripción")].Text).Trim();
+        Conector.SelectInComboText(DEstado, HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Estado")].Text).Trim());
         CCerrarLlamada.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CCierra")).Checked;
         CPersonaContactada.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CContacto")).Checked;
         CDomicilio.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CDom")).Checked;
         CStatus.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CRS")).Checked;
 
-        switch (GResultado.SelectedRow.Cells[Utilidades.GetGridColumnIndex(GResultado, "Acción")].Text) {
+        switch (GResultado.SelectedRow.Cells[GResultado.GetGridColumnIndex("Acción")].Text) {
             case "Genera PQR":
                 RAccion.SelectedValue = "4";
                 break;
@@ -113,12 +114,12 @@ public partial class administrador_estados : System.Web.UI.Page
         if (e.Row.RowIndex != -1) {
             try
             {
-                int res = Convert.ToInt32(e.Row.Cells[Utilidades.GetGridColumnIndex(GResultado, "Acción")].Text);
+                int res = Convert.ToInt32(e.Row.Cells[GResultado.GetGridColumnIndex("Acción")].Text);
                 if((res & 2) == 2)
-                    e.Row.Cells[Utilidades.GetGridColumnIndex(GResultado, "Acción")].Text = "Genera domicilio";
+                    e.Row.Cells[GResultado.GetGridColumnIndex("Acción")].Text = "Genera domicilio";
                 else if ((res & 4) == 4)
-                    e.Row.Cells[Utilidades.GetGridColumnIndex(GResultado, "Acción")].Text = "Genera PQR";
-                else e.Row.Cells[Utilidades.GetGridColumnIndex(GResultado, "Acción")].Text = "(Ninguna)";
+                    e.Row.Cells[GResultado.GetGridColumnIndex("Acción")].Text = "Genera PQR";
+                else e.Row.Cells[GResultado.GetGridColumnIndex("Acción")].Text = "(Ninguna)";
             } catch { }
         }
     }

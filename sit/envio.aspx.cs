@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
 using System.Text;
 using System.Diagnostics;
@@ -247,7 +248,7 @@ public partial class sit_envio : System.Web.UI.Page
                             }
                             DWT.AddTime();
                             PDomicilio.Visible = GDomicilio.Rows.Count > 0;
-                            int agendamiento = Utilidades.GetGridColumnIndex(GDomicilio, "Agendamiento");
+                            int agendamiento = GDomicilio.GetGridColumnIndex("Agendamiento");
                             if (ViewState["cac"] != null)
                             {
                                 Shared cac = (Shared)ViewState["cac"];
@@ -269,7 +270,7 @@ public partial class sit_envio : System.Web.UI.Page
                                     CUsuario.FillDropDown(DEntregadoPor, CUsuario.Grupos.Digitadores, SEntrega.SelectParameters["usuario"].DefaultValue, SEntrega.SelectParameters["cac"].DefaultValue, CUsuario.UsuarioDomicilio);
                                     Utilidades.SelectInDropDown(DEntregadoPor, entregadoPor, CUsuario.GetNombre(entregadoPor.ToString())); // volvemos a seleccionar quien lo entrega
 
-                                    string texto = HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Status")].Text).Trim();
+                                    string texto = HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[GDomicilio.GetGridColumnIndex("Status")].Text).Trim();
 
                                     Conector.SelectInComboText(DStatus, texto);
 
@@ -288,13 +289,13 @@ public partial class sit_envio : System.Web.UI.Page
                                     TComentarios.Enabled =
                                     DStatus.Enabled = enabled;
 
-                                    Conector.SelectInComboText(DMensajero, HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Mensajero")].Text).Trim());
+                                    Conector.SelectInComboText(DMensajero, HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[GDomicilio.GetGridColumnIndex("Mensajero")].Text).Trim());
                                     if (DMensajero.Enabled && !usuario.CanUpdate())
                                         DMensajero.SelectedValue = "";
-                                    texto = HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[Utilidades.GetGridColumnIndex(GDomicilio, "Observaciones")].Text).Trim();
+                                    texto = HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[GDomicilio.GetGridColumnIndex("Observaciones")].Text).Trim();
                                     Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
                                     Conector.SelectInComboText(DObservaciones, texto);
-                                    TComentarios.Text = Utilidades.GetGridCellText(GDomicilio, "Comentarios", i);
+                                    TComentarios.Text = GDomicilio.GetGridCellText("Comentarios", i);
                                 }
                             }
                             SEnvios.SelectParameters["ods"].DefaultValue = ViewState["ods"].ToString();
@@ -897,15 +898,6 @@ public partial class sit_envio : System.Web.UI.Page
                         Utilidades.SelectInDropDown(DDestino, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
                         ViewState["cacdestino"] = DDestino.SelectedValue;
                         DDestino.Enabled = DDestino.SelectedValue == "";
-                        // establecemos los cacs definitivos
-                        if (DDestino.Enabled && DDestino.SelectedValue == "")
-                        {
-                            HDestino.NavigateUrl = "#";
-                            HDestino.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DDestino.ClientID, Shared.CAC_INTERNO);
-                        } else {
-                            HDestino.NavigateUrl = "";
-                            HDestino.Attributes.Remove("onclick");
-                        }
                     }
                     if (DDestino.SelectedValue != reader["ciudad"].ToString()) {
                         LMultiple.Text = "CAC de destino diferente.";
@@ -917,15 +909,6 @@ public partial class sit_envio : System.Web.UI.Page
                         Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
                         ViewState["cacdevolucion"] = DRetorno.SelectedValue;
                         DRetorno.Enabled = DRetorno.SelectedValue == "";
-                        if (DRetorno.Enabled && DRetorno.SelectedValue == "")
-                        {
-                            Shared cac = (Shared)ViewState["cac"];
-                            HCiudad.NavigateUrl = "#";
-                            HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
-                        } else {
-                            HCiudad.NavigateUrl = "";
-                            HCiudad.Attributes.Remove("onclick");
-                        }
                     }
                     if (DRetorno.SelectedValue != reader["ciudadf"].ToString())
                     {
@@ -1044,6 +1027,31 @@ public partial class sit_envio : System.Web.UI.Page
                 return;
             }
         }
+
+        // establecemos los cacs definitivos
+        if (DDestino.Enabled && DDestino.SelectedValue == "")
+        {
+            HDestino.NavigateUrl = "#";
+            HDestino.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DDestino.ClientID, Shared.CAC_INTERNO);
+        }
+        else
+        {
+            HDestino.NavigateUrl = "";
+            HDestino.Attributes.Remove("onclick");
+        }
+
+        if (DRetorno.Enabled && DRetorno.SelectedValue == "")
+        {
+            Shared cac = (Shared)ViewState["cac"];
+            HCiudad.NavigateUrl = "#";
+            HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
+        }
+        else
+        {
+            HCiudad.NavigateUrl = "";
+            HCiudad.Attributes.Remove("onclick");
+        }
+
         // cancelamos todo lo que no necesitemos
         PEntregaAlUsuario.Visible = 
             PFactura.Visible =

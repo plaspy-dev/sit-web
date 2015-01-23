@@ -10,6 +10,12 @@ using System.Web.SessionState;
 
 public partial class _Default : System.Web.UI.Page
 {
+    protected void Page_PreInit(object sender, EventArgs e)
+    {
+        if(UsuarioEquipo.IsMobileVersion(Request.UserAgent))
+            MasterPageFile = "~/movil/NoLogin.master";
+    }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)

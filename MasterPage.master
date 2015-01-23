@@ -16,7 +16,7 @@
     <div id="contenedor">
     <table width="100%" border="0">
       <tr>
-        <td width="100"><asp:ImageButton runat="server" ID="ILogo" runat="server" ImageUrl="~/imagenes/logor.png" PostBackUrl="~/" Width="158" Height="93" /></td>
+        <td width="100"><asp:ImageButton runat="server" ID="ILogo" ImageUrl="~/imagenes/logor.png" PostBackUrl="~/" Width="158" Height="93" /></td>
         <td valign="bottom">&nbsp;</td>
       </tr>
     </table>

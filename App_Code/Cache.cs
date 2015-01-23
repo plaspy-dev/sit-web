@@ -23,7 +23,7 @@ namespace SDG.SIT
         {
             if (cliente != null)
                 cliente.Set(clave, valor);
-            else HttpRuntime.Cache.Insert(clave, valor, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
+            else HttpRuntime.Cache.Insert(clave, valor, null, DateTime.Now.AddDays(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
 
         public static void Remove(string clave)

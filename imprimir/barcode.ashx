@@ -4,15 +4,26 @@ using System;
 using System.Web;
 using iTextSharp.text.pdf;
 using System.Drawing;
+using SDG.Componentes;
 
 public class barcode : IHttpHandler {
     
     public void ProcessRequest (HttpContext context) {
 
-        if (string.IsNullOrEmpty(context.Request.QueryString["n"]))
-            throw new HttpException(500, "Error Interno");
-        string prodCode = context.Request.QueryString["n"];
+        if (string.IsNullOrEmpty(Utilidades.QueryString(context, "n")))
+            throw new HttpException(404, "Page not found");
+
+        if (!String.IsNullOrEmpty(context.Request.Headers["If-Modified-Since"]))
+        {
+            context.Response.StatusCode = 304;
+            context.Response.StatusDescription = "Not Modified";
+            return;
+        }
+        
+        string prodCode = Utilidades.QueryString(context, "n");
         context.Response.ContentType = "image/gif";
+        context.Response.AddHeader("Last-Modified", DateTime.UtcNow.ToString("r"));
+        
         if (prodCode.Length > 0)
         {
             Barcode128 code128 = new Barcode128();

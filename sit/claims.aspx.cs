@@ -7,6 +7,7 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using System.Text.RegularExpressions;
 using System.Text;
+using SDG.Web.UI.WebControls;
 
 public partial class sit_claims : System.Web.UI.Page
 {
@@ -36,7 +37,7 @@ public partial class sit_claims : System.Web.UI.Page
                 if (!string.IsNullOrEmpty(Request.QueryString["c"]))
                 {
                     GClaims.DataBind();
-                    int columna = Utilidades.GetGridColumnIndex(GClaims, "Claim");
+                    int columna = GClaims.GetGridColumnIndex("Claim");
                     foreach (GridViewRow item in GClaims.Rows) {
                         if (item.Cells[columna].Text == Request.QueryString["c"]) {
                             GClaims.SelectedIndex= item.RowIndex;

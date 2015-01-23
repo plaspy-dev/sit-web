@@ -43,42 +43,6 @@ public class Utilidades
 		return string.Format("http{0}://{1}{2}", HttpContext.Current.Request.IsSecureConnection ? "s" : "", text, VirtualPathUtility.ToAbsolute(archivo));
 	}
 
-	public static DataControlField GetGridColumn(GridView grid, string columna)
-	{
-		columna = columna.ToLower();
-		for (int i = 0; i < grid.Columns.Count; i++)
-		{
-			if (grid.Columns[i].HeaderText.ToLower() == columna)
-			{
-				return grid.Columns[i];
-			}
-		}
-		return null;
-	}
-
-	public static int GetGridColumnIndex(GridView grid, string columna)
-	{
-		columna = columna.ToLower();
-		for (int i = 0; i < grid.Columns.Count; i++)
-		{
-			if (grid.Columns[i].HeaderText.ToLower() == columna)
-			{
-				return i;
-			}
-		}
-		return -1;
-	}
-
-	public static TableCell GetGridCell(GridView grid, string columna, int fila)
-	{
-		return grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)];
-	}
-
-	public static string GetGridCellText(GridView grid, string columna, int fila)
-	{
-		return HttpUtility.HtmlDecode(grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)].Text).Trim();
-	}
-
 	public static Control FindControlForId(ControlCollection controles, string id)
 	{
 		foreach (Control controle in controles)
@@ -561,5 +525,45 @@ public class Utilidades
 			return pagina.Request.QueryString[valor];
 		}
 		return (string)pagina.RouteData.Values[valor];
+	}
+
+	[Obsolete("use new GridView Extension using SDG.Componentes.SDG.Web.UI.WebControls;")]
+	public static DataControlField GetGridColumn(GridView grid, string columna)
+	{
+		columna = columna.ToLower();
+		for (int i = 0; i < grid.Columns.Count; i++)
+		{
+			if (grid.Columns[i].HeaderText.ToLower() == columna)
+			{
+				return grid.Columns[i];
+			}
+		}
+		return null;
+	}
+
+	[Obsolete("use new GridView Extension using SDG.Componentes.SDG.Web.UI.WebControls;")]
+	public static int GetGridColumnIndex(GridView grid, string columna)
+	{
+		columna = columna.ToLower();
+		for (int i = 0; i < grid.Columns.Count; i++)
+		{
+			if (grid.Columns[i].HeaderText.ToLower() == columna)
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	[Obsolete("use new GridView Extension using SDG.Componentes.SDG.Web.UI.WebControls;")]
+	public static TableCell GetGridCell(GridView grid, string columna, int fila)
+	{
+		return grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)];
+	}
+
+	[Obsolete("use new GridView Extension using SDG.Componentes.SDG.Web.UI.WebControls;")]
+	public static string GetGridCellText(GridView grid, string columna, int fila)
+	{
+		return HttpUtility.HtmlDecode(grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)].Text).Trim();
 	}
 }

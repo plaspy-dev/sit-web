@@ -72,7 +72,11 @@
         routes.MapPageRoute("~/mensajero/domicilios.aspx", "Mensajero/Domicilios", "~/mensajero/domicilios.aspx");
         
         RouteTable.Routes.Add(new Route("ODS/Archivo/{f}", new HttpHandlerRoute("~/sit/archivo.ashx")));
+        RouteTable.Routes.Add(new Route("ODS/Imprimir/{ods}", new HttpHandlerRoute("~/imprimir/ods.ashx")));
+        RouteTable.Routes.Add(new Route("BarCode/{n}.gif", new HttpHandlerRoute("~/imprimir/barcode.ashx")));
         RouteTable.Routes.Add(new Route("Imagen/{tipo}/{id}", new HttpHandlerRoute("~/foto/foto.ashx")));
+
+        routes.MapPageRoute("~/contrasena.aspx", "Contrasena", "~/contrasena.aspx");
 
         // errores
         routes.MapPageRoute("", "404", "~/error/404.aspx");

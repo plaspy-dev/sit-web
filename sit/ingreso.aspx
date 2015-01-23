@@ -181,6 +181,13 @@ input[type="text"],textarea
             enableValidator($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
         }).change();
         checkBuyDate();
+
+        if(typeof(maskIMEI)==="function")
+            maskIMEI();
+        if (typeof (maskFactura) === "function")
+            maskFactura();
+        if (typeof (maskProp) === "function")
+            maskProp();
     });
 </script>
 </asp:Content>
@@ -689,7 +696,10 @@ input[type="text"],textarea
                 <asp:SqlDataSource ID="SRecibidoPor" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    SelectCommand="SELECT nombre,id FROM usuarios WHERE id=@usuario OR (grupo=2 AND estado IS NULL) ORDER BY nombre;">
+                    <SelectParameters>
+                        <asp:Parameter Name="usuario" Type="Int32" DefaultValue="0" />
+                    </SelectParameters>
                 </asp:SqlDataSource></td>
         <td></td>
         <td></td>

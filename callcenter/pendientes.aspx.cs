@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 
 public partial class callcenter_pendientes : System.Web.UI.Page
 {
@@ -28,8 +29,8 @@ public partial class callcenter_pendientes : System.Web.UI.Page
                 SResultados.SelectCommand = SResultados.SelectCommand.Replace("LIMIT 40", "");
             }
 
-            Utilidades.GetGridColumn(GResultados, "Estado intermedio").Visible=
-                Utilidades.GetGridColumn(GResultados, "Estado final").Visible =
+            GResultados.GetGridColumn("Estado intermedio").Visible =
+                GResultados.GetGridColumn("Estado final").Visible =
             LEstado.Visible=
             DEstado.Visible= usuario.CanAdmin();
             DEstado.DataBind();

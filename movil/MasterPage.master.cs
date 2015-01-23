@@ -14,7 +14,7 @@ public partial class movil_MasterPage : System.Web.UI.MasterPage
         if (!IsPostBack) {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             LTitulo.Text = Page.Title;
-            RM.DataSource= GetMenu(usuario.GetFullMenu());
+            RM.DataSource= GetMenu(usuario.GetFullMenu().Where(x=> x.Visible && usuario.GetPermisosRaiz(x.URL)>0 && x.Parent!="__no__").ToList());
             RM.DataBind();
             // solo hacemos visible las opciones si tiene algun contenido
             m.Visible = O.Visible = m.Controls.Count > 1;
@@ -51,7 +51,7 @@ public partial class movil_MasterPage : System.Web.UI.MasterPage
             }
         }
         lista.Add(new CURLs(null, "", null));
-        lista.Add(new CURLs("~/contrasena.aspx", "Contraseña", null));
+        lista.Add(new CURLs("~/Contrasena", "Contraseña", null));
         lista.Add(new CURLs("~/Default.aspx?end=1", "Salir", null));
         return lista;
     }
