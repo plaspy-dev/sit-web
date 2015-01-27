@@ -198,6 +198,8 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             query += "modelo";
                             query += "esn";
                             query += "numero";
+                            query += "color";
+
                             DWT.AddTime();
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
@@ -205,6 +207,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             {
                                 ViewState["telefono_numero"] = reader["numero"].ToString();
                                 ViewState["imei"] = reader["esn"].ToString().ToLower();
+                                ViewState["colori"] = reader["color"].ToString();
                                 HModelo.Value = reader["modelo"].ToString();
                                 Shared modelo = Shared.Get(HModelo.Value);
                                 Shared marca = Shared.Get(modelo.parametro1.ToString());
@@ -965,7 +968,12 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                         {
                             int pos = TPropiedades.Text.IndexOf("IMEI:");
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_NuevoIMEI", flexAttriValue = TPropiedades.Text.Substring(pos + 5).Trim().Substring(0, 15) });
-                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_CausaRepa", flexAttriValue = "335" }); // este es un elemento estatico para los cambios de servicio
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_CausaRepa", flexAttriValue = "329" }); // este es un elemento estatico para los cambios de servicio
+                            string color = (string)ViewState["colori"];
+                            color= Shared.Get(color).Nombre;
+                            if (string.IsNullOrEmpty(color))
+                                color = "GENERICO";
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = color }); // no usamos color para la devolucion
                         }
                         try
                         {
@@ -973,9 +981,8 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
                         } catch { }
                         // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
-                        // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = "" }); // no usamos color para la devolucion
 
-                        if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumProducto(estado.szParametro2), atributosFlexibles))
+                        if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumEstado(estado.szParametro2), atributosFlexibles))
                         {
                             LMensaje.Text = conectorAmdocs.LastError;
                             return;

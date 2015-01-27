@@ -96,6 +96,15 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
         LMensaje.Text = "Consultas recargadas exitosamente.";
     }
 
+    protected void BCache_Click(object sender, EventArgs e) {
+
+        foreach (System.Collections.DictionaryEntry entry in HttpContext.Current.Cache)
+        {
+            HttpContext.Current.Cache.Remove((string)entry.Key);
+        }
+        LMensaje.Text = "Cache eliminado exitosamente.";
+    }
+
     protected void BExtensionGarantia_Click(object sender, EventArgs e)
     {
         using (CConector conector = new CConector())

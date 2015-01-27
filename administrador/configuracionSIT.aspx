@@ -39,16 +39,23 @@
         <td colspan="4"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label><asp:ValidationSummary runat="server" /></td>
     </tr>
     <tr>
-        <td>
-            <asp:Button runat="server" Text="Recargar Consultas" ID="BRecargar" 
-                CausesValidation="false" onclick="BRecargar_Click" />
-        </td>
-        <td>
+        <td colspan="4" align="right"><asp:Button runat="server" ID="BAceptar" Text="Aceptar" onclick="BAceptar_Click" />
+        <asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" /></td>
+    </tr>
+    <tr>
+        <td>&nbsp;</td>
+    </tr>
+    <tr>
+        <td class="tdHeader" colspan="4">Reiniciar</td>
+    </tr>
+    <tr>
+        <td colspan="4" class="tda">
             <asp:Button runat="server" ID="BExtensionGarantia" Text="Reconstruir Garantías" 
                 CausesValidation="false" onclick="BExtensionGarantia_Click" />
+            <asp:Button runat="server" Text="Recargar Consultas" ID="BRecargar" 
+                CausesValidation="false" onclick="BRecargar_Click" />
+            <asp:Button runat="server" ID="BCache" Text="Eliminar Cache" CausesValidation="false" OnClick="BCache_Click" />
         </td>
-        <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptar" Text="Aceptar" onclick="BAceptar_Click" />
-        <asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" /></td>
     </tr>
 </table>
 </asp:Content>

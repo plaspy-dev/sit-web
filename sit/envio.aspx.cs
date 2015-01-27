@@ -237,6 +237,7 @@ public partial class sit_envio : System.Web.UI.Page
                             query = new Query("amdocs_case");
 
                             query += "id";
+                            query += "estado";
 
                             using (CConector conectorAmdocs = new CConector(true))
                             {
@@ -244,8 +245,10 @@ public partial class sit_envio : System.Web.UI.Page
                                 if (reader != null && reader.Read())
                                 {
                                     ViewState["idAmdocs"] = reader["id"].ToString();
+                                    ViewState["estadoAmdocs"] = reader["estado"].ToString();
                                 }
                             }
+                            
                             DWT.AddTime();
                             PDomicilio.Visible = GDomicilio.Rows.Count > 0;
                             int agendamiento = GDomicilio.GetGridColumnIndex("Agendamiento");
@@ -749,11 +752,30 @@ public partial class sit_envio : System.Web.UI.Page
                 conectorAmdocs.StartTransaction();
                 if (TEntrega.Text.Length>0)
                 {
-                    if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
+                    AmdocsStatus.Estado estado= AmdocsStatus.GetEnumEstado(ViewState["estadoAmdocs"].ToString());
+                    switch (estado)
+                    {
+                        case AmdocsStatus.Estado.IMEIRepaired:
+                            estado = AmdocsStatus.Estado.EnviadoReparado;
+                            break;
+                        case AmdocsStatus.Estado.IMEIReplaced:
+                            estado = AmdocsStatus.Estado.EnviadoCambiado;
+                            break;
+                        case AmdocsStatus.Estado.Rechazado:
+                            estado = AmdocsStatus.Estado.EnviadoRechazado;
+                            break;
+                    }
+                    if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, estado, null))
                     {
                         LMensaje.Text = conectorAmdocs.LastError;
                         return;
                     }
+
+                    /*if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
+                    {
+                        LMensaje.Text = conectorAmdocs.LastError;
+                        return;
+                    }*/
                 }
             }
 

@@ -131,7 +131,7 @@ public class AmdocsStatus {
         return lista.OrderBy(x=>x).ToList();
     }
 
-    public static Estado GetEnumProducto(string Nombre)
+    public static Estado GetEnumEstado(string Nombre)
     {
         foreach (Estado info in (Estado[])Enum.GetValues(typeof(Estado)))
         {

@@ -25,6 +25,20 @@ public class JavaScriptUtil
         }
         pagina.ClientScript.RegisterClientScriptBlock(typeof(string), "startupscript", scripts, true);
     }
+
+    public static bool RegisterScriptBlock(Control control, string id) {
+        
+        List<Miscelaneos> lista = (List<Miscelaneos>)Utilidades.GetViewState()["jsc"];
+        if (lista == null)
+            return false;
+        Miscelaneos info = lista.Find(x => x.Id == id);
+        if (info == null || string.IsNullOrEmpty(info.Nombre))
+        {
+            return false;
+        }
+        ScriptManager.RegisterClientScriptBlock(control, control.GetType(), id, info.Nombre, true);
+        return true;
+    }
     
     public static void RegisterScriptBlock(Control control, string id, string script)
     {
@@ -79,9 +93,9 @@ public class JavaScriptUtil
                 + "').inputmask('"
                 + mascara
                 + "', {"
-                + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false")
-                + (CUsuario.GetInstance().CanUpdate() ? "" : ",onBeforePaste: function (pastedValue) { return false; }")
-                + ",onKeyValidation: function (result) { onChangeMask('#"
+                + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false,")
+                + (CUsuario.GetInstance().CanUpdate() ? "" : "onBeforePaste: function (pastedValue) { return false; },")
+                + "onKeyValidation: function (result) { onChangeMask('#"
                 + text.ClientID
                 + "', '"
                 + mascara.Replace("\\", "")

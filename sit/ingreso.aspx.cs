@@ -464,8 +464,6 @@ public partial class sit_ingreso : System.Web.UI.Page
             extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
 
         // almacenamos la mascara temporalmente
-        ViewState["mimei"] = imei;
-
         JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei", "function maskIMEI() {" + extension + JavaScriptUtil.GetJavaScriptInputMask(TImei, imei, false) + "};");
         JavaScriptUtil.RegisterScriptBlock(PFactura, "factura", "function maskFactura() { " + JavaScriptUtil.GetJavaScriptInputMask(TFactura, factura, true) + " };");
         
@@ -621,7 +619,10 @@ public partial class sit_ingreso : System.Web.UI.Page
                     padre.Text += "s";
                 MReingresos.Visible = padre.ChildItems.Count > 0;
                 if (padre.ChildItems.Count != 0)
+                {
+                    MReingresos.Items.Clear();
                     MReingresos.Items.Add(padre);
+                }
 
                 return;
             }
@@ -1088,10 +1089,10 @@ public partial class sit_ingreso : System.Web.UI.Page
         MenuItem padre = new MenuItem("", null, null, "javascript:void()");
 
         ViewState["enlaboratorio"] = null;
-        if (ViewState["mimei"] == null)
-            return;
+
         // colocamos la mascara
-        JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TImei, ViewState["mimei"].ToString(), false) + " });");
+        if (!JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei"))
+            return;
 
         if (TImei.Text.IndexOf("_")==-1) // esta completo no esta parcial.
         {
@@ -1141,8 +1142,11 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (padre.ChildItems.Count != 1)
             padre.Text += "s";
         MReingresos.Visible = padre.ChildItems.Count > 0;
-        if(padre.ChildItems.Count!=0)
+        if (padre.ChildItems.Count != 0)
+        {
+            MReingresos.Items.Clear();
             MReingresos.Items.Add(padre);
+        }
     }
 
     public void OnValidate_CIngreso(object sender, ServerValidateEventArgs args)

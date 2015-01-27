@@ -1,9 +1,6 @@
 using System;
-using System.Configuration;
 using System.Globalization;
-using System.IO;
 using System.Reflection;
-using System.ServiceModel;
 using System.Text;
 using System.Web;
 using System.Web.UI;
@@ -13,8 +10,6 @@ namespace SDG.Componentes;
 
 public class Utilidades
 {
-	private static bool bGetKey;
-
 	public static string GetURLFullPath(Page page, string archivo)
 	{
 		string text = page.Request.Url.Host;
@@ -244,19 +239,11 @@ public class Utilidades
 
 	public static StringBuilder ReplaceContenido(ControlCollection controles, StringBuilder contenido, bool clases)
 	{
-		if (new Random().Next(10) == 1 && !GetKey())
-		{
-			return new StringBuilder();
-		}
 		return ReplaceContenido(controles, contenido, visible: true, clases);
 	}
 
 	public static StateBag GetViewState()
 	{
-		if (new Random().Next(10) == 1 && !GetKey())
-		{
-			return null;
-		}
 		StateBag stateBag = null;
 		try
 		{
@@ -278,10 +265,6 @@ public class Utilidades
 
 	public static string SaveState(ControlCollection controles)
 	{
-		if (new Random().Next(10) == 1 && !GetKey())
-		{
-			return "";
-		}
 		string text = "";
 		foreach (Control controle in controles)
 		{
@@ -406,59 +389,6 @@ public class Utilidades
 			}
 		}
 		return true;
-	}
-
-	private static bool GetKey()
-	{
-#if ENABLE_LICENSE_CHECK
-		string licenseSeed = Environment.GetEnvironmentVariable("ARCHIVED_DOMAIN_LICENSE_SEED");
-		if (String.IsNullOrEmpty(licenseSeed)) return false;
-		if (bGetKey)
-		{
-			return true;
-		}
-		try
-		{
-			string[] array = null;
-			string text;
-			if (HttpContext.Current == null)
-			{
-				text = ((OperationContext.Current != null) ? OperationContext.Current.IncomingMessageHeaders.To.Host : Path.GetFileName(Assembly.GetEntryAssembly().Location));
-				if (text == "localhost")
-				{
-					return true;
-				}
-			}
-			else
-			{
-				if (HttpContext.Current.Request.Url.Host == "localhost")
-				{
-					return true;
-				}
-				if (string.IsNullOrEmpty(ConfigurationManager.AppSettings["DomainKey"]))
-				{
-					return false;
-				}
-				text = HttpContext.Current.Request.Url.Host;
-			}
-			array = ConfigurationManager.AppSettings["DomainKey"].Split(';');
-			for (int i = 0; i < array.Length; i++)
-			{
-				if (Crypt.GetMD5(Crypt.Encriptar3DES(text.PadRight(29, 'x').PadRight(37, '?').Replace("x", ";"), licenseSeed.Replace("2", "1").Replace("2", "6"))) == array[i])
-				{
-					bGetKey = true;
-					return true;
-				}
-			}
-			return false;
-		}
-		catch
-		{
-		}
-		return false;
-#else
-		return true;
-#endif
 	}
 
 	public static string TryConverToDoubleInvariantCulture(object valor)
