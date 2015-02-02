@@ -29,10 +29,6 @@ public partial class sit_envio : System.Web.UI.Page
 
         if (!IsPostBack)
         {
-            /*foreach (System.Collections.DictionaryEntry entry in HttpContext.Current.Cache){
-                HttpContext.Current.Cache.Remove((string)entry.Key);
-            }*/
-
             TODS.Focus();
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             BAceptar.Enabled = usuario.CanInsert();
@@ -383,7 +379,7 @@ public partial class sit_envio : System.Web.UI.Page
 
         PInconsistencias.Visible = TEnvio.Text.Length > 0;
         PInconsistencias.Visible = TLlegada.Text.Length > 0 && (TInconsistencias.Text.Length > 0 || DIncosistencias.SelectedValue != "" || usuario.CanUpdate());
-        PEntregaAlUsuario.Visible = cac.szReservado.Length != 0 && reparado;
+        PEntregaAlUsuario.Visible = /*cac.szReservado.Length != 0 &&*/ reparado;
         PFactura.Visible = reparado || usuario.CanUpdate();
         BAceptar.Enabled= usuario.CanUpdate() || (usuario.CanInsert() && ((cac.szReservado.Length==0 && TDevolucion.Text.Length==0) || (cac.szReservado.Length!=0 && TEntrega.Text.Length==0)));
         BAgregar.Visible = usuario.CanUpdate() && TEntrega.Text.Length == 0;

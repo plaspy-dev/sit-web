@@ -55,7 +55,7 @@
                                 <asp:TemplateField ItemStyle-Wrap="false" ItemStyle-Width="100%">
                                     <ItemTemplate>
                                         <asp:HyperLink runat="server" ID="H" Text='<%# Eval("nombre") %>' Target="_blank" 
-                                            NavigateUrl='<%# Eval("url")==DBNull.Value ? null : string.Format("~/sit/{0}.aspx?ods={1}&modid={2}", Eval("url"), Eval("ods"), Eval("id")) %>'></asp:HyperLink>
+                                            NavigateUrl='<%# Eval("url")==DBNull.Value ? null : string.Format("~/ODS/{0}?ods={1}&modid={2}", Eval("url"), Eval("ods"), Eval("id")) %>'></asp:HyperLink>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:BoundField DataField="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
@@ -68,7 +68,7 @@
                                 ,digitacion.fecha
                                 ,digitacion.ods
                                 ,digitacion.id
-                                ,CASE WHEN contenido IS NULL THEN NULL WHEN tipo=1 THEN 'ingreso' WHEN tipo=2 THEN 'reparacion' WHEN tipo=3 THEN 'envio' END AS url 
+                                ,CASE WHEN contenido IS NULL THEN NULL WHEN tipo=1 THEN 'Ingreso' WHEN tipo=2 THEN 'Reparacion' WHEN tipo=3 THEN 'Envio' END AS url 
                                 FROM digitacion
                                 LEFT JOIN usuarios ON (usuarios.id=digitacion.digitadori) 
                                 WHERE digitacion.ods=@ods 

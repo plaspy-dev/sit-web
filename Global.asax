@@ -78,6 +78,10 @@
 
         routes.MapPageRoute("~/contrasena.aspx", "Contrasena", "~/contrasena.aspx");
 
+        // sistemas
+        RouteTable.Routes.Add(new Route("Equipo/{cn}", new HttpHandlerRoute("~/sistemas/check.ashx")));
+        routes.MapPageRoute("~/sistemas/equipos.aspx", "Equipos", "~/sistemas/equipos.aspx");
+        
         // errores
         routes.MapPageRoute("", "404", "~/error/404.aspx");
         routes.MapPageRoute("", "403", "~/error/403.aspx");

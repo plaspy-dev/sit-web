@@ -21,7 +21,7 @@
   },
   {
     "path": "sit/envio.aspx.cs",
-    "sha256": "8c76e90c8272288d4154b666ac0e235c3fa16d2bc8b8bb97fbdf833837b4170c"
+    "sha256": "24f719ad3fd43f28e9a88ffdd21b8817f3d6f9cfd340f00ce5bb2c040f3049e7"
   },
   {
     "path": "sit/ingreso.aspx",
@@ -37,7 +37,7 @@
   },
   {
     "path": "sit/reparacion.aspx.cs",
-    "sha256": "aabc563d3533cf5e2514b65086ea1446501963f199dc288eacc5ae52461324ff"
+    "sha256": "bc22a53a636cc4dd956025591d03d85a22dd03736e3c79ca37677810589a930c"
   },
   {
     "path": "webservices/checkbus.ashx",

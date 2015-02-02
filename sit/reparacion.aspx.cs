@@ -14,14 +14,16 @@ using System.Text;
 using System.Diagnostics;
 using SDG.Web.UI;
 using System.Text.RegularExpressions;
+using System.Web.Configuration;
 
-public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
+public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
     public const int MaxLenPropiedades=84;
 
     [Serializable]
     public class Reparacion
     {
+        public static Random random = new Random();
         public int Id { get; set; }
         public string IdTabla { get; set; }
         public bool Autoriza { get; set; }
@@ -44,7 +46,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         public Reparacion(int row)
         {
             Id = row;
-            GeneratedKey = new Random().Next();
+            GeneratedKey = random.Next();
         }
 
         public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla)
@@ -56,7 +58,7 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
             IdReparacion = reparacion;
             IdRepuesto = repuesto;
             IdFalla = falla;
-            GeneratedKey = new Random().Next();
+            GeneratedKey = random.Next();
         }
     };
 
@@ -65,11 +67,6 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         DWT.Start();
 
         if (!IsPostBack) {
-
-            /*foreach (System.Collections.DictionaryEntry entry in HttpContext.Current.Cache){
-                HttpContext.Current.Cache.Remove((string)entry.Key);
-            }*/
-
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
             if (UsuarioEquipo.IsIE8orLower(Request.UserAgent))
@@ -579,12 +576,15 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         UFoto2.Visible =
         UFoto.Visible = false;
 
-        DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
         string valores = "var repuestos=new Array();";
-        for (int i = 0; i < repuestos.Items.Count; i++)
+        if (GR.Rows.Count > 0)
         {
-            if (repuestos.Items[i].Value.Length > 0)
-                valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+            DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
+            for (int i = 0; i < repuestos.Items.Count; i++)
+            {
+                if (repuestos.Items[i].Value.Length > 0)
+                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+            }
         }
         JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
 
@@ -596,6 +596,12 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
         GR.GetGridColumn("Falla").Visible = requiereFalla;
         if (requiereFalla)
             CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
+
+        // correccion para algunos estados que muestran los parametros sin necesidad.
+        Shared estado = Shared.Get(DEstado.SelectedValue);
+        DParametro.Visible =
+            UCModelo.Visible =
+            estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
 
         return true;
     }
@@ -1077,7 +1083,6 @@ public partial class sit_reparacion : CompressedPage// System.Web.UI.Page
 
         Shared estado= Shared.Get(DEstado.SelectedValue);
 
-        
         // es un estado final
         DParametro.Visible =
             UCModelo.Visible= 

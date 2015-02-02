@@ -45,7 +45,7 @@ The local documentation identifies the archived Web Forms entry point. Verificat
 ### Project structure
 
 - Service-order site, beta, contact-center or mobile pages · `movil/`, `sit/`.
-- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `fabricante/`, `mensajero/`, `notificaciones/`, `propiedades/`.
+- Pages for administration, dispatch and service operations · `administrador/`, `callcenter/`, `fabricante/`, `mensajero/`, `notificaciones/`, `propiedades/`, `sistemas/`.
 - Shared server code and page controls · `App_Code/`.
 - Integration references and service endpoints · `amdocs/`, `motorola/`, `webservices/`.
 - Error pages, conversations and document or image output · `chat/`, `error/`, `foto/`, `imprimir/`.
@@ -59,7 +59,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2015-01-27.
+This snapshot records the changes retained for 2015-02-02.
 
 ### Contributing
 
@@ -116,7 +116,7 @@ La documentación identifica el punto de entrada archivado de Web Forms. La veri
 ### Estructura del proyecto
 
 - Páginas de órdenes, beta, centro de contacto o sitio móvil · `movil/`, `sit/`.
-- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `fabricante/`, `mensajero/`, `notificaciones/`, `propiedades/`.
+- Páginas de administración, mensajería y operación del servicio · `administrador/`, `callcenter/`, `fabricante/`, `mensajero/`, `notificaciones/`, `propiedades/`, `sistemas/`.
 - Código de servidor y controles de página compartidos · `App_Code/`.
 - Referencias de integración y servicios web · `amdocs/`, `motorola/`, `webservices/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `chat/`, `error/`, `foto/`, `imprimir/`.
@@ -130,7 +130,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2015-01-27.
+Este corte conserva los cambios registrados el 2015-02-02.
 
 ### Contribuir
 
@@ -160,6 +160,6 @@ The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary ha
 
 La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.
 
-The build compiles the 2015-01-27 Web Forms core with the original inputs matched to archived edition 61. In the temporary build, the manifest sets aside routes or integration code that require the missing archived digitization connector or access contract. The original files remain in Git and the manifest records each path and hash.
+The build compiles the 2015-02-02 Web Forms core with the original inputs matched to archived edition 62. In the temporary build, the manifest sets aside routes or integration code that require the missing archived digitization connector or access contract. The original files remain in Git and the manifest records each path and hash.
 
-La compilación prepara el núcleo Web Forms del 2015-01-27 con los insumos originales cotejados del respaldo 61. En la copia temporal, el manifiesto aparta las rutas o el código de integración que requieren el conector de digitalización archivado o el contrato de acceso ausentes. Git conserva los archivos originales y el manifiesto registra cada ruta y huella.
+La compilación prepara el núcleo Web Forms del 2015-02-02 con los insumos originales cotejados del respaldo 62. En la copia temporal, el manifiesto aparta las rutas o el código de integración que requieren el conector de digitalización archivado o el contrato de acceso ausentes. Git conserva los archivos originales y el manifiesto registra cada ruta y huella.

@@ -1,4 +1,4 @@
-﻿<%@ WebHandler Language="C#" Class="motorola" %>
+﻿<%@ WebHandler Language="C#" Class="motorola_reparacion" %>
 
 using System;
 using System.IO;
@@ -12,14 +12,14 @@ using System.Text.RegularExpressions;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 
-public class motorola : IHttpHandler {
+public class motorola_reparacion : IHttpHandler {
 
     // servidor de pruebas
     public const string MotorolaURLParent = "http://mototest.servicecentral.com/servicemanagerrr/";
-    public const string MotorolaURL = "http://mototest.servicecentral.com/servicemanagerrr/ProcessMessage.aspx?QueryType=L3L4I&Language=en-US";
+    public const string MotorolaURL = "http://mototest.servicecentral.com/servicemanagerrr/ProcessMessage.aspx?QueryType=MASCUpdate&Language=en-US";
     // servidor de produccion.
     // public const string MotorolaURLParent = "http://moto.servicecentral.com/servicemanagerrr/";
-    // public const string MotorolaURL = "http://moto.servicecentral.com/servicemanagerrr/ProcessMessage.aspx?QueryType=L3L4I&Language=en-US";
+    // public const string MotorolaURL = "http://moto.servicecentral.com/servicemanagerrr/ProcessMessage.aspx?QueryType=MASCUpdate&Language=en-US";
     public const string IdMarcaMotorola = "703";
     public const string FechaMinima = "2014-01-01";
     public const int MaxODS = 5;
@@ -76,7 +76,7 @@ public class motorola : IHttpHandler {
         public List<Parts> Parts = new List<Parts>();
     }
 
-    public static string SerializeXML(object objeto)
+    /*public static string SerializeXML(object objeto)
     {
         if (objeto == null)
             return null;
@@ -92,10 +92,11 @@ public class motorola : IHttpHandler {
         }
         string myXml = builder.ToString();
         return myXml;
-    }
+    }*/
     
     public void ProcessRequest (HttpContext context) {
-        
+
+        context.Response.Buffer = false;
         context.Response.ContentType = "text/html";
         context.Response.Write("<html><body>");
 
@@ -176,7 +177,7 @@ public class motorola : IHttpHandler {
     public bool ActualizarODS(HttpContext context, Conector conector, string ods) {
 
         // elinamos los archivos con excepciones que tengamos
-        string file = Path.Combine(ConfigurationManager.AppSettings["Path:MotorolaLogs"], ods + ".txt");
+        string file = Path.Combine(ConfigurationManager.AppSettings["Path:MotorolaLogs"], "Update", ods + ".txt");
         if (File.Exists(file))
             File.Delete(file);
         
@@ -291,13 +292,14 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
         rep.Parts.Add(parte);*/
         // rep.Parts.Add(parte);
 
-        string mensaje = SerializeXML(rep);
-
+        Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*\"))");
+        string mensaje = regex.Replace(Serializar.SerializeXML(rep, false, false), "");
+        
         // no es obligatorio, lo hago para disminuir el tamaño del paquete
-        mensaje = mensaje.Replace("<?xml version=\"1.0\" encoding=\"utf-16\"?>", "");
+        /*mensaje = mensaje.Replace("<?xml version=\"1.0\" encoding=\"utf-16\"?>", "");
         Regex regex = new Regex(@">\s*<");
         mensaje = regex.Replace(mensaje, "><");
-        mensaje = mensaje.Replace("\r", "").Replace("\n", "");
+        mensaje = mensaje.Replace("\r", "").Replace("\n", "");*/
 
         string formContent = "RepairData=" + HttpUtility.UrlEncode(HttpUtility.HtmlEncode(mensaje));
 
@@ -323,7 +325,7 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
             StreamReader sreader = new StreamReader(dataStream);
             string responseFromServer = HttpUtility.UrlDecode(sreader.ReadToEnd());
 
-            retorno = responseFromServer.ToLower().IndexOf("work order update successful") != -1;
+            retorno = responseFromServer.ToLower().Contains("work order update successful") || responseFromServer.ToLower().Contains("success:");
             
             SaveFileLog((retorno ? "" : "e") + ods + ".html", responseFromServer.Replace("App_Themes/", MotorolaURLParent + "App_Themes/"));
             
@@ -346,7 +348,7 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
 
     public bool SaveFileLog(string file, string contenido) {
 
-        file = Path.Combine(ConfigurationManager.AppSettings["Path:MotorolaLogs"], file);
+        file = Path.Combine(ConfigurationManager.AppSettings["Path:MotorolaLogs"], "Update", file);
         if (File.Exists(file))
             File.Delete(file);
         File.WriteAllText(file, contenido);

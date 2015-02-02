@@ -153,13 +153,6 @@ public class amdocs2 : Iamdocs2
         }
     }
 
-    /*public class ResponseCheckResource {
-        public DateTime? WarrantyExtensionDate { get; set; }
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public int TotalRepairmentTime { get; set; }
-    }*/
-
     public ResponseCheckResource CheckResource(string TypeDevice, string Value)
     {
         Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResource");
