@@ -348,7 +348,7 @@ public class CUsuario : Usuario
                             }
                         }
                         // agregmos los permisos extras
-                        pUsuario.AddPermiso("__no__", "Contraseña", "~/Contrasena", 1);
+                        pUsuario.AddPermiso("__no__", "Contraseña", "~/contrasena.aspx", 1);
                         if (pUsuario["archivo"]=="1")
                             pUsuario.AddPermiso("__no__", "archivo", "~/sit/archivo.ashx", 1);
                         /*pUsuario.AddPermiso("__no__", "formato", "~/formatos/formato.ashx", 1);

@@ -335,12 +335,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             query += "id";
 
-                            using (CConector conectorAmdocs = new CConector(true))
-                            {
-                                reader = conectorAmdocs.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
-                                if (reader != null && reader.Read()) {
-                                    ViewState["idAmdocs"] = reader["id"].ToString();
-                                }
+                            reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                            if (reader != null && reader.Read()) {
+                                ViewState["idAmdocs"] = reader["id"].ToString();
                             }
                             DWT.AddTime();
 
@@ -792,8 +789,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
         }
 
-
-        using (CConector conectorAmdocs= new CConector(true))
         using (CConector conector = new CConector())
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
@@ -938,7 +933,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
             {
-                conectorAmdocs.StartTransaction();
                 if (DEstado.SelectedValue != "")
                 {
                     Shared estado = Shared.Get(DEstado.SelectedValue);
@@ -988,18 +982,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         } catch { }
                         // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
 
-                        if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumEstado(estado.szParametro2), atributosFlexibles))
+                        if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumEstado(estado.szParametro2), atributosFlexibles))
                         {
-                            LMensaje.Text = conectorAmdocs.LastError;
+                            LMensaje.Text = conector.LastError;
                             return;
                         }
                     }
                 }
                 if (TUsuario.Text.Length > 0)
                 {
-                    if (!ESB.AmdocsAddNotesToCase(conectorAmdocs, (string)ViewState["idAmdocs"], id, TUsuario.Text))
+                    if (!ESB.AmdocsAddNotesToCase(conector, (string)ViewState["idAmdocs"], id, TUsuario.Text))
                     {
-                        LMensaje.Text = conectorAmdocs.LastError;
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
                 }
@@ -1026,8 +1020,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
 
             conector.Commit();
-            if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
-                conectorAmdocs.Commit();
 
             if (PSubir.Visible && FFoto.HasFile) {
                 string foto = Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], id + ".jpg");

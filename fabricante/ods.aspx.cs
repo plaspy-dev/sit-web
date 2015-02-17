@@ -16,9 +16,9 @@ public partial class fabricante_ods : System.Web.UI.Page
         LMensaje.Text = Request["mensaje"];
         if (!IsPostBack)
         {
-            if (Request.QueryString["ods"] != null && Request.QueryString["ods"].Length != 0)
+            if (!string.IsNullOrEmpty(Utilidades.QueryString(this, "ods")))
             {
-                TODS.Text = Request.QueryString["ods"];
+                TODS.Text = Utilidades.QueryString(this, "ods");
                 Buscar_Click(null, null);
             }
             TODS.Focus();

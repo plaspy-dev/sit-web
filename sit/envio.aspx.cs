@@ -235,14 +235,11 @@ public partial class sit_envio : System.Web.UI.Page
                             query += "id";
                             query += "estado";
 
-                            using (CConector conectorAmdocs = new CConector(true))
+                            reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                            if (reader != null && reader.Read())
                             {
-                                reader = conectorAmdocs.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
-                                if (reader != null && reader.Read())
-                                {
-                                    ViewState["idAmdocs"] = reader["id"].ToString();
-                                    ViewState["estadoAmdocs"] = reader["estado"].ToString();
-                                }
+                                ViewState["idAmdocs"] = reader["id"].ToString();
+                                ViewState["estadoAmdocs"] = reader["estado"].ToString();
                             }
                             
                             DWT.AddTime();
@@ -643,7 +640,6 @@ public partial class sit_envio : System.Web.UI.Page
             }
         }
 
-        using (CConector conectorAmdocs = new CConector(true))
         using (CConector conector = new CConector())
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
@@ -745,7 +741,6 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
             {
-                conectorAmdocs.StartTransaction();
                 if (TEntrega.Text.Length>0)
                 {
                     AmdocsStatus.Estado estado= AmdocsStatus.GetEnumEstado(ViewState["estadoAmdocs"].ToString());
@@ -761,9 +756,9 @@ public partial class sit_envio : System.Web.UI.Page
                             estado = AmdocsStatus.Estado.EnviadoRechazado;
                             break;
                     }
-                    if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, estado, null))
+                    if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, estado, null))
                     {
-                        LMensaje.Text = conectorAmdocs.LastError;
+                        LMensaje.Text = conector.LastError;
                         return;
                     }
 
@@ -795,8 +790,6 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             conector.Commit();
-            if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
-                conectorAmdocs.Commit();
 
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");

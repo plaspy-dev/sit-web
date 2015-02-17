@@ -1,4 +1,5 @@
-﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
+﻿
+<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
 <%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
@@ -195,23 +196,40 @@ input[type="text"],textarea
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">
-    <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
+<asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
         <td>Caso SIT Web</td>
         <td colspan="3">
-            <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" Width="100%"
-                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
-                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-            </asp:DropDownList>
-            <asp:SqlDataSource ID="SAmdocsCase" runat="server" 
-                ConnectionString="<%$ ConnectionStrings:AmdocsConnect %>" 
-                ProviderName="<%$ ConnectionStrings:AmdocsConnect.ProviderName %>" 
-                SelectCommand="SELECT id,CONCAT(id,'-',nombre,' ',apellido,'. ',creacion) AS nombre FROM amdocs_case WHERE ods IS NULL ORDER BY id;">
-            </asp:SqlDataSource>
+            <asp:UpdatePanel ID="UCA" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" Width="100%"
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DAmdocsCase_SelectedIndexChanged">
+                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SAmdocsCase" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id,CONCAT(id,'-',nombre,' ',apellido,'. ',creacion) AS nombre 
+                                    FROM amdocs_case 
+                                    WHERE ods IS NULL 
+                                    AND (0=0 OR cac=@cac) 
+                                    AND creacion>SYSDATE()-INTERVAL 1 HOUR
+                                    ORDER BY id;">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                    <asp:PostBackTrigger ControlID="DAmdocsCase" />
+                </Triggers>
+            </asp:UpdatePanel>
         </td>
     </tr>
-    </asp:PlaceHolder>
-    <asp:PlaceHolder runat="server" ID="PCasoClaro" Visible="false">
+</asp:PlaceHolder>
+<asp:PlaceHolder runat="server" ID="PCasoClaro" Visible="false">
     <tr>
         <td>Caso Claro</td>
         <td colspan="3">
@@ -247,7 +265,7 @@ input[type="text"],textarea
             <asp:HyperLink runat="server" ID="HCasoClaro" NavigateUrl="~/ODS/Consultor" Visible="false" Target="_blank" Text="Ver caso"></asp:HyperLink>
         </td>
     </tr>
-    </asp:PlaceHolder>
+</asp:PlaceHolder>
     <tr>
         <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
