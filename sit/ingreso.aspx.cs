@@ -14,14 +14,16 @@ using System.Configuration;
 using System.Text;
 using System.Web.Routing;
 using System.IO;
-using SDG.Motorola;
+using SDG.EBUS.Motorola;
+using SDG.EBUS.Samsung;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
         DWT.Start();
-        if (!IsPostBack) {
+        if (!IsPostBack)
+        {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales);
@@ -32,7 +34,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores, usuario.Id);
 
             TODS.Focus();
-            DTVCompra.MaximunValue = 
+            DTVCompra.MaximunValue =
             DTVFecha.MaximunValue = DateTime.Now;
             DTVFecha.MinumunValue = DateTime.Now.AddDays(-1);
             DTVCompra.MinumunValue = DateTime.Now.AddYears(-1);
@@ -77,7 +79,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             ids.Sort();
             for (int i = 0; i < CCI.Items.Count; i++)
             {
-                for (int j = 0; j < ids.Count; j++) {
+                for (int j = 0; j < ids.Count; j++)
+                {
                     if (CCI.Items[i].Value.Split('_')[0] == ids[j].ToString())
                     {
                         CCI.Items[i].Value += "_" + Math.Pow(2, j);
@@ -96,7 +99,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             DI.DataBind();
 
             DAmdocsCase.DataBind();
-            PAmdocs.Visible=DAmdocsCase.Items.Count>1;
+            PAmdocs.Visible = DAmdocsCase.Items.Count > 1;
 
             DCasoClaro.DataBind();
             PCasoClaro.Visible = DCasoClaro.Items.Count > 1;
@@ -105,7 +108,8 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             DWT.AddTime();
 
-            using (CConector conector = new CConector()) {
+            using (CConector conector = new CConector())
+            {
 
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
@@ -115,7 +119,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                         UCAlerta.SetModificacion(conector, PageState.TipoDigitacion.Ingreso);
                         ((ing)(Page.Master)).SetODS(Request.QueryString["ods"]);
                         BAceptar.Enabled = false;
-                    } else {
+                    }
+                    else
+                    {
 
                         TablasH tablas = new TablasH();
                         Query query = new Query("ods");
@@ -127,6 +133,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "observaciones";
                         query += "usuario";
                         query += "domicilio";
+                        query += "motorolaWorkOrder";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -151,10 +158,15 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TObservaciones.Text = reader["observaciones"].ToString();
                             DDomicilio.SelectedValue = reader["domicilio"].ToString();
                             TDocumento.Text = reader["usuario"].ToString();
+                            if (reader["motorolaWorkOrder"] != DBNull.Value)
+                            {
+                                HMotorola.Text = "Work Order Motorola " + reader["motorolaWorkOrder"].ToString();
+                                HMotorola.NavigateUrl = "";
+                            }
+
                             int datos = Convert.ToInt32(reader["datos"]);
 
-                            for (int i = 0; i < CCI.Items.Count; i++)
-                            {
+                            for (int i = 0; i < CCI.Items.Count; i++) {
                                 int temp = Convert.ToInt32(CCI.Items[i].Value.Split('_')[2]);
                                 if ((temp & datos) == temp)
                                     CCI.Items[i].Selected = true;
@@ -231,6 +243,10 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 OnModeloP_TextChanged(sender, e);
                                 TIMEIP.Text = reader["prestamo_imei"].ToString();
                                 ViewState["motivo_prestamo"] = DMotivo.SelectedValue;
+
+                                if (HMotorola.NavigateUrl.Length!=0)
+                                    HMotorola.NavigateUrl += "?ods=" + TODS.Text;
+                                HMotorola.Visible= usuario.CanAdmin() && Shared.Get(UCModelo.IdModelo).parametro1.ToString()==MotorolaUtil.IdMarcaMotorola;
                             }
                             DWT.AddTime();
 
@@ -267,7 +283,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             }
                             DWT.AddTime();
 
-                            PAmdocs.Visible = false;
+                            PAmdocs.Visible = usuario.CanUpdate() && DAmdocsCase.Items.Count > 1;
                             query = new Query("amdocs_case");
 
                             query += "id";
@@ -278,22 +294,18 @@ public partial class sit_ingreso : System.Web.UI.Page
                             reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
                             if (reader != null && reader.Read())
                             {
-                                reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
-                                if (reader != null && reader.Read())
-                                {
-                                    ListItem item = new ListItem(reader["id"].ToString()
-                                        + "-"
-                                        + reader["nombre"].ToString()
-                                        + " "
-                                        + reader["apellido"].ToString()
-                                        + ". "
-                                        + reader["creacion"].ToString()
-                                        , reader["id"].ToString());
-                                    item.Selected = true;
-                                    DAmdocsCase.Items.Add(item);
-                                    PAmdocs.Visible = true;
-                                    ViewState["amdocsID"] = reader["id"].ToString();
-                                }
+                                ListItem item = new ListItem(reader["id"].ToString()
+                                    + "-"
+                                    + reader["nombre"].ToString()
+                                    + " "
+                                    + reader["apellido"].ToString()
+                                    + ". "
+                                    + reader["creacion"].ToString()
+                                    , reader["id"].ToString());
+                                item.Selected = true;
+                                DAmdocsCase.Items.Add(item);
+                                PAmdocs.Visible = true;
+                                ViewState["amdocsID"] = reader["id"].ToString();
                             }
                             DWT.AddTime();
 
@@ -301,12 +313,13 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query = new Query("consultor");
 
                             query += "id";
-                            query["nombre"] = "CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',nombres,' ',apellidos,'. (',creacion, ')')";
+                            query["nombre"] = "CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',IFNULL(nombres,''),' ',IFNULL(apellidos,''),'. (',creacion, ')')";
 
                             PCasoClaro.Visible = false;
                             reader = conector.Query(query.GetSelect("ods={0}", null, Query.GetValor(TODS.Text)));
-                            if (reader != null && reader.Read()) {
-                                
+                            if (reader != null && reader.Read())
+                            {
+
                                 PCasoClaro.Visible = true;
                                 ListItem item = new ListItem(reader["nombre"].ToString(), reader["id"].ToString());
                                 item.Selected = true;
@@ -314,11 +327,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 HCasoClaro.Visible = usuario.GetPermisosRaiz("~/sit/consultor.aspx") > 0;
                                 HCasoClaro.NavigateUrl += "/" + reader["id"].ToString();
 
-                                if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))
+                                if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + DCasoClaro.SelectedValue + ".jpg") != null)
                                 {
                                     HArchivo.NavigateUrl = "~/Imagen/Casos/" + DCasoClaro.SelectedValue + ".jpg";
                                     HArchivo.Visible = true;
                                 }
+                                ViewState["casoClaro"] = reader["id"].ToString();
                             }
                             DWT.AddTime();
 
@@ -352,9 +366,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                         item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(szArchivos[0]);
                                         MArchivos.Items.Add(item);
                                         MArchivos.Visible = true;
-                                    }
-                                    else if (szArchivos.Length > 1)
-                                    {
+                                    } else if (szArchivos.Length > 1) {
                                         MenuItem padre = new MenuItem(szArchivos.Length + " Archivos");
                                         padre.NavigateUrl = "javascript:void();";
                                         MArchivos.Items.Add(padre);
@@ -379,17 +391,19 @@ public partial class sit_ingreso : System.Web.UI.Page
                     TODS.Text = conector.QueryString("SELECT MAX(numero)+1 FROM ods");
                     DCAC_SelectedIndexChanged(sender, e);
                     OnModelo_TextChanged(sender, e);
+
+                    // verificamos que no tenga una impresion pendiente
+                    if (!string.IsNullOrEmpty(Request.QueryString["odsp"]))
+                    {
+                        string cacprint = "";
+                        if (Request.QueryString["cac"]=="1")
+                            cacprint = "var cacprint=true;";
+                        if (Request.QueryString["m"] == "1" && !string.IsNullOrEmpty(MotorolaUtil.MotorolaCreateURL))
+                            cacprint += string.Format("var motorolaURL='{0}'", ResolveClientUrl(HMotorola.NavigateUrl + "?ods=" + Request.QueryString["odsp"]));
+                        ClientScript.RegisterStartupScript(typeof(string), "urlprint", "var urlprint='" + ResolveClientUrl("~/ODS/Imprimir/" + Request.QueryString["odsp"]) + "';" + cacprint, true);
+                    }
                 }
             }
-        }
-        if (Session["odsprint"] != null)
-        {
-            string cacprint = "";
-            if (Session["cacprint"] != null)
-                cacprint = "var cacprint=true;";
-            ClientScript.RegisterStartupScript(typeof(string), "urlprint", "var urlprint='" + ResolveClientUrl("~/ODS/Imprimir/" + Session["odsprint"].ToString()) + "';" + cacprint, true);
-            Session["odsprint"] = null;
-            Session["cacprint"] = null;
         }
         JavaScriptUtil.RegisterStartUpBlock(this);
 
@@ -403,6 +417,15 @@ public partial class sit_ingreso : System.Web.UI.Page
         bool regional = string.IsNullOrEmpty(cac.szReservado) || cac.szReservado.ToLower().StartsWith("r");
         PInconsistencias.Visible = regional;
         PPrestamo.Visible = !regional;
+        /*if (string.IsNullOrEmpty((string)ViewState["amdocsID"])) {
+            DAmdocsCase.DataBind();
+            PAmdocs.Visible = DAmdocsCase.Items.Count > 1;
+        }
+        if (string.IsNullOrEmpty((string)ViewState["casoClaro"])) {
+
+            DCasoClaro.DataBind();
+            PCasoClaro.Visible = DCasoClaro.Items.Count > 1;
+        }*/
     }
 
     protected void DMotivo_SelectedIndexChanged(object sender, EventArgs e) {
@@ -914,10 +937,30 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
-                /* if (string.IsNullOrEmpty((string)ViewState["ods"])) // el caso en amdocs solo se actualiza cuando es un ingreso nuevo
+#if DEBUG
+                /*Shared modelo1= Shared.Get(UCModelo.IdModelo);
+                if (modelo1.parametro1 != null && modelo1.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
                 {
-                    // esto es para los ingresos de motorola
-                    /*Shared modelo= Shared.Get(UCModelo.IdModelo);
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SamsungCreate))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }*/
+#endif
+
+                Shared modelo = Shared.Get(UCModelo.IdModelo);
+                if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
+                {
+                    if (!ESB.InsertWebService(conector, id, null, string.IsNullOrEmpty((string)ViewState["ods"]) ? ESB.NombreWebService.SamsungCreate : ESB.NombreWebService.SamsungUpdate))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+
+                /*if (string.IsNullOrEmpty((string)ViewState["ods"])) // el caso en amdocs solo se actualiza cuando es un ingreso nuevo, para motorola
+                {
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola)
                     {
                         if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaCreate))
@@ -942,18 +985,24 @@ public partial class sit_ingreso : System.Web.UI.Page
                 LMensaje.Text = conector.LastError;
                 return;
             }
-            
+
             conector.Commit();
+
+            string url = Request.Url.AbsolutePath;
+
             if (string.IsNullOrEmpty((string)ViewState["ods"]))
             {
-                Session["odsprint"] = id;
+                url += "?odsp=" + id;
                 Shared cac= Shared.Get(DCAC.SelectedValue);
-                if(cac.szReservado.Length != 0)
-                    Session["cacprint"] = 1;
-                else Session["cacprint"] = null;
+                if (cac.szReservado.Length != 0)
+                    url += "&cac=1";
+
+                Shared modelo= Shared.Get(UCModelo.IdModelo);
+                if (modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola)
+                    url += "&m=1";
             }
             ((ing)Master).SetParametros("?ods=" + id);
-            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
+            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.", url);
         }
     }
 
@@ -1238,7 +1287,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                 TEmail.Text= reader["email"].ToString();
                 TComentarios.Text= reader["falla"].ToString();
 
-                if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))
+                if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + DCasoClaro.SelectedValue + ".jpg") != null)
+                // if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))
                 {
                     HArchivo.NavigateUrl = "~/Imagen/Casos/" + DCasoClaro.SelectedValue + ".jpg";
                     HArchivo.Visible = true;
@@ -1257,7 +1307,9 @@ public partial class sit_ingreso : System.Web.UI.Page
         query += "telefono";
         query += "notas";
         query += "flexible_attributes";
-        // query += "additional_attributes";
+#if DEBUG
+        query += "additional_attributes";
+#endif
 
         using (CConector conector = new CConector()) { 
 
@@ -1270,8 +1322,15 @@ public partial class sit_ingreso : System.Web.UI.Page
                 TComentarios.Text = reader["notas"].ToString();
 
                 List<FlexibleAttributeVO> FlexibleAttributes= Serializar.DesSerializeXML<List<FlexibleAttributeVO>>(reader["flexible_attributes"].ToString(), true);
-                // List<AdditionalAttributeVO> AdditionalAttributes = Serializar.DesSerializeXML<List<AdditionalAttributeVO>>(reader["additional_attributes"].ToString(), true);
-
+#if DEBUG
+                List<AdditionalAttributeVO> AdditionalAttributes = Serializar.DesSerializeXML<List<AdditionalAttributeVO>>(reader["additional_attributes"].ToString(), true);
+                LMensaje.Text = "<b>FlexibleAttributeVO</b>";
+                foreach (FlexibleAttributeVO info in FlexibleAttributes)
+                    LMensaje.Text += "<br/>" + info.FlexAttrName + ": " + info.FlexAttriValue;
+                LMensaje.Text += "<br/><b>AdditionalAttributeVO</b>";
+                foreach (AdditionalAttributeVO info in AdditionalAttributes)
+                    LMensaje.Text += "<br/>" + info.AttrName + ": " + info.AttriValue;
+#endif
                 FlexibleAttributeVO flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_MSISDN");
                 if (flexible != null) 
                     TMin.Text = flexible.FlexAttriValue;
@@ -1280,7 +1339,10 @@ public partial class sit_ingreso : System.Web.UI.Page
                     TDocumento.Text = flexible.FlexAttriValue;
                 flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "address");
                 if (flexible != null)
-                    TDocumento.Text = flexible.FlexAttriValue;
+                    TDireccion.Text = flexible.FlexAttriValue;
+                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_EmailAddress");
+                if (flexible != null)
+                    TEmail.Text = flexible.FlexAttriValue;
             }
         }
     }

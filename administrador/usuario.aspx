@@ -32,7 +32,7 @@
             source: function(request, response) {
                 $.ajax({
                     url: "../webservices/servicios.asmx/GetUsuarios",
-                    data: "{ 'q': '" + request.term + "' }",
+                    data: "{ 'q': '" + request.term + "', g:null }",
                     dataType: "json",
                     type: "POST",
                     contentType: "application/json; charset=utf-8",

@@ -165,7 +165,9 @@ input[type="text"],textarea
         if (typeof (urlprint) !== 'undefined') {
             window.open(urlprint);
             if (typeof (cacprint) !== 'undefined') // solo mandamos la segunda impresion si es un CAC.
-                setTimeout(function() { window.open(urlprint); }, 2000);
+                setTimeout(function () { window.open(urlprint); }, 2000);
+            if (typeof (motorolaURL) !== 'undefined')
+                setTimeout(function () { window.location=motorolaURL; }, 4000);
         }
     });
     $inicio(function () {
@@ -209,7 +211,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SAmdocsCase" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id,CONCAT(id,'-',nombre,' ',apellido,'. ',creacion) AS nombre 
+                        SelectCommand="SELECT id,CONCAT(id,'-',IFNULL(nombre,''),' ',IFNULL(apellido,''),'. ',creacion) AS nombre 
                                     FROM amdocs_case 
                                     WHERE ods IS NULL 
                                     AND (0=0 OR cac=@cac) 
@@ -242,7 +244,7 @@ input[type="text"],textarea
                     <asp:SqlDataSource ID="SCasoClaro" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="SELECT id, CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',nombres,' ',apellidos,'. (',creacion, ')') AS nombre 
+                        SelectCommand="SELECT id, CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',IFNULL(nombres,''),' ',IFNULL(apellidos,''),'. (',creacion, ')') AS nombre 
                                 FROM consultor
                                 WHERE cav=@cac
                                 AND ods IS NULL
@@ -261,8 +263,8 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
         <td colspan="2">
-            <asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
             <asp:HyperLink runat="server" ID="HCasoClaro" NavigateUrl="~/ODS/Consultor" Visible="false" Target="_blank" Text="Ver caso"></asp:HyperLink>
+            <asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
         </td>
     </tr>
 </asp:PlaceHolder>
@@ -737,9 +739,12 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td><asp:Button runat="server" ID="BEliminar" CausesValidation="false" Visible="false" 
+        <td colspan="2"><asp:Button runat="server" ID="BEliminar" CausesValidation="false" Visible="false" 
                 Text="Eliminar" onclick="BEliminar_Click" /></td>
-        <td colspan="5" align="right"><asp:Button runat="server" ID="BAceptar" CssClass="corregir"
+        <td></td>
+        <td colspan="3" align="right">
+            <asp:HyperLink runat="server" Visible="false" ID="HMotorola" Text="Crear Work Order Motorola" Target="_blank" NavigateUrl="~/Motorola/Ingreso"></asp:HyperLink>
+            <asp:Button runat="server" ID="BAceptar" CssClass="corregir"
                 Text="Aceptar" onclick="BAceptar_Click" />
                 <asp:Button runat="server" 
                 ID="BCancelar" Text="Cancelar" CausesValidation="false" 

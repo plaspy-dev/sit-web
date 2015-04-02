@@ -48,7 +48,6 @@ public partial class administrador_marca : System.Web.UI.Page
                     TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
                     TPropiedades.Text = marca.szReservado;
                     CFactura.Checked = marca.parametro1 == 1;
-                    CFoto.Checked = marca.parametro2 == 1;
 
                     ((ing)Master).SetModificacion(LMarcas.SelectedValue);
                 }
@@ -77,7 +76,6 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = TIMEI.Text + "?" + TEstadoFinal.Text;
             query["szReservado"] = TPropiedades.Text;
             query["parametro1"] = CFactura.Checked ? "1" : "";
-            query["parametro2"] = CFoto.Checked ? "1" : ""; // en la version de escritorio este campo no existe
 
             if (string.IsNullOrEmpty(id))
             {
@@ -195,6 +193,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["parametro1"] = LMarcas.SelectedValue;
             query["extra"] = TValor.Text.Replace("$", "").Replace(",", "");
             query["szParametro1"] = TRPrestamo.Text;
+            query["szParametro2"] = TReferencia2.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -231,6 +230,7 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         GModelos.SelectedIndex = -1;
         ViewState["modelo"] = null;
+        TReferencia2.Text= 
         TModelo.Text = 
         TReferencia.Text = 
         TRPrestamo.Text=
@@ -245,6 +245,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["modelo"] = info.Id;
         TModelo.Text = info.Nombre;
         TReferencia.Text = info.Descripcion;
+        TReferencia2.Text = info.szParametro2;
         TRPrestamo.Text = info.szParametro1;
         TValor.Text = info.Extra;
         COculto.Checked = info.szReservado == "-2";
@@ -500,6 +501,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = TEParametros.Text;
             query["szReservado"] = LMarcas.SelectedValue;
             query["parametro1"] = CEFactura.Checked ? "1" : "";
+            query["parametro2"] = TFotos.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -537,6 +539,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["estado"] = null;
         DEEstadoF.SelectedIndex=0;
         TEParametros.Text = "";
+        TFotos.Text = "";
         CEFactura.Checked = false;
         BAceptarE.Enabled = Usuario.GetInstance().CanInsert();
     }
@@ -547,6 +550,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["estado"] = info.Id;
         Utilidades.SelectInDropDown(DEEstadoF, info.Nombre);
         TEParametros.Text = info.Descripcion;
+        TFotos.Text = info.parametro2.ToString();
         CEFactura.Checked = info.parametro1.ToString() == "1";
         BAceptarE.Enabled = Usuario.GetInstance().CanUpdate();
     }

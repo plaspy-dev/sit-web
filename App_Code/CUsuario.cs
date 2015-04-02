@@ -351,6 +351,8 @@ public class CUsuario : Usuario
                         pUsuario.AddPermiso("__no__", "Contraseña", "~/contrasena.aspx", 1);
                         if (pUsuario["archivo"]=="1")
                             pUsuario.AddPermiso("__no__", "archivo", "~/sit/archivo.ashx", 1);
+                        if(pUsuario.GetPermisosRaiz("~/sit/ingreso.aspx")>0) // agregamos a motorola
+                            pUsuario.AddPermiso("__no__", "archivo", "~/motorola/respuesta.aspx", 1);
                         /*pUsuario.AddPermiso("__no__", "formato", "~/formatos/formato.ashx", 1);
                         pUsuario.AddPermiso("__no__", "formato", "~/webservices/servicios.asmx", 1);*/
                     }

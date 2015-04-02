@@ -261,7 +261,6 @@ public partial class sit_envio : System.Web.UI.Page
                             {
                                 if (!string.IsNullOrEmpty(HttpUtility.HtmlDecode(GDomicilio.Rows[i].Cells[agendamiento].Text).Trim()))
                                 {
-
                                     SEntrega.SelectParameters["domicilio"].DefaultValue = CUsuario.UsuarioDomicilio;
                                     CUsuario.FillDropDown(DEntregadoPor, CUsuario.Grupos.Digitadores, SEntrega.SelectParameters["usuario"].DefaultValue, SEntrega.SelectParameters["cac"].DefaultValue, CUsuario.UsuarioDomicilio);
                                     Utilidades.SelectInDropDown(DEntregadoPor, entregadoPor, CUsuario.GetNombre(entregadoPor.ToString())); // volvemos a seleccionar quien lo entrega
@@ -318,7 +317,8 @@ public partial class sit_envio : System.Web.UI.Page
                             {
                                 Shared cac = (Shared)ViewState["cac"];
                                 HCiudad.NavigateUrl = "#";
-                                HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
+                                if (cac!=null)
+                                    HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
                             }
                         }
                         if (!string.IsNullOrEmpty((string)ViewState["digitador"])) // la ODS ya tenia digitador
@@ -356,8 +356,10 @@ public partial class sit_envio : System.Web.UI.Page
         Usuario usuario = Usuario.GetInstance();
         Shared cac = (Shared)ViewState["cac"];
         bool reparado = ViewState["reparacion"] != DBNull.Value;
+        if (cac == null)
+            return;
 
-        if (cac.szReservado.Length != 0) { // solo si es un CAC
+        if (!string.IsNullOrEmpty(cac.szReservado)) { // solo si es un CAC
             // sacamos los codigos de los CACs
             string valores = "var cacs=new Array();";
             /*if (DDestino.Items.Count < 2)
@@ -744,7 +746,9 @@ public partial class sit_envio : System.Web.UI.Page
                 if (TEntrega.Text.Length>0)
                 {
                     AmdocsStatus.Estado estado= AmdocsStatus.GetEnumEstado(ViewState["estadoAmdocs"].ToString());
-                    switch (estado)
+                    if (DEntregadoPor.SelectedValue == CUsuario.UsuarioDomicilio)
+                        estado = AmdocsStatus.Estado.Domicilio;
+                    else switch (estado)
                     {
                         case AmdocsStatus.Estado.IMEIRepaired:
                             estado = AmdocsStatus.Estado.EnviadoReparado;
@@ -756,17 +760,18 @@ public partial class sit_envio : System.Web.UI.Page
                             estado = AmdocsStatus.Estado.EnviadoRechazado;
                             break;
                     }
+                    
                     if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, estado, null))
                     {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
-
-                    /*if (!ESB.UpdateCaseAmdocs(conectorAmdocs, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
+                    
+                    if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
                     {
-                        LMensaje.Text = conectorAmdocs.LastError;
+                        LMensaje.Text = conector.LastError;
                         return;
-                    }*/
+                    }
                 }
             }
 

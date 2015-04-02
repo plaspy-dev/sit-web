@@ -9,6 +9,7 @@ using System.Web.UI;
 using System.Collections;
 using System.Configuration;
 using SDG.SIT;
+using System.Text.RegularExpressions;
 
 /// <summary>
 /// Descripción breve de Shared
@@ -49,6 +50,8 @@ public class Shared
         DomicilioStatus=37,
         MotivoNoPrestamo=38,
         CodigoFalla=39,
+        MotorolaCodigoProblema=40,
+        SamsungStatus=41,
         ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };
@@ -384,5 +387,25 @@ public class Shared
 
         List<Shared> lista= Shared.Get(Shared.Tipos.InspeccionFisica).OrderBy(x => Convert.ToInt32(x.Id)).ToList();
         return lista.IndexOf(lista.Find(x => x.Id == id.ToString()));
+    }
+
+    private static Regex regexIMEI = new Regex("IMEI:?(.)(\\d{15})", RegexOptions.IgnoreCase);
+    
+    public static string ExtractIMEI(string valor) {
+        Match match = regexIMEI.Match(valor);
+        if (match.Success)
+            return match.Groups[2].Value;
+        return null;
+    }
+
+    public static string GetDepartamento(Conector conector, string ciudad)
+    {
+        string departamento = (string)Cache.Get("nc_" + ciudad);
+        if (departamento == null)
+        {
+            departamento = conector.QueryString("SELECT descripcion FROM shared WHERE nReservado=1 AND nombre={0};", Query.GetValor(ciudad));
+            Cache.Set("nc_" + ciudad, departamento);
+        }
+        return departamento;
     }
 }

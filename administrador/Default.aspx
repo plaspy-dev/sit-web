@@ -77,10 +77,10 @@
                 <asp:HiddenField ID="HId" runat="server" />
               </td>
           </tr>
-          <asp:PlaceHolder runat="server" ID="PCodigo" Visible="false">
+          <asp:PlaceHolder runat="server" ID="PszReservado" Visible="false">
           <tr>
-            <td>Código</td>
-            <td><asp:TextBox runat="server" ID="TCodigo"></asp:TextBox></td>
+            <td><asp:Label runat="server" ID="LszReservado" Text="Código"></asp:Label></td>
+            <td><asp:TextBox runat="server" ID="TszReservado"></asp:TextBox></td>
           </tr>
           </asp:PlaceHolder>
           <asp:PlaceHolder runat="server" ID="PParametroAdicional" Visible="false">
@@ -103,12 +103,37 @@
             </asp:DropDownList></td>
           </tr>
           </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PEstadoSamsung" Visible="false">
+                <tr>
+                    <td>Estado Samsung</td>
+                    <td>
+                        <asp:DropDownList ID="DESamgung" runat="server" DataSourceID="SESamsung" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                            <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                        </asp:DropDownList>
+                        <asp:SqlDataSource ID="SESamsung" runat="server" 
+                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                            SelectCommand="SELECT id, CONCAT(szReservado,'-',nombre,': ', descripcion) AS nombre FROM shared WHERE nReservado=41 AND szReservado!=-1 ORDER BY szReservado,nombre">
+                        </asp:SqlDataSource>
+                    </td>
+                </tr>
+            </asp:PlaceHolder>
           <asp:PlaceHolder runat="server" ID="PMotorola" Visible="false">
           <tr>
             <td class="nowrap">MASCCode (SIT Web)</td>
             <td><asp:TextBox runat="server" ID="TMotorola"></asp:TextBox></td>
           </tr>
           </asp:PlaceHolder>
+        <asp:PlaceHolder runat="server" ID="PProblemasMotorola" Visible="false">
+            <tr>
+                <td class="nowrap">Código SIT Web</td>
+                <td>
+                    <asp:DropDownList runat="server" ID="DProblemaMotorola" CssClass="anchomaxcombo" AppendDataBoundItems="true" DataTextField="Descripcion" DataValueField="Nombre">
+                        <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
+                    </asp:DropDownList>
+                </td>
+            </tr>
+        </asp:PlaceHolder>
           <tr>
             <td></td>
             <td><asp:CheckBox runat="server" ID="CNecesita" Visible="false" Text="Necesita" /></td>
@@ -155,6 +180,7 @@
                     <asp:BoundField DataField="parametroadicional" HeaderText="Parámetro Adicional" SortExpression="parametroadicional" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="szReservado" HeaderText="Código" SortExpression="szReservado" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField HeaderText="Estado Amdocs" SortExpression="szParametro2" DataField="szParametro2" Visible="false" ItemStyle-Wrap="false" />
+                    <asp:BoundField SortExpression="estadosamsung" DataField="estadosamsung" HeaderText="Estado Samsung" Visible="false" />
                     <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1">
                         <ItemTemplate>
                             <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1").ToString()=="1" %>' />
@@ -175,6 +201,7 @@
                             <asp:CheckBox runat="server" ID="CO" Enabled="false" Checked='<%# Eval("extra").ToString()=="-1" %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
+                    <asp:BoundField SortExpression="extra" DataField="extra" HeaderText="Código Motorola" Visible="false" />
                 </Columns>
             </asp:GridView>
             <asp:SqlDataSource ID="SResultados" runat="server" 
@@ -187,8 +214,10 @@
                         ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional
                         ,parametro1.nombre AS parametro1nombre
                         ,shared.szParametro2
+                        ,CONCAT(parametro2.szReservado,'-',parametro2.nombre,': ', parametro2.descripcion) AS estadosamsung
                         FROM shared 
                         LEFT JOIN shared AS parametro1 ON (parametro1.id=shared.parametro1)
+                        LEFT JOIN shared AS parametro2 ON (parametro2.id=shared.parametro2)
                         WHERE shared.nReservado=@tipo AND (shared.szReservado IS NULL OR shared.szReservado!=-1)
                         ORDER BY nombre" 
                 DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id" >

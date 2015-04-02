@@ -13,7 +13,7 @@ input[type="text"],textarea { text-transform: uppercase; }
 .tabla td { padding: 1px; }
 .doa {float: right;}
 .sintoma,.reparacion,.repuesto,.falla { max-width: 250px; min-width: 250px;}
-#<%= UFoto2.ClientID %>,#<%= UFoto.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UI.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
@@ -21,6 +21,7 @@ input[type="text"],textarea { text-transform: uppercase; }
 <![endif]-->"
 %>
 <script type="text/javascript">
+    var maxSizeFile=<%= MaxFileSize %>;
     function onCheckDOA() {
         if($("#<%= DEstado.ClientID %>").val().length>0)
             $("#<%= TDOA.ClientID %>").val(
@@ -30,6 +31,33 @@ input[type="text"],textarea { text-transform: uppercase; }
     function Obligatorio(repuesto, obligatorio) {
         this.repuesto = repuesto;
         this.obligatorio = obligatorio;
+    }
+    if (typeof String.prototype.endsWith !== 'function') {
+        String.prototype.endsWith = function (suffix) {
+            return this.indexOf(suffix, this.length - suffix.length) !== -1;
+        };
+    }
+    if (typeof String.prototype.startsWith != 'function') {
+        // see below for better implementation!
+        String.prototype.startsWith = function (str) {
+            return this.indexOf(str) === 0;
+        };
+    }
+    function cvFoto_ServerValidate(sender, args) {
+        args.IsValid = false;
+        var fotos= parseInt($(sender).attr("nf"));
+        var inputFoto=$("#<%= FFoto.ClientID %>")[0];
+        if (inputFoto.files.length >= fotos) {
+            for (var i = 0; i < inputFoto.files.length; i++) {
+                if (!inputFoto.files[i].name.startsWith('<%= ViewState["ods"] %>')) // tiene que iniciar con el numero de ods
+                    return;
+                if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg"))
+                    return;
+                if (inputFoto.files[i].size > maxSizeFile)
+                    return;
+            }
+            args.IsValid = true;
+        }
     }
     function onValidate_Reparacion(sender, args) {
         args.IsValid = false;
@@ -72,6 +100,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         });
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
+    
     $(function () {
     setInterval(function() {
             try {
@@ -500,28 +529,43 @@ input[type="text"],textarea { text-transform: uppercase; }
             </asp:UpdatePanel>
         </td>
     </tr>
-    <asp:PlaceHolder runat="server" ID="PSubir">
     <tr>
-        <td colspan="3" class="tdl nowrap">
-        <asp:UpdatePanel runat="server" ID="UFoto" UpdateMode="Conditional">
-            <ContentTemplate>
-                <asp:HyperLink runat="server" ID="HFoto" Text="Foto"></asp:HyperLink>
-                <asp:ImageButton runat="server" ID="BFoto" ImageUrl="~/img/eliminar.gif" OnClick="BFoto_Clicked" CausesValidation="false" />
-                <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione una foto." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                <asp:RegularExpressionValidator ControlToValidate="FFoto" ID="EFoto" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
-            </ContentTemplate>
-            <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
-        </asp:UpdatePanel>
-        <asp:FileUpload runat="server" ID="FFoto" />
+        <td colspan="6" class="tdHeader"><div>Imágenes</div></td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdr tdl">
+            <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
+                        <ItemTemplate>
+                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron imágenes"></asp:Label>
+                        </FooterTemplate>
+                    </asp:DataList>
+                </ContentTemplate>
+            </asp:UpdatePanel>
         </td>
-        <td class="tdr nowrap">
-        <asp:UpdatePanel runat="server" ID="UFoto2" UpdateMode="Conditional">
-            <ContentTemplate>
-            <asp:HyperLink runat="server" ID="HFoto2" Text="Foto 2"></asp:HyperLink>
-            <asp:ImageButton runat="server" ID="BFoto2" ImageUrl="~/img/eliminar.gif" OnClick="BFoto2_Clicked" CausesValidation="false" />
-            </ContentTemplate></asp:UpdatePanel>
-            <asp:RegularExpressionValidator ControlToValidate="FFoto2" ID="RegularExpressionValidator1" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
-            <asp:FileUpload runat="server" ID="FFoto2" />
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PSubirImagenes">
+    <tr>
+        <td class="tdl">Imagen
+            <asp:UpdatePanel runat="server" ID="UI" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione una imagen." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                    <asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 2 imágenes." 
+                        ClientValidationFunction="cvFoto_ServerValidate" OnServerValidate="CVFoto_ServerValidate"
+                        Display="Dynamic" SetFocusOnError="true" ControlToValidate="FFoto">*</asp:CustomValidator>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="5" class="tdr nowrap">
+            <asp:FileUpload runat="server" ID="FFoto" AllowMultiple="true" />
         </td>
     </tr>
     </asp:PlaceHolder>

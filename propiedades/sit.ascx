@@ -130,6 +130,38 @@
                     </td>
                 </tr>
                 </asp:PlaceHolder>
+                <asp:PlaceHolder runat="server" ID="PActualizaciones" Visible="false">
+                    <tr>
+                        <td class="GridHeader">Actualizaciones</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <asp:GridView ID="GActualizaciones" runat="server" DataSourceID="SActualizaciones" EmptyDataText="No se encontraron actualizaciones" ShowHeader="false" Width="100%" AutoGenerateColumns="false" OnRowDataBound="GActualizaciones_RowDataBound">
+                                <RowStyle CssClass="GridRow" Font-Size="10px"></RowStyle>
+                                <AlternatingRowStyle CssClass="GridAltRow" Font-Size="10px"></AlternatingRowStyle>
+                                <Columns>
+                                    <asp:TemplateField ItemStyle-Wrap="false" ItemStyle-Width="100%">
+                                        <ItemTemplate>
+                                            <asp:HyperLink runat="server" Target="_blank" ID="H" NavigateUrl='<%# Eval("id", "~/WebServices/Resultado/{0}") %>'></asp:HyperLink>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
+                                </Columns>
+                            </asp:GridView>
+                            <asp:SqlDataSource ID="SActualizaciones" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT 
+                                                id,tipo,creacion AS fecha,nResultado
+                                                FROM webservices_bus
+                                                WHERE ods=@ods ORDER BY fecha DESC;">
+                                    <SelectParameters>
+                                        <asp:Parameter Name="ods" />
+                                    </SelectParameters>
+                            </asp:SqlDataSource>
+                        </td>
+                    </tr>
+                </asp:PlaceHolder>
             </table>
     </ContentTemplate>
 </asp:UpdatePanel>

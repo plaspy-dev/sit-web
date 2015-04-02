@@ -99,10 +99,6 @@
                                     <td><asp:CheckBox runat="server" ID="CFactura" Text="Factura obligatoria" /></td>
                                 </tr>
                                 <tr>
-                                    <td></td>
-                                    <td><asp:CheckBox runat="server" ID="CFoto" Text="Foto obligatoria en reparación" /></td>
-                                </tr>
-                                <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="marca" /></td>
                                 </tr>
                                 <tr>
@@ -132,6 +128,10 @@
                                 <tr>
                                     <td>Referencia prestamo</td>
                                     <td><asp:TextBox runat="server" ID="TRPrestamo"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Referencia Fabricante</td>
+                                    <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Valor<asp:RegularExpressionValidator ControlToValidate="TValor" ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RDecimal" runat="server" 
@@ -168,6 +168,7 @@
                                     <asp:BoundField HeaderText="Modelo" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Referencia comercial" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Referencia prestamo" DataField="prestamo" SortExpression="prestamo" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Referencia fabricante" DataField="szParametro2" SortExpression="szParametro2" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Valor" DataField="valor" SortExpression="valor" DataFormatString="{0:C0}" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:TemplateField HeaderText="Oculto" SortExpression="oculto">
                                         <ItemTemplate>
@@ -184,6 +185,7 @@
                                         ,CAST(extra AS UNSIGNED) AS valor
                                         ,szReservado='-2' AS oculto
                                         ,szParametro1 AS prestamo
+                                        ,szParametro2
                                         FROM shared WHERE nReservado=13 AND parametro1=@marca AND szReservado!=-1 ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
@@ -459,6 +461,11 @@
                                     <td><asp:TextBox runat="server" ID="TEPruebaParametros"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td>Fotos obligatorias<asp:RegularExpressionValidator ControlToValidate="TFotos" ValidationGroup="estado" ValidationExpression="^[0-9]+$" ID="REntero" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+                                    <td><asp:TextBox runat="server" ID="TFotos" CssClass="entero"></asp:TextBox></td>
+                                </tr>
+                                <tr>
                                     <td></td>
                                     <td><asp:CheckBox runat="server" ID="CEFactura" Text="Requiere factura" /></td>
                                 </tr>
@@ -485,6 +492,7 @@
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Estado final" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Parametros" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Fotos" DataField="fotos" SortExpression="fotos" ItemStyle-HorizontalAlign="Right" />
                                     <asp:TemplateField HeaderText="Requiere factura" SortExpression="oculto">
                                         <ItemTemplate>
                                             <asp:CheckBox runat="server" ID="C" Checked='<%# Eval("factura").ToString()=="1" %>' Enabled="false" />
@@ -498,6 +506,7 @@
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
                                     SelectCommand="SELECT shared.id
                                         ,shared.descripcion
+                                        ,shared.parametro2 AS fotos
                                         ,estadof.nombre AS nombre
                                         ,shared.parametro1 AS factura
                                         FROM shared 
