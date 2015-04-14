@@ -947,7 +947,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                         return;
                     }
                 }*/
-#endif
 
                 Shared modelo = Shared.Get(UCModelo.IdModelo);
                 if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
@@ -958,7 +957,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         return;
                     }
                 }
-
+#endif
                 /*if (string.IsNullOrEmpty((string)ViewState["ods"])) // el caso en amdocs solo se actualiza cuando es un ingreso nuevo, para motorola
                 {
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola)
@@ -1081,55 +1080,28 @@ public partial class sit_ingreso : System.Web.UI.Page
             conector.StartTransaction();
             string id = ViewState["ods"].ToString();
 
-            if (conector.QueryMod(string.Format("DELETE FROM telefono WHERE id={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM empleados WHERE id={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM descripcion WHERE id={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM movimiento WHERE id={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM movimientos WHERE ods={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM fechas WHERE id={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM correccion WHERE ods={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM clienteods WHERE ods={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM partes WHERE ods={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
-            }
-            if (conector.QueryMod(string.Format("DELETE FROM ods WHERE numero={0}", id)) == -1)
-            {
-                LMensaje.Text = conector.LastError;
-                return;
+            List<string> querys = new List<string>();
+
+            querys.Add("DELETE FROM telefono WHERE id={0}");
+            querys.Add("DELETE FROM empleados WHERE id={0}");
+            querys.Add("DELETE FROM descripcion WHERE id={0}");
+            querys.Add("DELETE FROM movimiento WHERE id={0}");
+            querys.Add("DELETE FROM movimientos WHERE ods={0}");
+            querys.Add("DELETE FROM fechas WHERE id={0}");
+            querys.Add("DELETE FROM correccion WHERE ods={0}");
+            querys.Add("DELETE FROM clienteods WHERE ods={0}");
+            querys.Add("DELETE FROM partes WHERE ods={0}");
+            querys.Add("DELETE FROM seguimiento_telefonico WHERE ods={0}");
+            /*querys.Add("");
+            querys.Add("");*/
+            querys.Add("DELETE FROM ods WHERE numero={0}");
+
+            foreach(string query in querys) {
+                if (conector.QueryMod(string.Format(query, id)) == -1)
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
             }
 
             // actualizamos las tablas de la ODS
@@ -1340,9 +1312,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                 flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "address");
                 if (flexible != null)
                     TDireccion.Text = flexible.FlexAttriValue;
-                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_EmailAddress");
+                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_EmailAddress" || x.FlexAttrName == "ServTec_Email");
                 if (flexible != null)
                     TEmail.Text = flexible.FlexAttriValue;
+                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_TelContacto");
+                if (flexible != null)
+                    TTelefono.Text = flexible.FlexAttriValue;
             }
         }
     }

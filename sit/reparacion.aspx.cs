@@ -403,7 +403,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 BAceptar.Enabled = usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length == 0);
                             if (!BAceptar.Enabled)
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls);
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, DFotos);
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                             }
@@ -558,7 +558,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         UpdateReparacion(reparacion);
 
-        Shared.DisableAllControls(Page.Master.FindControl("c").Controls); // volvemos a desactivar los campos porque enablefields activa algunos
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, DFotos); // volvemos a desactivar los campos porque enablefields activa algunos
 
         string valores = "var repuestos=new Array();";
         if (GR.Rows.Count > 0)
@@ -1021,6 +1021,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 {
                     try
                     {
+                        if (Request.Files[i].ContentLength <= 0)
+                            continue;
                         TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
                         fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion, GetPhotoName(id, i+DFotos.Items.Count));
                     }
@@ -1076,10 +1078,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         {
             CVFoto.ErrorMessage =
             RFoto.ErrorMessage = "Por favor seleccione una imagen con el nombre de la ODS y con formato JPG (Max: 1MB).";
-            Shared estadomarca = Shared.Get(Shared.Tipos.ParametrosEstadoFinal).Where(x => x.szReservado == HMarca.Value && x.Nombre == DEstado.SelectedValue).First();
-            RFoto.Enabled = estadomarca.parametro2 != null && estadomarca.parametro2.Value > 0 && ViewState["garantiain"]!=null;
-            
-            int fotos = ViewState["garantiain"]!=null ? estadomarca.parametro2.Value : 0;
+            Shared estadomarca = Shared.Get(Shared.Tipos.ParametrosEstadoFinal).Where(x => x.szReservado == HMarca.Value && x.Nombre == DEstado.SelectedValue).FirstOrDefault();
+            RFoto.Enabled = estadomarca!=null && estadomarca.parametro2 != null && estadomarca.parametro2.Value > 0 && ViewState["garantiain"] != null;
+
+            int fotos = ViewState["garantiain"] != null && estadomarca!=null ? estadomarca.parametro2.Value : 0;
             fotos -= DFotos.Items.Count;
             RFoto.Enabled = fotos > 0;
             CVFoto.Attributes["nf"] = fotos<1 ? "1" : fotos.ToString();

@@ -10,6 +10,7 @@ using SDG.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
 using System.Text;
 using System.Diagnostics;
+using SDG.EBUS.Motorola;
 
 public partial class sit_envio : System.Web.UI.Page
 {
@@ -19,6 +20,7 @@ public partial class sit_envio : System.Web.UI.Page
     public class MultipleODS {
         public string ODS {get;set;}
         public string IdMov { get; set; }
+        public string MotorolaWorkOrder { get; set; }
         public MultipleODS(string ods) {
             ODS = ods;
         }
@@ -97,6 +99,7 @@ public partial class sit_envio : System.Web.UI.Page
                         query += "valorf";
                         query += "valorf2";
                         query += "observacionesEnvio";
+                        query += "motorolaWorkOrder";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -123,8 +126,9 @@ public partial class sit_envio : System.Web.UI.Page
                             TFactura2.Text = reader["factura2"].ToString();
                             try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); }
                             catch { }
-                            try { TValor2.Text = Convert.ToDouble(reader["valorf2"]).ToString(CultureInfo.InvariantCulture); }
-                            catch { }
+                            try { TValor2.Text = Convert.ToDouble(reader["valorf2"]).ToString(CultureInfo.InvariantCulture); } catch { }
+                            if (reader["motorolaWorkOrder"] != DBNull.Value)
+                                ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
 
                             query = new Query("fechas");
 
@@ -775,6 +779,56 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }
 
+            if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
+            {
+                Shared cac = (Shared)ViewState["cac"];
+
+                if (!string.IsNullOrEmpty(cac.szReservado)) // es un cac
+                {
+                    if (TLlegada.Text.Length > 0 && TLlegada.Text != PageState.GetValue((byte[])ViewState["original"], TLlegada.ID))
+                    {
+                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL2).ToString(), ESB.NombreWebService.MotorolaShip))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                    if (TRegreso.Text.Length > 0 && TRegreso.Text != PageState.GetValue((byte[])ViewState["original"], TRegreso.ID))
+                    {
+                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL3).ToString(), ESB.NombreWebService.MotorolaShip))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                    if (TEnvio.Text.Length > 0 && TEnvio.Text != PageState.GetValue((byte[])ViewState["original"], TEnvio.ID))
+                    {
+                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsShippedFromL2).ToString(), ESB.NombreWebService.MotorolaShip))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                    if (TEntrega.Text.Length > 0 && TEntrega.Text != PageState.GetValue((byte[])ViewState["original"], TEntrega.ID))
+                    {
+                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomer).ToString(), ESB.NombreWebService.MotorolaShip))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                } else { // es una regional
+                    if (TDevolucion.Text.Length > 0 && TDevolucion.Text != PageState.GetValue((byte[])ViewState["original"], TDevolucion.ID))
+                    {
+                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional).ToString(), ESB.NombreWebService.MotorolaShip))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                }
+            }
+
             if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
             {
                 LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "3");
@@ -829,11 +883,13 @@ public partial class sit_envio : System.Web.UI.Page
             Query query = new Query("ods");
 
             query += "numero";
+            query += "motorolaWorkOrder";
 
             MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODSM.Text)));
             if (reader != null && reader.Read())
             {
                 ods.ODS= TODSM.Text = reader["numero"].ToString();
+                ods.MotorolaWorkOrder = reader["motorolaWorkOrder"].ToString();
                 ((ing)Master).SetODS(TODSM.Text);
                 BAceptarM.Enabled = usuario.CanInsert();
 
@@ -1103,6 +1159,9 @@ public partial class sit_envio : System.Web.UI.Page
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             Query query = new Query("movimiento");
+            List<ArchivoPlano.EstadoArchivosPlanos> estadosMotorola= new List<ArchivoPlano.EstadoArchivosPlanos>();
+            Shared cac = (Shared)ViewState["cac"];
+            bool bEsCAC= !string.IsNullOrEmpty(cac.szReservado);
 
             if(DDestino.Enabled)
                 query["ciudad"] = DDestino.SelectedValue;
@@ -1116,14 +1175,30 @@ public partial class sit_envio : System.Web.UI.Page
                 query["guia"] = TGuiaEnvio.Text.Trim().ToUpper();
             if(TGuiaDevol.Enabled)
                 query["guiaf"] = TGuiaDevol.Text.Trim().ToUpper();
-            if(TEnvio.Enabled)
+            if (TEnvio.Enabled)
+            {
+                if(bEsCAC) 
+                    estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsShippedFromL2);
                 query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
-            if(TLlegada.Enabled)
+            }
+            if (TLlegada.Enabled)
+            {
+                if(bEsCAC) 
+                    estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL2);
                 query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
-            if(TRegreso.Enabled)
+            }
+            if (TRegreso.Enabled)
+            {
+                if(bEsCAC) 
+                    estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL3);
                 query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
-            if(TDevolucion.Enabled)
+            }
+            if (TDevolucion.Enabled)
+            {
+                if(!bEsCAC) 
+                    estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional);
                 query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
+            }
             if (query.Count == 0) { // no se modifico nada
                 LMultiple.Text = "No se ha modificado ningun valor.";
                 return;
@@ -1167,6 +1242,17 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     LMensaje.Text = conector.LastError;
                     return;
+                }
+
+                // agregamos los estados de motorola
+                if(!string.IsNullOrEmpty(odss[i].MotorolaWorkOrder)) {
+                    foreach(ArchivoPlano.EstadoArchivosPlanos estado in estadosMotorola) {
+                        if (!ESB.InsertWebService(conector, odss[i].ODS, ((int)estado).ToString(), ESB.NombreWebService.MotorolaShip))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
                 }
             }
 

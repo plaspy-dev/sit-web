@@ -349,12 +349,14 @@ public class Shared
         return sumOfDigits % 10 == 0;
     }
 
-    public static void DisableAllControls(ControlCollection controles)
+    public static void DisableAllControls(ControlCollection controles, params Control[] skiped)
     {
         foreach (Control info in controles)
         {
+            if (skiped.Contains(info))
+                continue;
             if (info.HasControls())
-                DisableAllControls(info.Controls);
+                DisableAllControls(info.Controls, skiped);
             if (info is TextBox)
             {
                 ((TextBox)info).ReadOnly = true;
