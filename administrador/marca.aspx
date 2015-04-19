@@ -714,7 +714,7 @@
                             </table>
                             <asp:GridView ID="GIMEIs" runat="server" AutoGenerateColumns="False" 
                                 DataSourceID="SIMEIs" EmptyDataText="No se encontraron imeis" 
-                                DataKeyNames="id" AllowSorting="true" 
+                                DataKeyNames="id" AllowSorting="true" AllowPaging="true" PageSize="50"
                                 onselectedindexchanged="GIMEIs_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>

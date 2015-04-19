@@ -5,7 +5,7 @@
     boton.after('<input type="button" id="corbut" value="' + boton.val() + '" />').hide();
     $("#corbut").click(function() {
         // primero validemos la pagina antes de mostrar el dialogo.
-        if (Page_ClientValidate())
+        if (Page_ClientValidate(""))
             addDialog('#dPCorrecciones', '#dCorrecciones', true);
     });
     $("#BCAceptar").click(function() {

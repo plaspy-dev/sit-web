@@ -107,18 +107,20 @@ function removeDiacritics(str) {
     });
 }
 
-function addDialog(szPanel, szDialog, showclosebutton) {
+function addDialog(szPanel, szDialog, showclosebutton, ancho) {
 
     if ($(szDialog + " :submit").length || $(szDialog + " :button").length) {
 
         if (typeof showclosebutton === "undefined")
             showclosebutton = false;
+        if (typeof ancho === "undefined")
+            ancho = "auto";
         $(szDialog).show().removeClass("hide");
         g_OpenDialog = szDialog; // guardamos el dialogo abierto para validacion.
         $(szDialog).dialog({
             modal: true,
             autoOpen: true,
-            width: 'auto',
+            width: ancho,
             closeOnEscape: showclosebutton,
             open: function(event, ui) { if (!showclosebutton) $(".ui-dialog-titlebar-close").hide(); setTimeout("$('" + szDialog + " :input:first').focus();", 100); }
         });
@@ -168,7 +170,7 @@ function obs() {
     if (typeof(this.ejecutar) !== 'undefined') {
         if (typeof(this.ejecutar) === 'function')
             retorno = this.ejecutar();
-        else retorno = eval(this.ejecutar);
+        else retorno = this.ejecutar.indexOf("return") == -1 ? eval(this.ejecutar) : eval("(function(){" + this.ejecutar + "})()");
     } else { 
         return true;
     }

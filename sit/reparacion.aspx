@@ -1,9 +1,11 @@
 ﻿<%@ Page Title="Reparación" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="reparacion.aspx.cs" Inherits="sit_reparacion" %>
-<%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
+<%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Tecnico.ascx" TagName="Tecnico" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 <%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
+<%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
+<%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -136,6 +138,7 @@ input[type="text"],textarea { text-transform: uppercase; }
     $inicio(function () {
         $("#<%= DEstado.ClientID %>,.sintoma").change(fixValidatorPostBack); // fix para algun validador que falla, ASP y Mono.
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
+        $("#parametroEstadoI").toggle($("#<%= DMotivo.ClientID %>").length == 1);
         $("#<%= BRepuestos.ClientID %>").click(function() {
             addDialog("#<%= PRepuestos.ClientID %>", "#dRepuestos", true);
             $("#<%= BCancelarR.ClientID %>").click(function() {
@@ -180,7 +183,8 @@ input[type="text"],textarea { text-transform: uppercase; }
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">
     <tr>
@@ -377,6 +381,48 @@ input[type="text"],textarea { text-transform: uppercase; }
     <tr>
         <td colspan="4" class="tdHeader"><div>Estado intermedio</div></td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PEstadoIHistorial" Visible="false">
+    <tr class="altrow">
+        <td colspan="4" class="tdr tdl">
+            <asp:GridView ID="GEI" runat="server" AutoGenerateColumns="False" DataSourceID="SEI" EmptyDataText="No se encontraron estados" DataKeyNames="id" Width="100%" OnRowDeleting="GEI_RowDeleting">
+                <RowStyle CssClass="GridRow" Font-Size="9px"></RowStyle>
+                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                <PagerStyle CssClass="GridPager"></PagerStyle>
+                <SelectedRowStyle CssClass="GridSelRow" Font-Size="9px"></SelectedRowStyle>
+                <HeaderStyle CssClass="GridHeader" Font-Size="9px"></HeaderStyle>
+                <AlternatingRowStyle CssClass="GridAltRow" Font-Size="9px"></AlternatingRowStyle>
+                <Columns>
+                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="estado" HeaderText="Estado" SortExpression="estado" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="digitador" HeaderText="Digitador" SortExpression="digitador" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="motivo" HeaderText="Motivo" SortExpression="motivo" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="observaciones" HeaderText="Obseravaciones" SortExpression="observaciones" ItemStyle-Width="100%" />
+                </Columns>
+            </asp:GridView>
+            <asp:SqlDataSource ID="SEI" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT 
+                        estado_ods.id,estado.nombre AS estado
+                        ,estado_ods.parametro,estado_ods.fecha
+                        ,usuarios.nombre AS digitador,motivo.nombre AS motivo
+                        ,estado_ods.observaciones 
+                        FROM estado_ods
+                        LEFT JOIN usuarios ON (usuarios.id=estado_ods.digitador)
+                        LEFT JOIN shared AS estado ON (estado.id=estado_ods.estado)
+                        LEFT JOIN shared AS motivo ON (motivo.id=estado_ods.motivo)
+                        WHERE estado_ods.ods=@ods
+                        ORDER BY id;">
+                <SelectParameters>
+                    <asp:ControlParameter Name="ods" ControlID="TODS" PropertyName="Text" />
+                </SelectParameters>
+            </asp:SqlDataSource>
+        </td>
+    </tr>
+    </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PEstadoIAntiguo" Visible="false">
     <tr>
         <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
         <td class="tdr" colspan="3"><asp:Label runat="server" ID="LPropiedades"></asp:Label></td>
@@ -384,6 +430,7 @@ input[type="text"],textarea { text-transform: uppercase; }
     <tr class="altrow">
         <td colspan="4" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
     </tr>
+    </asp:PlaceHolder>
     </asp:PlaceHolder>
     <tr>
         <td colspan="4" class="tdHeader"><div>Estado<asp:CustomValidator ID="CVEstado" runat="server" ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado final." 
@@ -396,6 +443,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                                         ID="RPropiedades" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:CustomValidator ID="CIMEI" runat="server" ControlToValidate="TPropiedades" ErrorMessage="Por favor ingrese un IMEI valido." 
                                         ClientValidationFunction="onValidate_IMEI" OnServerValidate="OnValidate_IMEI"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+                <asp:RequiredFieldValidator ControlToValidate="DMotivo" ErrorMessage="Por favor seleccione un motivo." ID="RMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
             </ContentTemplate>
             <Triggers>
                 <asp:AsyncPostBackTrigger ControlID="DEstado" />
@@ -405,7 +453,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td class="tdl" valign="top"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AutoPostBack="true" AppendDataBoundItems="true"
+        <td class="tdl" valign="top" style="padding-top: 3px;"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AutoPostBack="true" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id" onselectedindexchanged="DEstado_SelectedIndexChanged">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -529,6 +577,26 @@ input[type="text"],textarea { text-transform: uppercase; }
             </asp:UpdatePanel>
         </td>
     </tr>
+    <tr class="hide altrow" id="parametroEstadoI">
+        <td class="tdl"">
+            <asp:UpdatePanel runat="server" ID="UPEI" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="anchomaxcombo" 
+                        DataTextField="nombre" DataValueField="id">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SMotivo" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=42 AND szReservado IS NULL ORDER BY nombre)">
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="3" class="tdr"">
+            <asp:TextBox runat="server" ID="TObsEstadoI" Width="99%"></asp:TextBox>
+        </td>
+    </tr>
     <tr>
         <td colspan="6" class="tdHeader"><div>Imágenes</div></td>
     </tr>
@@ -601,7 +669,9 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td colspan="2"><asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
+        <td colspan="2">
+            <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="2" Visible="false" />
+            <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
         <td colspan="2" align="right">
             <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 

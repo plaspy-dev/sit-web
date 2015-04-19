@@ -49,13 +49,13 @@ The local documentation identifies the archived Web Forms entry point. Verificat
 - Shared server code and page controls · `App_Code/`.
 - Integration references and service endpoints · `amdocs/`, `motorola/`, `webservices/`.
 - Error pages, conversations and document or image output · `error/`.
-- Browser stylesheets and scripts · `css8/`, `js8/`.
+- Browser stylesheets and scripts · `css9/`, `js9/`.
 
 The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2015-04-14.
+This snapshot records the changes retained for 2015-04-19.
 
 ### Contributing
 
@@ -116,13 +116,13 @@ La documentación identifica el punto de entrada archivado de Web Forms. La veri
 - Código de servidor y controles de página compartidos · `App_Code/`.
 - Referencias de integración y servicios web · `amdocs/`, `motorola/`, `webservices/`.
 - Páginas de error, conversaciones y salida de documentos o imágenes · `error/`.
-- Hojas de estilo y scripts del navegador · `css8/`, `js8/`.
+- Hojas de estilo y scripts del navegador · `css9/`, `js9/`.
 
 El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2015-04-14.
+Este corte conserva los cambios registrados el 2015-04-19.
 
 ### Contribuir
 

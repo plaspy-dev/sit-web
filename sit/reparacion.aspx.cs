@@ -24,6 +24,25 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public const int MaxFileSize = 1024 * 1024 * 1024;
 
     [Serializable]
+    public class EstadoI {
+        public string Estado { get; set; }
+        public string Parametros { get; set; }
+        public string Motivo { get; set; }
+        public string Observaciones { get; set; }
+        
+        public EstadoI() {
+            Estado="";
+            Parametros="";
+            Motivo="";
+            Observaciones="";
+        }
+
+        public bool Equals(string estado, string parametro, string motivo, string observaciones) {
+            return estado == Estado && Parametros == parametro && motivo == Motivo && observaciones == Observaciones;
+        }
+    }
+
+    [Serializable]
     public class Reparacion
     {
         public static Random random = new Random();
@@ -92,11 +111,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             if(usuario.CanUpdate())
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue);
+            Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
+
+            GEI.Columns[0].Visible = usuario.CanDelete();
 
             TODS.Focus();
             BAceptar.Enabled = usuario.CanInsert();
 
             UCTecnico.Visible = usuario.CanUpdate();
+            RMotivo.Visible = 
             RTecnicoValido.Visible = 
             DTecnico.Visible = !usuario.CanUpdate();
 
@@ -139,6 +162,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             ((ing)Master).SetODS(TODS.Text);
 
+                            UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate();
+                            UCNuevaCorreccion.ODS = TODS.Text;
+#if DEBUG
+                            UCNuevaCorreccion.Visible = true;
+#endif
                             // Deshabilitamos la matriz en caso de algo.
                             if (SDG.SIT.Cache.Get("ODS_SkipMatrix_" + TODS.Text) != null)
                             {
@@ -169,6 +197,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 LConsolidadasUsuario.Text = reader["observacionUsuario"].ToString();
                                 LConsolidadasCentro.Text = reader["observacionFinal"].ToString();
                             }
+
+                            // verificamos la correccion
+                            if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
+                                UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
 
                             query = new Query("fechas");
 
@@ -286,6 +318,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "doa";
                             DWT.AddTime();
 
+                            EstadoI estadoi = new EstadoI();
+
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
@@ -314,20 +348,44 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     Utilidades.SelectInDropDown(DEstado, reader["estado"], Shared.Get(reader["estado"].ToString()).Nombre);
                                     DEstado_SelectedIndexChanged(sender, e);
                                     TPropiedades.Text = reader["pendiente"].ToString();
+                                    ViewState["estadoi"] = estadoi;
+                                    estadoi.Estado = reader["estado"].ToString();
+                                    estadoi.Parametros = reader["pendiente"].ToString();
                                 }
 
                                 Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
                                 UCModelo.IdModelo = reader["nuevo_modelo"].ToString();
 
+                                // esta parte se guarda por compatiblidad con versiones anteriores
                                 LEstadoI.Text = Shared.Get(reader["estado"].ToString()).Nombre;
                                 LPropiedades.Text = reader["pendiente"].ToString();
                                 LDigitadoPor.Text = string.Format("Digitador por {0} el {1}"
                                                             , CUsuario.GetNombre(reader["digitadorEstado"].ToString())
                                                             , Query.GetFromMySQLDate(reader["fechaEstado"], true));
 
-                                PEstadoI.Visible = LEstadoI.Text.Length > 0 && DEstado.SelectedValue != reader["estado"].ToString();
+                                bool visibleAntiguo= LEstadoI.Text.Length > 0 && DEstado.SelectedValue != reader["estado"].ToString() && reader["digitadorEstado"].ToString().Length > 0;
+                                PEstadoIAntiguo.Visible = visibleAntiguo;
+                                PEstadoIHistorial.Visible= GEI.Rows.Count>0;
+                                PEstadoI.Visible = visibleAntiguo || GEI.Rows.Count > 0;
+
                                 ViewState["estado"] = DEstado.SelectedValue;
                             }
+                            if (ViewState["estadoi"] != null) // es un estado intermedio
+                            {
+                                query = new Query("estado_ods");
+
+                                query += "motivo";
+                                query += "observaciones";
+
+                                reader= conector.Query(query.GetSelect("ods={0} ORDER BY id DESC LIMIT 1", null, Query.GetValor(TODS.Text)));
+                                if (reader != null && reader.Read()) {
+                                    estadoi.Motivo = reader["motivo"].ToString();
+                                    estadoi.Observaciones = reader["observaciones"].ToString();
+                                    Utilidades.SelectInDropDown(DMotivo, reader["motivo"], Shared.Get(reader["motivo"].ToString()).Nombre);
+                                    TObsEstadoI.Text= reader["observaciones"].ToString();
+                                }
+                            }
+
                             DWT.AddTime();
 
                             query = new Query("movimiento");
@@ -693,7 +751,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
 
         UpdateValidators();
-        Validate();
+        Validate("");
         if (!IsValid)
             return;
 
@@ -827,24 +885,22 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             query = new Query("descripcion");
             
             query["PropiedadesEx"] = "";
+            Shared estado = Shared.Get(DEstado.SelectedValue);
 
             if (DEstado.SelectedValue != "")
             {
-                Shared estado = Shared.Get(DEstado.SelectedValue);
                 if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
                 { // es un estado final
                     query["PropiedadesEx"] = DEstado.SelectedValue + "?" + TPropiedades.Text;
-                }
-                else
-                {
+                } else {
                     query["estado"] = DEstado.SelectedValue;
                     query["pendiente"] = TPropiedades.Text;
 
-                    if (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
+                    /*if (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
                     {
                         query["digitadorEstado"] = usuario.GetID();
                         query["fechaEstado"] = "SYSDATE()";
-                    }
+                    }*/
                 }
             } else {
                 query["estado"] = "";
@@ -918,11 +974,40 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
+            // guardamos el estado intermedio
+            if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio) { 
+
+                EstadoI estadoi = (EstadoI)ViewState["estadoi"];
+                if (estadoi == null || !estadoi.Equals(estado.Id, TPropiedades.Text, DMotivo.SelectedValue, TObsEstadoI.Text)) {
+
+                    query = new Query("estado_ods");
+                    query["ods"] = id;
+                    query["estado"] = estado.Id;
+                    query["parametro"] = TPropiedades.Text;
+                    query["fecha"] = "SYSDATE()";
+                    query["digitador"] = usuario.Id;
+                    query["motivo"] = DMotivo.SelectedValue;
+                    query["observaciones"] = TObsEstadoI.Text;
+
+                    if (conector.QueryMod(query.GetInsert()) == -1) {
+
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+            }
+
+            // Guardamos la correccion
+            if (!UCorreccionTop.UpdateCorreccion(conector))
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
             if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
             {
                 if (DEstado.SelectedValue != "")
                 {
-                    Shared estado = Shared.Get(DEstado.SelectedValue);
                     if (!string.IsNullOrEmpty(estado.szParametro2)) // solo cambiamos el estado si en amdocs esta sin estado
                     {
                         List<Amdocs.UpdateCase.FlexibleAttributeVO> atributosFlexibles = new List<Amdocs.UpdateCase.FlexibleAttributeVO>();
@@ -1100,14 +1185,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         DParametro.Visible =
             UCModelo.Visible= 
             estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
-
+        DMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2;
+        
         // es un estado intermedio.
-        RRevision.Enabled= estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
+        RRevision.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
         RFoto.Enabled = false;
 
         PRepuestos.Visible =
         BRepuestos.Visible = 
-            estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && estado.parametro1 == 1;
+            estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1&1) == 1;
 
         CReparacion.Enabled = DEstado.SelectedValue != "";
 
@@ -1373,6 +1459,19 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     return;
             }
             args.IsValid = true;
+        }
+    }
+    protected void GEI_RowDeleting(object sender, GridViewDeleteEventArgs e)
+    {
+        e.Cancel = true;
+        Query query= new Query("estado_ods");
+        using (CConector conector = new CConector())
+        {
+            if (conector.QueryMod(query.GetDelete("id={0}", e.Keys["id"].ToString())) == -1) {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+            Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
         }
     }
 }

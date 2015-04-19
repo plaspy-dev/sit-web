@@ -70,6 +70,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);
             Add("Memoria", (int)Shared.Tipos.Memoria, parent);
             Add("Modelos compatibles", (int)Shared.Tipos.ModeloCompatibles, parent);
+            Add("Motivo estado intemedio", (int)Shared.Tipos.MotivoEstadoIntemedio, parent);
             Add("Motivo no prestamo", (int)Shared.Tipos.MotivoNoPrestamo, parent);
             Add("Parámetros cambio de servicio", (int)Shared.Tipos.ParametrosCambioDeServicio, parent);
             Add("Parámetros facturados", (int)Shared.Tipos.ParametrosFacturados, parent);
@@ -115,14 +116,21 @@ public partial class administrador_Default : System.Web.UI.Page
                     break;
                 case (int)Shared.Tipos.EstadoIntermedio:
                     DataControlField repuestos = GResultado.GetGridColumn("Necesita1");
+                    DataControlField motivo = GResultado.GetGridColumn("Necesita2");
                     GResultado.GetGridColumn("Estado Amdocs").Visible =
                     GResultado.GetGridColumn("Estado Samsung").Visible = 
+                    
                     PEstadoSamsung.Visible = 
                     PAmdocs.Visible= 
+                    motivo.Visible= 
                     repuestos.Visible =
+                    CNecesita2.Visible= 
                     CNecesita.Visible = true;
+                    
                     repuestos.HeaderText =
-                    CNecesita.Text = "Necesita repuestos";
+                    CNecesita.Text = "Requiere repuestos";
+                    motivo.HeaderText= 
+                    CNecesita2.Text = "Requiere motivo";
                     DAmdocs.DataSource = AmdocsStatus.GetEstados();
                     DAmdocs.DataBind();
                     break;
@@ -207,13 +215,21 @@ public partial class administrador_Default : System.Web.UI.Page
             if (CNecesita2.Visible && CNecesita.Visible)
             {
                 int total = 0;
-                if (CNecesita.Checked)
-                    total += 2;
-                if (CNecesita2.Checked)
-                    total += 1;
-                query["szReservado"] = total==0 ? "" : total.ToString();
-            } else if (CNecesita.Visible)
-            {
+                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoIntermedio)
+                {
+                    if (CNecesita.Checked)
+                        total += 1;
+                    if (CNecesita2.Checked)
+                        total += 2;
+                    query["parametro1"] = total == 0 ? "" : total.ToString();
+                } else {
+                    if (CNecesita.Checked)
+                        total += 2;
+                    if (CNecesita2.Checked)
+                        total += 1;
+                    query["szReservado"] = total == 0 ? "" : total.ToString();
+                }
+            } else if (CNecesita.Visible) {
                 if(Convert.ToInt32(HTipo.Value)==(int)Shared.Tipos.Sucursales)
                     query["extra"] = CNecesita.Checked ? "-1" : "";
                 else query["parametro1"] = CNecesita.Checked ? "1" : "";
@@ -285,6 +301,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
                 Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
                 Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
+                CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN2")).Checked;
                 break;
             case (int)Shared.Tipos.Garantia:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;

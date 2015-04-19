@@ -110,7 +110,6 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             using (CConector conector = new CConector())
             {
-
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
                 {
                     if (!string.IsNullOrEmpty(Request.QueryString["modid"]))
@@ -151,7 +150,11 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TODS.Text = reader["numero"].ToString();
 
                             ((ing)Master).SetODS(TODS.Text);
-
+                            UCNuevaCorreccion.Visible= usuario.CanInsert() && !usuario.CanUpdate();
+                            UCNuevaCorreccion.ODS = TODS.Text;
+#if DEBUG
+                            UCNuevaCorreccion.Visible= true;
+#endif
                             TFactura.Text = reader["factura"].ToString();
                             try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); }
                             catch { }
@@ -171,6 +174,10 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 if ((temp & datos) == temp)
                                     CCI.Items[i].Selected = true;
                             }
+
+                            // verificamos la correccion
+                            if (!string.IsNullOrEmpty(Request.QueryString["corId"])) 
+                                UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
 
                             query = new Query("fechas");
                             query += "ingreso";
@@ -572,7 +579,7 @@ public partial class sit_ingreso : System.Web.UI.Page
     {
         LMensaje.Text = "";
         UpdateValidators();
-        Validate();
+        Validate("");
         /*RConfirmar.Enabled = false;
         CConfirmar.Enabled = false;*/
         if (!IsValid) 
@@ -906,6 +913,12 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
                 {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+
+                // Guardamos la correccion
+                if (!UCorreccionTop.UpdateCorreccion(conector)) {
                     LMensaje.Text = conector.LastError;
                     return;
                 }

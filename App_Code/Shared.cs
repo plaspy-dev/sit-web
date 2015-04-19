@@ -52,6 +52,7 @@ public class Shared
         CodigoFalla=39,
         MotorolaCodigoProblema=40,
         SamsungStatus=41,
+        MotivoEstadoIntemedio=42,
         ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };

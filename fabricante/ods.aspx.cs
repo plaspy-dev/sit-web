@@ -74,13 +74,14 @@ public partial class fabricante_ods : System.Web.UI.Page
             LComentariosUsuario.Text = "";
             LAccionReparacion.Text = "";
 
-            MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
+            MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso,ods.observaciones FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
 
                 LODS.Text = reader["numero"].ToString();
                 LCiudad.Text = reader["ciudad"].ToString();
                 LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
+                LComentariosUsuario.Text = reader["observaciones"].ToString();
 
                 P2.Visible = true;
             }
@@ -148,7 +149,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             descripcion["argumentos"] = "SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1)";
             descripcion["NIMEI"] = "LEFT(TRIM(LEADING 'ESN:' FROM TRIM(LEADING 'IMEI:' FROM IF( estadof.nombre='Cambio de Servicio' OR estadof.nombre='Facturado', SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', -1), ''))),15)";
             descripcion["NModelo"] = "modelon.nombre";
-            descripcion += "observacionesUsuario";
+            // descripcion += "observacionesUsuario";
             descripcion += "doa";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
@@ -163,7 +164,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                     LEstadoFinal.Text += " - " + reader["argumentos"].ToString();
                 LNIMEI.Text = reader["NIMEI"].ToString();
                 LNModelo.Text = reader["NModelo"].ToString();
-                LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
+                // LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
                 
                 PDOA.Visible = reader["doa"] != DBNull.Value;
                 if (reader["doa"] != DBNull.Value) 

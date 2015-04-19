@@ -181,22 +181,27 @@
                     <asp:BoundField DataField="szReservado" HeaderText="Código" SortExpression="szReservado" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField HeaderText="Estado Amdocs" SortExpression="szParametro2" DataField="szParametro2" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField SortExpression="estadosamsung" DataField="estadosamsung" HeaderText="Estado Samsung" Visible="false" />
-                    <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1">
+                    <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
-                            <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1").ToString()=="1" %>' />
+                            <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (Convert.ToInt32(Eval("parametro1"))&1)==1 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField Visible="false" HeaderText="Requiere fecha de compra">
+                    <asp:TemplateField Visible="false" HeaderText="Necesita2" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="CN2" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (Convert.ToInt32(Eval("parametro1"))&2)==2 %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField Visible="false" HeaderText="Requiere fecha de compra" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
                             <asp:CheckBox runat="server" ID="CR" Enabled="false" Checked='<%# Eval("szReservado").ToString()=="2" || Eval("szReservado").ToString()=="3" %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField Visible="false" HeaderText="Excluyente">
+                    <asp:TemplateField Visible="false" HeaderText="Excluyente" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
                             <asp:CheckBox runat="server" ID="CE" Enabled="false" Checked='<%# Eval("szReservado").ToString()=="1" || Eval("szReservado").ToString()=="3" %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField Visible="false" HeaderText="Oculto" SortExpression="extra">
+                    <asp:TemplateField Visible="false" HeaderText="Oculto" SortExpression="extra" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
                             <asp:CheckBox runat="server" ID="CO" Enabled="false" Checked='<%# Eval("extra").ToString()=="-1" %>' />
                         </ItemTemplate>

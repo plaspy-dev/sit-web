@@ -116,6 +116,12 @@ public partial class sit_envio : System.Web.UI.Page
                             UCCorreccion.Visible = usuario.CanUpdate();
                             BAceptar.Enabled = usuario.CanInsert();
 
+                            UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate();
+                            UCNuevaCorreccion.ODS = TODS.Text;
+#if DEBUG
+                            UCNuevaCorreccion.Visible = true;
+#endif
+
                             if (usuario.CanUpdate())
                             {
                                 TObservaciones.Text = reader["observacionesEnvio"].ToString();
@@ -129,6 +135,9 @@ public partial class sit_envio : System.Web.UI.Page
                             try { TValor2.Text = Convert.ToDouble(reader["valorf2"]).ToString(CultureInfo.InvariantCulture); } catch { }
                             if (reader["motorolaWorkOrder"] != DBNull.Value)
                                 ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
+                            // verificamos la correccion
+                            if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
+                                UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
 
                             query = new Query("fechas");
 
@@ -621,7 +630,7 @@ public partial class sit_envio : System.Web.UI.Page
     {
         LMensaje.Text = "";
         UpdateValidators();
-        Validate();
+        Validate("");
         if (!IsValid)
             return;
 
@@ -743,6 +752,13 @@ public partial class sit_envio : System.Web.UI.Page
                     LMensaje.Text = conector.LastError;
                     return;
                 }
+            }
+
+            // Guardamos la correccion
+            if (!UCorreccionTop.UpdateCorreccion(conector))
+            {
+                LMensaje.Text = conector.LastError;
+                return;
             }
 
             if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))

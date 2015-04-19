@@ -1,7 +1,9 @@
 ﻿<%@ Page Title="Envíos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="envio.aspx.cs" Inherits="sit_envio" %>
-<%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
+<%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 <%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
+<%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
+<%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -167,7 +169,8 @@ input[type="text"],textarea
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
 <table class="tabla">
     <tr>
@@ -487,7 +490,7 @@ input[type="text"],textarea
         <td>Enviado por<asp:RequiredFieldValidator ControlToValidate="DEnviadoPor" ErrorMessage="Por favor seleccione quien envía." ID="REnviadoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td><asp:HyperLink runat="server" ID="HGuiaE" Target="_blank" Text="No. Guía"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaEnvio" 
-	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaEnvio" ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un guía valida." 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaEnvio" ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese una guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
         <td>Fecha envío<asp:RequiredFieldValidator ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha de envío." ID="REnvio" 
 	runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVEnvio" ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha valida." 
@@ -603,7 +606,10 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="6" align="right">
+        <td colspan="2">
+            <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="3" Visible="false" />
+        </td>
+        <td colspan="4" align="right">
             <asp:Button runat="server" ID="BAceptarM" Text="Aceptar" onclick="BAceptarM_Click" Visible="false" />
             <asp:Button runat="server" ID="BAceptar" Text="Aceptar" onclick="BAceptar_Click" CssClass="corregir" />&nbsp;<asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" onclick="BCancelar_Click" />
         </td>

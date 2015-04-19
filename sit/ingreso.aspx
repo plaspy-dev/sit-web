@@ -1,9 +1,10 @@
-﻿
-<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
-<%@ Register src="~/sit/correcciones.ascx" TagName="correcciones" TagPrefix="uc1" %>
+﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
+<%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
 <%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
+<%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
+<%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -196,6 +197,7 @@ input[type="text"],textarea
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">
 <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
@@ -739,7 +741,9 @@ input[type="text"],textarea
         </td>
     </tr>
     <tr>
-        <td colspan="2"><asp:Button runat="server" ID="BEliminar" CausesValidation="false" Visible="false" 
+        <td colspan="2">
+            <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="1" Visible="false" />
+            <asp:Button runat="server" ID="BEliminar" CausesValidation="false" Visible="false" 
                 Text="Eliminar" onclick="BEliminar_Click" /></td>
         <td></td>
         <td colspan="3" align="right">
