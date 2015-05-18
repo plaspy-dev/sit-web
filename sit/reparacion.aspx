@@ -19,7 +19,7 @@ input[type="text"],textarea { text-transform: uppercase; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
-  <style type='text/css'>.sintoma,.reparacion,.repuesto,.falla { width: 250px; }.anchomaxcombo { width: 150px; }</style>
+  <style type='text/css'>.sintoma,.reparacion,.repuesto,.falla { width: 250px; }.amc { width: 150px; }</style>
 <![endif]-->"
 %>
 <script type="text/javascript">
@@ -358,7 +358,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TAutorizacion" CssClass="fecha"></asp:TextBox></td>
         <td><uc1:Tecnico runat="server" ID="UCTecnico" Visible="false" />
-        <asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+        <asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="amc" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -444,6 +444,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                                         ClientValidationFunction="onValidate_IMEI" OnServerValidate="OnValidate_IMEI"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
                 <asp:RequiredFieldValidator ControlToValidate="DMotivo" ErrorMessage="Por favor seleccione un motivo." ID="RMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                <asp:RequiredFieldValidator ControlToValidate="TObsEstadoI" ErrorMessage="Por favor ingrese unas observaciones." ID="RObsMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
             </ContentTemplate>
             <Triggers>
                 <asp:AsyncPostBackTrigger ControlID="DEstado" />
@@ -453,7 +454,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td class="tdl" valign="top" style="padding-top: 3px;"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AutoPostBack="true" AppendDataBoundItems="true"
+        <td class="tdl" valign="top" style="padding-top: 3px;"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="amc" AutoPostBack="true" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id" onselectedindexchanged="DEstado_SelectedIndexChanged">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -547,7 +548,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td>
             <asp:UpdatePanel runat="server" ID="UParametro" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DParametro" runat="server" DataSourceID="SParametro" CssClass="anchomaxcombo" 
+                    <asp:DropDownList ID="DParametro" runat="server" DataSourceID="SParametro" CssClass="amc" 
                         DataTextField="nombre" DataValueField="id">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SParametro" runat="server" 
@@ -581,7 +582,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td class="tdl"">
             <asp:UpdatePanel runat="server" ID="UPEI" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="anchomaxcombo" 
+                    <asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="amc" Width="100%"
                         DataTextField="nombre" DataValueField="id">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SMotivo" runat="server" 

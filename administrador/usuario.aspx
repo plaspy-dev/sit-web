@@ -89,7 +89,7 @@
                 Grupo<asp:RequiredFieldValidator ControlToValidate="DGrupos" ErrorMessage="Por favor seleccione un grupo." InitialValue="-1"
 	ID="RequiredFieldValidator5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td>
-                <asp:DropDownList ID="DGrupos" runat="server" DataSourceID="SGrupos" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="anchomaxcombo">
+                <asp:DropDownList ID="DGrupos" runat="server" DataSourceID="SGrupos" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="amc">
                     <asp:ListItem Text="(Ninguno)" Value="-1"></asp:ListItem>
                     <asp:ListItem Text="Administrador" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -103,7 +103,7 @@
         <tr>
             <td>CAC Principal<asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC."  InitialValue="0"
 	ID="RequiredFieldValidator3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                 <asp:ListItem Text="(Ninguno)" Value="0"></asp:ListItem>
             </asp:DropDownList>
@@ -115,13 +115,13 @@
         </tr>
         <tr>
             <td>CACs Adicionales</td>
-            <td><asp:ListBox ID="LCACs" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+            <td><asp:ListBox ID="LCACs" runat="server" DataSourceID="SCAC" CssClass="amc" SelectionMode="Multiple" Height="20px"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox></td>
         </tr>
         <tr>
             <td>Estados Call Center</td>
             <td>
-            <asp:ListBox runat="server" ID="LEstadosCall" DataSourceID="SEstadosCall" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+            <asp:ListBox runat="server" ID="LEstadosCall" DataSourceID="SEstadosCall" CssClass="amc" SelectionMode="Multiple" Height="20px"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox>
                 <asp:SqlDataSource ID="SEstadosCall" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -131,7 +131,7 @@
         </tr>
         <tr>
             <td>Marcas (Solo fabricantes)</td>
-            <td><asp:ListBox runat="server" ID="LMarcas" DataSourceID="SMarcas" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+            <td><asp:ListBox runat="server" ID="LMarcas" DataSourceID="SMarcas" CssClass="amc" SelectionMode="Multiple" Height="20px"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox>
                 <asp:SqlDataSource ID="SMarcas" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 

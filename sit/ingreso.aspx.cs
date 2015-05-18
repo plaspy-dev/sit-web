@@ -16,6 +16,8 @@ using System.Web.Routing;
 using System.IO;
 using SDG.EBUS.Motorola;
 using SDG.EBUS.Samsung;
+using Google.Apis.Storage.v1;
+using Google.Apis.Storage.v1.Data;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -30,6 +32,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoNoPrestamo);
             Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
             Shared.FillDropDown(DMemoria, Shared.Tipos.Memoria);
+            Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio);
             SRecibidoPor.SelectParameters["usuario"].DefaultValue = usuario.Id;
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores, usuario.Id);
 
@@ -133,6 +136,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "usuario";
                         query += "domicilio";
                         query += "motorolaWorkOrder";
+                        query += "samsungTicket";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -150,11 +154,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TODS.Text = reader["numero"].ToString();
 
                             ((ing)Master).SetODS(TODS.Text);
-                            UCNuevaCorreccion.Visible= usuario.CanInsert() && !usuario.CanUpdate();
                             UCNuevaCorreccion.ODS = TODS.Text;
-#if DEBUG
-                            UCNuevaCorreccion.Visible= true;
-#endif
+
                             TFactura.Text = reader["factura"].ToString();
                             try { TValor.Text = Convert.ToDouble(reader["valorf"]).ToString(CultureInfo.InvariantCulture); }
                             catch { }
@@ -166,6 +167,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 HMotorola.Text = "Work Order Motorola " + reader["motorolaWorkOrder"].ToString();
                                 HMotorola.NavigateUrl = "";
                             }
+                            if (reader["samsungTicket"]!=DBNull.Value)
+                                ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
 
                             int datos = Convert.ToInt32(reader["datos"]);
 
@@ -218,6 +221,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 DCAC_SelectedIndexChanged(sender, e);
                                 Utilidades.SelectInDropDown(DRecibidoPor, reader["recibidopor"], CUsuario.GetNombre(reader["recibidopor"].ToString()));
                                 ViewState["digitador"] = reader["digitador"].ToString();
+
+
+                                UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
                             }
 
                             query = new Query("telefono");
@@ -230,6 +236,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query += "prestamo_motivo";
                             query += "prestamo_imei";
                             query += "prestamo_modelo";
+                            query += "servicio";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
@@ -245,6 +252,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 Shared.FillDropDown(DColor, Shared.Tipos.Colores, UCModelo.IdModelo);
                                 Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Descripcion);
                                 Utilidades.SelectInDropDown(DMotivo, reader["prestamo_motivo"], Shared.Get(reader["prestamo_motivo"].ToString()).Nombre);
+                                Utilidades.SelectInDropDown(DServicio, reader["servicio"], Shared.Get(reader["servicio"].ToString()).Nombre);
                                 DMotivo_SelectedIndexChanged(sender, e);
                                 UCModeloP.IdModelo = reader["prestamo_modelo"].ToString();
                                 OnModeloP_TextChanged(sender, e);
@@ -345,7 +353,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                             if (!usuario.CanUpdate())
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls);
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion);
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                             }
@@ -364,7 +372,37 @@ public partial class sit_ingreso : System.Web.UI.Page
                             {
                                 if (usuario["archivo"] == "1")
                                 {
-                                    Digitalizacion.SIT archivos = new Digitalizacion.SIT();
+                                    ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
+                                    list.Prefix = GoogleBucket.PrefixDigitalizacion + TODS.Text;
+
+                                    Objects files = list.Execute();
+                                    if (files.Items != null && files.Items.Count > 0)
+                                    {
+                                        if (files.Items.Count == 1)
+                                        {
+                                            MenuItem item = new MenuItem(files.Items[0].Name.Replace(GoogleBucket.PrefixDigitalizacion, ""));
+                                            item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(files.Items[0].Name.Replace(GoogleBucket.PrefixDigitalizacion,""));
+                                            MArchivos.Items.Add(item);
+                                        } else {
+                                            MenuItem padre = new MenuItem(files.Items.Count + " Archivos");
+                                            padre.NavigateUrl = "javascript:void();";
+                                            MArchivos.Items.Add(padre);
+
+                                            foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
+                                            {
+                                                MenuItem item = new MenuItem(obj.Name.Replace(GoogleBucket.PrefixDigitalizacion, ""));
+                                                item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(obj.Name.Replace(GoogleBucket.PrefixDigitalizacion, ""));
+                                                padre.ChildItems.Add(item);
+                                                /*LMensaje.Text += obj.Name + "<br/>";
+                                                LMensaje.Text += obj.Size + "<br/>";
+                                                LMensaje.Text += obj.Updated + "<br/>";
+                                                LMensaje.Text += obj.MediaLink + "<br/><br/>";*/
+                                            }
+                                        }
+                                        MArchivos.Visible = true;
+                                    }
+
+                                    /*Digitalizacion.SIT archivos = new Digitalizacion.SIT();
                                     archivos.Url = ConfigurationManager.AppSettings["Digitalizacion.SIT"];
                                     string[] szArchivos = archivos.getODS(TODS.Text).Split('/');
                                     if (szArchivos.Length == 1)
@@ -384,7 +422,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                             padre.ChildItems.Add(item);
                                         }
                                         MArchivos.Visible = true;
-                                    }
+                                    }*/
                                 }
                             }
                             catch { }
@@ -850,6 +888,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["prestamo_motivo"] = PPrestamo.Visible ? DMotivo.SelectedValue : "";
                 query["prestamo_imei"] = (PPrestamo.Visible && PPrestamoM.Visible) ? TIMEIP.Text : "";
                 query["prestamo_modelo"] = (PPrestamo.Visible && PPrestamoM.Visible) ? UCModeloP.IdModelo : "";
+                query["servicio"] = DServicio.SelectedValue;
 
                 if (string.IsNullOrEmpty((string)ViewState["ods"]))
                 {
@@ -937,9 +976,14 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
+                if (DAmdocsCase.SelectedValue == "") { // buscamos el caso automaticamente para amdocs
+                    string idAmdocs= AmdocsHelpers.GetCase(TImei.Text, TMin.Text);
+                    DAmdocsCase.SelectedValue = idAmdocs;
+                }
+
                 if (DAmdocsCase.SelectedValue != "")
                 {
-                    if (string.IsNullOrEmpty((string)ViewState["amdocsID"]) || ViewState["amdocsID"].ToString()!=DAmdocsCase.SelectedValue) // el caso en amdocs cuando no tenia el ID de amdocs
+                    if (string.IsNullOrEmpty((string)ViewState["amdocsID"]) || ViewState["amdocsID"].ToString() != DAmdocsCase.SelectedValue) // el caso en amdocs cuando no tenia el ID de amdocs
                     {
                         // verficamos que tenga el mismo min del caso de amdocs.
                         if (!ESB.UpdateCaseAmdocs(conector, DAmdocsCase.SelectedValue, id, AmdocsStatus.Estado.Analisis))
@@ -950,38 +994,18 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
-#if DEBUG
-                /*Shared modelo1= Shared.Get(UCModelo.IdModelo);
-                if (modelo1.parametro1 != null && modelo1.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
+                if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
                 {
-                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SamsungCreate))
+                    Shared modelo = Shared.Get(UCModelo.IdModelo);
+                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
                     {
-                        LMensaje.Text = conector.LastError;
-                        return;
-                    }
-                }*/
-
-                Shared modelo = Shared.Get(UCModelo.IdModelo);
-                if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
-                {
-                    if (!ESB.InsertWebService(conector, id, null, string.IsNullOrEmpty((string)ViewState["ods"]) ? ESB.NombreWebService.SamsungCreate : ESB.NombreWebService.SamsungUpdate))
-                    {
-                        LMensaje.Text = conector.LastError;
-                        return;
-                    }
-                }
-#endif
-                /*if (string.IsNullOrEmpty((string)ViewState["ods"])) // el caso en amdocs solo se actualiza cuando es un ingreso nuevo, para motorola
-                {
-                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola)
-                    {
-                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaCreate))
+                        if (!ESB.InsertWebService(conector, id, null, string.IsNullOrEmpty((string)ViewState["samsungTicket"]) ? ESB.NombreWebService.SamsungCreate : ESB.NombreWebService.SamsungUpdate))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
                         }
                     }
-                }*/
+                }
 
                 if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
                 {
@@ -1031,7 +1055,18 @@ public partial class sit_ingreso : System.Web.UI.Page
             TEmail.ReadOnly =
             TNombre.ReadOnly =
             TTelefono.ReadOnly = false;
-        
+
+        // primero buscamos el cliente en Amdocs
+        // Buscamos el cliente en Amdocs
+        // Preprosesamos Amdocs
+        string id= AmdocsHelpers.GetCase(TDocumento.Text);
+        if (!string.IsNullOrEmpty(id)) {
+
+            ScriptManager.RegisterClientScriptBlock(UT, typeof(string), "amdocsclient", "$('#" + DAmdocsCase.ClientID + "').val('" + id + "').change();", true);
+            // DAmdocsCase.SelectedValue = id; // xx
+            return;
+        }
+
         Cliente info = Cliente.GetCliente(TDocumento.Text);
         if (info != null) {
             if (info.CAC != null)

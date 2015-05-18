@@ -116,11 +116,7 @@ public partial class sit_envio : System.Web.UI.Page
                             UCCorreccion.Visible = usuario.CanUpdate();
                             BAceptar.Enabled = usuario.CanInsert();
 
-                            UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate();
                             UCNuevaCorreccion.ODS = TODS.Text;
-#if DEBUG
-                            UCNuevaCorreccion.Visible = true;
-#endif
 
                             if (usuario.CanUpdate())
                             {
@@ -177,6 +173,7 @@ public partial class sit_envio : System.Web.UI.Page
                                 ViewState["cac"] = cac;
                                 JavaScriptUtil.RegisterScriptBlock(this, "cac", string.Format("var cac='{1}'; var cacId={0};", cac.Id, cac.Nombre));
                                 ViewState["digitador"] = reader["digitadorEnvio"].ToString();
+                                UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
                             }
 
                             query = new Query("descripcion");
@@ -315,9 +312,7 @@ public partial class sit_envio : System.Web.UI.Page
                             DWT.AddTime();
                             if (!BAceptar.Enabled)
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls);
-                                TODS.ReadOnly = false;
-                                TODS.CssClass = TODS.CssClass.Replace(" dis", "");
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion);
                             }
 
                             // establecemos los cacs definitivos
@@ -355,7 +350,7 @@ public partial class sit_envio : System.Web.UI.Page
         EnableFields();
         PEnvios.Visible = false;
         BAceptar.Enabled = false;
-        Shared.DisableAllControls(Page.Master.FindControl("c").Controls); // volvemos a desactivar los campos porque enablefields activa algunos
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, UCNuevaCorreccion, TODS); // volvemos a desactivar los campos porque enablefields activa algunos
 
         if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
             HGuiaD.NavigateUrl = URLServientrega + TGuiaDevol.Text;
@@ -1193,25 +1188,25 @@ public partial class sit_envio : System.Web.UI.Page
                 query["guiaf"] = TGuiaDevol.Text.Trim().ToUpper();
             if (TEnvio.Enabled)
             {
-                if(bEsCAC) 
+                if (bEsCAC && TEnvio.Text.Length > 0) 
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsShippedFromL2);
                 query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             }
             if (TLlegada.Enabled)
             {
-                if(bEsCAC) 
+                if (bEsCAC && TLlegada.Text.Length > 0) 
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL2);
                 query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             }
             if (TRegreso.Enabled)
             {
-                if(bEsCAC) 
+                if(bEsCAC && TRegreso.Text.Length>0) 
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL3);
                 query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
             }
             if (TDevolucion.Enabled)
             {
-                if(!bEsCAC) 
+                if (!bEsCAC && TDevolucion.Text.Length > 0) 
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional);
                 query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
             }

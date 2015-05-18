@@ -13,6 +13,7 @@ public class Consulta
 {
     [Serializable]
     public class Columna {
+        [Flags]
         public enum Tipos
         {
             Texto,
@@ -21,6 +22,7 @@ public class Consulta
             FechaHora,
             Hora,
             Fecha,
+            NoHtmlEncode=8
         };
         public string Titulo { get; set; }
         public string Valor { get; set; }

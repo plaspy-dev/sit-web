@@ -151,26 +151,20 @@
                 </td>
             </tr>
             <tr class="row">
-                <td class="tdl" nowrap="nowrap">Comentarios adicionales</td>
-                <td class="tdr" colspan="3">
-                    <asp:Label ID="LComentariosUsuario" runat="server" Font-Bold="True"></asp:Label>
-                </td>
-            </tr>
-            <tr class="altrow">
                 <td class="tdl">Diagnostico técnico</td>
                 <td class="tdr" colspan="3"><asp:Label ID="LSintomas" Font-Bold="true" runat="server"></asp:Label></td>
             </tr>
-            <tr class="row">
+            <tr class="altrow">
                 <td class="tdl" nowrap="nowrap">Acción de reparación</td>
                 <td class="tdr" colspan="3">
                     <asp:Label ID="LAccionReparacion" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="altrow">
+            <tr class="row">
                 <td class="tdl">Estado final</td>
                 <td class="tdr" colspan="3"><asp:Label ID="LEstadoFinal" runat="server" Font-Bold="true"></asp:Label></td>
             </tr>
-            <tr class="row">
+            <tr class="altrow">
                 <td class="tdl tdb">Nuevo Modelo</td>
                 <td class="tdb">
                     <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>

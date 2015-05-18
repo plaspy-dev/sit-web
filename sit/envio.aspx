@@ -23,7 +23,7 @@ input[type="text"],textarea
 #<%= UDVObs.ClientID %>,#<%= UDCom.ClientID %>,#<%= UDMen.ClientID %> { display: inline; }
 </style>
 <%=
-@"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
+@"<!--[if lte IE 8]><style type='text/css'>.amc { width: 150px; }</style><![endif]-->"
 %>
 <script type="text/javascript">
     function updateDateTimeValidators() {
@@ -235,7 +235,7 @@ input[type="text"],textarea
     <tr class="altrow">
         <td class="tdl" width=1>Entrega<asp:RequiredFieldValidator ControlToValidate="DEntregadoPor" ErrorMessage="Por favor seleccione quien entrega." ID="REntregadoPor" 
 	        runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td width=1><asp:DropDownList ID="DEntregadoPor" runat="server" DataSourceID="SEntrega" CssClass="anchomaxcombo"
+        <td width=1><asp:DropDownList ID="DEntregadoPor" runat="server" DataSourceID="SEntrega" CssClass="amc"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -295,7 +295,7 @@ input[type="text"],textarea
         <td class="tdr"></td>
     </tr>
     <tr>
-        <td class="tdl"><asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
+        <td class="tdl"><asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="amc" 
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DStatus_SelectedIndexChanged">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -307,7 +307,7 @@ input[type="text"],textarea
         <td>
             <asp:UpdatePanel ID="UDObs" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DObservaciones" runat="server" DataSourceID="SObservaciones" CssClass="anchomaxcombo" 
+                    <asp:DropDownList ID="DObservaciones" runat="server" DataSourceID="SObservaciones" CssClass="amc" 
                         DataTextField="nombre" DataValueField="id">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SObservaciones" runat="server" 
@@ -324,7 +324,7 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td><asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" DataTextField="nombre" DataValueField="id" CssClass="anchomaxcombo">
+        <td><asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" DataTextField="nombre" DataValueField="id" CssClass="amc">
             </asp:DropDownList>
             <asp:SqlDataSource ID="SMensajero" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -501,7 +501,7 @@ input[type="text"],textarea
         <td class="tdr"></td>
     </tr>
     <tr class="altrow">
-        <td class="tdl"><asp:DropDownList ID="DDestino" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
+        <td class="tdl"><asp:DropDownList ID="DDestino" runat="server" DataSourceID="SCAC" CssClass="amc"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList>
@@ -510,7 +510,7 @@ input[type="text"],textarea
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
             </asp:SqlDataSource></td>
-        <td><asp:DropDownList ID="DEnviadoPor" runat="server" DataSourceID="SDevuelve" CssClass="anchomaxcombo"
+        <td><asp:DropDownList ID="DEnviadoPor" runat="server" DataSourceID="SDevuelve" CssClass="amc"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>
@@ -534,7 +534,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td class="tdb tdl" width=1>
-            <asp:DropDownList ID="DIncosistencias" runat="server" DataSourceID="SIncosistencias" CssClass="anchomaxcombo" 
+            <asp:DropDownList ID="DIncosistencias" runat="server" DataSourceID="SIncosistencias" CssClass="amc" 
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                 <asp:ListItem Text="(Ninguna)" Value=""></asp:ListItem>
             </asp:DropDownList>
@@ -570,11 +570,11 @@ input[type="text"],textarea
     </tr>
     <tr class="altrow">
         <td class="tdl"><asp:TextBox runat="server" ID="TLlegada" CssClass="fecha"></asp:TextBox></td>
-        <td><asp:DropDownList ID="DRetorno" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+        <td><asp:DropDownList ID="DRetorno" runat="server" DataSourceID="SCAC" CssClass="amc" AppendDataBoundItems="true"
                 DataTextField="nombre" DataValueField="id">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList></td>
-        <td><asp:DropDownList ID="DDevueltoPor" runat="server" DataSourceID="SDevuelve" CssClass="anchomaxcombo"
+        <td><asp:DropDownList ID="DDevueltoPor" runat="server" DataSourceID="SDevuelve" CssClass="amc"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList></td>

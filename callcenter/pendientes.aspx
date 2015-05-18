@@ -63,7 +63,7 @@
                 </asp:SqlDataSource>
             </td>
             <td>
-                <asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="anchomaxcombo" 
+                <asp:DropDownList ID="DStatus" runat="server" DataSourceID="SStatus" CssClass="amc" 
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>

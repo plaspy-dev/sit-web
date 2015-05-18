@@ -71,7 +71,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             LTelefono.Text = "";
             LDireccion.Text = "";
             LFCompra.Text = "";
-            LComentariosUsuario.Text = "";
+            // LComentariosUsuario.Text = "";
             LAccionReparacion.Text = "";
 
             MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso,ods.observaciones FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
@@ -81,7 +81,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LODS.Text = reader["numero"].ToString();
                 LCiudad.Text = reader["ciudad"].ToString();
                 LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
-                LComentariosUsuario.Text = reader["observaciones"].ToString();
+                // LComentariosUsuario.Text = reader["observaciones"].ToString();
 
                 P2.Visible = true;
             }

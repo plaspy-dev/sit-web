@@ -55,7 +55,7 @@ The retained site is in the root directory.
 
 ### History
 
-This snapshot records the changes retained for 2015-04-19.
+This snapshot records the changes retained for 2015-05-18.
 
 ### Contributing
 
@@ -122,7 +122,7 @@ El sitio conservado está en la carpeta principal.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2015-04-19.
+Este corte conserva los cambios registrados el 2015-05-18.
 
 ### Contribuir
 

@@ -53,6 +53,7 @@ public class Shared
         MotorolaCodigoProblema=40,
         SamsungStatus=41,
         MotivoEstadoIntemedio=42,
+        TipoServicio=43,
         ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };
@@ -401,14 +402,14 @@ public class Shared
         return null;
     }
 
-    public static string GetDepartamento(Conector conector, string ciudad)
+    public static Shared GetDepartamento(Conector conector, string ciudad)
     {
-        string departamento = (string)Cache.Get("nc_" + ciudad);
-        if (departamento == null)
+        string Iddepartamento = (string)Cache.Get("nc_" + ciudad);
+        if (Iddepartamento == null)
         {
-            departamento = conector.QueryString("SELECT descripcion FROM shared WHERE nReservado=1 AND nombre={0};", Query.GetValor(ciudad));
-            Cache.Set("nc_" + ciudad, departamento);
+            Iddepartamento = conector.QueryString("SELECT id FROM shared WHERE nReservado=1 AND nombre={0};", Query.GetValor(ciudad));
+            Cache.Set("nc_" + ciudad, Iddepartamento);
         }
-        return departamento;
+        return Shared.Get(Iddepartamento);
     }
 }

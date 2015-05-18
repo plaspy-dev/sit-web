@@ -113,7 +113,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue);
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
 
-            GEI.Columns[0].Visible = usuario.CanDelete();
+            GEI.Columns[0].Visible = usuario.CanAdmin();
 
             TODS.Focus();
             BAceptar.Enabled = usuario.CanInsert();
@@ -147,6 +147,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query += "observacionUsuario";
                         query += "datos";
                         query += "motorolaWorkOrder";
+                        query += "samsungTicket";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -159,14 +160,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 TODS.Text = reader["numero"].ToString();
                             if (reader["motorolaWorkOrder"]!=DBNull.Value)
                                 ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
+                            if (reader["samsungTicket"] != DBNull.Value)
+                                ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
 
                             ((ing)Master).SetODS(TODS.Text);
 
-                            UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate();
                             UCNuevaCorreccion.ODS = TODS.Text;
-#if DEBUG
-                            UCNuevaCorreccion.Visible = true;
-#endif
+
                             // Deshabilitamos la matriz en caso de algo.
                             if (SDG.SIT.Cache.Get("ODS_SkipMatrix_" + TODS.Text) != null)
                             {
@@ -283,6 +283,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 }
 
                                 ViewState["digitador"] = reader["digitadorf"].ToString();
+                                UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
 
                                 if (BAceptar.Enabled)
                                 {
@@ -461,9 +462,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 BAceptar.Enabled = usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length == 0);
                             if (!BAceptar.Enabled)
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, DFotos);
-                                TODS.ReadOnly = false;
-                                TODS.CssClass = TODS.CssClass.Replace(" dis", "");
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, DFotos, UCNuevaCorreccion);
                             }
 
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LConsolidadasUsuario.ID, LConsolidadasCentro.ID)));
@@ -616,7 +615,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         UpdateReparacion(reparacion);
 
-        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, DFotos); // volvemos a desactivar los campos porque enablefields activa algunos
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, DFotos, UCNuevaCorreccion); // volvemos a desactivar los campos porque enablefields activa algunos
 
         string valores = "var repuestos=new Array();";
         if (GR.Rows.Count > 0)
@@ -675,6 +674,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         Shared estado = Shared.Get(DEstado.SelectedValue);
         RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1; // es un estado final que exige cambio modelo y parametro.
+        RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
 
         CheckFotoValidator();
         RReparacion.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal; // es un estado final
@@ -896,11 +896,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     query["estado"] = DEstado.SelectedValue;
                     query["pendiente"] = TPropiedades.Text;
 
-                    /*if (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
+                    if (GEI.Rows.Count==0 && Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
                     {
                         query["digitadorEstado"] = usuario.GetID();
                         query["fechaEstado"] = "SYSDATE()";
-                    }*/
+                    }
                 }
             } else {
                 query["estado"] = "";
@@ -1071,6 +1071,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
+            if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
+            {
+                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SamsungUpdate))
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+
             if (TReparacion.Text.Length>0 && !string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
             {
                 if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaUpdateCase)) {
@@ -1185,8 +1194,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         DParametro.Visible =
             UCModelo.Visible= 
             estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
+        RMotivo.Visible= RObsMotivo.Visible= 
         DMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2;
-        
+
         // es un estado intermedio.
         RRevision.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
         RFoto.Enabled = false;

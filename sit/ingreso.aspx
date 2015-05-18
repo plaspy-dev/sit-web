@@ -46,7 +46,7 @@ input[type="text"],textarea
 #<%= UCAC.ClientID %>, #<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
-@"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
+@"<!--[if lte IE 8]><style type='text/css'>.amc { width: 150px; }</style><![endif]-->"
 %>
 <script type="text/javascript">
     var dropBateria = null;
@@ -289,7 +289,7 @@ input[type="text"],textarea
         <td style="white-space:nowrap">
             <asp:UpdatePanel runat="server" ID="UCAC" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo"
+                    <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
                         DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
                     onselectedindexchanged="DCAC_SelectedIndexChanged">
                     </asp:DropDownList>
@@ -441,7 +441,7 @@ input[type="text"],textarea
             <asp:UpdatePanel runat="server" ID="UColor" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:DropDownList ID="DColor" runat="server" DataSourceID="SColor"
-                        DataTextField="nombre" DataValueField="id">
+                        DataTextField="nombre" DataValueField="id" Width="100%" CssClass="amc">
                     </asp:DropDownList>
                     <asp:SqlDataSource ID="SColor" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -460,7 +460,7 @@ input[type="text"],textarea
         <td>MIN<asp:RegularExpressionValidator ID="RMIN" ControlToValidate="TMin" ErrorMessage="Por favor ingrese un MIN valido" 
 		Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TMin" ValidationExpression="^[0-9]+$" ID="REMin" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-        <td class="tdr"><asp:TextBox runat="server" ID="TMin" CssClass="likenumero"></asp:TextBox></td>
+        <td class="tdr"><asp:TextBox runat="server" ID="TMin" Width="145px" CssClass="likenumero amc"></asp:TextBox></td>
     </tr>
     <tr>
         <td class="tdl tdb">IMEI<asp:RequiredFieldValidator ControlToValidate="TImei" ErrorMessage="Por favor ingrese un imei." ID="RVIMEI" runat="server" 
@@ -489,7 +489,7 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td colspan="3" class="tdr tdb">
+        <td class="tdb">
             <asp:UpdatePanel runat="server" ID="UA" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TPropiedades" Width="98%"></asp:TextBox>
@@ -499,6 +499,17 @@ input[type="text"],textarea
                 </Triggers>
             </asp:UpdatePanel>
         </td>
+        <td class="tdb">Servicio<asp:RequiredFieldValidator ControlToValidate="DServicio" ErrorMessage="Por favor seleccione un servicio."
+	        ID="RS" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdb tdr"><asp:DropDownList ID="DServicio" runat="server" DataSourceID="SServicio" CssClass="amc" Width="100%" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SServicio" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=43 AND szReservado IS NULL ORDER BY nombre">
+                </asp:SqlDataSource></td>
     </tr>
     <tr>
         <td colspan="2" class="tdHeader"><div>Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
@@ -585,7 +596,7 @@ input[type="text"],textarea
                     </tr>
                     <tr>
                         <td class="tdb tdl" width=1>
-                            <asp:DropDownList ID="DIncosistencias" runat="server" DataSourceID="SIncosistencias" CssClass="anchomaxcombo" 
+                            <asp:DropDownList ID="DIncosistencias" runat="server" DataSourceID="SIncosistencias" CssClass="amc" 
                                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                                 <asp:ListItem Text="(Ninguna)" Value=""></asp:ListItem>
                             </asp:DropDownList>
@@ -665,7 +676,7 @@ input[type="text"],textarea
                             </tr>
                             <tr>
                                 <td class="tdl tdb" style="width: 88px;">Motivo</td>
-                                <td class="tdb" style="width: 1px"><asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="anchomaxcombo" 
+                                <td class="tdb" style="width: 1px"><asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="amc" 
                                             DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" onselectedindexchanged="DMotivo_SelectedIndexChanged">
                                                 <asp:ListItem Text="Prestamo" Value=""></asp:ListItem>
                                         </asp:DropDownList>
@@ -711,7 +722,7 @@ input[type="text"],textarea
                 </asp:DropDownList></td>
         <td>Recibió<asp:RequiredFieldValidator ControlToValidate="DRecibidoPor" ErrorMessage="Por favor seleccione un funcionario." 
 	            ID="RRecibio" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td><asp:DropDownList ID="DRecibidoPor" runat="server" DataSourceID="SRecibidoPor" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+        <td><asp:DropDownList ID="DRecibidoPor" runat="server" DataSourceID="SRecibidoPor" CssClass="amc" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList>

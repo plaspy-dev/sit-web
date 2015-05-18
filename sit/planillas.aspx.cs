@@ -149,6 +149,8 @@ public partial class sit_planillas : System.Web.UI.Page
                         bound.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
                         break;
                 }
+                if ((consulta.Columnas[i].Tipo & Consulta.Columna.Tipos.NoHtmlEncode) == Consulta.Columna.Tipos.NoHtmlEncode) 
+                    bound.HtmlEncode = false;
                 GResultados.Columns.Add(bound);
             }
         }

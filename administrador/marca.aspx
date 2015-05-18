@@ -447,7 +447,7 @@
                                 <tr>
                                     <td>Estado final<asp:RequiredFieldValidator ControlToValidate="DEEstadoF" ErrorMessage="Por favor seleccione un estado."  ValidationGroup="estado"
 	ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DEEstadoF" runat="server" DataSourceID="SEstado" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+                                    <td><asp:DropDownList ID="DEEstadoF" runat="server" DataSourceID="SEstado" CssClass="amc" AppendDataBoundItems="true"
                                             DataTextField="nombre" DataValueField="id">
                                             <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                         </asp:DropDownList></td>
@@ -526,7 +526,7 @@
                                 <tr>
                                     <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DModelos" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="repuestos"
 	ID="R6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" 
+                                    <td><asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelo" CssClass="amc" 
                                             DataTextField="nombre" DataValueField="id" AutoPostBack="true">
                                         </asp:DropDownList>
                                         <asp:SqlDataSource ID="SModelo" runat="server" 
@@ -541,7 +541,7 @@
                                 <tr>
                                     <td>Repuesto<asp:RequiredFieldValidator ControlToValidate="DRepuesto" ErrorMessage="Por favor seleccione un modelo."  ValidationGroup="repuestos"
 	ID="R7" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo" 
+                                    <td><asp:DropDownList ID="DRepuesto" runat="server" DataSourceID="SRepuesto" CssClass="amc" 
                                             DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList>
                                         <asp:SqlDataSource ID="SRepuesto" runat="server" 
@@ -562,7 +562,7 @@
                                 <tr>
                                     <td>Obligatorio<asp:RequiredFieldValidator ControlToValidate="DObligatorio" ErrorMessage="Por favor seleccione un repuesto."  ValidationGroup="repuestos"
 	ID="R8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DObligatorio" runat="server" DataSourceID="SRepuesto" CssClass="anchomaxcombo" 
+                                    <td><asp:DropDownList ID="DObligatorio" runat="server" DataSourceID="SRepuesto" CssClass="amc" 
                                             DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList>
                                         <asp:SqlDataSource ID="SObligatorio" runat="server" 
@@ -633,7 +633,7 @@
                                 <tr>
                                     <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DCModelo" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="colores"
 	ID="R9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DCModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" 
+                                    <td><asp:DropDownList ID="DCModelo" runat="server" DataSourceID="SModelo" CssClass="amc" 
                                             DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList></td>
                                 </tr>
@@ -691,7 +691,7 @@
                                 <tr>
                                     <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DIModelo" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="imei"
 	ID="R11" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DIModelo" runat="server" DataSourceID="SModelo" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id">
+                                    <td><asp:DropDownList ID="DIModelo" runat="server" DataSourceID="SModelo" CssClass="amc" DataTextField="nombre" DataValueField="id">
                                         </asp:DropDownList></td>
                                 </tr>
                                 <tr>

@@ -27,7 +27,7 @@
                 <asp:RegularExpressionValidator ID="RegularExpressionValidator2" ControlToValidate="THasta" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator>
             </td>
             <td>
-                <asp:DropDownList ID="DResultado" runat="server" DataSourceID="SResultado" AppendDataBoundItems="true" CssClass="anchomaxcombo"
+                <asp:DropDownList ID="DResultado" runat="server" DataSourceID="SResultado" AppendDataBoundItems="true" CssClass="amc"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -38,7 +38,7 @@
                 </asp:SqlDataSource> 
             </td>
             <td>
-                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="anchomaxcombo">
+                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="amc">
                     <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SCiudad" runat="server" 
@@ -53,7 +53,7 @@
                 </asp:SqlDataSource>
             </td>
             <td>
-               <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true" CssClass="anchomaxcombo"
+               <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" AppendDataBoundItems="true" CssClass="amc"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -64,7 +64,7 @@
                 </asp:SqlDataSource> 
             </td>
             <td>
-                <asp:DropDownList ID="DUsuario" runat="server" DataSourceID="SUsuario" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="anchomaxcombo">
+                <asp:DropDownList ID="DUsuario" runat="server" DataSourceID="SUsuario" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="amc">
                     <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SUsuario" runat="server" 
@@ -74,7 +74,7 @@
                 </asp:SqlDataSource>
             </td>
             <td>
-                <asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" AppendDataBoundItems="true" CssClass="anchomaxcombo"
+                <asp:DropDownList ID="DMensajero" runat="server" DataSourceID="SMensajero" AppendDataBoundItems="true" CssClass="amc"
                     DataTextField="nombre" DataValueField="id">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>

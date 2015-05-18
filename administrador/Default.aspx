@@ -46,7 +46,7 @@
           <asp:PlaceHolder runat="server" ID="PRegional" Visible="false">
           <tr>
             <td><asp:Label runat="server" ID="LRegional" Text="Regional"></asp:Label></td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo" AppendDataBoundItems="true"
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc" AppendDataBoundItems="true"
                 DataTextField="nombre" DataValueField="id">
                 <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
             </asp:DropDownList>
@@ -64,7 +64,7 @@
             <td><asp:Label runat="server" Text="Descripción" ID="LDescripcion"></asp:Label></td>
             <td>
                 <asp:TextBox ID="TDescripcion" runat="server"></asp:TextBox>
-                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id" Visible="false"></asp:DropDownList>
+                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" CssClass="amc" DataTextField="nombre" DataValueField="id" Visible="false"></asp:DropDownList>
                 <asp:SqlDataSource ID="SCiudad" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
@@ -86,7 +86,7 @@
           <asp:PlaceHolder runat="server" ID="PParametroAdicional" Visible="false">
           <tr>
             <td>Parámetro adicional</td>
-            <td><asp:DropDownList ID="DParametros" runat="server" CssClass="anchomaxcombo">
+            <td><asp:DropDownList ID="DParametros" runat="server" CssClass="amc">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                     <asp:ListItem Text="Parámetros cambio de servicio" Value="33"></asp:ListItem>
                     <asp:ListItem Text="Parámetros facturados" Value="34"></asp:ListItem>
@@ -107,7 +107,7 @@
                 <tr>
                     <td>Estado Samsung</td>
                     <td>
-                        <asp:DropDownList ID="DESamgung" runat="server" DataSourceID="SESamsung" CssClass="anchomaxcombo" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                        <asp:DropDownList ID="DESamgung" runat="server" DataSourceID="SESamsung" CssClass="amc" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                             <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                         </asp:DropDownList>
                         <asp:SqlDataSource ID="SESamsung" runat="server" 
@@ -128,7 +128,7 @@
             <tr>
                 <td class="nowrap">Código SIT Web</td>
                 <td>
-                    <asp:DropDownList runat="server" ID="DProblemaMotorola" CssClass="anchomaxcombo" AppendDataBoundItems="true" DataTextField="Descripcion" DataValueField="Nombre">
+                    <asp:DropDownList runat="server" ID="DProblemaMotorola" CssClass="amc" AppendDataBoundItems="true" DataTextField="Descripcion" DataValueField="Nombre">
                         <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
                     </asp:DropDownList>
                 </td>

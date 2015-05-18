@@ -79,6 +79,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
             Add("Tipo de Repuesto", (int)Shared.Tipos.TipoRepuestos, parent);
+            Add("Tipo de servicio", (int)Shared.Tipos.TipoServicio, parent);
             Add("Tipo de SS", (int)Shared.Tipos.TipoSeedStock, parent);
             
             // Add("", , parent);
@@ -87,6 +88,11 @@ public partial class administrador_Default : System.Web.UI.Page
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
 
             switch(Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.Ciudades:
+                    PszReservado.Visible = true;
+                    LszReservado.Text = "Código Samsung";
+                    GResultado.GetGridColumn("Código").Visible = true;
+                    break;
                 case (int)Shared.Tipos.Problemas:
                     PProblemasMotorola.Visible = true;
                     GResultado.GetGridColumn("Código Motorola").Visible = true;
@@ -292,6 +298,9 @@ public partial class administrador_Default : System.Web.UI.Page
             TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
 
         switch(Convert.ToInt32(HTipo.Value)) {
+            case (int)Shared.Tipos.Ciudades:
+                TszReservado.Text= GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                break;
             case (int)Shared.Tipos.Problemas:
                 Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
                 break;

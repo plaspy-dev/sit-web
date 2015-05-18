@@ -94,7 +94,7 @@
                     <tr>
                         <td>Modelos</td>
                         <td>
-                        <asp:ListBox ID="LModelos" runat="server" DataSourceID="SModelos" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+                        <asp:ListBox ID="LModelos" runat="server" DataSourceID="SModelos" CssClass="amc" SelectionMode="Multiple" Height="20px"
                             DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox>
                             <asp:SqlDataSource ID="SModelos" runat="server" 
                                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -108,7 +108,7 @@
                     <tr>
                         <td>Repuestos compatibles</td>
                         <td>
-                            <asp:ListBox ID="LRepuestos" runat="server" DataSourceID="SRepuestoC" CssClass="anchomaxcombo" SelectionMode="Multiple" Height="20px"
+                            <asp:ListBox ID="LRepuestos" runat="server" DataSourceID="SRepuestoC" CssClass="amc" SelectionMode="Multiple" Height="20px"
                                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox>
                                 <asp:SqlDataSource ID="SRepuestoC" runat="server" 
                                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 

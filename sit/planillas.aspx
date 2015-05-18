@@ -39,7 +39,7 @@
     });
 </script>
 <%=
-@"<!--[if lte IE 8]><style type='text/css'>.anchomaxcombo { width: 150px; }</style><![endif]-->"
+@"<!--[if lte IE 8]><style type='text/css'>.amc { width: 150px; }</style><![endif]-->"
 %>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
@@ -65,11 +65,11 @@
             <td></td>
         </tr>
         <tr>
-            <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="anchomaxcombo" DataTextField="Nombre" DataValueField="IdEnabled">
+            <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="amc" DataTextField="Nombre" DataValueField="IdEnabled">
                 </asp:DropDownList></td>
             <td><asp:TextBox runat="server" ID="TInicio" CssClass="fechahora"></asp:TextBox></td>
             <td><asp:TextBox runat="server" ID="TFin" CssClass="fechahora"></asp:TextBox></td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="anchomaxcombo hide"
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc hide"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -78,7 +78,7 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 </asp:SqlDataSource></td>
-            <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="anchomaxcombo hide"
+            <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="amc hide"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -87,7 +87,7 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
                 </asp:SqlDataSource></td>
-            <td><asp:DropDownList ID="DDigitador" runat="server" DataSourceID="SDigitador" CssClass="anchomaxcombo hide"
+            <td><asp:DropDownList ID="DDigitador" runat="server" DataSourceID="SDigitador" CssClass="amc hide"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
