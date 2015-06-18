@@ -1,0 +1,364 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Collections;
+using SDG.Componentes;
+using SDG.Web.UI.WebControls;
+
+public partial class administrador_Default : System.Web.UI.Page
+{
+    protected TreeNode Add(string titulo, int tipo, TreeNode parent)
+    {
+        TreeNode hijo = new TreeNode(titulo);
+        hijo.NavigateUrl = Request.Url.AbsolutePath + "?tipo=" + tipo.ToString();
+        hijo.Selected = tipo.ToString() == Request.QueryString["tipo"];
+        parent.ChildNodes.Add(hijo);
+        if (hijo.Selected)
+        {
+            HTipo.Value = tipo.ToString();
+            LTipo.Text = titulo;
+            parent.Expand();
+        }
+        return hijo;
+    }
+
+    protected TreeNode Add(string titulo)
+    {
+        TreeNode parent= new TreeNode(titulo);
+        parent.Collapse();
+        parent.SelectAction = TreeNodeSelectAction.Expand;
+        TTipo.Nodes.Add(parent);
+        return parent;
+    }
+
+    private bool ParseResultados = false;
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        TNombre.Focus();
+        if (!IsPostBack)
+        {
+            if (Request.QueryString["tipo"] == null)
+            {
+                Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
+                return;
+            }
+
+            CUsuario usuario = (CUsuario) Usuario.GetUsuario();
+
+            BAceptar.Enabled= usuario.CanInsert();
+            GResultado.Columns[1].Visible = usuario.CanDelete();
+            GResultado.Columns[0].Visible = usuario.CanUpdate();
+
+            TreeNode parent = Add("SIT");
+
+            Add("Ciudades", (int)Shared.Tipos.Ciudades, parent);
+            Add("Código problema Motorola", (int)Shared.Tipos.MotorolaCodigoProblema, parent);
+            Add("Diagnóstico fuera de garantía", (int)Shared.Tipos.DiagnosticoFueraGarantia, parent);
+            Add("Días no hábiles", (int)Shared.Tipos.DiasFestivos, parent);
+            Add("Domicilio Observaciones", (int)Shared.Tipos.DomicilioObservaciones, parent);
+            Add("Domicilio Status", (int)Shared.Tipos.DomicilioStatus, parent);
+            Add("Estado Final", (int)Shared.Tipos.EstadoFinal, parent);
+            Add("Estados Inspección física", (int)Shared.Tipos.EstadoInspeccionFisica, parent);
+            Add("Estados Intermedios", (int)Shared.Tipos.EstadoIntermedio, parent);
+            Add("Estados Samsung", (int)Shared.Tipos.SamsungStatus, parent);
+            Add("Garantía", (int)Shared.Tipos.Garantia, parent);
+            Add("Inconsistencias", (int)Shared.Tipos.Inconsistencias, parent);
+            Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);
+            Add("Memoria", (int)Shared.Tipos.Memoria, parent);
+            Add("Modelos compatibles", (int)Shared.Tipos.ModeloCompatibles, parent);
+            Add("Motivo estado intemedio", (int)Shared.Tipos.MotivoEstadoIntemedio, parent);
+            Add("Motivo no prestamo", (int)Shared.Tipos.MotivoNoPrestamo, parent);
+            Add("Parámetros cambio de servicio", (int)Shared.Tipos.ParametrosCambioDeServicio, parent);
+            Add("Parámetros facturados", (int)Shared.Tipos.ParametrosFacturados, parent);
+            Add("Problemas", (int)Shared.Tipos.Problemas, parent);
+            Add("Regionales", (int)Shared.Tipos.Regionales, parent);
+            Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
+            Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
+            Add("Tipo de Repuesto", (int)Shared.Tipos.TipoRepuestos, parent);
+            Add("Tipo de servicio", (int)Shared.Tipos.TipoServicio, parent);
+            Add("Tipo de SS", (int)Shared.Tipos.TipoSeedStock, parent);
+            
+            // Add("", , parent);
+
+            if (HTipo.Value.Length == 0)
+                Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
+
+            switch(Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.Ciudades:
+                    PszReservado.Visible = true;
+                    LszReservado.Text = "Código Samsung";
+                    GResultado.GetGridColumn("Código").Visible = true;
+                    break;
+                case (int)Shared.Tipos.Problemas:
+                    PProblemasMotorola.Visible = true;
+                    GResultado.GetGridColumn("Código Motorola").Visible = true;
+                    DProblemaMotorola.DataSource = Shared.Get(Shared.Tipos.MotorolaCodigoProblema);
+                    DProblemaMotorola.DataBind();
+                    break;
+                case (int)Shared.Tipos.DiasFestivos:
+                    GResultado.GetGridColumn("Nombre").HeaderText =
+                    LNombre.Text = "Día";
+                    TNombre.CssClass = "fecha";
+                    RNombre.Text = "Por favor ingrese una fecha.";
+                    break;
+                case (int)Shared.Tipos.EstadoFinal:
+                    DataControlField modelos = GResultado.GetGridColumn("Necesita1");
+                    GResultado.GetGridColumn("Parámetro Adicional").Visible =
+                    GResultado.GetGridColumn("Estado Amdocs").Visible =
+                    // GResultado.GetGridColumn("Estado Samsung").Visible= 
+                    // PEstadoSamsung.Visible = 
+                    modelos.Visible =
+                    PParametroAdicional.Visible =
+                    PAmdocs.Visible= 
+                    CNecesita.Visible = true;
+                    modelos.HeaderText =
+                    CNecesita.Text = "Necesita modelo";
+                    DAmdocs.DataSource = AmdocsStatus.GetEstados();
+                    DAmdocs.DataBind();
+                    break;
+                case (int)Shared.Tipos.EstadoIntermedio:
+                    DataControlField repuestos = GResultado.GetGridColumn("Necesita1");
+                    DataControlField motivo = GResultado.GetGridColumn("Necesita2");
+                    GResultado.GetGridColumn("Estado Amdocs").Visible =
+                    GResultado.GetGridColumn("Estado Samsung").Visible = 
+                    
+                    PEstadoSamsung.Visible = 
+                    PAmdocs.Visible= 
+                    motivo.Visible= 
+                    repuestos.Visible =
+                    CNecesita2.Visible= 
+                    CNecesita.Visible = true;
+                    
+                    repuestos.HeaderText =
+                    CNecesita.Text = "Requiere repuestos";
+                    motivo.HeaderText= 
+                    CNecesita2.Text = "Requiere motivo";
+                    DAmdocs.DataSource = AmdocsStatus.GetEstados();
+                    DAmdocs.DataBind();
+                    break;
+                case (int)Shared.Tipos.Garantia:
+                    GResultado.GetGridColumn("Requiere fecha de compra").Visible =
+                        GResultado.GetGridColumn("Excluyente").Visible = 
+                    CNecesita2.Visible= 
+                    CNecesita.Visible = true;
+                    CNecesita.Text = "Requiere fecha de compra";
+                    CNecesita2.Text = "Excluyente";
+                    break;
+                case (int)Shared.Tipos.ModeloCompatibles:
+                    GResultado.GetGridColumn("Nombre").SortExpression = "";
+                    GResultado.GetGridColumn("Descripción").SortExpression = "";
+                    GResultado.GetGridColumn("Descripción").HeaderText =
+                        LDescripcion.Text= "Reemplazo";
+                    TNombre.Visible = TDescripcion.Visible = false;
+                    DReemplazo.Visible=
+                    DModelo.Visible = true;
+                    break;
+                case (int)Shared.Tipos.Regionales:
+                    DataControlField regional = GResultado.GetGridColumn("Parametro1");
+                    regional.Visible=
+                    PRegional.Visible = true;
+                    regional.HeaderText = "Regional";
+                    SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.Sucursales).ToString();
+                    break;
+                case (int)Shared.Tipos.Sucursales:
+                    GResultado.GetGridColumn("Código").Visible =
+                        GResultado.GetGridColumn("Oculto").Visible =
+                    DCiudad.Visible =
+                    PszReservado.Visible =
+                    CNecesita.Visible = true;
+                    LszReservado.Text = "Código";
+                    CNecesita.Text = "Oculto";
+                    TDescripcion.Visible = false;
+                    GResultado.GetGridColumn("Descripción").HeaderText =
+                        LDescripcion.Text= "Ciudad";
+                    PMotorola.Visible = true;
+                    break;
+                case (int)Shared.Tipos.DomicilioStatus:
+                    GResultado.GetGridColumn("Necesita1").Visible = 
+                    CNecesita.Visible = true;
+                    CNecesita.Text = "Cierra el domicilio";
+                    GResultado.GetGridColumn("Necesita1").HeaderText = "Cierra el domicilio";
+                    break;
+                case (int)Shared.Tipos.DomicilioObservaciones:
+                    LRegional.Text = "Status";
+                    GResultado.GetGridColumn("Parametro1").Visible =
+                        PRegional.Visible= true;
+                    GResultado.GetGridColumn("Parametro1").HeaderText = "Status";
+                    SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.DomicilioStatus).ToString();
+                    break;
+                case (int)Shared.Tipos.SamsungStatus:
+                    LszReservado.Text = "Código Order Status";
+                    PszReservado.Visible = true;
+                    GResultado.GetGridColumn("Código").Visible = true;
+                    break;
+            }
+        }
+        ParseResultados = HTipo.Value == ((int)Shared.Tipos.ModeloCompatibles).ToString();
+    }
+
+    protected void BAceptar_Click(object sender, EventArgs e)
+    {
+        if (!IsValid)
+            return;
+        Query query = new Query("shared");
+        using (CConector conector = new CConector())
+        {
+            string szQuery;
+            string mensaje;
+
+            if (DModelo.Visible)
+                TNombre.Text = DModelo.SelectedValue;
+            if (DReemplazo.Visible)
+                TDescripcion.Text = DReemplazo.SelectedValue;
+
+            query["nombre"] = TNombre.Text;
+            query["descripcion"] = TDescripcion.Text;
+
+            if (CNecesita2.Visible && CNecesita.Visible)
+            {
+                int total = 0;
+                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoIntermedio)
+                {
+                    if (CNecesita.Checked)
+                        total += 1;
+                    if (CNecesita2.Checked)
+                        total += 2;
+                    query["parametro1"] = total == 0 ? "" : total.ToString();
+                } else {
+                    if (CNecesita.Checked)
+                        total += 2;
+                    if (CNecesita2.Checked)
+                        total += 1;
+                    query["szReservado"] = total == 0 ? "" : total.ToString();
+                }
+            } else if (CNecesita.Visible) {
+                if(Convert.ToInt32(HTipo.Value)==(int)Shared.Tipos.Sucursales)
+                    query["extra"] = CNecesita.Checked ? "-1" : "";
+                else query["parametro1"] = CNecesita.Checked ? "1" : "";
+            }
+            // estado final
+            if (PParametroAdicional.Visible) 
+                query["extra"] = DParametros.SelectedValue;
+            if (PRegional.Visible)
+                query["parametro1"] = DCAC.SelectedValue;
+            if(PszReservado.Visible)
+                query["szReservado"]=TszReservado.Text;
+            if (DCiudad.Visible)
+                query["descripcion"] = DCiudad.SelectedItem.Text;
+            if (PMotorola.Visible)
+                query["szParametro1"] = TMotorola.Text;
+            if (PProblemasMotorola.Visible)
+                query["extra"] = DProblemaMotorola.SelectedValue;
+            if (PAmdocs.Visible)
+                query["szParametro2"] = DAmdocs.SelectedValue;
+            if (PEstadoSamsung.Visible)
+                query["parametro2"] = DESamgung.SelectedValue;
+
+            if (HId.Value.Length == 0)
+            {
+                query["nReservado"] = HTipo.Value;
+                szQuery = query.GetInsert();
+                mensaje = TNombre.Text + " ingresado";
+            }
+            else
+            {
+                szQuery = query.GetUpdate("id='" + HId.Value + "'");
+                mensaje = TNombre.Text + " editado";
+            }
+            int res = conector.QueryMod(szQuery, true);
+            if (res == -1)
+                return;
+            if (HId.Value.Length == 0)
+                HId.Value = res.ToString();
+            if (conector.InsertModificacionWeb(HId.Value) == -1)
+                return;
+
+            Shared.Remove(HId.Value);
+            Shared.Remove((Shared.Tipos)Enum.Parse(typeof(Shared.Tipos), HTipo.Value));
+            Session["szMensaje"] = mensaje;
+            Response.Redirect(Request.Url.AbsolutePath + "?tipo=" + HTipo.Value);
+        }
+    }
+
+    protected void BCancelar_Click(object sender, EventArgs e)
+    {
+        Response.Redirect(Request.Url.AbsolutePath + "?tipo=" + HTipo.Value);
+    }
+
+    protected void GResultado_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        HId.Value= GResultado.SelectedDataKey.Value.ToString();
+        TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[2].Text).Trim();
+        Shared info= Shared.Get(HId.Value);
+        if (GResultado.GetGridColumnIndex("Descripción") != -1)
+            TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
+
+        switch(Convert.ToInt32(HTipo.Value)) {
+            case (int)Shared.Tipos.Ciudades:
+                TszReservado.Text= GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                break;
+            case (int)Shared.Tipos.Problemas:
+                Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
+                break;
+            case (int)Shared.Tipos.EstadoIntermedio:
+            case (int)Shared.Tipos.EstadoFinal:
+                CNecesita.Checked= ((CheckBox) GResultado.SelectedRow.FindControl("CN1")).Checked;
+                Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
+                Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
+                if(PEstadoSamsung.Visible)
+                    Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
+                CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN2")).Checked;
+                break;
+            case (int)Shared.Tipos.Garantia:
+                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;
+                CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CE")).Checked;
+                break;
+            case (int)Shared.Tipos.Regionales:
+                Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Regional", GResultado.SelectedIndex));
+                break;
+            case (int)Shared.Tipos.Sucursales:
+                TszReservado.Text = GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CO")).Checked;
+                Conector.SelectInComboText(DCiudad, GResultado.GetGridCellText("Ciudad", GResultado.SelectedIndex));
+                TMotorola.Text = info.szParametro1;
+                break;
+            case (int)Shared.Tipos.ModeloCompatibles:
+                Conector.SelectInComboText(DModelo, GResultado.GetGridCellText("Nombre", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DReemplazo, GResultado.GetGridCellText("Reemplazo", GResultado.SelectedIndex));
+                break;
+            case (int)Shared.Tipos.DomicilioStatus:
+                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;
+                break;
+            case (int)Shared.Tipos.DomicilioObservaciones:
+                Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Status", GResultado.SelectedIndex));
+                break;
+            case (int)Shared.Tipos.SamsungStatus:
+                TszReservado.Text = GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                break;
+        }
+        ((ing)Master).SetModificacion(HId.Value);
+    }
+
+    protected void GResultado_RowDataBound(object sender, GridViewRowEventArgs e)
+    {
+        if (ParseResultados)
+        {
+            if (e.Row.RowIndex != -1)
+            {
+                switch (Convert.ToInt32(HTipo.Value))
+                {
+                    case (int)Shared.Tipos.ModeloCompatibles:
+                        TableCell cell = e.Row.Cells[GResultado.GetGridColumnIndex("Nombre")];
+                        cell.Text = Shared.Get(cell.Text).Nombre;
+                        cell = e.Row.Cells[GResultado.GetGridColumnIndex("Reemplazo")];
+                        cell.Text = Shared.Get(cell.Text).Nombre;
+                        break;
+                }
+            }
+        }
+    }
+}

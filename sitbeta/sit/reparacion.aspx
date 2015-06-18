@@ -1,0 +1,689 @@
+﻿<%@ Page Title="Reparación" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="reparacion.aspx.cs" Inherits="sit_reparacion" %>
+<%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Tecnico.ascx" TagName="Tecnico" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
+<%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
+<%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
+<%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
+<style type="text/css">
+input[type="text"],textarea { text-transform: uppercase; }
+.tabla { border-collapse: collapse; }
+.tabla td { padding: 1px; }
+.doa {float: right;}
+.sintoma,.reparacion,.repuesto,.falla { max-width: 250px; min-width: 250px;}
+#<%= UI.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+</style>
+<%=
+@"<!--[if lte IE 8]>
+  <style type='text/css'>.sintoma,.reparacion,.repuesto,.falla { width: 250px; }.amc { width: 150px; }</style>
+<![endif]-->"
+%>
+<script type="text/javascript">
+    var maxSizeFile=<%= MaxFileSize %>;
+    function onCheckDOA() {
+        if($("#<%= DEstado.ClientID %>").val().length>0)
+            $("#<%= TDOA.ClientID %>").val(
+                confirm("Este teléfono ingreso para validación DOA.\r\n¿La reparación realizada aplica como DOA?.") 
+                ? "1" : "0");
+    }
+    function Obligatorio(repuesto, obligatorio) {
+        this.repuesto = repuesto;
+        this.obligatorio = obligatorio;
+    }
+    if (typeof String.prototype.endsWith !== 'function') {
+        String.prototype.endsWith = function (suffix) {
+            return this.indexOf(suffix, this.length - suffix.length) !== -1;
+        };
+    }
+    if (typeof String.prototype.startsWith != 'function') {
+        // see below for better implementation!
+        String.prototype.startsWith = function (str) {
+            return this.indexOf(str) === 0;
+        };
+    }
+    function cvFoto_ServerValidate(sender, args) {
+        args.IsValid = false;
+        var fotos= parseInt($(sender).attr("nf"));
+        var inputFoto=$("#<%= FFoto.ClientID %>")[0];
+        if (inputFoto.files.length >= fotos) {
+            for (var i = 0; i < inputFoto.files.length; i++) {
+                if (!inputFoto.files[i].name.startsWith('<%= ViewState["ods"] %>')) // tiene que iniciar con el numero de ods
+                    return;
+                if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") 
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg")
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("zip"))
+                    return;
+                if (inputFoto.files[i].size > maxSizeFile)
+                    return;
+            }
+            args.IsValid = true;
+        }
+    }
+    function onValidate_Reparacion(sender, args) {
+        args.IsValid = false;
+        $(".sintoma").each(function() {
+            if ($(this).val() != "") {
+                args.IsValid = true;
+                return false;
+            }
+        });
+        if (args.IsValid) {
+            var $fallas = $(".falla");
+            if ($fallas.length > 0) {  // esta visible
+                args.IsValid = false;
+                $fallas.each(function() {
+                    if ($(this).val() != "") {
+                        args.IsValid = true;
+                        return false;
+                    }
+                });
+            }
+        }
+    }
+    function onValidate_Pendientes(sender, args) {
+        args.IsValid = $("#<%= GRepuestos.ClientID %> input:checked").length>0;
+    }
+    function onValidate_DEstado(sender, args) {
+        args.IsValid = $("#<%= TReparacion.ClientID %>").is('[readonly]') || $("#<%= TReparacion.ClientID %>").datetimepicker('getDate') == null || estadoFinal;
+    }
+    function updateDateTimeValidators() {
+        $("#<%= DTVAutorizacion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, $("#<%= TRevision.ClientID %>").val());
+        $("#<%= DTVReparacion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, $("#<%= TRevision.ClientID %>").val(), $("#<%= TAutorizacion.ClientID %>").val());
+    }
+    function updatTotal() {
+        var total = 0;
+        $("#<%= GR.ClientID %> input:checkbox:checked").each(function() {
+            var label = $(this).parent().parent().find(".lv");
+            if (label.length == 0) // porque agregan un span con disabled
+                label = $(this).parent().parent().parent().find(".lv");
+            total += parseInt(label.text().replace("$", "").replace(".", ""));
+        });
+        $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
+    }
+    
+    $(function () {
+    setInterval(function() {
+            try {
+                $("#<%= DTVAutorizacion.ClientID %>")[0].maximunValue = new Date();
+                $("#<%= DTVReparacion.ClientID %>")[0].maximunValue = new Date();
+                $("#<%= DTVRevision.ClientID %>")[0].maximunValue = new Date();
+            } catch (e) {}
+        }, 5000);
+        try {
+            $("#<%= TPropiedades.ClientID %>").val($("#<%= TPropiedades.ClientID %>").val().trim()); // corrige problema con el mono, que agrega un tabulador al renderizado del textobox
+        } catch (e) { }
+        $(".autogrow")
+            .autoGrow();
+        $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").change(updateDateTimeValidators);
+        $("#<%= TReparacion.ClientID %>").change(updateDateTimeValidators);
+        if(!$("#<%= TReparacion.ClientID %>").is('[readonly]'))
+            $("#<%= TReparacion.ClientID %>").datetimepicker({ hour: new Date().getHours(), minute: new Date().getMinutes(), onSelect: updateDateTimeValidators });
+        if (!$("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").is('[readonly]'))
+            $("#<%= TRevision.ClientID %>,#<%= TAutorizacion.ClientID %>").datepicker({ onSelect: updateDateTimeValidators })
+        $("#<%= TODS.ClientID %>").keydown(function(event) {
+            if (event.which == 13) {
+                $("#<%= BBuscar.ClientID %>").click();
+                event.preventDefault();
+            }
+        });
+        $("#<%= BBuscar.ClientID %>").click(function() {
+            var ods = $("#<%= TODS.ClientID %>").val();
+            if (ods)
+                $.goURL("ods=" + ods);
+            return false;
+        });
+    });
+    $inicio(function () {
+        $("#<%= DEstado.ClientID %>,.sintoma").change(fixValidatorPostBack); // fix para algun validador que falla, ASP y Mono.
+        $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
+        $("#parametroEstadoI").toggle($("#<%= DMotivo.ClientID %>").length == 1);
+        $("#<%= BRepuestos.ClientID %>").click(function() {
+            addDialog("#<%= PRepuestos.ClientID %>", "#dRepuestos", true);
+            $("#<%= BCancelarR.ClientID %>").click(function() {
+                $("#dRepuestos").dialog('close');
+                return false;
+            });
+            return false;
+        });
+        $("#<%= GR.ClientID %> input:checkbox").change(updatTotal);
+        $(".reparacion").change(function() {
+            enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
+            enableValidator($(this).parent().parent().find(".vrfalla")[0], $(this).val() != "");
+        }).change();
+        $(".repuesto").change(function() {
+            var valor = 0;
+            if ($(this).val() != "")
+                valor = repuestos[$(this).val()];
+            $(this).parent().parent().find(".lv").text(currencyFormatted(valor));
+            updatTotal();
+            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
+            // $(this).parent().parent().find(".sintoma").change();
+            for (var i in ob) {
+                if (ob[i].repuesto == $(this).val()) {
+                    var found = false;
+                    $(".repuesto").each(function() {
+                        if ($(this).val() == ob[i].obligatorio)
+                            found = true;
+                    });
+                    if (!found) {
+                        var added = false;
+                        $(".sintoma").each(function() {
+                            if (!added && $(this).val() == "") {
+                                $(this).parent().parent().find(".repuesto").val(ob[i].obligatorio).change();
+                                added = true;
+                            }
+                        });
+                    }
+                }
+            }
+        }).change();
+    });
+</script>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
+    <Debug:WatchTime runat="server" ID="DWT" />
+    <table class="tabla">
+    <tr>
+        <td width=1>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
+	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods">*</asp:RequiredFieldValidator></td>
+        <td width=1 style="white-space:nowrap">
+            <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+            <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
+        </td>
+        <td width=1></td>
+        <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PD" Visible="false">
+    <tr>
+        <td colspan="4">&nbsp;
+            <asp:UpdatePanel runat="server" ID="UReparacion" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:CustomValidator ID="CReparacion" runat="server" ControlToValidate="" ErrorMessage="Por favor ingrese por lo menos un sintoma." 
+                        ClientValidationFunction="onValidate_Reparacion" OnServerValidate="OnValidate_Reparacion"
+                        Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+            <asp:HiddenField runat="server" ID="HMarca" /><asp:HiddenField runat="server" ID="HModelo" /></td>
+    </tr>
+    <tr>
+        <td colspan="4">
+            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:GridView ID="GR" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
+                        Width="100%" OnRowDeleting="GR_RowDeleting">
+                        <RowStyle CssClass="GridRow"></RowStyle>
+                        <FooterStyle CssClass="GridFooter"></FooterStyle>
+                        <PagerStyle CssClass="GridPager"></PagerStyle>
+                        <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                        <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                        <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                        <Columns>
+                            <asp:TemplateField>
+                                <ItemTemplate>
+                                    <asp:ImageButton runat="server" ID="D" CommandName="Delete" CausesValidation="false" ImageUrl="~/img/eliminar.gif" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Aut">
+                                <ItemTemplate>
+                                    <asp:CheckBox runat="server" ID="CA" Checked='<%# Eval("Autoriza") %>' />
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="" sd="SSintoma" CssClass="sintoma" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DS_SelectedIndexChanged"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
+	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                    <asp:SqlDataSource ID="SSintoma" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Falla" ItemStyle-Wrap="false">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="" sd="SFalla" CssClass="falla"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
+	                                        ID="RF" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                    <asp:SqlDataSource ID="SFalla" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,CONCAT(shared.nombre, ' - ', shared.descripcion) AS nombre FROM shared AS sintoma
+                                                    LEFT JOIN shared ON (shared.nReservado=39 AND shared.parametro1=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro2)!=0)
+                                                    WHERE 
+                                                    (@matriz=0 OR sintoma.id=@sintoma)
+                                                    AND shared.id IS NOT NULL) ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" DefaultValue="-7" />
+                                            <asp:ControlParameter ControlID="CM" PropertyName="Checked" Name="matriz" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="" sd="SReparacion" CssClass="reparacion"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RR" CssClass="vreparacion" Enabled="false"
+	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                    <asp:SqlDataSource ID="SReparacion" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,IFNULL(CONCAT(shared.nombre, ' - ',SUBSTRING_INDEX(shared.descripcion,'?', 1)),'') AS nombre 
+                                                        FROM shared AS sintoma
+                                                        LEFT JOIN shared ON (shared.nReservado=8 AND shared.szReservado=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro1)!=0)
+                                                        WHERE 
+                                                        (@matriz=0 OR sintoma.id=@sintoma)
+                                                        AND shared.id IS NOT NULL) ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" DefaultValue="-7" />
+                                            <asp:ControlParameter ControlID="CM" PropertyName="Checked" Name="matriz" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Número parte">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="DI" runat="server" DataSourceID="" sd="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:SqlDataSource ID="SRepuesto" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                                        FROM items 
+                                                        WHERE (costo IS NULL OR costo!=1) 
+                                                        AND nReservado=@marca 
+                                                        AND FIND_IN_SET(@modelo,szReservado)!=0
+                                                        ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                            <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="Valor" HeaderText="Valor" ItemStyle-HorizontalAlign="Right" ItemStyle-Width="100%" ItemStyle-CssClass="lv" DataFormatString="{0:C0}" />
+                        </Columns>
+                    </asp:GridView>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="4" align="right">Total: <asp:Label runat="server" ID="LTotal"></asp:Label></td>
+    </tr>
+    <tr>
+        <td>Revisión
+        <asp:UpdatePanel runat="server" ID="URevision" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="TRevision" ErrorMessage="Por favor ingrese una fecha de revisión." ID="RRevision" 
+	                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel><sdg:DateTimeValidator runat="server" ID="DTVRevision" ControlToValidate="TRevision" ErrorMessage="Por favor ingrese una fecha valida." 
+                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
+        <td>Autorización<sdg:DateTimeValidator runat="server" ID="DTVAutorizacion" ControlToValidate="TAutorizacion" ErrorMessage="Por favor ingrese una fecha valida." 
+                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
+        <td>Técnico<asp:RequiredFieldValidator ControlToValidate="DTecnico" ErrorMessage="Por favor seleccione un técnico." ID="RTecnico" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	<asp:RequiredFieldValidator ControlToValidate="DTecnico" ErrorMessage="Por favor seleccione un técnico valido." ID="RTecnicoValido" 
+	    runat="server" Display="Dynamic" SetFocusOnError="true" InitialValue="">*</asp:RequiredFieldValidator>
+	</td>
+        <td>Reparación<asp:RequiredFieldValidator ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha de reparación." ID="RReparacion" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVReparacion" ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha valida." 
+                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
+    </tr>
+    <tr>
+        <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
+        <td><asp:TextBox runat="server" ID="TAutorizacion" CssClass="fecha"></asp:TextBox></td>
+        <td><uc1:Tecnico runat="server" ID="UCTecnico" Visible="false" />
+        <asp:DropDownList ID="DTecnico" runat="server" DataSourceID="STecnico" CssClass="amc" AppendDataBoundItems="true"
+                    DataTextField="nombre" DataValueField="id">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="STecnico" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="(SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre 
+                                        FROM usuarios 
+                                        WHERE (@usuario=0 OR @usuario=id) AND grupo=3 AND estado IS NULL
+                                    )
+                                    UNION (SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) FROM usuarios WHERE id=16602) -- agregamos al fabricante
+                                    ORDER BY nombre;">
+                                    <SelectParameters>
+                                        <asp:Parameter Name="usuario" />
+                                    </SelectParameters>
+                </asp:SqlDataSource></td>
+        <td><asp:TextBox runat="server" ID="TReparacion" CssClass="fechahora"></asp:TextBox></td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PEstadoI" Visible="false">
+    <tr>
+        <td colspan="4" class="tdHeader"><div>Estado intermedio</div></td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PEstadoIHistorial" Visible="false">
+    <tr class="altrow">
+        <td colspan="4" class="tdr tdl">
+            <asp:GridView ID="GEI" runat="server" AutoGenerateColumns="False" DataSourceID="SEI" EmptyDataText="No se encontraron estados" DataKeyNames="id" Width="100%" OnRowDeleting="GEI_RowDeleting">
+                <RowStyle CssClass="GridRow" Font-Size="9px"></RowStyle>
+                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                <PagerStyle CssClass="GridPager"></PagerStyle>
+                <SelectedRowStyle CssClass="GridSelRow" Font-Size="9px"></SelectedRowStyle>
+                <HeaderStyle CssClass="GridHeader" Font-Size="9px"></HeaderStyle>
+                <AlternatingRowStyle CssClass="GridAltRow" Font-Size="9px"></AlternatingRowStyle>
+                <Columns>
+                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="estado" HeaderText="Estado" SortExpression="estado" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="digitador" HeaderText="Digitador" SortExpression="digitador" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="motivo" HeaderText="Motivo" SortExpression="motivo" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="observaciones" HeaderText="Obseravaciones" SortExpression="observaciones" ItemStyle-Width="100%" />
+                </Columns>
+            </asp:GridView>
+            <asp:SqlDataSource ID="SEI" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT 
+                        estado_ods.id,estado.nombre AS estado
+                        ,estado_ods.parametro,estado_ods.fecha
+                        ,usuarios.nombre AS digitador,motivo.nombre AS motivo
+                        ,estado_ods.observaciones 
+                        FROM estado_ods
+                        LEFT JOIN usuarios ON (usuarios.id=estado_ods.digitador)
+                        LEFT JOIN shared AS estado ON (estado.id=estado_ods.estado)
+                        LEFT JOIN shared AS motivo ON (motivo.id=estado_ods.motivo)
+                        WHERE estado_ods.ods=@ods
+                        ORDER BY id;">
+                <SelectParameters>
+                    <asp:ControlParameter Name="ods" ControlID="TODS" PropertyName="Text" />
+                </SelectParameters>
+            </asp:SqlDataSource>
+        </td>
+    </tr>
+    </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PEstadoIAntiguo" Visible="false">
+    <tr>
+        <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
+        <td class="tdr" colspan="3"><asp:Label runat="server" ID="LPropiedades"></asp:Label></td>
+    </tr>
+    <tr class="altrow">
+        <td colspan="4" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
+    </tr>
+    </asp:PlaceHolder>
+    </asp:PlaceHolder>
+    <tr>
+        <td colspan="4" class="tdHeader"><div>Estado<asp:CustomValidator ID="CVEstado" runat="server" ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado final." 
+                    ClientValidationFunction="onValidate_DEstado" OnServerValidate="OnValidate_DEstado"
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator><asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." ID="REstado" 
+	                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:UpdatePanel runat="server" ID="UVIMEI" UpdateMode="Conditional">
+            <ContentTemplate><asp:RegularExpressionValidator 
+                                ID="RFormatoPropiedades" ControlToValidate="TPropiedades" ErrorMessage="Por favor ingrese un valor valido." Display="Dynamic" SetFocusOnError="true" 
+                                ValidationExpression="^ $" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TPropiedades" ErrorMessage="Por favor ingrese una propiedad." 
+                                        ID="RPropiedades" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:CustomValidator ID="CIMEI" runat="server" ControlToValidate="TPropiedades" ErrorMessage="Por favor ingrese un IMEI valido." 
+                                        ClientValidationFunction="onValidate_IMEI" OnServerValidate="OnValidate_IMEI"
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+                <asp:RequiredFieldValidator ControlToValidate="DMotivo" ErrorMessage="Por favor seleccione un motivo." ID="RMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                <asp:RequiredFieldValidator ControlToValidate="TObsEstadoI" ErrorMessage="Por favor ingrese unas observaciones." ID="RObsMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            </ContentTemplate>
+            <Triggers>
+                <asp:AsyncPostBackTrigger ControlID="DEstado" />
+            </Triggers>
+        </asp:UpdatePanel>
+        <asp:Label runat="server" ID="LDOA" CssClass="doa"></asp:Label></div>
+        </td>
+    </tr>
+    <tr>
+        <td class="tdl" valign="top" style="padding-top: 3px;"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="amc" AutoPostBack="true" AppendDataBoundItems="true"
+                    DataTextField="nombre" DataValueField="id" onselectedindexchanged="DEstado_SelectedIndexChanged">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SEstado" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT nombre,id,descripcion,parametro1,szReservado,extra FROM shared WHERE (nReservado=14 OR nReservado=25) 
+                            AND (szReservado NOT LIKE -1 OR szReservado IS NULL) 
+                            AND (@fabricante=1 OR nombre!='Escalado al fabricante')
+                            ORDER BY nombre">
+                            <SelectParameters>
+                                <asp:Parameter Name="fabricante" DefaultValue="0" />
+                            </SelectParameters>
+                </asp:SqlDataSource></td>
+        <td class="tdr" colspan="3" valign="top">
+            <asp:UpdatePanel runat="server" ID="UPropiedades" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <table width="100%" cellpadding=1 cellspacing=1>
+                        <tr>
+                            <td><asp:TextBox runat="server" ID="TPropiedades" Width="99%" TextMode="MultiLine" Rows="1" CssClass="autogrow"></asp:TextBox></td>
+                            <td width=1><asp:Button runat="server" ID="BRepuestos" Text="..." CausesValidation="false" Visible="false" /></td>
+                        </tr>
+                    </table>
+                    <asp:Panel runat="server" ID="PRepuestos" Visible="false">
+                        <div id="dRepuestos" title="Repuestos" class="hide">
+                            <div style="overflow: scroll; max-height: 400px; max-width: 600px;">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" DataKeyNames="referencia"
+                                                EmptyDataText="No se encontraron repuestos" ShowHeader="false" OnRowDataBound="GRepuestos_RowDataBound">
+                                            <RowStyle CssClass="GridRow"></RowStyle>
+                                            <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                            <PagerStyle CssClass="GridPager"></PagerStyle>
+                                            <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                            <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                                            <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="Repuesto" ItemStyle-Wrap="false">
+                                                    <ItemTemplate>
+                                                        <asp:CheckBox runat="server" ID="CR" Text='<%# Eval("nombre") %>' Checked="false" />
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                            </Columns>
+                                        </asp:GridView>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><asp:CustomValidator ID="CVPendientes" runat="server" ErrorMessage="Por favor seleccione por lo menos un repuesto." 
+                                        ClientValidationFunction="onValidate_Pendientes" OnServerValidate="OnValidate_Pendientes" ValidationGroup="pendientes"
+                                        Display="Dynamic" SetFocusOnError="true"></asp:CustomValidator></td>
+                                </tr>
+                            </table>
+                            </div>
+                            <div style="text-align: right; max-width: 600px;">
+                                <asp:Button runat="server" ID="BAgregar" Text="Agregar" ValidationGroup="pendientes" OnClick="BAgregar_OnClicked" />
+                                <asp:Button runat="server" ID="BCancelarR" Text="Cancelar" CausesValidation="false" />
+                            </div>
+                            <asp:SqlDataSource ID="SRepuestos" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                                ,nombre AS referencia
+                                                FROM items 
+                                                WHERE (costo IS NULL OR costo!=1) 
+                                                AND nReservado=@marca 
+                                                AND FIND_IN_SET(@modelo,szReservado)!=0
+                                                ORDER BY nombre">
+                                <SelectParameters>
+                                    <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                    <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
+                                </SelectParameters>
+                            </asp:SqlDataSource>
+                        </div>
+                    </asp:Panel>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr class="hide altrow" id="parametro">
+        <td class="tdl">
+        <asp:UpdatePanel runat="server" ID="ULP" UpdateMode="Conditional">
+                <ContentTemplate><asp:Label runat="server" Text="Parámetro" ID="LParametro"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DParametro" ErrorMessage="Por favor seleccione un parámetro." ID="RParametro" 
+	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></ContentTemplate>
+                <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
+        </asp:UpdatePanel>
+        </td>
+        <td>
+            <asp:UpdatePanel runat="server" ID="UParametro" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DParametro" runat="server" DataSourceID="SParametro" CssClass="amc" 
+                        DataTextField="nombre" DataValueField="id">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SParametro" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=@nReservado AND szReservado IS NULL ORDER BY nombre)">
+                        <SelectParameters>
+                            <asp:Parameter Name="nReservado" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td>Nuevo modelo<asp:RequiredFieldValidator ControlToValidate="UCModelo$TModeloID" ErrorMessage="Por favor ingrese un nuevo modelo." ID="RModelo" 
+	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdr">
+            <asp:UpdatePanel runat="server" ID="UModelo" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <uc1:Modelo ID="UCModelo" runat="server" CssClass="modelo" />
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr class="hide altrow" id="parametroEstadoI">
+        <td class="tdl"">
+            <asp:UpdatePanel runat="server" ID="UPEI" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="amc" Width="100%"
+                        DataTextField="nombre" DataValueField="id">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SMotivo" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=42 AND szReservado IS NULL ORDER BY nombre)">
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="3" class="tdr"">
+            <asp:TextBox runat="server" ID="TObsEstadoI" Width="99%"></asp:TextBox>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdHeader"><div>Imágenes</div></td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdr tdl">
+            <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
+                        <ItemTemplate>
+                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                        </FooterTemplate>
+                    </asp:DataList>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PSubirImagenes">
+    <tr>
+        <td class="tdl">Archivo
+            <asp:UpdatePanel runat="server" ID="UI" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione un archivo." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                    <asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 2 archivos." 
+                        ClientValidationFunction="cvFoto_ServerValidate" OnServerValidate="CVFoto_ServerValidate"
+                        Display="Dynamic" SetFocusOnError="true" ControlToValidate="FFoto">*</asp:CustomValidator>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="5" class="tdr nowrap">
+            <asp:FileUpload runat="server" ID="FFoto" AllowMultiple="true" />
+        </td>
+    </tr>
+    </asp:PlaceHolder>
+    <tr>
+        <td colspan="4" class="tdHeader"><div>Observaciones</div></td>
+    </tr>
+    <tr>
+        <td colspan="4" class="tdl tdr tdb">
+            <table width="100%">
+                <tr>
+                    <td valign="top">Consolidadas usuario</td>
+                    <td><asp:Label runat="server" ID="LConsolidadasUsuario"></asp:Label></td>
+                </tr>
+                <tr class="altrow">
+                    <td valign="top" width=1 class="nowrap">Consolidadas centro de servicio</td>
+                    <td><asp:Label runat="server" ID="LConsolidadasCentro"></asp:Label></td>
+                </tr>
+                <tr>
+                    <td valign="top">Usuario</td>
+                    <td><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+                </tr>
+                <tr class="altrow">
+                    <td valign="top">Centro de servicio</td>
+                    <td><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="4">
+            <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
+            <asp:ValidationSummary runat="server" />
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2">
+            <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="2" Visible="false" />
+            <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
+        <td colspan="2" align="right">
+            <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
+            <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
+                Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 
+                ID="BCancelar" Text="Cancelar" CausesValidation="false" 
+                onclick="BCancelar_Click" />
+        </td>
+    </tr>
+    </asp:PlaceHolder>
+</table>
+<uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
+</asp:Content>

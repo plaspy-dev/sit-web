@@ -1,0 +1,240 @@
+﻿<%@ Page Title="Parámetros" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="administrador_Default" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <asp:Panel ID="Panel1" runat="server" DefaultButton="BAceptar">
+    <table width="100%" border="0">
+  <tr>
+    <td valign="top">
+        <asp:TreeView ID="TTipo" runat="server"  ImageSet="Arrows" >
+            <ParentNodeStyle Font-Bold="False" />
+            <HoverNodeStyle Font-Underline="True" ForeColor="#5555DD" />
+            <SelectedNodeStyle Font-Underline="True" ForeColor="#5555DD" 
+                HorizontalPadding="0px" VerticalPadding="0px" />
+            <NodeStyle/>
+        </asp:TreeView>
+        <br />
+      </td>
+    <td valign="top"><table width="100%" border="0">
+      <tr>
+        <td align="left" class="GridHeader">
+            <asp:Label ID="LTipo" runat="server"></asp:Label>
+          </td>
+      </tr>
+      <tr>
+        <td>
+        <table border="0">
+          <tr>
+            <td><asp:Label runat="server" Text="Nombre" ID="LNombre"></asp:Label></td>
+            <td>
+                <asp:TextBox ID="TNombre" runat="server"></asp:TextBox>
+                <asp:DropDownList ID="DModelo" runat="server" DataSourceID="SModelo" Visible="false"  DataTextField="nombre" DataValueField="id">
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SModelo" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
+                </asp:SqlDataSource>
+              </td>
+            <td>
+                <asp:RequiredFieldValidator ID="RNombre" runat="server" 
+                    ControlToValidate="TNombre" Display="Dynamic" 
+                    ErrorMessage="Por favor ingrese un nombre." SetFocusOnError="True"></asp:RequiredFieldValidator>
+              </td>
+          </tr>
+          <asp:PlaceHolder runat="server" ID="PRegional" Visible="false">
+          <tr>
+            <td><asp:Label runat="server" ID="LRegional" Text="Regional"></asp:Label></td>
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc" AppendDataBoundItems="true"
+                DataTextField="nombre" DataValueField="id">
+                <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SCAC" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=@nReservado AND (szReservado IS NULL OR szReservado LIKE 'R%') AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                <SelectParameters>
+                    <asp:Parameter Name="nReservado" DefaultValue="0" />
+                </SelectParameters>
+            </asp:SqlDataSource></td>
+          </tr>
+          </asp:PlaceHolder>
+          <tr>
+            <td><asp:Label runat="server" Text="Descripción" ID="LDescripcion"></asp:Label></td>
+            <td>
+                <asp:TextBox ID="TDescripcion" runat="server"></asp:TextBox>
+                <asp:DropDownList ID="DCiudad" runat="server" DataSourceID="SCiudad" CssClass="amc" DataTextField="nombre" DataValueField="id" Visible="false"></asp:DropDownList>
+                <asp:SqlDataSource ID="SCiudad" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=1 AND szReservado IS NULL ORDER BY nombre">
+                </asp:SqlDataSource>
+                <asp:DropDownList ID="DReemplazo" runat="server" DataSourceID="SModelo" Visible="false" DataTextField="nombre" DataValueField="id">
+                </asp:DropDownList>
+              </td>
+            <td align="right">
+                <asp:HiddenField ID="HId" runat="server" />
+              </td>
+          </tr>
+          <asp:PlaceHolder runat="server" ID="PszReservado" Visible="false">
+          <tr>
+            <td><asp:Label runat="server" ID="LszReservado" Text="Código"></asp:Label></td>
+            <td><asp:TextBox runat="server" ID="TszReservado"></asp:TextBox></td>
+          </tr>
+          </asp:PlaceHolder>
+          <asp:PlaceHolder runat="server" ID="PParametroAdicional" Visible="false">
+          <tr>
+            <td>Parámetro adicional</td>
+            <td><asp:DropDownList ID="DParametros" runat="server" CssClass="amc">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    <asp:ListItem Text="Parámetros cambio de servicio" Value="33"></asp:ListItem>
+                    <asp:ListItem Text="Parámetros facturados" Value="34"></asp:ListItem>
+                </asp:DropDownList>
+            </td>
+            <td></td>
+          </tr>
+          </asp:PlaceHolder>
+          <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
+          <tr>
+            <td>Estado SIT Web</td>
+            <td><asp:DropDownList runat="server" ID="DAmdocs" AppendDataBoundItems="true">
+                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+            </asp:DropDownList></td>
+          </tr>
+          </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PEstadoSamsung" Visible="false">
+                <tr>
+                    <td>Estado Samsung</td>
+                    <td>
+                        <asp:DropDownList ID="DESamgung" runat="server" DataSourceID="SESamsung" CssClass="amc" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                            <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                        </asp:DropDownList>
+                        <asp:SqlDataSource ID="SESamsung" runat="server" 
+                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                            SelectCommand="SELECT id, CONCAT(szReservado,'-',nombre,': ', descripcion) AS nombre FROM shared WHERE nReservado=41 AND szReservado!=-1 ORDER BY szReservado,nombre">
+                        </asp:SqlDataSource>
+                    </td>
+                </tr>
+            </asp:PlaceHolder>
+          <asp:PlaceHolder runat="server" ID="PMotorola" Visible="false">
+          <tr>
+            <td class="nowrap">MASCCode (SIT Web)</td>
+            <td><asp:TextBox runat="server" ID="TMotorola"></asp:TextBox></td>
+          </tr>
+          </asp:PlaceHolder>
+        <asp:PlaceHolder runat="server" ID="PProblemasMotorola" Visible="false">
+            <tr>
+                <td class="nowrap">Código SIT Web</td>
+                <td>
+                    <asp:DropDownList runat="server" ID="DProblemaMotorola" CssClass="amc" AppendDataBoundItems="true" DataTextField="Descripcion" DataValueField="Nombre">
+                        <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
+                    </asp:DropDownList>
+                </td>
+            </tr>
+        </asp:PlaceHolder>
+          <tr>
+            <td></td>
+            <td><asp:CheckBox runat="server" ID="CNecesita" Visible="false" Text="Necesita" /></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td><asp:CheckBox runat="server" ID="CNecesita2" Visible="false" Text="Necesita" /></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td align="right">
+                <asp:Button ID="BAceptar" runat="server" Text="Aceptar" 
+                    onclick="BAceptar_Click" />
+                <asp:Button ID="BCancelar" runat="server" CausesValidation="False" 
+                    Text="Cancelar" onclick="BCancelar_Click" />
+              </td>
+            <td>
+                <asp:HiddenField ID="HTipo" runat="server" />
+              </td>
+          </tr>
+        </table></td>
+      </tr>
+      <tr>
+        <td>
+            <asp:GridView ID="GResultado" runat="server" AutoGenerateColumns="False" 
+                Width="100%" AllowSorting="true"
+                DataKeyNames="id" DataSourceID="SResultados" 
+                onselectedindexchanged="GResultado_SelectedIndexChanged" 
+                onrowdatabound="GResultado_RowDataBound" Visible="true" >
+                <RowStyle CssClass="GridRow"></RowStyle>
+                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                <PagerStyle CssClass="GridPager"></PagerStyle>
+                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                <Columns>
+                    <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="parametro1nombre" HeaderText="Parametro1" SortExpression="parametro1nombre" ItemStyle-Wrap="false" Visible="false" />
+                    <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%" />
+                    <asp:BoundField DataField="parametroadicional" HeaderText="Parámetro Adicional" SortExpression="parametroadicional" Visible="false" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="szReservado" HeaderText="Código" SortExpression="szReservado" Visible="false" ItemStyle-Wrap="false" />
+                    <asp:BoundField HeaderText="Estado Amdocs" SortExpression="szParametro2" DataField="szParametro2" Visible="false" ItemStyle-Wrap="false" />
+                    <asp:BoundField SortExpression="estadosamsung" DataField="estadosamsung" HeaderText="Estado Samsung" Visible="false" />
+                    <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (Convert.ToInt32(Eval("parametro1"))&1)==1 %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField Visible="false" HeaderText="Necesita2" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="CN2" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (Convert.ToInt32(Eval("parametro1"))&2)==2 %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField Visible="false" HeaderText="Requiere fecha de compra" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="CR" Enabled="false" Checked='<%# Eval("szReservado").ToString()=="2" || Eval("szReservado").ToString()=="3" %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField Visible="false" HeaderText="Excluyente" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="CE" Enabled="false" Checked='<%# Eval("szReservado").ToString()=="1" || Eval("szReservado").ToString()=="3" %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField Visible="false" HeaderText="Oculto" SortExpression="extra" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="CO" Enabled="false" Checked='<%# Eval("extra").ToString()=="-1" %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:BoundField SortExpression="extra" DataField="extra" HeaderText="Código Motorola" Visible="false" />
+                </Columns>
+            </asp:GridView>
+            <asp:SqlDataSource ID="SResultados" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT shared.id, shared.nombre, shared.descripcion 
+                        ,shared.parametro1
+                        ,shared.szReservado
+                        ,shared.extra
+                        ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional
+                        ,parametro1.nombre AS parametro1nombre
+                        ,shared.szParametro2
+                        ,CONCAT(parametro2.szReservado,'-',parametro2.nombre,': ', parametro2.descripcion) AS estadosamsung
+                        FROM shared 
+                        LEFT JOIN shared AS parametro1 ON (parametro1.id=shared.parametro1)
+                        LEFT JOIN shared AS parametro2 ON (parametro2.id=shared.parametro2)
+                        WHERE shared.nReservado=@tipo AND (shared.szReservado IS NULL OR shared.szReservado!=-1)
+                        ORDER BY nombre" 
+                DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id" >
+                <SelectParameters>
+                    <asp:QueryStringParameter QueryStringField="tipo" Name="tipo" Type="Int32" DefaultValue="1" />
+                </SelectParameters>
+            </asp:SqlDataSource>
+          </td>
+      </tr>
+    </table></td>
+  </tr>
+</table>
+</asp:Panel>
+</asp:Content>
+

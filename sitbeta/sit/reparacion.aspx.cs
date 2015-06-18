@@ -1,0 +1,1516 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Globalization;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using SDG.Componentes;
+using MySql.Data.MySqlClient;
+using SDG.Web.UI.WebControls;
+using System.IO;
+using System.Configuration;
+using System.Text;
+using System.Diagnostics;
+using SDG.Web.UI;
+using System.Text.RegularExpressions;
+using System.Web.Configuration;
+using Amazon.S3.Model;
+using Amazon.S3.Transfer;
+
+public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
+{
+    public const int MaxRepuestos = 2;
+    public const int MaxLenPropiedades=84;
+    public const int MaxFileSize = 1024 * 1024 * 1024;
+
+    [Serializable]
+    public class EstadoI {
+        public string Estado { get; set; }
+        public string Parametros { get; set; }
+        public string Motivo { get; set; }
+        public string Observaciones { get; set; }
+        
+        public EstadoI() {
+            Estado="";
+            Parametros="";
+            Motivo="";
+            Observaciones="";
+        }
+
+        public bool Equals(string estado, string parametro, string motivo, string observaciones) {
+            return estado == Estado && Parametros == parametro && motivo == Motivo && observaciones == Observaciones;
+        }
+    }
+
+    [Serializable]
+    public class Reparacion
+    {
+        public static Random random = new Random();
+        public int Id { get; set; }
+        public string IdTabla { get; set; }
+        public bool Autoriza { get; set; }
+        public string IdSintoma { get; set; }
+        public string IdReparacion { get; set; }
+        public string IdRepuesto { get; set; }
+        public string IdFalla { get; set; }
+        public int GeneratedKey { get; set; }
+        public Decimal Valor
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(IdRepuesto))
+                    return 0;
+                return Repuesto.Get(IdRepuesto).Valor;
+            }
+        }
+        public bool Eliminado { get; set; }
+
+        public Reparacion(int row)
+        {
+            Id = row;
+            GeneratedKey = random.Next();
+        }
+
+        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla)
+        {
+            Id = row;
+            Autoriza = autoriza;
+            IdTabla = idtabla;
+            IdSintoma = sintoma;
+            IdReparacion = reparacion;
+            IdRepuesto = repuesto;
+            IdFalla = falla;
+            GeneratedKey = random.Next();
+        }
+    };
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        DWT.Start();
+
+        if (!IsPostBack) {
+            CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+
+            if (UsuarioEquipo.IsIE8orLower(Request.UserAgent))
+            {
+                TPropiedades.TextMode= TextBoxMode.SingleLine;
+                TPropiedades.CssClass="";
+            }
+#if DEBUG
+            TPropiedades.TextMode= TextBoxMode.SingleLine;
+            TPropiedades.CssClass="";
+#endif
+
+            if (usuario.CanUpdate()) {
+                CM.Visible = true;
+                CM.Checked = Request.QueryString["m"] != "0";
+            }
+
+            STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
+            CUsuario.FillDropDown(DTecnico, CUsuario.Grupos.Tecnicos, STecnico.SelectParameters["usuario"].DefaultValue);
+            if(usuario.CanUpdate())
+                SEstado.SelectParameters["fabricante"].DefaultValue = "1";
+            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue);
+            Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
+
+            GEI.Columns[0].Visible = usuario.CanDelete();
+
+            TODS.Focus();
+            BAceptar.Enabled = usuario.CanInsert();
+
+            UCTecnico.Visible = usuario.CanUpdate();
+            RMotivo.Visible = 
+            RTecnicoValido.Visible = 
+            DTecnico.Visible = !usuario.CanUpdate();
+
+            DTVAutorizacion.MaximunValue =
+            DTVReparacion.MaximunValue = 
+            DTVRevision.MaximunValue = DateTime.Now;
+            DWT.AddTime();
+            using (CConector conector = new CConector())
+            {
+                if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
+                {
+                    List<Reparacion> reparacion = new List<Reparacion>();
+                    if (!string.IsNullOrEmpty(Request.QueryString["modid"]))
+                    {
+                        UCAlerta.Visible = true;
+                        string guardado= UCAlerta.SetModificacion(conector, PageState.TipoDigitacion.Reparacion);
+                        ((ing)(Page.Master)).SetODS(Request.QueryString["ods"]);
+                        RestoreState(conector, guardado);
+                    } else {
+                        TablasH tablas = new TablasH();
+                        Query query = new Query("ods");
+
+                        query += "numero";
+                        query += "observacionFinal";
+                        query += "observacionUsuario";
+                        query += "datos";
+                        query += "motorolaWorkOrder";
+                        query += "samsungTicket";
+
+                        MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
+                        if (reader != null && reader.Read())
+                        {
+                            DWT.AddTime();
+                            PD.Visible = true;
+                            UCCorreccion.Visible = usuario.CanUpdate();
+                            BAceptar.Enabled = usuario.CanInsert();
+                            ViewState["ods"] =
+                                TODS.Text = reader["numero"].ToString();
+                            if (reader["motorolaWorkOrder"]!=DBNull.Value)
+                                ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
+                            if (reader["samsungTicket"] != DBNull.Value)
+                                ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
+
+                            ((ing)Master).SetODS(TODS.Text);
+
+                            UCNuevaCorreccion.ODS = TODS.Text;
+
+                            // Deshabilitamos la matriz en caso de algo.
+                            if (SDG.SIT.Cache.Get("ODS_SkipMatrix_" + TODS.Text) != null)
+                            {
+                                CM.Visible = true;
+                                CM.Enabled = usuario.CanUpdate();
+                                CM.Checked = false;
+                                if (!usuario.CanUpdate())
+                                    CM.Text = "Omitiendo matriz de sintomas";
+                            }
+
+                            try
+                            {
+                                int datos_ingreso = Convert.ToInt32(reader["datos"]);
+                                if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16)
+                                {
+                                    TDOA.Visible = true;
+                                    BAceptar.OnClientClick = "onCheckDOA();";
+                                }
+                                if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16 || (datos_ingreso & 2) == 2)
+                                    ViewState["garantiain"]= 1;
+                            } catch { }
+
+                            if (usuario.CanUpdate())
+                            {
+                                TUsuario.Text = reader["observacionUsuario"].ToString();
+                                TCentro.Text = reader["observacionFinal"].ToString();
+                            } else {
+                                LConsolidadasUsuario.Text = reader["observacionUsuario"].ToString();
+                                LConsolidadasCentro.Text = reader["observacionFinal"].ToString();
+                            }
+
+                            // verificamos la correccion
+                            if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
+                                UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
+
+                            query = new Query("fechas");
+
+                            query += "ingreso";
+                            query += "reparacion";
+                            query += "elaboracion";
+                            query += "autorizacion";
+                            query += "entrega";
+                            DWT.AddTime();
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null && reader.Read())
+                            {
+                                ViewState["fecha_ingreso"] = (DateTime) reader["ingreso"];
+                                ViewState["ingreso"] = Shared.GetMaximunDateTime(reader["ingreso"], usuario.CanUpdate() ? DateTime.MinValue : Shared.QuitarDiasHabiles(3));
+                                JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
+
+                                TRevision.Text = Query.GetFromMySQLDate(reader["elaboracion"]);
+                                TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
+                                TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
+
+                                DTVRevision.Enabled = RRevision.Enabled = TRevision.Enabled = usuario.CanUpdate() || TRevision.Text.Length == 0;
+                                DTVAutorizacion.Enabled = TAutorizacion.Enabled = usuario.CanUpdate() || TAutorizacion.Text.Length == 0;
+
+                                UpdateValidators();
+                            }
+
+                            query = new Query("telefono");
+                            query += "modelo";
+                            query += "esn";
+                            query += "numero";
+                            query += "color";
+
+                            DWT.AddTime();
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null && reader.Read())
+                            {
+                                ViewState["telefono_numero"] = reader["numero"].ToString();
+                                ViewState["imei"] = reader["esn"].ToString().ToLower();
+                                ViewState["colori"] = reader["color"].ToString();
+                                HModelo.Value = reader["modelo"].ToString();
+                                Shared modelo = Shared.Get(HModelo.Value);
+                                Shared marca = Shared.Get(modelo.parametro1.ToString());
+                                HMarca.Value = modelo.parametro1.ToString();
+                                LModelo.Text = modelo.Nombre;
+
+                                bool requiereFalla=Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
+                                GR.GetGridColumn("Falla").Visible = requiereFalla;
+                                if (requiereFalla)
+                                    CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
+
+                                List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
+                                string szObligatorios = "var ob= new Array();";
+                                foreach (Shared obligatorio in obligatorios)
+                                {
+                                    szObligatorios += string.Format("ob.push(new Obligatorio({0},{1}));", obligatorio.Descripcion, obligatorio.Extra);
+                                }
+                                JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
+                            }
+
+                            query = new Query("empleados");
+
+                            query += "tecnico";
+                            query += "sucursal";
+                            query += "digitadorf";
+                            query += "verificadopor";
+                            DWT.AddTime();
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null && reader.Read())
+                            {
+                                if (!Conector.SelectInComboText(DTecnico, CUsuario.GetNombre(reader["tecnico"].ToString())))
+                                    Utilidades.SelectInDropDown(DTecnico, reader["tecnico"], CUsuario.GetNombre(reader["tecnico"].ToString()));
+                                UCTecnico.IdTecnico = reader["tecnico"].ToString();
+
+                                if (DTecnico.Items.FindByValue(usuario.Id) != null && reader["tecnico"].ToString() != usuario.Id && reader["tecnico"].ToString()!=CUsuario.UsuarioFabricante)
+                                { // el tecnico esta en la lista, no puede tener el por defecto.
+                                    RTecnicoValido.InitialValue = reader["tecnico"].ToString(); // este es el tecnico inicial
+                                }
+
+                                ViewState["digitador"] = reader["digitadorf"].ToString();
+                                UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
+
+                                if (BAceptar.Enabled)
+                                {
+                                    BAceptar.Enabled = usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString();
+                                    if (!BAceptar.Enabled)
+                                    {
+                                        foreach (string cac in usuario["cac"].Split(','))
+                                        {
+                                            if (cac == reader["sucursal"].ToString())
+                                            {
+                                                BAceptar.Enabled = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+
+                            DWT.AddTime();
+
+                            ReloadPhotos();
+
+                            query = new Query("descripcion");
+
+                            query += "PropiedadesEx";
+                            query += "estado";
+                            query += "pendiente";
+                            query += "nuevo_modelo";
+                            query += "parametroefinal";
+                            query += "digitadorEstado";
+                            query += "fechaEstado";
+                            query += "doa";
+                            DWT.AddTime();
+
+                            EstadoI estadoi = new EstadoI();
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null && reader.Read())
+                            {
+                                switch (reader["doa"].ToString())
+                                {
+                                    case "1":
+                                        LDOA.Text = "Aplica como DOA";
+                                        break;
+                                    case "0":
+                                        LDOA.Text = "No aplica como DOA";
+                                        break;
+                                }
+                                if (TDOA.Visible && reader["doa"].ToString().Length != 0 && !usuario.CanUpdate())
+                                {
+                                    TDOA.Visible = false;
+                                    BAceptar.OnClientClick = "";
+                                }
+                                string[] estado = reader["PropiedadesEx"].ToString().Split('?');
+                                if (estado.Length > 0 && estado[0].Length > 0)
+                                {
+                                    Utilidades.SelectInDropDown(DEstado, estado[0], Shared.Get(estado[0]).Nombre);
+                                    DEstado_SelectedIndexChanged(sender, e);
+                                    if (estado.Length > 1)
+                                        TPropiedades.Text = estado[1];
+                                } else {
+                                    Utilidades.SelectInDropDown(DEstado, reader["estado"], Shared.Get(reader["estado"].ToString()).Nombre);
+                                    DEstado_SelectedIndexChanged(sender, e);
+                                    TPropiedades.Text = reader["pendiente"].ToString();
+                                    ViewState["estadoi"] = estadoi;
+                                    estadoi.Estado = reader["estado"].ToString();
+                                    estadoi.Parametros = reader["pendiente"].ToString();
+                                }
+
+                                Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
+                                UCModelo.IdModelo = reader["nuevo_modelo"].ToString();
+
+                                // esta parte se guarda por compatiblidad con versiones anteriores
+                                LEstadoI.Text = Shared.Get(reader["estado"].ToString()).Nombre;
+                                LPropiedades.Text = reader["pendiente"].ToString();
+                                LDigitadoPor.Text = string.Format("Digitador por {0} el {1}"
+                                                            , CUsuario.GetNombre(reader["digitadorEstado"].ToString())
+                                                            , Query.GetFromMySQLDate(reader["fechaEstado"], true));
+
+                                bool visibleAntiguo= LEstadoI.Text.Length > 0 && DEstado.SelectedValue != reader["estado"].ToString() && reader["digitadorEstado"].ToString().Length > 0;
+                                PEstadoIAntiguo.Visible = visibleAntiguo;
+                                PEstadoIHistorial.Visible= GEI.Rows.Count>0;
+                                PEstadoI.Visible = visibleAntiguo || GEI.Rows.Count > 0;
+
+                                ViewState["estado"] = DEstado.SelectedValue;
+                            }
+                            if (ViewState["estadoi"] != null) // es un estado intermedio
+                            {
+                                query = new Query("estado_ods");
+
+                                query += "motivo";
+                                query += "observaciones";
+
+                                reader= conector.Query(query.GetSelect("ods={0} ORDER BY id DESC LIMIT 1", null, Query.GetValor(TODS.Text)));
+                                if (reader != null && reader.Read()) {
+                                    estadoi.Motivo = reader["motivo"].ToString();
+                                    estadoi.Observaciones = reader["observaciones"].ToString();
+                                    Utilidades.SelectInDropDown(DMotivo, reader["motivo"], Shared.Get(reader["motivo"].ToString()).Nombre);
+                                    TObsEstadoI.Text= reader["observaciones"].ToString();
+                                }
+                            }
+
+                            DWT.AddTime();
+
+                            query = new Query("movimiento");
+
+                            query += "enviof";
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null && reader.Read())
+                            {
+                            }
+
+                            query = new Query("amdocs_case");
+
+                            query += "id";
+
+                            reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                            if (reader != null && reader.Read()) {
+                                ViewState["idAmdocs"] = reader["id"].ToString();
+                            }
+                            DWT.AddTime();
+
+                            query = new Query("partes");
+
+                            query += "id";
+                            query["autorizado"] = "CAST(autorizado AS UNSIGNED)";
+                            query += "csintoma";
+                            query += "creparacion";
+                            query += "numeroparte";
+                            query += "ubicacion";
+                            query += "cfalla";
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null)
+                            {
+                                while (reader.Read())
+                                {
+                                    reparacion.Add(new Reparacion(
+                                        reparacion.Count
+                                        , reader["id"].ToString()
+                                        , reader["autorizado"].ToString() == "1"
+                                        , reader["csintoma"].ToString()
+                                        , reader["creparacion"].ToString()
+                                        , reader["numeroparte"].ToString()
+                                        , reader["cfalla"].ToString()
+                                    ));
+                                }
+                            }
+                            DWT.AddTime();
+                            UpdateReparacion(reparacion);
+                            DWT.AddTime();
+
+                            // sacamos los valores de los repuestos
+                            DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
+                            string valores = "var repuestos=new Array();";
+                            for (int i = 0; i < repuestos.Items.Count; i++)
+                            {
+                                if (repuestos.Items[i].Value.Length > 0)
+                                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+                            }
+                            JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
+                            DWT.AddTime();
+
+                            // quitamos los validadores para los usuarios que pueden editar.
+                            if (RRevision.Enabled)
+                                RRevision.Enabled = !usuario.CanUpdate();
+                            
+                            RFoto.Visible = !usuario.CanUpdate();
+                            PSubirImagenes.Visible = TReparacion.Text.Length==0 || usuario.CanUpdate();
+                            RTecnico.Enabled = !usuario.CanUpdate();
+                            REstado.Enabled = !usuario.CanUpdate();
+
+                            if (BAceptar.Enabled)
+                                BAceptar.Enabled = usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length == 0);
+                            if (!BAceptar.Enabled)
+                            {
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, DFotos, UCNuevaCorreccion);
+                            }
+
+                            ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LConsolidadasUsuario.ID, LConsolidadasCentro.ID)));
+                        }
+                    }
+                }
+            }
+        }
+        JavaScriptUtil.RegisterStartUpBlock(this);
+        DWT.Stop();
+    }
+
+    protected void DS_SelectedIndexChanged(object sender, EventArgs e) {
+
+        if (string.IsNullOrEmpty(Request.QueryString["modid"]))
+            GR_DataBind(GetReparacion().Where(x=>x.Eliminado==false).ToList());
+    }
+
+    public void GR_DataBind(List<Reparacion> lista) {
+
+        DWT.AddTime();
+        List<Reparacion> dataSource = new List<Reparacion>();
+        bool inicial = !string.IsNullOrEmpty(Request.QueryString["modid"]);
+        for (int i = 0; i < lista.Count; i++)
+        {
+            if (string.IsNullOrEmpty(lista[i].IdSintoma))
+            {
+                if (inicial)
+                    continue;
+                inicial = true;
+            }
+            dataSource.Add(lista[i]);
+        }
+        GR.DataSource = dataSource;
+        GR.DataBind();
+        if (dataSource.Count == 0)
+            return;
+
+        Shared estado = Shared.Get(DEstado.SelectedValue);
+        bool requireFalla = GR.GetGridColumn("Falla").Visible;
+
+        foreach (GridViewRow Row in GR.Rows)
+        {
+            Reparacion reparacion = (Reparacion)Row.DataItem;
+            if (reparacion == null) // correccion para el mono
+            {
+                // List<Reparacion> lista = GetReparacion();
+                reparacion = lista.Find(x => x.Id.ToString() == GR.DataKeys[Row.RowIndex].Values["Id"].ToString());
+            }
+
+            DropDownList dropSintoma = (DropDownList)Row.FindControl("DS");
+            Shared.FillDropDown(dropSintoma, Shared.Tipos.Sintomas, HMarca.Value);
+            string id = reparacion.IdSintoma;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(dropSintoma, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
+
+            DropDownList drop = (DropDownList)Row.FindControl("DF");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigoFalla, CM.Checked ? dropSintoma.SelectedValue : HMarca.Value);
+            id = reparacion.IdFalla;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
+
+            drop = (DropDownList)Row.FindControl("DR");
+            Shared.FillDropDown(drop, Shared.Tipos.CodigosReparacion, CM.Checked ? dropSintoma.SelectedValue : HMarca.Value);
+            id = reparacion.IdReparacion;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
+
+            DropDownList dropRepuesto = (DropDownList)Row.FindControl("DI");
+            Repuesto.FillDropDown(dropRepuesto, HMarca.Value, HModelo.Value);
+            id = reparacion.IdRepuesto;
+            if (id == null)
+                id = "";
+            Utilidades.SelectInDropDown(dropRepuesto, id, Repuesto.Get(id).Nombre + " - " + Repuesto.Get(id).Descripcion);
+
+            RequiredFieldValidator RReparacion = (RequiredFieldValidator)Row.FindControl("RR");
+            RReparacion.Enabled = dropRepuesto.SelectedValue != "" || (dropSintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
+            ((RequiredFieldValidator)Row.FindControl("RF")).Visible = requireFalla;
+        }
+
+        LTotal.Text = string.Format("{0:C0}", lista.Where(x => !x.Eliminado && x.Autoriza).Sum(x => x.Valor));
+        DWT.AddTime();
+    }
+
+    protected List<Reparacion> GetReparacion()
+    {
+        List<Reparacion> reparacion = (List<Reparacion>)ViewState["partes"];
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+        for (int i = 0; i < GR.Rows.Count; i++)
+        {
+            DropDownList dsintoma = (DropDownList)GR.Rows[i].FindControl("DS");
+            DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
+            DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
+            DropDownList dfalla = (DropDownList)GR.Rows[i].FindControl("DF");
+            CheckBox caut = (CheckBox)GR.Rows[i].FindControl("CA");
+
+            Reparacion info = reparacion.Where(x => x.Id.ToString() == GR.DataKeys[i].Values["Id"].ToString()).ToList().First();
+            info.Autoriza = caut.Checked;
+            if (string.IsNullOrEmpty(info.IdTabla) || usuario.CanUpdate())
+            {
+                if (!string.IsNullOrEmpty(Request.QueryString["modid"]))
+                {
+                    info.IdSintoma = dsintoma.SelectedValue;
+                    info.IdReparacion = dreparacion.SelectedValue;
+                    info.IdRepuesto = drepuesto.SelectedValue;
+                    info.IdFalla = dfalla.SelectedValue;
+                } else {
+                    info.IdSintoma = Request.Form[dsintoma.UniqueID];
+                    info.IdReparacion = Request.Form[dreparacion.UniqueID];
+                    info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                    info.IdFalla = Request.Form[dfalla.UniqueID];
+                }
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(info.IdReparacion))
+                    info.IdReparacion = Request.Form[dreparacion.UniqueID];
+                // info.IdReparacion = dreparacion.SelectedValue;
+                if (string.IsNullOrEmpty(info.IdRepuesto))
+                    info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                // info.IdRepuesto = drepuesto.SelectedValue;
+                if (string.IsNullOrEmpty(info.IdFalla))
+                    info.IdFalla = Request.Form[dfalla.UniqueID];
+            }
+        }
+        return reparacion;
+    }
+
+    protected bool RestoreState(Conector conector, string guardado)
+    {
+        PD.Visible = true;
+        BAceptar.Enabled = false;
+        List<Reparacion> reparacion = new List<Reparacion>();
+        for (int i = 0; i < 10; i++)
+            reparacion.Add(new Reparacion(i) { IdSintoma = "0" });
+        UpdateReparacion(reparacion);
+        PageState.RestoreState(Page.Controls, "", guardado);
+
+        reparacion = GetReparacion();
+        for (int i = 0; i < reparacion.Count; i++)
+        {
+            if (string.IsNullOrEmpty(reparacion[i].IdSintoma) || reparacion[i].IdSintoma == "0")
+            {
+                reparacion.RemoveAt(i);
+                i--;
+            }
+        }
+        UpdateReparacion(reparacion);
+
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, DFotos, UCNuevaCorreccion); // volvemos a desactivar los campos porque enablefields activa algunos
+
+        string valores = "var repuestos=new Array();";
+        if (GR.Rows.Count > 0)
+        {
+            DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
+            for (int i = 0; i < repuestos.Items.Count; i++)
+            {
+                if (repuestos.Items[i].Value.Length > 0)
+                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+            }
+        }
+        JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
+
+        string szObligatorios = "var ob= new Array();";
+        JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
+
+        Shared modelo = Shared.Get(HModelo.Value);
+        bool requiereFalla = Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
+        GR.GetGridColumn("Falla").Visible = requiereFalla;
+        if (requiereFalla)
+            CReparacion.Text = "Por favor ingrese por lo menos un sintoma y una falla.";
+
+        // correccion para algunos estados que muestran los parametros sin necesidad.
+        Shared estado = Shared.Get(DEstado.SelectedValue);
+        DParametro.Visible =
+            UCModelo.Visible =
+            estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
+
+        return true;
+    }
+
+    protected void UpdateReparacion(List<Reparacion> reparacion) {
+
+        for (int i = reparacion.Count; i < 10; i++)
+            reparacion.Add(new Reparacion(reparacion.Count)); // agregamos uno en blanco
+        GR_DataBind(reparacion.Where(x => x.Eliminado == false).ToList());
+        ViewState["partes"] = reparacion;
+    }
+
+    protected void BBuscar_Clicked(object sender, EventArgs e)
+    {
+        // buscamos la ods
+        Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
+    }
+
+    protected void BCancelar_Click(object sender, EventArgs e)
+    {
+        Response.Redirect(Request.Url.AbsolutePath);
+    }
+
+    public void UpdateValidators() {
+
+        DTVAutorizacion.MaximunValue =
+            DTVReparacion.MaximunValue =
+            DTVRevision.MaximunValue = DateTime.Now;
+
+        Shared estado = Shared.Get(DEstado.SelectedValue);
+        RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1; // es un estado final que exige cambio modelo y parametro.
+        RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
+
+        CheckFotoValidator();
+        RReparacion.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal; // es un estado final
+        // cambiamos el valor de los validadores segun las variables.
+        DTVRevision.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
+        DTVAutorizacion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TRevision.Text);
+        DTVReparacion.MinumunValue = Usuario.GetInstance().CanUpdate() 
+            ? Shared.GetMaximunDateTime(ViewState["ingreso"], TRevision.Text, TAutorizacion.Text)
+            : DateTime.Now.AddMinutes(-15);
+
+        // agregamos la reparacion
+        for (int i = 0; i < GR.Rows.Count; i++)
+        {
+            DropDownList dsintoma = (DropDownList)GR.Rows[i].FindControl("DS");
+            DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
+            DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
+            RequiredFieldValidator val = (RequiredFieldValidator)GR.Rows[i].FindControl("RR");
+            val.Enabled = drepuesto.SelectedValue!="" || (dsintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
+            val = (RequiredFieldValidator)GR.Rows[i].FindControl("RSintoma");
+            val.Enabled = dreparacion.SelectedValue != "";
+            val = (RequiredFieldValidator)GR.Rows[i].FindControl("RF");
+            val.Enabled = dreparacion.SelectedValue != "";
+        }
+    }
+
+    protected void BAceptar_Click(object sender, EventArgs e)
+    {
+        LMensaje.Text = "";
+        // repuestos validos
+        int totalrepuestos = 0;
+        List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
+        for (int i = 0; i < GR.Rows.Count; i++)
+        {
+            // revisamos que los codigos de reparacion no obliguen ningun estado final.
+            DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
+            Shared reparacion = Shared.Get(dreparacion.SelectedValue);
+            if (reparacion.parametro2 != null)
+            {
+                if (DEstado.SelectedValue != reparacion.parametro2.ToString())
+                {
+                    LMensaje.Text = "Por favor seleccione el estado final '" + Shared.Get(reparacion.parametro2.ToString()).Nombre + "'.";
+                    return;
+                }
+            }
+
+            // revisamos los repuestos obligatorios
+            DropDownList dpartes = (DropDownList)GR.Rows[i].FindControl("DI");
+            if (dpartes.SelectedValue.Length > 0)
+            {
+                totalrepuestos++;
+                foreach (Shared obligatorio in obligatorios)
+                {
+                    if (dpartes.SelectedValue == obligatorio.Descripcion)
+                    {
+                        totalrepuestos--; // necesita otro repuestos obligatorio
+                        bool found = false;
+                        for (int j = 0; j < GR.Rows.Count; j++)
+                        {
+                            DropDownList drep = (DropDownList)GR.Rows[j].FindControl("DI");
+                            if (drep.SelectedValue == obligatorio.Extra)
+                            {
+                                found = true;
+                                break;
+                            }
+                        }
+                        // agregamos el repuesto.
+                        if (!found)
+                        {
+                            for (int j = 0; j < GR.Rows.Count; j++)
+                            {
+                                DropDownList dsintoma = (DropDownList)GR.Rows[j].FindControl("DS");
+                                if (dsintoma.SelectedValue == "")
+                                {
+                                    Utilidades.SelectInDropDown((DropDownList)GR.Rows[j].FindControl("DI"), obligatorio.Extra);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (totalrepuestos > MaxRepuestos && Usuario.GetInstance().CanAdmin()) {
+            LMensaje.Text = string.Format("Se ha superado el número máximo de repuestos a usar ({0}).", MaxRepuestos);
+            return;
+        }
+
+        UpdateValidators();
+        Validate("");
+        if (!IsValid)
+            return;
+
+        if (DEstado.SelectedItem.Text.ToLower()!="facturado" && TPropiedades.Text.ToLower().IndexOf(ViewState["imei"].ToString())!=-1) {
+            LMensaje.Text = "El " + ViewState["imei"].ToString().ToUpper() + ", es el mismo del ingreso.";
+            return;
+        }
+
+        if (!UCCorreccion.IsValid())
+        {
+            LMensaje.Text = "Por favor seleccione un tipo de correción.";
+            return;
+        }
+
+        List<Reparacion> lReparacion = GetReparacion();
+
+        if (DEstado.SelectedValue != "" && CM.Checked) {
+            
+            Shared estado = Shared.Get(DEstado.SelectedValue);
+            if (estado.nReservado == (int)Shared.Tipos.EstadoFinal) { // es un estado final
+                List<string> estadosValidos= null;
+                for (int i = 0; i < lReparacion.Count; i++)
+                {
+                    if (string.IsNullOrEmpty(lReparacion[i].IdReparacion) || lReparacion[i].Eliminado)
+                        continue;
+
+                    Shared codigoReparacion = Shared.Get(lReparacion[i].IdReparacion);
+                    string[] estadosfinales = codigoReparacion.szParametro2.Split(',');
+                    if (estadosValidos == null)
+                    {
+                        estadosValidos = estadosfinales.ToList();
+                    } else {
+                        estadosValidos= estadosValidos.Intersect(estadosfinales).ToList();
+                    }
+                }
+                if (estadosValidos == null || estadosValidos.Find(x => x == estado.Id)==null) {
+
+                    if (estadosValidos == null || estadosValidos.Count == 0)
+                    {
+                        LMensaje.Text = "Códigos de reparación no coherentes.";
+                    } else {
+                        string nombre="";
+                        foreach(string i in estadosValidos) {
+                            if (i == "0")
+                                continue;
+                            if(nombre.Length>0)
+                                nombre+=", ";
+                            nombre += Shared.Get(i).Nombre;
+                        }
+                        LMensaje.Text = "Por favor seleccione un estado final valido (" + nombre + ").";
+                        DEstado.Focus();
+                    }
+                    return;
+                }
+            }
+        }
+
+        // validamos primero el imei que se encuentre en la lista
+        if (UCModelo.Visible)
+        {
+            List<Shared> imeis = Shared.Get(Shared.Tipos.Imeis).Where(x => x.parametro1.ToString() == UCModelo.IdModelo).ToList();
+            if (imeis.Count > 0)
+            {
+                bool coincide = false;
+                foreach (Shared imei in imeis)
+                {
+                    Regex regex = new Regex("IMEI:" + imei.Nombre.Replace("*", ".*") + "$", RegexOptions.IgnoreCase);
+                    if (regex.IsMatch(TPropiedades.Text))
+                    {
+                        coincide = true;
+                        break;
+                    }
+                }
+                if (!coincide)
+                {
+                    LMensaje.Text = "Por favor ingrese un IMEI para el modelo valido.";
+                    TPropiedades.Focus();
+                    return;
+                }
+            }
+        }
+
+        using (CConector conector = new CConector())
+        {
+            CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+            conector.StartTransaction();
+            Query query = new Query("ods");
+            string id = ViewState["ods"].ToString();
+
+            string szCentro = TCentro.Text;
+            string szUsuario = TUsuario.Text;
+
+            if (!usuario.CanUpdate())
+            {
+                if (LConsolidadasCentro.Text.Length != 0)
+                    szCentro = LConsolidadasCentro.Text + "\r\n" + szCentro;
+                if (LConsolidadasUsuario.Text.Length != 0)
+                    szUsuario = LConsolidadasUsuario.Text + "\r\n" + szUsuario;
+            }
+            query["observacionFinal"] = szCentro.ToUpper();
+            query["observacionUsuario"] = szUsuario.ToUpper();
+
+            if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            query = new Query("fechas");
+
+            query["reparacion"] = Query.GetMySQLDateFormat(TReparacion.Text, true);
+            query["elaboracion"] = Query.GetMySQLDateFormat(TRevision.Text);
+            query["autorizacion"] = Query.GetMySQLDateFormat(TAutorizacion.Text);
+            query["lastAccess"] = "SYSDATE()";
+
+            if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1) {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            query = new Query("empleados");
+
+            query["tecnico"]= UCTecnico.Visible ? UCTecnico.IdTecnico : DTecnico.SelectedValue;
+            query["digitadorf"] = usuario.GetID();
+
+            if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            query = new Query("descripcion");
+            
+            query["PropiedadesEx"] = "";
+            Shared estado = Shared.Get(DEstado.SelectedValue);
+
+            if (DEstado.SelectedValue != "")
+            {
+                if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
+                { // es un estado final
+                    query["PropiedadesEx"] = DEstado.SelectedValue + "?" + TPropiedades.Text;
+                } else {
+                    query["estado"] = DEstado.SelectedValue;
+                    query["pendiente"] = TPropiedades.Text;
+
+                    if (GEI.Rows.Count==0 && Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
+                    {
+                        query["digitadorEstado"] = usuario.GetID();
+                        query["fechaEstado"] = "SYSDATE()";
+                    }
+                }
+            } else {
+                query["estado"] = "";
+                query["pendiente"] = "";
+                query["digitadorEstado"] = "";
+                query["fechaEstado"] = "";
+            }
+            query["nuevo_modelo"]= UCModelo.IdModelo;
+            query["parametroefinal"]= DParametro.SelectedValue;
+            if (DEstado.SelectedValue.Length == 0)
+                query["doa"] = "";
+            else if(TDOA.Visible) 
+                query["doa"]=  TDOA.Text=="1" ? "1" : "0";
+
+            if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            for (int i = 0; i < lReparacion.Count; i++) {
+
+                if (string.IsNullOrEmpty(lReparacion[i].IdSintoma))
+                {
+                    if (usuario.CanDelete() && !string.IsNullOrEmpty(lReparacion[i].IdTabla))
+                    {
+                        lReparacion[i].Eliminado=true;
+                    } else {
+                        continue;
+                    }
+                }
+
+                query = new Query("partes");
+                if (lReparacion[i].Eliminado) {
+                    if (!string.IsNullOrEmpty(lReparacion[i].IdTabla)) {
+                        if (conector.QueryMod(query.GetDelete("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                    continue;
+                }
+
+                query["autorizado"] = lReparacion[i].Autoriza ? "1" : "2"; // el dos no se porque va?
+                query["csintoma"] = lReparacion[i].IdSintoma;
+                query["creparacion"] = lReparacion[i].IdReparacion;
+                query["numeroparte"] = lReparacion[i].IdRepuesto;
+                query["cfalla"] = lReparacion[i].IdFalla;
+                query["ubicacion"] = "";
+
+                if (string.IsNullOrEmpty(lReparacion[i].IdTabla))
+                {
+                    // verificamos que no exista
+                    if (!string.IsNullOrEmpty(conector.QueryString("SELECT 1 FROM partes WHERE ods={0} AND csintoma={1} AND generatedkey={2}", Query.GetValor(id), Query.GetValor(lReparacion[i].IdSintoma), lReparacion[i].GeneratedKey))) // ya existe
+                        continue;
+
+                    query["ods"] = id;
+                    query["generatedkey"] = lReparacion[i].GeneratedKey.ToString();
+                    if (conector.QueryMod(query.GetInsert()) == -1)
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                } else {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(lReparacion[i].IdTabla))) == -1)
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+            }
+
+            // guardamos el estado intermedio
+            if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio) { 
+
+                EstadoI estadoi = (EstadoI)ViewState["estadoi"];
+                if (estadoi == null || !estadoi.Equals(estado.Id, TPropiedades.Text, DMotivo.SelectedValue, TObsEstadoI.Text)) {
+
+                    query = new Query("estado_ods");
+                    query["ods"] = id;
+                    query["estado"] = estado.Id;
+                    query["parametro"] = TPropiedades.Text;
+                    query["fecha"] = "SYSDATE()";
+                    query["digitador"] = usuario.Id;
+                    query["motivo"] = DMotivo.SelectedValue;
+                    query["observaciones"] = TObsEstadoI.Text;
+
+                    if (conector.QueryMod(query.GetInsert()) == -1) {
+
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+            }
+
+            // Guardamos la correccion
+            if (!UCorreccionTop.UpdateCorreccion(conector))
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            if (!string.IsNullOrEmpty((string)ViewState["idAmdocs"]))
+            {
+                if (DEstado.SelectedValue != "")
+                {
+                    if (!string.IsNullOrEmpty(estado.szParametro2)) // solo cambiamos el estado si en amdocs esta sin estado
+                    {
+                        List<Amdocs.UpdateCase.FlexibleAttributeVO> atributosFlexibles = new List<Amdocs.UpdateCase.FlexibleAttributeVO>();
+                        AmdocsHelpers.TipoSolicitud tipoSolicitud = AmdocsHelpers.TipoSolicitud.Rep;
+
+                        string estadoamdocs = LEstadoI.Text.ToLower();
+                        if (DEstado.SelectedItem != null) {
+                            if (DEstado.SelectedItem.Text.ToLower().Contains("1480"))
+                                estadoamdocs = DEstado.SelectedItem.Text.ToLower();
+                        }
+                        if (estadoamdocs.Contains("1480"))
+                        {
+                            if (estadoamdocs.Contains("cambio"))
+                                tipoSolicitud = AmdocsHelpers.TipoSolicitud.CambEqp;
+                            else tipoSolicitud = AmdocsHelpers.TipoSolicitud.DevValPagado;
+                        }
+
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_SistRepa", flexAttriValue = "SIT" });
+                        if (!string.IsNullOrEmpty(UCModelo.IdModelo))
+                        {
+                            Shared modelo = Shared.Get(UCModelo.IdModelo);
+                            Shared marca = Shared.Get(modelo.parametro1.ToString());
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Marca", flexAttriValue = marca.Nombre }); // marca
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = modelo.Descripcion }); // modelo
+                        }
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = TReparacion.Text });
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_MSISDN", flexAttriValue = ViewState["telefono_numero"].ToString() }); // min
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_TipoSolicitud", flexAttriValue = tipoSolicitud.ToString() }); // un listado de atributos
+                        if (TPropiedades.Text.Contains("IMEI:"))
+                        {
+                            int pos = TPropiedades.Text.IndexOf("IMEI:");
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_NuevoIMEI", flexAttriValue = TPropiedades.Text.Substring(pos + 5).Trim().Substring(0, 15) });
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_CausaRepa", flexAttriValue = "329" }); // este es un elemento estatico para los cambios de servicio
+                            string color = (string)ViewState["colori"];
+                            color= Shared.Get(color).Nombre;
+                            if (string.IsNullOrEmpty(color))
+                                color = "GENERICO";
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = color }); // no usamos color para la devolucion
+                        }
+                        try
+                        {
+                            TimeSpan ts = Convert.ToDateTime(TReparacion.Text) - (DateTime)ViewState["fecha_ingreso"];
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
+                        } catch { }
+                        // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
+
+                        if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumEstado(estado.szParametro2), atributosFlexibles))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                }
+                if (TUsuario.Text.Length > 0)
+                {
+                    if (!ESB.AmdocsAddNotesToCase(conector, (string)ViewState["idAmdocs"], id, TUsuario.Text))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
+            {
+                string estadoSamsung = TReparacion.Text.Length>0 ? "ST035;HL005" : "";
+                if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio)
+                    estadoSamsung = Shared.Get(estado.parametro2.ToString()).Extra;
+
+                if (!ESB.InsertWebService(conector, id, estadoSamsung, ESB.NombreWebService.SamsungUpdate))
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+
+            if (TReparacion.Text.Length>0 && !string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
+            {
+                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaUpdateCase)) {
+
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+
+            if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
+            {
+                LMensaje.Text = UCCorreccion.InsertCorrecciones(conector, id, ViewState["digitador"].ToString(), usuario.GetID(), "2");
+                if (LMensaje.Text.Length != 0) // salio un error en la inserccion
+                    return;
+            }
+
+            if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Reparacion, (byte[])ViewState["original"]))
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            // actualizamos las tablas de la ODS
+            if (!ODS.Update(conector, id)) {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            conector.Commit();
+
+            if (PSubirImagenes.Visible) {
+                for (int i = 0; i < Request.Files.Count; i++)
+                {
+                    try
+                    {
+                        if (Request.Files[i].ContentLength <= 0)
+                            continue;
+                        TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
+                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion
+                            , GetPhotoName(id, i+DFotos.Items.Count,Path.GetExtension(Request.Files[i].FileName)
+                            ));
+                    }
+                    catch (Exception ex)
+                    {
+                        LMensaje.Text = "<br/>Error subiendo la foto" + (i + 1) + ": " + ex.Message;
+                        return;
+                    }
+                }
+            }
+
+            if (usuario.CanUpdate() && !CM.Checked)
+                SDG.SIT.Cache.Set("ODS_SkipMatrix_" + id, "1");
+            else SDG.SIT.Cache.Remove("ODS_SkipMatrix_" + id);
+
+            ((ing)Master).SetParametros("?ods=" + id);
+            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
+        }
+    }
+
+    int ReloadPhotos() {
+
+        List<Miscelaneos> fotos = new List<Miscelaneos>();
+        List<string> archivos= S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text);
+        foreach (string file in archivos) {
+            string szFile = Path.GetFileName(file);
+            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/" + szFile));
+        }
+        DFotos.DataSource = fotos;
+        DFotos.DataBind();
+        return fotos.Count;
+    }
+
+    string GetPhotoName(string ods, int numero, string extension)
+    {
+        if (numero == 0)
+            return ods + extension;
+        return ods + "-" + (numero + 1) + extension;
+    }
+
+    protected void DRepuesto_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        DropDownList repuesto = (DropDownList)sender;
+        GridViewRow row = (GridViewRow)repuesto.Parent.Parent;
+        Label label= (Label)row.FindControl("LV");
+        label.Text = string.Format("{0:C0}", repuesto.SelectedValue=="" ? 0 : Repuesto.Get(repuesto.SelectedValue).Valor);
+    }
+
+    public void CheckFotoValidator() {
+        try
+        {
+            CVFoto.ErrorMessage =
+            RFoto.ErrorMessage = "Por favor seleccione una imagen con el nombre de la ODS y con formato JPG o ZIP (Max: 1MB).";
+            Shared estadomarca = Shared.Get(Shared.Tipos.ParametrosEstadoFinal).Where(x => x.szReservado == HMarca.Value && x.Nombre == DEstado.SelectedValue).FirstOrDefault();
+            RFoto.Enabled = estadomarca!=null && estadomarca.parametro2 != null && estadomarca.parametro2.Value > 0 && ViewState["garantiain"] != null;
+
+            int fotos = ViewState["garantiain"] != null && estadomarca!=null ? estadomarca.parametro2.Value : 0;
+            fotos -= DFotos.Items.Count;
+            RFoto.Enabled = fotos > 0;
+            CVFoto.Attributes["nf"] = fotos<1 ? "1" : fotos.ToString();
+            if (fotos > 1) {
+                RFoto.ErrorMessage =
+                CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + fotos + " imágenes con el nombre de la ODS y con formato JPG o ZIP (Max: 1MB).";
+            }
+        } catch { }
+    }
+
+    protected void DEstado_SelectedIndexChanged(object sender, EventArgs e) {
+
+        Shared estado= Shared.Get(DEstado.SelectedValue);
+
+        // es un estado final
+        DParametro.Visible =
+            UCModelo.Visible= 
+            estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
+        RMotivo.Visible= RObsMotivo.Visible= 
+        DMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2;
+
+        // es un estado intermedio.
+        RRevision.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
+        RFoto.Enabled = false;
+
+        PRepuestos.Visible =
+        BRepuestos.Visible = 
+            estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1&1) == 1;
+
+        CReparacion.Enabled = DEstado.SelectedValue != "";
+
+        if (string.IsNullOrEmpty(estado.Nombre))
+            estado.Nombre = "";
+
+        SParametro.SelectParameters["nReservado"].DefaultValue = estado.Extra;
+        switch (estado.Extra) {
+            case "33":
+                LParametro.Text="Cambio realizado";
+                Shared.FillDropDown(DParametro, Shared.Tipos.ParametrosCambioDeServicio);
+                break;
+            case "34":
+                LParametro.Text= "Motivo";
+                Shared.FillDropDown(DParametro, Shared.Tipos.ParametrosFacturados);
+                break;
+            default:
+                LParametro.Text= "Parámetro";
+                DParametro.DataBind();
+                break;
+        }
+
+        string propiedades = estado.Descripcion;
+        if (propiedades == null)
+            propiedades = "";
+
+        if (estado.Nombre.ToLower() == "cambio de servicio") {
+            Shared marca = Shared.Get(HMarca.Value);
+            propiedades= marca.Descripcion.Replace("?","");
+        }
+        // verificamos si la marca tiene parametros adiciones
+        try
+        {
+            propiedades = Shared.Get(Shared.Tipos.ParametrosEstadoFinal).Where(x => x.szReservado == HMarca.Value && x.Nombre == estado.Id).First().Descripcion;
+            CheckFotoValidator();
+        } catch { }
+
+        RPropiedades.Enabled = DEstado.SelectedValue != "";
+        if (BRepuestos.Visible) // los repuestos estan visibles
+        {
+            RPropiedades.ErrorMessage = "Por favor seleccione un repuesto pendiente.";
+            TPropiedades.ReadOnly = true;
+            propiedades = "";
+        } else {
+            RPropiedades.ErrorMessage = "Por favor ingrese una propiedad.";
+            TPropiedades.ReadOnly = false;
+            RPropiedades.Enabled = !string.IsNullOrEmpty(propiedades.Trim());
+        }
+
+        RFormatoPropiedades.Enabled= !string.IsNullOrEmpty(propiedades);
+        RFormatoPropiedades.ValidationExpression = "^" + propiedades + "$";
+        TPropiedades.Text = "";
+
+        List<string> mascaras = new List<string>();
+
+        propiedades = JavaScriptUtil.ReplaceMask(propiedades, ref mascaras);
+
+        string extension = "";
+        for (int i = 0; i < mascaras.Count; i++) {
+            if (extension.Length != 0)
+                extension += ",";
+            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
+        }
+
+        if (extension.Length > 0)
+            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
+        TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
+        JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension
+            + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) 
+            +  " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });");
+    }
+
+    public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)
+    {
+        args.IsValid = TReparacion.Text.Length == 0 || Shared.Get(args.Value).nReservado == (int)Shared.Tipos.EstadoFinal;
+    }
+
+    public void OnValidate_IMEI(object sender, ServerValidateEventArgs args)
+    {
+        args.IsValid = true;
+        int pos= args.Value.IndexOf("IMEI:");
+        if (pos != -1)
+            args.IsValid = Shared.LuhnChk(args.Value.Substring(pos+5).Trim().Substring(0, 15));
+    }
+    public void OnValidate_Pendientes(object sender, ServerValidateEventArgs args) {
+        
+        args.IsValid = false;
+        for (int i = 0; i < GRepuestos.Rows.Count; i++) {
+            CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("CR");
+            if (check.Checked) {
+                args.IsValid = true;
+                break;
+            }
+        }
+    }
+    public void OnValidate_Reparacion(object sender, ServerValidateEventArgs args)
+    {
+        args.IsValid = false;
+        for (int i = 0; i < GR.Rows.Count; i++)
+        {
+            DropDownList drop = (DropDownList)GR.Rows[i].FindControl("DS");
+            if (drop.SelectedValue != "") {
+                args.IsValid = true;
+                break;
+            }
+        }
+        if (GR.GetGridColumn("Falla").Visible)
+        {
+            args.IsValid = false;
+            for (int i = 0; i < GR.Rows.Count; i++)
+            {
+                DropDownList drop = (DropDownList)GR.Rows[i].FindControl("DF");
+                if (drop.SelectedValue != "")
+                {
+                    args.IsValid = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    public void BAgregar_OnClicked(object sender, EventArgs e)
+    {
+        Validate("pendientes");
+        DEstado_SelectedIndexChanged(sender, e);
+        if (!IsValid)
+            return;
+
+        // primero verificamos los repuestos obligatorios.
+        List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
+        for (int i = 0; i < GRepuestos.Rows.Count; i++)
+        {
+            CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("CR");
+            if (check.Checked)
+            {
+                foreach (Shared repuesto in obligatorios) {
+                    if (Repuesto.Get(repuesto.Descripcion).Nombre == GRepuestos.DataKeys[i].Value.ToString()) {
+                        string obligatorio = Repuesto.Get(repuesto.Extra).Nombre;
+                        foreach (GridViewRow item in GRepuestos.Rows) {
+                            if(obligatorio== GRepuestos.DataKeys[item.RowIndex].Value.ToString()) {
+                                ((CheckBox)item.FindControl("CR")).Checked=true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        TPropiedades.Text = "";
+        for (int i = 0; i < GRepuestos.Rows.Count; i++)
+        {
+            CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("CR");
+            if (check.Checked)
+            {
+                if (TPropiedades.Text.Length > 0)
+                    TPropiedades.Text += ",";
+                TPropiedades.Text += GRepuestos.DataKeys[i].Value.ToString();
+            }
+        }
+    }
+
+    protected void GRepuestos_RowDataBound(object sender, GridViewRowEventArgs e) {
+        if (e.Row.RowIndex != -1) {
+            string[] valores = TPropiedades.Text.Split(',');
+            for (int i = 0; i < valores.Length; i++)
+            {
+                if (GRepuestos.DataKeys[e.Row.RowIndex].Value.ToString() == valores[i])
+                {
+                    CheckBox check = (CheckBox)e.Row.FindControl("CR");
+                    check.Checked = true;
+                }
+            }
+        }
+    }
+
+    protected void GR_RowDeleting(object sender, GridViewDeleteEventArgs e)
+    {
+        e.Cancel = true;
+        List<Reparacion> reparacion = GetReparacion();
+        Reparacion info = reparacion.Find(x => x.Id.ToString() == GR.DataKeys[e.RowIndex].Values["Id"].ToString());
+        if (info == null)
+            return;
+        if (string.IsNullOrEmpty(info.IdTabla))
+        {
+            info.IdRepuesto =
+                info.IdSintoma =
+                info.IdReparacion = "";
+            info.Autoriza = false;
+        } else {
+            if (!Usuario.GetInstance().CanDelete()) 
+                return;
+            info.Eliminado = true;
+            reparacion.Add(new Reparacion(reparacion.Count));
+        }
+        UpdateReparacion(reparacion);
+    }
+
+    protected void CM_CheckedChanged(object sender, EventArgs e) {
+
+        Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text + "&m=" + (CM.Checked ? 1 : 0));
+    }
+
+    public int GetPosition(string archivo) {
+
+        Regex regex = new Regex("\\d+-(\\d+)\\.(jpg|zip)", RegexOptions.IgnoreCase);
+        Match match = regex.Match(archivo);
+        int posicion = 0;
+        if (match.Success)
+        {
+            posicion = Convert.ToInt32(match.Groups[1].Value)-1;
+        }
+        return posicion;
+    }
+
+    protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
+    {
+        string archivo= DFotos.DataKeys[e.Item.ItemIndex].ToString();
+        int posicion = GetPosition(archivo);
+
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text).OrderBy(x=>GetPosition(x)).ToList();
+        for (int i = posicion; i < archivos.Count; i++) {
+            try
+            {
+                DeleteObjectRequest request = new DeleteObjectRequest
+                {
+                    BucketName = S3Bucket.BucketName,
+                    Key = archivos[i]
+                };
+                S3Bucket.amazonS3Client.DeleteObject(request);
+            } catch (Exception ex) {
+                LMensaje.Text = "No se pudo eliminar el archivo: " + GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
+                return;
+            }
+
+            if (i == archivos.Count - 1)
+                break;
+
+            try
+            {
+                CopyObjectRequest copiar = new CopyObjectRequest()
+                {
+                    SourceBucket= S3Bucket.BucketName,
+                    DestinationBucket = S3Bucket.BucketName,
+                    SourceKey= archivos[i+1],
+                    DestinationKey= S3Bucket.CarpetaFotosReparacion + "/" + GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i+1]))
+                };
+                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
+            } catch (Exception ex) {
+                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i+1]);
+                return;
+            }
+        }
+
+        ReloadPhotos();
+    }
+    
+    protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        args.IsValid=false;
+        if (CVFoto.Attributes["nf"]== null)
+            return;
+        int fotos= Convert.ToInt32(CVFoto.Attributes["nf"]);
+        if(Request.Files.Count>=fotos) {
+            for (int i = 0; i < Request.Files.Count; i++ )
+            {
+                if (Request.Files[i].ContentLength > MaxFileSize)
+                    return;
+                if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))
+                    return;
+                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg") 
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
+                    return;
+            }
+            args.IsValid = true;
+        }
+    }
+    protected void GEI_RowDeleting(object sender, GridViewDeleteEventArgs e)
+    {
+        e.Cancel = true;
+        Query query= new Query("estado_ods");
+        using (CConector conector = new CConector())
+        {
+            if (conector.QueryMod(query.GetDelete("id={0}", e.Keys["id"].ToString())) == -1) {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+            Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
+        }
+    }
+}

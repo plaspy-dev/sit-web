@@ -1,0 +1,827 @@
+﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
+<%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
+<%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
+<%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
+<%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
+<%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
+<style type="text/css">
+input[type="text"],textarea
+{
+    text-transform: uppercase;
+}
+.inpeccion 
+{
+    font-size: 11px;
+}
+.inconsistencia 
+{
+    padding: 0 !important;
+    display: none;
+}
+.modelo 
+{
+    max-width: 100px;
+}
+.tabla 
+{
+    border-collapse: collapse;
+}
+.tabla td 
+{
+    padding: 1px;
+}
+.archivo {
+    padding-right: 10px;
+}
+#<%= UCiudad.ClientID %> 
+{
+    position: absolute;
+    display: inline;
+    padding-top: 4px;
+}
+#<%= UCAC.ClientID %>, #<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+</style>
+<%=
+@"<!--[if lte IE 8]><style type='text/css'>.amc { width: 150px; }</style><![endif]-->"
+%>
+<script type="text/javascript">
+    var dropBateria = null;
+    var dropMemoria = null;
+
+    function onValidate_Problemas(sender, args) {
+        args.IsValid = false;
+        $("#<%= CP.ClientID %> input").each(function() {
+            if($(this).is(":checked"))
+                args.IsValid = true;
+        });
+    }
+    function onValidate_CIngreso(sender, args) {
+        args.IsValid = false;
+        $(excluyentes).each(function() {
+            if ($(this).is(":checked"))
+                args.IsValid = true;
+        });
+    }
+    function checkBuyDate() {
+        $("#<%= TCompra.ClientID %>").prop("disabled", true);
+        enableValidator($("#<%= RCompra.ClientID %>")[0], false);
+        $(garantia).each(function() {
+            if ($(this).is(":checked")) {
+                $("#<%= TCompra.ClientID %>").prop("disabled", false);
+                enableValidator($("#<%= RCompra.ClientID %>")[0], true);
+            }
+        });
+
+        enableValidator($("#<%= RFactura.ClientID %>")[0], false);
+        $(excluyentes).each(function() {
+            if ($("label[for='" + $(this).attr('id') + "']").text().toLowerCase().indexOf('fuera') != -1)
+                enableValidator($("#<%= RFactura.ClientID %>")[0], $(this).is(":checked"));
+        });
+    }
+
+    $(function() {
+        $("#<%= TDocumento.ClientID %>").autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: "../webservices/servicios.asmx/GetClientes",
+                    data: "{ 'q': '" + request.term + "' }",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataFilter: function(data) { return data; },
+                    success: function(data) {
+                        response($.map(data.d, function(item) {
+                            return {
+                                value: item.value, label: item.item
+                            }
+                        }))
+                    },
+                    error: function(XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus);
+                    }
+                });
+            },
+            minLength: 3,
+            select: function(event, ui) {
+                // $.goURL("cdoc=" + ui.item.value);
+                return false;
+            }
+        });
+
+        CheckBoxList.init("#<%= CP.ClientID %>");
+        CheckBoxList.init("#<%= CCI.ClientID %>");
+
+        setInterval(function() {
+            try { $("#<%= DTVFecha.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+        }, 5000);
+        $("#<%= TObservaciones.ClientID %>,#<%= TComentarios.ClientID %>")
+            .autoGrow();
+
+        $("#<%= BEliminar.ClientID %>").click(function() {
+            return confirm('¿Esta seguro de eliminar esta ODS?. Esta acción no se puede deshacer.');
+        });
+        $("#<%= CCI.ClientID %>").find("input").change(function() {
+            if ($(this).is(":checked")) {
+                if (excluyentes.indexOf($(this).attr("id")) != -1) {
+                    $(excluyentes).prop("checked", false);
+                    $(this).prop("checked", true);
+                }
+            }
+            checkBuyDate();
+        });
+        $("#<%= DI.ClientID %> label").each(function() {
+            if ($(this).text().toLowerCase() == "batería") {
+                dropBateria = $("#" + $(this).attr("for"));
+                dropBateria.change(function() {
+                    enableValidator($("#<%= RBateria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
+                }).change();
+            } else if ($(this).text().toLowerCase() == "memory card") {
+                dropMemoria = $("#" + $(this).attr("for"));
+                dropMemoria.change(function() {
+                    enableValidator($("#<%= RMemoria.ClientID %>")[0], $(this).find("option:selected").text().toLowerCase() != "no");
+                }).change();
+            }
+        });
+        setInterval(function() {
+            dropBateria.change();
+            dropMemoria.change();
+        }, 2000);
+        $("#<%= TODS.ClientID %>").keydown(function(event) {
+            if (event.which == 13) {
+                $("#<%= BBuscar.ClientID %>").click();
+                event.preventDefault();
+            }
+        });
+        $("#<%= BBuscar.ClientID %>").click(function() {
+            var ods = $("#<%= TODS.ClientID %>").val();
+            if(ods)
+                $.goURL("ods=" + ods);
+            return false;
+        });
+
+        if (typeof (urlprint) !== 'undefined') {
+            window.open(urlprint);
+            if (typeof (cacprint) !== 'undefined') // solo mandamos la segunda impresion si es un CAC.
+                setTimeout(function () { window.open(urlprint); }, 2000);
+            if (typeof (motorolaURL) !== 'undefined')
+                setTimeout(function () { window.location=motorolaURL; }, 4000);
+        }
+    });
+    $inicio(function () {
+        $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
+        $("#inconsistencias").toggle($("#<%= TInconsistencias.ClientID %>").length == 1);
+        $("#prestamo").toggle($("#<%= DMotivo.ClientID %>").length == 1);
+        $("#factura").toggle($("#<%= TFactura.ClientID %>").length == 1);
+        $("#<%= TPropiedades.ClientID %>").focus(function() {
+            $(this).removeAttr("type").prop('type', 'text');
+        }).focusout(function() {
+            $(this).removeAttr("type").prop('type', 'password');
+        });
+        $("#<%= TFactura.ClientID %>").change(function() {
+            enableValidator($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
+        }).change();
+        checkBuyDate();
+
+        if(typeof(maskIMEI)==="function")
+            maskIMEI();
+        if (typeof (maskFactura) === "function")
+            maskFactura();
+        if (typeof (maskProp) === "function")
+            maskProp();
+    });
+</script>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
+    <Debug:WatchTime runat="server" ID="DWT" />
+    <table class="tabla">
+<asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
+    <tr>
+        <td>Caso SIT Web</td>
+        <td colspan="3">
+            <asp:UpdatePanel ID="UCA" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" Width="100%"
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DAmdocsCase_SelectedIndexChanged">
+                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SAmdocsCase" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id,CONCAT(id,'-',IFNULL(nombre,''),' ',IFNULL(apellido,''),'. ',creacion) AS nombre 
+                                    FROM amdocs_case 
+                                    WHERE ods IS NULL 
+                                    AND (0=0 OR cac=@cac) 
+                                    AND creacion>SYSDATE()-INTERVAL 1 HOUR
+                                    ORDER BY id;">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                    <asp:PostBackTrigger ControlID="DAmdocsCase" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+</asp:PlaceHolder>
+<asp:PlaceHolder runat="server" ID="PCasoClaro" Visible="false">
+    <tr>
+        <td>Caso Claro</td>
+        <td colspan="3">
+            <asp:UpdatePanel ID="UCC" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DCasoClaro" runat="server" DataSourceID="SCasoClaro" Width="100%"
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DCasoClaro_SelectedIndexChanged">
+                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SCasoClaro" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id, CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',IFNULL(nombres,''),' ',IFNULL(apellidos,''),'. (',creacion, ')') AS nombre 
+                                FROM consultor
+                                WHERE cav=@cac
+                                AND ods IS NULL
+                                AND creacion>SYSDATE()-INTERVAL 1 HOUR
+                                ORDER BY documento">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                    <asp:PostBackTrigger ControlID="DCasoClaro" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="2">
+            <asp:HyperLink runat="server" ID="HCasoClaro" NavigateUrl="~/ODS/Consultor" Visible="false" Target="_blank" Text="Ver caso"></asp:HyperLink>
+            <asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
+        </td>
+    </tr>
+</asp:PlaceHolder>
+    <tr>
+        <td>ODS<asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese una ODS." 
+	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td width=1 class="nowrap">
+            <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+            <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
+        </td>
+        <td width=1>Fecha<sdg:DateTimeValidator runat="server" ID="DTVFecha" ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha valida." 
+                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ID="R4" 
+                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TFecha" 
+                            ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
+                            ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" 
+                            runat="server" >*</asp:RegularExpressionValidator>
+        </td>
+        <td width=1><asp:TextBox runat="server" ID="TFecha" CssClass="fechahora"></asp:TextBox></td>
+        <td width=1>CAC</td>
+        <td style="white-space:nowrap">
+            <asp:UpdatePanel runat="server" ID="UCAC" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
+                        DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
+                    onselectedindexchanged="DCAC_SelectedIndexChanged">
+                    </asp:DropDownList>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+            <asp:SqlDataSource ID="SCAC" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+            </asp:SqlDataSource>
+            <asp:UpdatePanel ID="UCiudad" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:Label runat="server" ID="LCiudad"></asp:Label>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdHeader"><div>Usuario</div></td>
+    </tr>
+    <tr class="altrow">
+        <td class="tdl">Documento<asp:RegularExpressionValidator ID="RDocumento" ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento valido" 
+		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TDocumento" 
+		    ErrorMessage="Por favor ingrese un documento." ID="R1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REDocumento" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+        <td>
+        <asp:UpdatePanel runat="server" ID="UDoc" UpdateMode="Conditional">
+            <ContentTemplate>
+                <asp:TextBox runat="server" ID="TDocumento" CssClass="likenumero"
+                    AutoPostBack="true" ontextchanged="TDocumento_TextChanged"></asp:TextBox>
+            </ContentTemplate>
+        </asp:UpdatePanel></td>
+        <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." ID="R2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td colspan="3" class="tdr">
+            <asp:UpdatePanel ID="UN" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:TextBox runat="server" ID="TNombre" Width="98%"></asp:TextBox>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td class="tdl tdb">Teléfono<asp:RegularExpressionValidator ID="RTelefono" ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono valido" 
+		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="RETelefono" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+        <td class="tdb">
+            <asp:UpdatePanel runat="server" ID="UT" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:TextBox runat="server" ID="TTelefono" CssClass="likenumero modelo"></asp:TextBox>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdb">Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una dirección." ID="R3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdb">
+            <asp:UpdatePanel ID="UD" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:TextBox runat="server" ID="TDireccion" Width="98%"></asp:TextBox>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdb">Email<asp:RequiredFieldValidator ControlToValidate="TEmail" ErrorMessage="Por favor ingrese una dirección de correo." ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdr tdb">
+            <asp:UpdatePanel ID="UE" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:TextBox runat="server" ID="TEmail" Width="98%"></asp:TextBox>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdHeader">
+            <asp:UpdatePanel ID="UM" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:Label runat="server" ID="LMarca" Text="Teléfono"></asp:Label>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td class="tdl"></td>
+        <td>
+        <asp:UpdatePanel ID="UR" runat="server" UpdateMode="Conditional">
+            <ContentTemplate>
+                <asp:Menu runat="server" ID="MReingresos">
+                    <DynamicHoverStyle CssClass="GridAltRow"/>
+                    <DynamicMenuItemStyle  CssClass="GridRow" />
+                </asp:Menu>
+            </ContentTemplate>
+            <Triggers>
+                <asp:AsyncPostBackTrigger ControlID="TImei" />
+            </Triggers>
+        </asp:UpdatePanel>
+        </td>
+        <td></td>
+        <td colspan="2" class="nowrap">
+            <asp:UpdatePanel ID="UC" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:HyperLink runat="server" ID="HCambio" Target="_blank" Visible="false"></asp:HyperLink>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TImei" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdr">
+            <asp:Menu runat="server" ID="MArchivos" Visible="false">
+                <DynamicHoverStyle CssClass="GridAltRow"/>
+                <DynamicMenuItemStyle  CssClass="GridRow" />
+            </asp:Menu>
+        </td>
+    </tr>
+    <tr class="altrow">
+        <td class="tdl">Modelo<asp:RequiredFieldValidator ControlToValidate="UCModelo$TModeloID" ErrorMessage="Por favor ingrese un modelo." 
+                                    ID="RModelo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td><uc1:Modelo ID="UCModelo" runat="server" CssClass="modelo" AutoPostBack="true" OnTextChanged="OnModelo_TextChanged" /></td>
+        <td>Color
+        <asp:UpdatePanel runat="server" ID="UVColor" UpdateMode="Conditional">
+            <ContentTemplate>
+                <asp:RequiredFieldValidator ControlToValidate="DColor" ErrorMessage="Por favor seleccione un color." 
+	                ID="RColor" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	        </ContentTemplate>
+            <Triggers>
+                <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+            </Triggers>
+        </asp:UpdatePanel></td>
+        <td>
+            <asp:UpdatePanel runat="server" ID="UColor" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DColor" runat="server" DataSourceID="SColor"
+                        DataTextField="nombre" DataValueField="id" Width="100%" CssClass="amc">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SColor" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR) AS id, descripcion AS nombre FROM shared WHERE nReservado=30 AND nombre=@modelo AND szReservado IS NULL ORDER BY nombre)">
+                        <SelectParameters>
+                            <asp:ControlParameter ControlID="UCModelo$TModeloID" Name="modelo" PropertyName="Text" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td>MIN<asp:RegularExpressionValidator ID="RMIN" ControlToValidate="TMin" ErrorMessage="Por favor ingrese un MIN valido" 
+		Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TMin" ValidationExpression="^[0-9]+$" ID="REMin" runat="server" 
+	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+        <td class="tdr"><asp:TextBox runat="server" ID="TMin" Width="145px" CssClass="likenumero amc"></asp:TextBox></td>
+    </tr>
+    <tr>
+        <td class="tdl tdb">IMEI<asp:RequiredFieldValidator ControlToValidate="TImei" ErrorMessage="Por favor ingrese un imei." ID="RVIMEI" runat="server" 
+                                        Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:UpdatePanel runat="server" ID="UVIMEI" UpdateMode="Conditional">
+            <ContentTemplate><asp:RegularExpressionValidator ID="RIMEI" ControlToValidate="TImei" ErrorMessage="Por favor ingrese un IMEI valido." 
+                                Display="Dynamic" SetFocusOnError="true" ValidationExpression="^ $" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator 
+                                ID="RPropiedades" ControlToValidate="TPropiedades" ErrorMessage="Por favor ingrese un valor valido." Display="Dynamic" SetFocusOnError="true" 
+                                ValidationExpression="^ $" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TPropiedades" ErrorMessage="Por favor ingrese una propiedad." 
+                                        ID="RePropiedades" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:CustomValidator runat="server" ControlToValidate="TImei" ErrorMessage="Por favor ingrese un IMEI valido." 
+                                        ClientValidationFunction="onValidate_IMEI" OnServerValidate="OnValidate_IMEI"
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+            </ContentTemplate>
+            <Triggers>
+                <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+            </Triggers>
+        </asp:UpdatePanel>
+        </td>
+        <td class="tdb" colspan="2">
+            <asp:UpdatePanel runat="server" ID="UIMEI" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:TextBox runat="server" ID="TImei" AutoPostBack="true" Width="98%" 
+                        ontextchanged="TImei_TextChanged"></asp:TextBox>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdb">
+            <asp:UpdatePanel runat="server" ID="UA" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:TextBox runat="server" ID="TPropiedades" Width="98%"></asp:TextBox>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td class="tdb">Servicio<asp:RequiredFieldValidator ControlToValidate="DServicio" ErrorMessage="Por favor seleccione un servicio."
+	        ID="RS" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdb tdr"><asp:DropDownList ID="DServicio" runat="server" DataSourceID="SServicio" CssClass="amc" Width="100%" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SServicio" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=43 AND szReservado IS NULL ORDER BY nombre">
+                </asp:SqlDataSource></td>
+    </tr>
+    <tr>
+        <td colspan="2" class="tdHeader"><div>Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
+                                        ClientValidationFunction="onValidate_CIngreso" OnServerValidate="OnValidate_CIngreso"
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
+        <td colspan="4" class="tdHeader"><div>Inspección física</div></td>
+    </tr>
+    <tr>
+        <td colspan="2" class="tdl tdr">
+            <asp:CheckBoxList runat="server" ID="CCI" DataSourceID="SCondicionIngreso" DataTextField="nombre" DataValueField="id" CssClass="tgrid" Width="100%">
+            </asp:CheckBoxList>
+            <asp:SqlDataSource ID="SCondicionIngreso" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT CAST(CONCAT(id,'_',IFNULL(szReservado,'0')) AS CHAR) AS id, nombre FROM shared WHERE nReservado=11 AND (szReservado!='-1' OR szReservado IS NULL) ORDER BY IFNULL(szReservado,0)&1=0">
+            </asp:SqlDataSource>
+        </td>
+        <td colspan="4" class="tdl tdr" valign="top">
+            <asp:DataList runat="server" RepeatColumns="5" ID="DI" 
+                DataSourceID="SInspeccion" DataKeyField="id" CssClass="inpeccion" 
+                CellPadding="0" CellSpacing="0" onitemcreated="DI_ItemCreated">
+                <ItemTemplate>
+                    <table cellpadding=0 cellspacing=0>
+                        <tr>
+                            <td nowrap="nowrap">
+                                <asp:Label runat="server" AssociatedControlID="DI" ID="LV" Text='<%# Eval("nombre") %>'></asp:Label><asp:RequiredFieldValidator ControlToValidate="DI" 
+                                            ErrorMessage='<%# string.Format("Por favor ingrese un estado para {0}.", Eval("nombre")) %>'
+                                            ID="R" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator>
+                            </td>
+                        </tr>
+                        <tr class="altrow">
+                            <td>
+                                <asp:DropDownList ID="DI" runat="server" DataSourceID="SValor" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                </asp:DropDownList>
+                                <asp:SqlDataSource ID="SValor" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    SelectCommand="SELECT parametro1 AS id, nombre FROM shared WHERE nReservado=9 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                                </asp:SqlDataSource>
+                            </td>
+                        </tr>
+                    </table>
+                </ItemTemplate>
+            </asp:DataList>
+            <asp:SqlDataSource ID="SInspeccion" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=10 AND szReservado IS NULL ORDER BY descripcion">
+            </asp:SqlDataSource>
+        </td>
+    </tr>
+    <tr>
+        <td class="tdl tdb">Compra<sdg:DateTimeValidator runat="server" ID="DTVCompra" ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha valida." 
+                    runat="server" Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha de compra." 
+	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
+        <td class="tdb"><asp:TextBox runat="server" ID="TCompra" CssClass="fecha"></asp:TextBox></td>
+        <td class="tdb tdl" nowrap="nowrap">Serial Batería<asp:RegularExpressionValidator ID="RSerialBateria" ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería valido." 
+		        Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería." 
+	            ID="RBateria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
+        <td class="tdb"><asp:TextBox runat="server" ID="TSerialBateria"></asp:TextBox><br /></td>
+        <td class="tdb">Memoria<asp:RequiredFieldValidator ControlToValidate="DMemoria" ErrorMessage="Por favor seleccione una memoria." 
+	            ID="RMemoria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
+        <td class="tdb tdr">
+            <asp:DropDownList ID="DMemoria" runat="server" DataSourceID="SMemoria" AppendDataBoundItems="true" 
+                DataTextField="nombre" DataValueField="id">
+                <asp:ListItem Text="No" Value=""></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SMemoria" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=26 AND szReservado IS NULL AND nombre!='no' ORDER BY nombre">
+            </asp:SqlDataSource>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="inconsistencia tdr" id="inconsistencias">
+             <asp:UpdatePanel ID="UI" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:PlaceHolder runat="server" ID="PInconsistencias" Visible="false">
+                    <table width="100%" style="border-collapse: collapse;">
+                    <tr>
+                        <td colspan="6" class="tdHeader"><div>Inconsistencias</div></td>
+                    </tr>
+                    <tr>
+                        <td class="tdb tdl" width=1>
+                            <asp:DropDownList ID="DIncosistencias" runat="server" DataSourceID="SIncosistencias" CssClass="amc" 
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:ListItem Text="(Ninguna)" Value=""></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:SqlDataSource ID="SIncosistencias" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=31 AND szReservado IS NULL ORDER BY nombre">
+                            </asp:SqlDataSource>
+                        </td>
+                        <td class="tdb" width=1>Observaciones</td>
+                        <td colspan="4" class="tdb"><asp:TextBox runat="server" ID="TInconsistencias" Width="99%"></asp:TextBox></td>
+                    </tr>
+                    </table>
+                    </asp:PlaceHolder>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>   
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdHeader"><div>Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
+                                        ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas"
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdb tdr tdl">
+            <asp:CheckBoxList runat="server" ID="CP" DataSourceID="SProblema" DataTextField="nombre" DataValueField="id" RepeatColumns="5" CssClass="tgrid" Width="100%">
+            </asp:CheckBoxList>
+            <asp:SqlDataSource ID="SProblema" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT szReservado AS id, nombre FROM shared WHERE nReservado=12 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                </asp:SqlDataSource></td>
+    </tr>
+    <tr>
+        <td colspan="6" class="inconsistencia tdr" id="factura">
+            <asp:UpdatePanel ID="UF" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:PlaceHolder runat="server" ID="PFactura" Visible="false">
+                        <table width="100%" style="border-collapse: collapse;">
+                            <tr>
+                                <td colspan="6" class="tdHeader"><div>Factura</div></td>
+                            </tr>
+                            <tr>
+                                <td class="tdb tdl" width=90>Número<asp:RequiredFieldValidator ControlToValidate="TFactura" ErrorMessage="Por favor ingrese una factura." 
+	                                        ID="RFactura" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFacturaFormato" ControlToValidate="TFactura" ErrorMessage="Por favor ingrese un factura valida." 
+		                                    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
+                                <td class="tdb" width=160><asp:TextBox runat="server" ID="TFactura" CssClass="likenumero"></asp:TextBox></td>
+                                <td class="tdb" width=90>Valor<asp:RequiredFieldValidator ControlToValidate="TValor" ErrorMessage="Por favor ingrese un valor." 
+	                                ID="RValor" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	                                <asp:RegularExpressionValidator ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RDecimal" runat="server" ControlToValidate="TValor"
+	                                    ErrorMessage="Por favor ingrese un numero decimal." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator>
+	                                </td>
+                                <td class="tdb" width=1><asp:TextBox runat="server" ID="TValor" CssClass="dinero"></asp:TextBox></td>
+                                <td class="tdb"></td>
+                            </tr>
+                        </table>
+                    </asp:PlaceHolder>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="6" class="inconsistencia" id="prestamo">
+            <asp:UpdatePanel ID="UP" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:PlaceHolder runat="server" ID="PPrestamo" Visible="false">
+                        <table width="100%" class="tabla">
+                            <tr>
+                                <td colspan="7" class="tdHeader"><div>Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label></div></td>
+                            </tr>
+                            <tr>
+                                <td class="tdl tdb" style="width: 88px;">Motivo</td>
+                                <td class="tdb" style="width: 1px"><asp:DropDownList ID="DMotivo" runat="server" DataSourceID="SMotivo" CssClass="amc" 
+                                            DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" onselectedindexchanged="DMotivo_SelectedIndexChanged">
+                                                <asp:ListItem Text="Prestamo" Value=""></asp:ListItem>
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SMotivo" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=38 AND szReservado IS NULL ORDER BY nombre">
+                                        </asp:SqlDataSource></td>
+                                <asp:PlaceHolder runat="server" ID="PPrestamoM">
+                                    <td class="tdb" style="width: 60px">Modelo<asp:RequiredFieldValidator ControlToValidate="UCModeloP$TModeloID" ErrorMessage="Por favor ingrese un modelo." ID="RModeloP" 
+                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td class="tdb" style="width: 150px">
+                                        <uc1:Modelo ID="UCModeloP" runat="server" CssClass="modelo" AutoPostBack="true" OnTextChanged="OnModeloP_TextChanged" />
+                                    </td>
+                                    <td class="tdb">IMEI<asp:RequiredFieldValidator ControlToValidate="TIMEIP" ErrorMessage="Por favor ingrese un IMEI." 
+	                                    ID="RVIMEIP" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+	                                    <asp:RegularExpressionValidator ID="RIMEIP" ControlToValidate="TIMEIP" ErrorMessage="Por favor ingrese un IMEI valido." 
+                                            Display="Dynamic" SetFocusOnError="true" ValidationExpression="^ $" runat="server" >*</asp:RegularExpressionValidator>
+                                        <asp:CustomValidator ID="CIMEIP" runat="server" ControlToValidate="TIMEIP" ErrorMessage="Por favor ingrese un IMEI valido." 
+                                                ClientValidationFunction="onValidate_IMEI" OnServerValidate="OnValidate_IMEI"
+                                                Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+	                                    </td>
+                                    <td class="tdb"><asp:TextBox runat="server" ID="TIMEIP" Width="165px"></asp:TextBox></td>
+                                </asp:PlaceHolder>
+                                <td class="tdb tdr"></td>
+                            </tr>
+                        </table>
+                    </asp:PlaceHolder>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <tr>
+        <td>Domicilio</td>
+        <td><asp:DropDownList ID="DDomicilio" runat="server">
+                    <asp:ListItem Text="Sin confirmar" Value=""></asp:ListItem>
+                    <asp:ListItem Text="Acepta" Value="1"></asp:ListItem>
+                    <asp:ListItem Text="No acepta" Value="0"></asp:ListItem>
+                </asp:DropDownList></td>
+        <td>Recibió<asp:RequiredFieldValidator ControlToValidate="DRecibidoPor" ErrorMessage="Por favor seleccione un funcionario." 
+	            ID="RRecibio" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td><asp:DropDownList ID="DRecibidoPor" runat="server" DataSourceID="SRecibidoPor" CssClass="amc" AppendDataBoundItems="true"
+                    DataTextField="nombre" DataValueField="id">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SRecibidoPor" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT nombre,id FROM usuarios WHERE id=@usuario OR (grupo=2 AND estado IS NULL) ORDER BY nombre;">
+                    <SelectParameters>
+                        <asp:Parameter Name="usuario" Type="Int32" DefaultValue="0" />
+                    </SelectParameters>
+                </asp:SqlDataSource></td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr class="altrow">
+        <td valign="top">Observaciones</td>
+        <td colspan="5"><asp:TextBox runat="server" ID="TObservaciones" TextMode="MultiLine" Rows="1" Width="98%"></asp:TextBox></td>
+    </tr>
+    <tr>
+        <td valign="top">Comentarios</td>
+        <td colspan="5"><asp:TextBox runat="server" ID="TComentarios" TextMode="MultiLine" Rows="1" Width="98%"></asp:TextBox></td>
+    </tr>
+    <tr>
+        <td colspan="6">
+            <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
+            <asp:ValidationSummary runat="server" />
+        </td>
+    </tr>
+    <tr>
+        <td colspan="2">
+            <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="1" Visible="false" />
+            <asp:Button runat="server" ID="BEliminar" CausesValidation="false" Visible="false" 
+                Text="Eliminar" onclick="BEliminar_Click" /></td>
+        <td></td>
+        <td colspan="3" align="right">
+            <asp:HyperLink runat="server" Visible="false" ID="HMotorola" Text="Crear Work Order Motorola" Target="_blank" NavigateUrl="~/Motorola/Ingreso"></asp:HyperLink>
+            <asp:Button runat="server" ID="BAceptar" CssClass="corregir"
+                Text="Aceptar" onclick="BAceptar_Click" />
+                <asp:Button runat="server" 
+                ID="BCancelar" Text="Cancelar" CausesValidation="false" 
+                onclick="BCancelar_Click" /></td>
+    </tr>
+</table>
+<asp:PlaceHolder runat="server" ID="PConfirmar">
+<script type="text/javascript">
+    $(function() {
+        enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
+        var boton = $(".corregir");
+        if (!boton.is(":enabled"))
+            return;
+        boton.after('<input type="button" id="corbut" value="' + boton.val() + '" />').hide();
+        $("#corbut").click(function() {
+            // primero validemos la pagina antes de mostrar el dialogo.
+            enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
+            if (Page_ClientValidate()) {
+                if ($("#<%= TPropiedades.ClientID %>").val().length == 0) { // hacemos el clic normal.
+                    $("#corbut").hide();
+                    boton.click();
+                    return false;
+                } else {
+                    $("#<%= TConfirmar.ClientID %>").val("");
+                    enableValidator($("#<%= CConfirmar.ClientID %>")[0], true);
+                    enableValidator($("#<%= RConfirmar.ClientID %>")[0], true);
+                    addDialog('#dPConfirmar', '#dConfirmar', true);
+                    $("#dConfirmar").on("dialogclose", function(event, ui) {
+                        enableValidator($("#<%= CConfirmar.ClientID %>")[0], false);
+                        enableValidator($("#<%= RConfirmar.ClientID %>")[0], false);
+                    });
+                }
+            }
+        });
+        $("#BCAceptar").click(function() {
+            if (!Page_ClientValidate())
+                return false;
+            $("#corbut").hide();
+            $("#dConfirmar").dialog('close');
+            boton.click();
+            return false;
+        });
+        $("#BCCancelar").click(function() {
+            $("#dConfirmar").dialog('close');
+            return false;
+        });
+    });
+</script>
+<div id="dPConfirmar">
+<div id="dConfirmar" title="Confirmar propiedades" class="hide">
+<asp:TextBox runat="server" ID="TConfirmar"></asp:TextBox><br />
+<asp:CompareValidator ID="CConfirmar" runat="server" ControlToCompare="TPropiedades" Enabled="false"
+                    ControlToValidate="TConfirmar" Display="Dynamic" ErrorMessage="Las propiedades no coinciden"
+                    SetFocusOnError="True"></asp:CompareValidator>
+<asp:RequiredFieldValidator ControlToValidate="TConfirmar" ErrorMessage="Por favor ingrese un valor." Enabled="false"
+	ID="RConfirmar" runat="server" Display="Dynamic" SetFocusOnError="true"></asp:RequiredFieldValidator>
+<div align="right">
+<button id="BCAceptar">Aceptar</button>
+<button id="BCCancelar">Cancelar</button>
+</div>
+</div>
+</div>
+</asp:PlaceHolder>
+<uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
+</asp:Content>

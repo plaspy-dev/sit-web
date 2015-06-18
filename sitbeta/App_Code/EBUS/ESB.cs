@@ -1,0 +1,165 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Reflection;
+using SDG.Componentes;
+using MySql.Data.MySqlClient;
+using System.Configuration;
+using System.Xml.Serialization;
+using System.ComponentModel;
+using System.ServiceModel;
+using System.Web.Services.Protocols;
+
+/// <summary>
+/// Descripción breve de ESB
+/// </summary>
+public partial class ESB
+{
+    public enum NombreWebService {
+
+        [Description("Consulta archivo")]
+        ConsultarArchivo=0,
+        [Description("Amdocs UpdateCase")]
+        AmdocsUpdateCase=1,
+        [Description("Amdocs AddNotes")]
+        AmdocsAddNotesToCase=2,
+        [Description("Motorola Create")]
+        MotorolaCreate,
+        [Description("Motorola Update")]
+        MotorolaUpdateCase,
+        [Description("Samsung Create")]
+        SamsungCreate,
+        [Description("Samsung Update")]
+        SamsungUpdate,
+        [Description("Motorola Ship")]
+        MotorolaShip
+    }
+
+    public static string GetNombreServicio(NombreWebService valor)
+    {
+        try
+        {
+            return ((DescriptionAttribute)valor.GetType().GetField(valor.ToString()).GetCustomAttributes(typeof(DescriptionAttribute), true)[0]).Description;
+        } catch { }
+        return "";
+    }
+
+	public ESB() {}
+    public bool InsertMessage(Conector conector, string ods, object objeto, NombreWebService tipo) {
+
+        Query query=new Query("webservices_bus");
+
+        query["ods"]= ods;
+        query["contenido"]=Serializar.SerializeXML(objeto);
+        query["tipo"] = ((int)tipo).ToString();
+        
+        if(conector.QueryMod(query.GetInsert())==-1)
+            return false;
+
+        return true;
+    }
+
+    public static object ConsumeMessage(Conector conector, string id) {
+
+        Query query = new Query("webservices_bus");
+
+        object resultado = null;
+
+        query += "ods";
+        query += "contenido";
+        query+="tipo";
+
+        MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
+        if (reader != null && reader.Read()) {
+            
+            query = new Query("webservices_bus");
+            query["recepcion"] = "SYSDATE()";
+            query["transmision"] = "SYSDATE()";
+
+            string ods= reader["ods"].ToString();
+            string contenido = reader["contenido"].ToString();
+
+            NombreWebService tipo = (NombreWebService)Convert.ToInt32(reader["tipo"]);
+            try
+            {
+                switch (tipo)
+                {
+                    case NombreWebService.AmdocsUpdateCase:
+                        Amdocs.UpdateCase.UpdateCaseService updatecase = new Amdocs.UpdateCase.UpdateCaseService();
+                        updatecase.Url = ConfigurationManager.AppSettings["Amdocs.UpdateCase"];
+
+                        Amdocs.UpdateCase.UpdateCaseRequest request = Serializar.DesSerializeXML<Amdocs.UpdateCase.UpdateCaseRequest>(contenido, false, false);
+
+                        Amdocs.UpdateCase.UpdateCaseResponse respuesta = updatecase.UpdateCase(request);
+                        resultado = respuesta.status;
+                        query["resultado"] = Serializar.SerializeXML(respuesta, false, false);
+                        query["nResultado"] = respuesta.status;
+                        // devuelve 0 en la respueta respuesta.status=="0"
+                        break;
+                    case NombreWebService.AmdocsAddNotesToCase:
+                        // Actualizacion del caso de amdocs
+                        Amdocs.UpdateCaseNotes.UpdateCaseNotesService addnotes = new Amdocs.UpdateCaseNotes.UpdateCaseNotesService();
+                        addnotes.Url = ConfigurationManager.AppSettings["Amdocs.UpdateCaseNotes"];
+
+                        Amdocs.UpdateCaseNotes.UpdateCaseNotesRequest requestNotes = Serializar.DesSerializeXML<Amdocs.UpdateCaseNotes.UpdateCaseNotesRequest>(contenido, false, false);
+                        Amdocs.UpdateCaseNotes.UpdateCaseNotesResponse respuestaNotes = addnotes.UpdateCaseNotes(requestNotes);
+                        resultado = respuestaNotes.status;
+                        query["resultado"] = Serializar.SerializeXML(respuestaNotes, false, false);
+                        query["nResultado"] = respuestaNotes.status;
+                        break;
+                    case NombreWebService.ConsultarArchivo:
+                        Digitalizacion.SIT archivos = new Digitalizacion.SIT();
+                        archivos.Url = ConfigurationManager.AppSettings["Digitalizacion.SIT"];
+                        query["resultado"] = archivos.getODS(ods);
+                        break;
+                    case NombreWebService.MotorolaUpdateCase:
+                        query["resultado"] = MotorolaUpdateCase(conector, ods, query, contenido);
+                        break;
+                    case NombreWebService.SamsungCreate:
+                        query["resultado"] = SamsungProcess(conector, ods, null, query, false);
+                        break;
+                    case NombreWebService.SamsungUpdate:
+                        query["resultado"] = SamsungProcess(conector, ods, contenido, query, true);
+                        break;
+                    case NombreWebService.MotorolaShip:
+                        query["resultado"] = MotorolaShipCase(conector, ods, query, contenido);
+                        break;
+                    default:
+                        return null;
+                }
+            } catch (SoapException ex) {
+                resultado = ex.ToString();
+                query["resultado"] = resultado;
+                query["nResultado"] = "-1";
+            } catch (Exception ex) {
+                resultado = ex.GetType().Name + ": " + ex.ToString();
+                query["error"] = resultado;
+                query.AddCampo("intentos", "intentos+1", false);
+                query.AddCampo("nextTry", "SYSDATE()+INTERVAL POW(2, intentos) SECOND", false);
+            }
+
+            if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                return null;
+            return resultado;
+        }
+        return resultado;
+    }
+
+    public static bool InsertWebService(Conector conector, string ods, string contenido, NombreWebService webService) {
+
+        Query query = new Query("webservices_bus");
+
+        query["ods"] = ods;
+        query["contenido"] = contenido;
+        query["tipo"] = ((int)webService).ToString();
+        query["creacion"]="SYSDATE()";
+
+        return conector.QueryMod(query.GetInsert()) != -1;
+    }
+
+    public static bool GetArchivo(Conector conector, string ods) {
+
+        return InsertWebService(conector, ods, ods, NombreWebService.ConsultarArchivo);
+    }
+}

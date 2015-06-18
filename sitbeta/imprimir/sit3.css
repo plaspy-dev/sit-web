@@ -1,0 +1,102 @@
+body {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	margin-left: 0px;
+	margin-top: 0px;
+	margin-right: 0px;
+	margin-bottom: 0px;
+}
+@page { 
+	size: Letter portrait; 
+	margin: 1cm;
+}
+.encabezado {
+	/*background-color: #ECF0F4;*/
+	font-weight: bold;
+	border: solid 1px #000;
+	text-align: center;
+	text-transform: uppercase;
+}
+label {
+	font-weight: bold;
+}
+.cav {
+	font-size: 12px;
+}
+.condiciones {
+	font-size: 8px;
+	text-align: justify;
+}
+.ods {
+	font-size: 16px;
+	font-weight: bold;
+	/*background-color: #ECF0F4;*/
+	border-top: solid 1px #000;
+}
+.reparacion {
+	border: solid 1px #000;
+}
+.tdr {
+	border-right: solid 1px #000;
+}
+.tdl {
+	border-left: solid 1px #000;
+}
+.tdb {
+	border-bottom: solid 1px #000;
+}
+.hide {
+	display: none;
+}
+#bl {
+	position: fixed;
+	bottom: 0;
+}
+
+#bc {
+	position: fixed;
+	text-align: center;
+	width: 100%;
+    bottom: 0;
+}
+#br {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+}
+#tc {
+	position: fixed;
+	text-align: center;
+	width: 100%;
+	white-space: nowrap;
+    top: 0;
+}
+.obs {
+	text-overflow: ellipsis;
+	overflow: hidden;
+	max-height: 6em;
+}
+.doa {
+	float: right;
+	border: 1px solid #000;
+}
+.nw {
+	white-space: nowrap;
+}
+.dt20 {
+	white-space: nowrap;
+	max-width: 200px;
+	overflow: hidden;
+	text-overflow:ellipsis;
+}
+.fb {
+	background-color: #fff;
+}
+.exclusivo {
+	position: absolute; 
+	background:url('exclusivo.png'); 
+	font-size: 15px; 
+	padding: 20px 10px; 
+	text-align: center; 
+	color: #cccccc;
+}

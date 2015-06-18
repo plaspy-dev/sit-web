@@ -1,0 +1,2 @@
+﻿<%@ Control Language="C#" AutoEventWireup="true" CodeFile="Modelo.ascx.cs" Inherits="sit_Modelo" %>
+<asp:TextBox runat="server" ID="TModelo" ontextchanged="TModelo_TextChanged"></asp:TextBox><asp:TextBox runat="server" ID="TModeloID" CssClass="hide"></asp:TextBox>

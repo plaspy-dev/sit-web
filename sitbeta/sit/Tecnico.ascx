@@ -1,0 +1,2 @@
+﻿<%@ Control Language="C#" AutoEventWireup="true" CodeFile="Tecnico.ascx.cs" Inherits="sit_Tecnico" %>
+<asp:TextBox runat="server" ID="TTecnico"></asp:TextBox><asp:TextBox runat="server" ID="TTecnicoID" CssClass="hide"></asp:TextBox>

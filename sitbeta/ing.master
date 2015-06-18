@@ -1,0 +1,232 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="ing.master.cs" Inherits="ing" %>
+<%@ Register src="~/propiedades/modificaciones.ascx" TagName="modificaciones" TagPrefix="uc1" %>
+<%@ Register src="~/propiedades/sit.ascx" TagName="modsit" TagPrefix="uc1" %>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head id="Head1" runat="server">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>SIT</title>
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery-ui-1.11.1.css")%>" />
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.11.1.min.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.inputmask.bundle.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-timepicker-addon-1.4.5.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.ui.datepicker-es.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autonumeric.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.cookie.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("main.js")%>"></script>
+    <script type="text/javascript">
+        $(function() {
+            $("#apropiedades").button().click(function() {
+                $("#dpropiedades").show('fold', {}, 500).find(":submit").click();
+                $(this).hide();
+                localStorage.sPropiedades = true;
+                return false;
+            }).toggle(localStorage.sPropiedades != "true");
+            $("#aHPropieades").click(function() {
+                $("#dpropiedades").hide('fold', {}, 500, function() { $("#apropiedades").show(); });
+                localStorage.sPropiedades = false;
+                return false;
+            });
+            $("#dpropiedades").toggle(localStorage.sPropiedades == "true");
+        });
+        addFunctionToStart(function() {
+            var el = $("#limprimir");
+            if (el.html().length == 0)
+                el.hide();
+            el = $("#lguardar");
+            if (el.html().length == 0)
+                el.hide();
+            $("#<%= HImprimir.ClientID %>").attr("target", "_blank");
+            if ($("#<%= LAlerta.ClientID %>").text().length > 0) {
+                $("#dalerta")
+                    .show()
+                    .removeClass("hide")
+                    .dialog({
+                        modal: true,
+                        autoOpen: true,
+                        width: 'auto',
+                        closeOnEscape: true,
+                        buttons: { "Aceptar": function() { $(this).dialog("close"); } }
+                    });
+            }
+        });
+    </script>
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body onkeydown="return (event.keyCode!=13)">
+    <div id="loading">Cargando ...</div>
+    <form id="form1" runat="server" class="cxc" autocomplete="off">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release" LoadScriptsBeforeUI="false">
+    </asp:ScriptManager>
+    <span class="dnombre">
+        <asp:Label runat="server" ID="LMensaje"></asp:Label>&nbsp;
+        <asp:Label runat="server" ID="LUsuario" CssClass="usuario"></asp:Label>
+    </span>
+    <span class="dpestana">
+        <div>
+             <ul id="uMenu" class="menu">
+                <li id="lguardar">
+                    <asp:LinkButton runat="server" ID="LGuardar" CausesValidation="false" 
+                        Text="Guardar" Visible="false" CssClass="m_save" onclick="LGuardar_Click"></asp:LinkButton>
+                    <asp:HyperLink ID="HGuardar" runat="server" Visible="false" CssClass="m_save">Guardar</asp:HyperLink></li>
+                <li id="limprimir">
+                    <asp:LinkButton runat="server" ID="LImprimir" CausesValidation="false" 
+                        Text="Imprimir" Visible="false" CssClass="m_print" onclick="LImprimir_Click"></asp:LinkButton>
+                    <asp:HyperLink ID="HImprimir" runat="server" Visible="false" CssClass="m_print">Imprimir</asp:HyperLink></li>
+                <li>
+                    <asp:HyperLink ID="HContrasena" runat="server" NavigateUrl="~/Contrasena">Contraseña</asp:HyperLink>
+                </li>
+                <li>
+                    <asp:HyperLink ID="HSalir" runat="server" NavigateUrl="~/Default.aspx?end=1">Salir</asp:HyperLink>
+                </li>
+             </ul>
+            </div>
+    </span>
+    <span class="dpagina">
+        <asp:Label runat="server" ID="LPagina" CssClass="titulo"></asp:Label>
+    </span>
+    <div id="contenedor">
+    <table class="cxc" border="0" id="tcxc" cellpadding=0 cellspacing=0>
+  <tr>
+    <td class="header"><asp:ImageButton ID="ILogo" runat="server" CausesValidation="False" ImageUrl="~/imagenes/logor.png" Height="66" PostBackUrl="~/inicio.aspx" /></td>
+  </tr>
+  <tr>
+    <td style="height:100%; min-height:100%; width: 100%" id="tdcxc">
+        <table border="0" cellpadding="0" cellspacing="0" class="cxc">
+      <!-- fwtable fwsrc="template.png" fwpage="Página 1" fwbase="template.jpg" fwstyle="Dreamweaver" fwdocid = "528861927" fwnested="0" -->
+      <tr>
+        <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="51" Height="1" /></td>
+        <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="817" Height="1" /></td>
+        <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="43" Height="1" /></td>
+        <td class="tdr"><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="1" /></td>
+        </tr>
+      <tr>
+        <td class="tdl"><asp:Image runat="server" ImageUrl="~/img/img/template_r1_c1.jpg" Width="51" Height="42" /></td>
+        <td width="100%" class="bg2" valign="top" align="right"></td>
+        <td><asp:Image runat="server" ImageUrl="~/img/img/template_r1_c3.jpg" Width="43" Height="42" /></td>
+        <td class="tdr"><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="42" /></td>
+      </tr>
+      <tr>
+        <td class="bg3 tdl"></td>
+            <td class="bg4" valign="top">
+                <table width="100%">
+                    <tr>
+                        <td valign="top">
+                        <div class="ui-tabs ui-widget ui-widget-content ui-corner-all" style="min-width: 170px;">
+                            <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px;">
+                                Navegador
+                            </div>
+                            <div style="padding: 5px;">
+                                <asp:TreeView ID="TMenu" runat="server" EnableViewState="False" ExpandImageUrl="~/img/menubg.png" CollapseImageUrl="~/img/menubg.png">
+                                    <SelectedNodeStyle CssClass="linkMenu linkMenuA" ImageUrl="~/img/menuover.png" />
+                                    <NodeStyle CssClass="linkMenu" />
+                                </asp:TreeView>
+                            </div>
+                        </div>
+                        </td>
+                        <td valign="top" width="100%"><asp:ContentPlaceHolder id="c" runat="server"></asp:ContentPlaceHolder></td>
+                        <td valign="top" align="right">
+                            <asp:PlaceHolder runat="server" ID="PPropiedades" Visible="false">
+                                <a id="apropiedades" href="#" style="-ms-writing-mode: tb-rl;-webkit-writing-mode: vertical-rl;-moz-writing-mode: vertical-rl;-ms-writing-mode: vertical-rl;writing-mode: tb-rl;" class="hide">Propiedades</a>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <div id="dpropiedades" class="ui-tabs ui-widget ui-widget-content ui-corner-all hide">
+                                                <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px; text-align: left;">
+                                                    <a href="#" id="aHPropieades">Propiedades</a>
+                                                </div>
+                                                <div style="padding: 5px; text-align: left;">
+                                                    <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server" Visible="false"/>
+                                                    <uc1:modsit ID="UCModSIT" runat="server" Visible="false"/>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </asp:PlaceHolder>
+                        </td>
+                    </tr>
+                </table>
+          </td>
+          <td class="bg5"></td>
+        <td class="tdr"></td>
+        </tr>
+      <tr>
+        <td class="tdb tdl"><asp:Image ID="Image1" runat="server" ImageUrl="~/img/img/template_r3_c1.jpg" Width="51" Height="49" /></td>
+        <td class="bg6 tdb"></td>
+        <td class="tdb"><asp:Image runat="server" ImageUrl="~/img/img/template_r3_c3.jpg" Width="43" Height="49" /></td>
+        <td class="tdb tdr"><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="49" /></td>
+        </tr>
+      </table></td>
+  </tr>
+</table>
+</div>
+    <div id="footer">
+        Versión <asp:Label runat="server" ID="LVersion"></asp:Label><br />
+          Todos los derechos reservados <strong>SDG LTDA. </strong><br />
+          Desarrollado por <a href="http://www.sdg.com.co" target="_blank">Software Developers Group Ltda</a>.</div>    
+          <asp:UpdatePanel ID="UpdatePanel1" runat="server" UpdateMode="Always" runat="server">
+    <ContentTemplate>
+    <div class="hide" id="dalerta" title="Alerta" class="hide" >
+        <asp:label runat="server" Id="LAlerta" Text="Mensaje de prueba"></asp:label>
+    </div>
+    </ContentTemplate>
+    </asp:UpdatePanel>
+    </form>
+    <script type="text/javascript">
+        prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_beginRequest(function(sender, args) {
+            if (g_OpenDialog) {
+                $(g_OpenDialog).dialog("close");
+                g_OpenDialog = null;
+            }
+            $("#loading").show();
+        });
+
+        prm.add_pageLoaded(function(sender, args) {
+
+            inicio();
+            $("#loading").hide();
+        });
+        // reemplazamos la funcion de validacion de ASP
+        function ValidatorOnChange(event) {
+            if (!event) {
+                event = window.event;
+            }
+            Page_InvalidControlToBeFocused = null;
+            var targetedControl;
+            if (event) {
+                if ((typeof (event.srcElement) != "undefined") && (event.srcElement != null)) {
+                    targetedControl = event.srcElement;
+                }
+                else {
+                    targetedControl = event.target;
+                }
+            }
+            var vals;
+            if (typeof (targetedControl) != "undefined") { // omitimos este
+                if (typeof (targetedControl.Validators) != "undefined") {
+                    vals = targetedControl.Validators;
+                } else {
+                    if (targetedControl.tagName.toLowerCase() == "label") {
+                        targetedControl = document.getElementById(targetedControl.htmlFor);
+                        vals = targetedControl.Validators;
+                    }
+                }
+            }
+            var i;
+            if (vals) {
+                for (i = 0; i < vals.length; i++) {
+                    ValidatorValidate(vals[i], null, event);
+                }
+            }
+            ValidatorUpdateIsValid();
+        }
+    </script>
+    <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("FixFocus.js")%>"></script>
+</body>
+</html>

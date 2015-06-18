@@ -1,0 +1,302 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using SDG.Componentes;
+using MySql.Data.MySqlClient;
+
+public partial class ods_Default : System.Web.UI.Page
+{
+    public class MiscelaneosEx : Miscelaneos {
+        public int Orden { get; set; }
+        public MiscelaneosEx(string id, string nombre, int orden) : base(id, nombre) {
+            Orden = orden;
+        }
+    }
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (!IsPostBack) {
+
+            string ods = TODS.Text = Utilidades.QueryString(this, "ods");
+
+            if (!string.IsNullOrEmpty(ods)) {
+                ods= ods.Trim();
+
+                using(CConector conector= new CConector()) {
+                    List<MiscelaneosEx> datos = new List<MiscelaneosEx>();
+                    if (TODS.Text.Length == 15) // es un IMEI
+                        ods= conector.QueryString("SELECT telefono.id FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE esn={0} AND  AND fechas.salidafinal IS NULL ORDER BY fechas.ingreso DESC LIMIT 1", Query.GetValor(ods));
+                    
+                    Query query = new Query("ods");
+                    query += "observacionUsuario";
+                    query["datos"] = "GetDatosIngreso(datos)";
+
+                    MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(ods)));
+                    if (reader != null && reader.Read()) {
+
+                        datos.Add(new MiscelaneosEx("Orden de servicio", ods, 1));
+                        datos.Add(new MiscelaneosEx("Observaciones", reader["observacionUsuario"].ToString(), 13));
+                        datos.Add(new MiscelaneosEx("Condición de ingreso", reader["datos"].ToString(), 5));
+                        PN.Visible = true;
+
+                        string estado = "En revisión";
+                        string mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                        string entrega = "", revision = "", salidaLaborario = "", envio = "", devolucion = "", llegada = "", guiad = "", recepcion="";
+                        string entregadopor = "", estadointermedio="", estadofinal="";
+                        Shared cac = null;
+
+                        reader = conector.Query("SELECT salidafinal,reparacion,elaboracion,ingreso FROM fechas WHERE id=" + Query.GetValor(ods));
+                        if (reader != null && reader.Read())
+                        {
+                            entrega = reader["salidafinal"].ToString();
+                            salidaLaborario = reader["reparacion"].ToString();
+                            revision = Query.GetFromMySQLDate(reader["elaboracion"]);
+
+                            datos.Add(new MiscelaneosEx("Ingreso", reader["ingreso"].ToString(), 4));
+                            if (!string.IsNullOrEmpty(revision))
+                                datos.Add(new MiscelaneosEx("Revisión", revision, 6));
+                            if (!string.IsNullOrEmpty(salidaLaborario))
+                                datos.Add(new MiscelaneosEx("Reparación", salidaLaborario, 8));
+                        }
+
+                        reader = conector.Query("SELECT empleados.sucursal,empleados.entregadopor FROM empleados WHERE empleados.id=" + Query.GetValor(ods));
+                        if (reader != null && reader.Read())
+                        {
+                            cac = Shared.Get(reader["sucursal"].ToString());
+                            entregadopor = reader["entregadopor"].ToString();
+                        }
+
+                        reader = conector.Query("SELECT modelo,esn FROM telefono WHERE id=" + Query.GetValor(ods));
+                        if (reader != null && reader.Read()) {
+                            Shared telefono= Shared.Get(reader["modelo"].ToString());
+                            Shared marca= Shared.Get(telefono.parametro1.ToString());
+
+                            datos.Add(new MiscelaneosEx("Teléfono", marca.Nombre + " - " + telefono.Nombre, 2));
+                            datos.Add(new MiscelaneosEx("IMEI", Shared.ExtractIMEI(reader["esn"].ToString()), 3));
+                        }
+
+                        Query descripcion = new Query("descripcion");
+
+                        descripcion["estado"] = "descripcion.estado";
+                        descripcion["estadof"] = "SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)";
+                        descripcion += "doa";
+
+                        reader = conector.Query(descripcion.GetSelect("descripcion.id=" + Query.GetValor(ods)));
+                        if (reader != null && reader.Read())
+                        {
+                            estadofinal= reader["estadof"].ToString();
+                            estadointermedio = reader["estado"].ToString();
+
+                            if (reader["doa"] != DBNull.Value)
+                                datos.Add(new MiscelaneosEx("Aplica DOA", reader["doa"].ToString() == "1" ? "Si" : "No", 10));
+                            if (!string.IsNullOrEmpty(estadointermedio) || !string.IsNullOrEmpty(estadofinal)) {
+                                Shared estadoTelefono = Shared.Get(string.IsNullOrEmpty(estadofinal) ? estadointermedio : estadofinal);
+                                datos.Add(new MiscelaneosEx(string.Format("Estado {0}", string.IsNullOrEmpty(estadofinal) ? "Intermedio" : "Final"), estadoTelefono.Nombre, 11));
+                            }
+                        }
+
+                        reader = conector.Query("SELECT envio,llegada,enviof,guiaf,llegadaf,ciudad AS destino,ciudadf AS retorno FROM movimiento WHERE movimiento.id=" + Query.GetValor(ods));
+                        if (reader != null && reader.Read())
+                        {
+                            envio = Query.GetFromMySQLDate(reader["envio"]);
+                            llegada = Query.GetFromMySQLDate(reader["enviof"]);
+
+                            recepcion = Query.GetFromMySQLDate(reader["llegada"]);
+                            devolucion = Query.GetFromMySQLDate(reader["llegadaf"]);
+                            guiad = reader["guiaf"].ToString();
+
+                            if (!string.IsNullOrEmpty(envio))
+                            {
+                                Shared destino = Shared.Get(reader["destino"].ToString());
+                                datos.Add(new MiscelaneosEx("Envíado a " + destino.Nombre, envio, 7));
+                            }
+                            if (!string.IsNullOrEmpty(devolucion))
+                            {
+                                Shared retorno = Shared.Get(reader["retorno"].ToString());
+                                datos.Add(new MiscelaneosEx("Regresado a " + retorno.Nombre, devolucion, 9));
+                            }
+                        }
+
+
+                        if (entrega.Length != 0)
+                        { // este telefono ya fue entregado
+                            PN.Visible = false;
+                            if (entregadopor == CUsuario.UsuarioCaducado) // el telefono esta archivado
+                            {
+                                estado = "Archivado el " + entrega;
+                                entrega = "";
+                                mensajeayuda="Equipo en Bodega de Caducados, el usuario debe cancelar bodegaje.";
+                            } else {
+                                estado = "Teléfono entregado el " + entrega;
+                                mensajeayuda="Equipo y/o accesorio ya fue  entregado al usuario.";
+                            }
+                        } else {
+                            if (salidaLaborario == "")
+                            {
+                                estado = "En revisión";
+                                mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                            } else {
+                                estado = "Procesado, revisado el " + salidaLaborario;
+                                mensajeayuda="Equipo y/o accesorio en espera para ser reclamado por el usuario.";
+                                PN.Visible = false;
+                            }
+
+                            if (envio.Length > 0)
+                            {
+                                estado = "En revisión";
+                                mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+
+                                if (string.IsNullOrEmpty(cac.szReservado) || cac.Nombre.ToLower().StartsWith("cps"))
+                                { // es una regional o CPS
+                                    if (devolucion.Length != 0)
+                                    {
+                                        PN.Visible = false;
+                                        estado = "Enviado el " + devolucion + " con guía No. " + guiad;
+                                        mensajeayuda = "Equipo y/o accesorio  procesado enviado al lugar de origen.\\nAplica solo para los equipos ingresados  por los distribuidores regionales.";
+                                        PN.Visible = false;
+                                    } else if (llegada.Length != 0) { // llego a interno
+                                        if (revision.Length != 0 && entrega.Length == 0)
+                                        {
+                                            if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
+                                            {
+                                                estado = "Pendiente aprobación por el usuario.";
+                                                mensajeayuda = "Equipo y/o accesorio diagnosticado.\\nPendiente de aprobación por parte del usuario.\\nPor favor comunicarse al 000 0142";
+                                                PN.Visible = false;
+                                            } else {
+                                                estado = "En revisión";
+                                                mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                                PN.Visible = true;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            estado = "En revisión";
+                                            mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                            PN.Visible = true;
+                                        }
+                                    }
+                                }
+                                else
+                                { // es un CAC
+                                    if (recepcion.Length != 0)
+                                    {
+                                        estado = "Procesado, revisado el " + salidaLaborario;
+                                        mensajeayuda = "Equipo y/o accesorio en espera para ser reclamado por el usuario.";
+                                    }
+                                    else if (devolucion.Length != 0)
+                                    { // se devolvio al CAC
+                                        estado = "En tránsito (Revisado)";
+                                        mensajeayuda = "Equipo y/o accesorios  procesado.\\nDevuelto y en tránsito al lugar de origen.";
+                                        PN.Visible = true;
+                                    }
+                                    else if (llegada.Length != 0)
+                                    {
+                                        if (revision.Length != 0 && entrega.Length == 0)
+                                        {
+                                            if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
+                                            {
+                                                estado = "Pendiente aprobación por el usuario.";
+                                                mensajeayuda = "Equipo y/o accesorio diagnosticado.\\nPendiente de aprobación por parte del usuario.\\nPor favor comunicarse al 000 0142";
+                                                PN.Visible = false;
+                                            } else {
+                                                estado = "En revisión";
+                                                mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                                PN.Visible = true;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            estado = "En revisión";
+                                            mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                            PN.Visible = true;
+                                        }
+                                    } else { // enviado a
+                                        estado = "En transito (Revisión)";
+                                        mensajeayuda = "Equipo y/o accesorio enviado a un laboratorio de mayor nivel  para ser procesado.";
+                                        PN.Visible = true;
+                                    }
+                                }
+                            } else { //no ha sido movido
+                                if (string.IsNullOrEmpty(cac.szReservado) || cac.Nombre.ToLower().StartsWith("cps"))
+                                { // es una regional o CPS
+                                    estado = "En revisión";
+                                    mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                    if (devolucion.Length != 0)
+                                    {
+                                        PN.Visible = false;
+                                        estado = "Enviado el " + devolucion + " con guía No. " + guiad;
+                                        mensajeayuda = "Equipo y/o accesorio  procesado enviado al lugar de origen.\\nAplica solo para los equipos ingresados  por los distribuidores regionales.";
+                                    } else if (llegada.Length != 0) { // llego a interno
+                                        if (revision.Length != 0 && entrega.Length == 0)
+                                        {
+                                            if (revision.Length != 0 && entrega.Length == 0)
+                                            {
+                                                if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
+                                                {
+                                                    estado = "Pendiente aprobación por el usuario.";
+                                                    mensajeayuda = "Equipo y/o accesorio diagnosticado.\\nPendiente de aprobación por parte del usuario.\\nPor favor comunicarse al 000 0142";
+                                                    PN.Visible = false;
+                                                }
+                                                else
+                                                {
+                                                    estado = "En revisión";
+                                                    mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                                    PN.Visible = true;
+                                                }
+                                            }
+                                            else
+                                            {
+                                                estado = "En revisión";
+                                                mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                                PN.Visible = true;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            estado = "En revisión";
+                                            mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        datos.Add(new MiscelaneosEx("Estado actual ", estado, 12));
+                        ClientScript.RegisterClientScriptBlock(typeof(string), "ayuda", string.Format("var ayuda='{0}'", mensajeayuda), true);
+                        RDatos.DataSource = datos.OrderBy(x=>x.Orden);
+                        RDatos.DataBind();
+                        return;
+                    }
+                    LMensaje.Text = "No se encontro ninguna ODS o IMEI con el numero " + Query.GetValor(ods);
+                }
+            }
+        }
+    }
+
+    protected void BBuscar_Click(object sender, EventArgs e)
+    {
+        if (!IsValid)
+            return;
+
+        Response.Redirect("~/ODS/" + TODS.Text);
+    }
+
+    protected void BNotificar_Click(object sender, EventArgs e)
+    {
+        if (!IsValid)
+            return;
+
+        using (CConector conector = new CConector())
+        {
+            Query query = new Query("notificaciones");
+
+            query["ods"] = TODS.Text;
+            query["email"] = TEmail.Text;
+
+            conector.QueryMod(query.GetInsert(true));
+        }
+        LMensaje.Text = "Dirección " + TEmail.Text + " Registrada correctamente";
+    }
+}
