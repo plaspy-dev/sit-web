@@ -105,8 +105,11 @@ namespace SDG.EBUS.Samsung
         public string WTYServiceType { get; set; }
         public string WTYConditionCode { get; set; }
         public string WTYSymptomCode { get; set; }
+        public string WTYRepairCode { get; set; }
         public string DefectBlockCode { get; set; }
         public string RepairDesc { get; set; }
+        public string WTYDefectCode { get; set; }
+
 
         public rootdoc()
         {
@@ -127,6 +130,7 @@ namespace SDG.EBUS.Samsung
             {
                 // siempre es pickup service
                 WTYLaborType = "PS";
+                WTYConditionCode = "1"; // siempre es 1
                 Table = new RootTable();
             }
         }

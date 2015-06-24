@@ -85,9 +85,11 @@ public class regionales : IHttpHandler {
                 msg.Body = plantilla.ToString();
 
                 // build message contents 
-                SmtpClient smtpclient = new SmtpClient();
-                smtpclient.EnableSsl = smtpclient.Port == 587 || smtpclient.Port == 465;
-                smtpclient.Send(msg);
+                using (SmtpClient smtpclient = new SmtpClient())
+                {
+                    smtpclient.EnableSsl = smtpclient.Port == 587 || smtpclient.Port == 465;
+                    smtpclient.Send(msg);
+                }
                 context.Response.Write(string.Format("Ingresados: {0}, {1}.<br/>", nombre, total));
             } catch (Exception ex) {
                 string error = string.Format("Error enviando a {1} ({2}): {0}", ex.Message, nombre, correos);
@@ -153,9 +155,11 @@ public class regionales : IHttpHandler {
                 msg.Body = plantilla.ToString();
 
                 // build message contents 
-                SmtpClient smtpclient = new SmtpClient();
-                smtpclient.EnableSsl = smtpclient.Port == 587 || smtpclient.Port == 465;
-                smtpclient.Send(msg);
+                using (SmtpClient smtpclient = new SmtpClient())
+                {
+                    smtpclient.EnableSsl = smtpclient.Port == 587 || smtpclient.Port == 465;
+                    smtpclient.Send(msg);
+                }
                 context.Response.Write(string.Format("Enviados: {0}, {1}.<br/>", nombre, total));
             } catch (Exception ex) {
                 string error = string.Format("Error enviando a {1} ({2}): {0}", ex.Message, nombre, correos);

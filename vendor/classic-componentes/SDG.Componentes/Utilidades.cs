@@ -250,8 +250,7 @@ public class Utilidades
 			Page target = (Page)HttpContext.Current.CurrentHandler;
 			Type typeFromHandle = typeof(Page);
 			BindingFlags invokeAttr = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.GetProperty;
-			object obj = typeFromHandle.InvokeMember("ViewState", invokeAttr, null, target, null);
-			stateBag = obj as StateBag;
+			stateBag = typeFromHandle.InvokeMember("ViewState", invokeAttr, null, target, null) as StateBag;
 		}
 		catch
 		{
@@ -328,7 +327,8 @@ public class Utilidades
 
 	public static string GetUrl(string url, string parametro)
 	{
-		url += ((url.IndexOf("?") == -1) ? "?" : "&");
+		string text = url;
+		url = text + ((text.IndexOf("?") == -1) ? "?" : "&");
 		return url + parametro;
 	}
 

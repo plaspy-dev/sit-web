@@ -28,16 +28,14 @@ public class CompressedPage : Page
 
 	protected override object LoadPageStateFromPersistenceMedium()
 	{
-		Type type = Type.GetType("Mono.Runtime");
-		if (type != null)
+		if (Type.GetType("Mono.Runtime") != null)
 		{
 			string text = base.Request.Form["__VC"];
 			if (!string.IsNullOrEmpty(text))
 			{
 				using (MemoryStream memoryStream = new MemoryStream(Serializar.Decompress(MachineKey.Decode(BitConverter.ToString(Convert.FromBase64String(text)).Replace("-", ""), MachineKeyProtection.All))))
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					object result = binaryFormatter.Deserialize(memoryStream);
+					object result = new BinaryFormatter().Deserialize(memoryStream);
 					memoryStream.Close();
 					return result;
 				}
@@ -45,21 +43,17 @@ public class CompressedPage : Page
 			return null;
 		}
 		PageStatePersister.Load();
-		string s = PageStatePersister.ViewState.ToString();
-		byte[] inArray = Serializar.Decompress(Convert.FromBase64String(s));
-		string input = Convert.ToBase64String(inArray);
+		string input = Convert.ToBase64String(Serializar.Decompress(Convert.FromBase64String(PageStatePersister.ViewState.ToString())));
 		object y = new LosFormatter().Deserialize(input);
 		return new Pair(PageStatePersister.ControlState, y);
 	}
 
 	protected override void SavePageStateToPersistenceMedium(object state)
 	{
-		Type type = Type.GetType("Mono.Runtime");
-		if (type != null)
+		if (Type.GetType("Mono.Runtime") != null)
 		{
 			MemoryStream memoryStream = new MemoryStream();
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			binaryFormatter.Serialize(memoryStream, state);
+			new BinaryFormatter().Serialize(memoryStream, state);
 			memoryStream.Flush();
 			memoryStream.Position = 0L;
 			base.ClientScript.RegisterHiddenField("__VC", Convert.ToBase64String(StringToByteArray(MachineKey.Encode(Serializar.Compress(memoryStream.ToArray()), MachineKeyProtection.All))));
@@ -74,8 +68,7 @@ public class CompressedPage : Page
 		using (StringWriter stringWriter = new StringWriter(CultureInfo.InvariantCulture))
 		{
 			new LosFormatter().Serialize(stringWriter, value);
-			string s = stringWriter.ToString();
-			byte[] inArray = Serializar.Compress(Convert.FromBase64String(s));
+			byte[] inArray = Serializar.Compress(Convert.FromBase64String(stringWriter.ToString()));
 			PageStatePersister.ViewState = Convert.ToBase64String(inArray);
 		}
 		PageStatePersister.Save();

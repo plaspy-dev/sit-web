@@ -157,9 +157,9 @@ public class ConfigureDataSource : Form
 			ddlMethods.BeginUpdate();
 			ddlMethods.Items.Clear();
 			MethodInfo[] array = methods;
-			foreach (MethodInfo methodInfo in array)
+			for (int i = 0; i < array.Length; i++)
 			{
-				MethodItem item = new MethodItem(methodInfo);
+				MethodItem item = new MethodItem(array[i]);
 				ddlMethods.Items.Add(item);
 			}
 		}

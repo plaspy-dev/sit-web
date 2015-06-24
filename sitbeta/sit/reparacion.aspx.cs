@@ -759,7 +759,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
         }
 
-        if (totalrepuestos > MaxRepuestos && Usuario.GetInstance().CanAdmin()) {
+        if (totalrepuestos > MaxRepuestos && !Usuario.GetInstance().CanAdmin()) {
             LMensaje.Text = string.Format("Se ha superado el número máximo de repuestos a usar ({0}).", MaxRepuestos);
             return;
         }

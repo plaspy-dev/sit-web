@@ -136,8 +136,7 @@ public class Conector : IDisposable
 		catch
 		{
 		}
-		string text2 = text;
-		text = text2 + "\r\n" + _LastError + "\r\n" + CurrentQuery;
+		text = text + "\r\n" + _LastError + "\r\n" + CurrentQuery;
 		Logs.WriteClassLog(text);
 		try
 		{
@@ -191,7 +190,7 @@ public class Conector : IDisposable
 
 	public int QueryMod(string query, bool identity, params object[] args)
 	{
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			query = string.Format(query, args);
 		}
@@ -247,7 +246,7 @@ public class Conector : IDisposable
 
 	public string QueryString(string query, params object[] args)
 	{
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			query = string.Format(query, args);
 		}
@@ -269,7 +268,7 @@ public class Conector : IDisposable
 
 	public MySqlDataReader Query(string query, params object[] args)
 	{
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			query = string.Format(query, args);
 		}
@@ -365,9 +364,9 @@ public class Conector : IDisposable
 			return "";
 		}
 		DateTime dateTime = (DateTime)fecha;
-		string text = ((dateTime.Hour < 10) ? ("0" + dateTime.Hour) : dateTime.Hour.ToString());
-		string text2 = ((dateTime.Minute < 10) ? ("0" + dateTime.Minute) : dateTime.Minute.ToString());
-		return text + ":" + text2;
+		string obj = ((dateTime.Hour < 10) ? ("0" + dateTime.Hour) : dateTime.Hour.ToString());
+		string text = ((dateTime.Minute < 10) ? ("0" + dateTime.Minute) : dateTime.Minute.ToString());
+		return obj + ":" + text;
 	}
 
 	public static string GetDateFormat(string fecha)

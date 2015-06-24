@@ -37,7 +37,7 @@ internal class MethodItem
 			stringBuilder.Append(parameterInfo.Name);
 			stringBuilder.Append(", ");
 		}
-		if (parameters.Length > 0)
+		if (parameters.Length != 0)
 		{
 			stringBuilder.Length -= 2;
 		}

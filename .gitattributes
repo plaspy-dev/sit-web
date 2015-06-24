@@ -31,11 +31,11 @@
 "/demo/classic-inputs/Bin/itextsharp.xmlworker.dll" -text
 "/demo/classic-inputs/Global.asax" -text
 "/demo/classic-inputs/Web.config" -text
+"/demo/classic-inputs/archivo/uploadHandler.ashx" -text
 "/demo/classic-inputs/callcenter/agenda.ashx" -text
 "/demo/classic-inputs/foto/foto.ashx" -text
 "/demo/classic-inputs/imprimir/barcode.ashx" -text
 "/demo/classic-inputs/imprimir/ods.ashx" -text
-"/demo/classic-inputs/motorola/reparacion.ashx" -text
 "/demo/classic-inputs/notificaciones/notificacion.ashx" -text
 "/demo/classic-inputs/notificaciones/regionales.ashx" -text
 "/demo/classic-inputs/sistemas/check.ashx" -text
@@ -64,6 +64,7 @@
 "/vendor/classic-componentes/SDG.Web.UI.WebControls/CustomDataSourceView.cs" -text
 "/vendor/classic-componentes/SDG.Web.UI.WebControls/CustomDesignerDataSourceView.cs" -text
 "/vendor/classic-componentes/SDG.Web.UI.WebControls/DateTimeValidator.cs" -text
+"/vendor/classic-componentes/SDG.Web.UI.WebControls/ExtendedListBox.cs" -text
 "/vendor/classic-componentes/SDG.Web.UI.WebControls/GridViewExtensions.cs" -text
 "/vendor/classic-componentes/SDG.Web.UI.WebControls/MethodItem.cs" -text
 "/vendor/classic-componentes/SDG.Web.UI.WebControls/SessionState.cs" -text

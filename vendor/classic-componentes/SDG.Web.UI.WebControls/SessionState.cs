@@ -119,8 +119,7 @@ internal class SessionState
 			{
 				MySqlCommand mySqlCommand = mySqlConnection.CreateCommand();
 				mySqlCommand.CommandText = querys.query;
-				int num = mySqlCommand.ExecuteNonQuery();
-				if (num == -1)
+				if (mySqlCommand.ExecuteNonQuery() == -1)
 				{
 					return false;
 				}
@@ -140,8 +139,7 @@ internal class SessionState
 			return false;
 		}
 		bool result = false;
-		DataRow dataRow = dataTable.Rows[pos];
-		if (dataRow["sqlexists"].ToString().Length == 0)
+		if (dataTable.Rows[pos]["sqlexists"].ToString().Length == 0)
 		{
 			for (int i = 0; i < aCambios.Count; i++)
 			{
@@ -163,8 +161,7 @@ internal class SessionState
 
 	public void DeleteRow(int pos)
 	{
-		DataRow dataRow = dataTable.Rows[pos];
-		dataRow.Delete();
+		dataTable.Rows[pos].Delete();
 	}
 
 	public void AddQuery(string query, int pos)

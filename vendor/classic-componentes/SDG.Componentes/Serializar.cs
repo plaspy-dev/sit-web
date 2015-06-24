@@ -44,8 +44,7 @@ public class Serializar
 	public static string SerializeBinary(object objeto, bool compress)
 	{
 		MemoryStream memoryStream = new MemoryStream();
-		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		binaryFormatter.Serialize(memoryStream, objeto);
+		new BinaryFormatter().Serialize(memoryStream, objeto);
 		memoryStream.Flush();
 		memoryStream.Position = 0L;
 		return Convert.ToBase64String(compress ? Compress(memoryStream.ToArray()) : memoryStream.ToArray());
@@ -62,8 +61,7 @@ public class Serializar
 		{
 			using (MemoryStream memoryStream = new MemoryStream(compressed ? Decompress(Convert.FromBase64String(variable)) : Convert.FromBase64String(variable)))
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				object obj = binaryFormatter.Deserialize(memoryStream);
+				object obj = new BinaryFormatter().Deserialize(memoryStream);
 				memoryStream.Close();
 				return (T)obj;
 			}
@@ -84,8 +82,7 @@ public class Serializar
 			xmlSerializer.Serialize(textWriter, objeto);
 		}
 		string input = stringBuilder.ToString();
-		Regex regex = new Regex(">\\s*<");
-		input = regex.Replace(input, "><");
+		input = new Regex(">\\s*<").Replace(input, "><");
 		if (base64)
 		{
 			return Convert.ToBase64String(compress ? Compress(Encoding.UTF8.GetBytes(input)) : Encoding.UTF8.GetBytes(input));
@@ -104,8 +101,7 @@ public class Serializar
 					variable = Encoding.UTF8.GetString(compressed ? Decompress(Convert.FromBase64String(variable)) : Convert.FromBase64String(variable));
 				}
 				StringReader textReader = new StringReader(variable);
-				XmlSerializer xmlSerializer = new XmlSerializer(typeof(T));
-				return (T)xmlSerializer.Deserialize(textReader);
+				return (T)new XmlSerializer(typeof(T)).Deserialize(textReader);
 			}
 			catch
 			{

@@ -257,8 +257,7 @@ public class CustomDataSourceView : DataSourceView, IStateManager
 				text = text.Replace("@" + key.ToString(), SessionState.GetValor(orderedDictionary[key]));
 			}
 		}
-		Page page = (Page)HttpContext.Current.Handler;
-		if (page.IsPostBack || _init)
+		if (((Page)HttpContext.Current.Handler).IsPostBack || _init)
 		{
 			sessionState2 = SessionState.Get(_owner.ID, text);
 			if (sessionState2 != null)
@@ -305,8 +304,7 @@ public class CustomDataSourceView : DataSourceView, IStateManager
 			while (mySqlDataReader.Read())
 			{
 				mySqlDataReader.GetValues(values);
-				DataRow dataRow2 = sessionState2.dataTable.Rows.Add(values);
-				dataRow2["sqlexists"] = true;
+				sessionState2.dataTable.Rows.Add(values)["sqlexists"] = true;
 			}
 		}
 		mySqlDataReader.Close();
@@ -335,14 +333,13 @@ public class CustomDataSourceView : DataSourceView, IStateManager
 		}
 		try
 		{
-			IOrderedDictionary values2 = InsertParameters.GetValues(HttpContext.Current, _owner);
-			foreach (DictionaryEntry item in values2)
+			foreach (DictionaryEntry value2 in InsertParameters.GetValues(HttpContext.Current, _owner))
 			{
-				if (sessionState.dataTable.Columns.IndexOf(item.Key.ToString()) > -1)
+				if (sessionState.dataTable.Columns.IndexOf(value2.Key.ToString()) > -1)
 				{
-					dataRow[item.Key.ToString()] = ((item.Value == null) ? DBNull.Value : item.Value);
+					dataRow[value2.Key.ToString()] = ((value2.Value == null) ? DBNull.Value : value2.Value);
 				}
-				text = text.Replace("@" + item.Key.ToString(), SessionState.GetValor(item.Value));
+				text = text.Replace("@" + value2.Key.ToString(), SessionState.GetValor(value2.Value));
 			}
 		}
 		catch
@@ -350,23 +347,22 @@ public class CustomDataSourceView : DataSourceView, IStateManager
 		}
 		try
 		{
-			IOrderedDictionary values3 = SelectParameters.GetValues(HttpContext.Current, _owner);
-			foreach (DictionaryEntry item2 in values3)
+			foreach (DictionaryEntry value3 in SelectParameters.GetValues(HttpContext.Current, _owner))
 			{
-				if (sessionState.dataTable.Columns.IndexOf(item2.Key.ToString()) <= -1 || dataRow[item2.Key.ToString()].ToString().Length != 0)
+				if (sessionState.dataTable.Columns.IndexOf(value3.Key.ToString()) <= -1 || dataRow[value3.Key.ToString()].ToString().Length != 0)
 				{
 					continue;
 				}
 				string text2 = new Random(DateTime.Now.Millisecond).Next().ToString();
 				for (int i = 0; i < sessionState.dataTable.Rows.Count; i++)
 				{
-					if (dataRow[item2.Key.ToString()].ToString() == text2)
+					if (dataRow[value3.Key.ToString()].ToString() == text2)
 					{
 						text2 = new Random(DateTime.Now.Millisecond).Next().ToString();
 						i = -1;
 					}
 				}
-				dataRow[item2.Key.ToString()] = text2;
+				dataRow[value3.Key.ToString()] = text2;
 			}
 		}
 		catch
@@ -437,14 +433,13 @@ public class CustomDataSourceView : DataSourceView, IStateManager
 			text = _owner.InsertCommand;
 			try
 			{
-				IOrderedDictionary values2 = InsertParameters.GetValues(HttpContext.Current, _owner);
-				foreach (DictionaryEntry item in values2)
+				foreach (DictionaryEntry value in InsertParameters.GetValues(HttpContext.Current, _owner))
 				{
-					if (sessionState.dataTable.Columns.IndexOf(item.Key.ToString()) > -1)
+					if (sessionState.dataTable.Columns.IndexOf(value.Key.ToString()) > -1)
 					{
-						dataRow[item.Key.ToString()] = ((item.Value == null) ? DBNull.Value : item.Value);
+						dataRow[value.Key.ToString()] = ((value.Value == null) ? DBNull.Value : value.Value);
 					}
-					text = text.Replace("@" + item.Key.ToString(), SessionState.GetValor(item.Value));
+					text = text.Replace("@" + value.Key.ToString(), SessionState.GetValor(value.Value));
 				}
 			}
 			catch
@@ -456,18 +451,17 @@ public class CustomDataSourceView : DataSourceView, IStateManager
 			dataRow[key.Key.ToString()] = ((key.Value == null) ? DBNull.Value : key.Value);
 			text = text.Replace("@" + key.Key.ToString(), SessionState.GetValor(key.Value));
 		}
-		foreach (DictionaryEntry value in values)
+		foreach (DictionaryEntry value2 in values)
 		{
-			dataRow[value.Key.ToString()] = ((value.Value == null) ? DBNull.Value : value.Value);
-			text = text.Replace("@" + value.Key.ToString(), SessionState.GetValor(value.Value));
+			dataRow[value2.Key.ToString()] = ((value2.Value == null) ? DBNull.Value : value2.Value);
+			text = text.Replace("@" + value2.Key.ToString(), SessionState.GetValor(value2.Value));
 		}
 		try
 		{
-			IOrderedDictionary values3 = UpdateParameters.GetValues(HttpContext.Current, _owner);
-			foreach (DictionaryEntry item2 in values3)
+			foreach (DictionaryEntry value3 in UpdateParameters.GetValues(HttpContext.Current, _owner))
 			{
-				dataRow[item2.Key.ToString()] = ((item2.Value == null) ? DBNull.Value : item2.Value);
-				text = text.Replace("@" + item2.Key.ToString(), SessionState.GetValor(item2.Value));
+				dataRow[value3.Key.ToString()] = ((value3.Value == null) ? DBNull.Value : value3.Value);
+				text = text.Replace("@" + value3.Key.ToString(), SessionState.GetValor(value3.Value));
 			}
 		}
 		catch

@@ -18,12 +18,9 @@ public class Grupo
 		try
 		{
 			xmlDocument.Load(HttpContext.Current.Server.MapPath("~/directorio.xml"));
-			XmlNodeList elementsByTagName = xmlDocument.GetElementsByTagName("paginas");
-			XmlNodeList elementsByTagName2 = ((XmlElement)elementsByTagName[0]).GetElementsByTagName("seccion");
-			foreach (XmlElement item2 in elementsByTagName2)
+			foreach (XmlElement item2 in ((XmlElement)xmlDocument.GetElementsByTagName("paginas")[0]).GetElementsByTagName("seccion"))
 			{
-				XmlNodeList elementsByTagName3 = item2.GetElementsByTagName("titulo");
-				string innerText = elementsByTagName3[0].InnerText;
+				string innerText = item2.GetElementsByTagName("titulo")[0].InnerText;
 				bool flag = true;
 				try
 				{
@@ -39,11 +36,10 @@ public class Grupo
 				catch
 				{
 				}
-				XmlNodeList elementsByTagName4 = item2.GetElementsByTagName("pagina");
-				foreach (XmlElement item4 in elementsByTagName4)
+				foreach (XmlElement item4 in item2.GetElementsByTagName("pagina"))
 				{
-					XmlNodeList elementsByTagName5 = item4.GetElementsByTagName("titulo");
-					XmlNodeList elementsByTagName6 = item4.GetElementsByTagName("url");
+					XmlNodeList elementsByTagName = item4.GetElementsByTagName("titulo");
+					XmlNodeList elementsByTagName2 = item4.GetElementsByTagName("url");
 					bool flag2 = true;
 					try
 					{
@@ -58,7 +54,7 @@ public class Grupo
 					catch
 					{
 					}
-					CURLs item = new CURLs(elementsByTagName6[0].InnerText, elementsByTagName5[0].InnerText, innerText, flag && flag2);
+					CURLs item = new CURLs(elementsByTagName2[0].InnerText, elementsByTagName[0].InnerText, innerText, flag && flag2);
 					m_aURLs.Add(item);
 				}
 			}
@@ -126,8 +122,7 @@ public class Grupo
 
 	public bool CreateMenu(TreeView tree, string parametros, Usuario usuario)
 	{
-		HttpContextWrapper httpContext = new HttpContextWrapper(HttpContext.Current);
-		RequestContext requestContext = new RequestContext(httpContext, new RouteData());
+		RequestContext requestContext = new RequestContext(new HttpContextWrapper(HttpContext.Current), new RouteData());
 		bool result = false;
 		TreeNode treeNode = null;
 		for (int i = 0; i < m_aURLs.Count; i++)
@@ -172,8 +167,7 @@ public class Grupo
 				text += parametros;
 			}
 			TreeNode treeNode2 = Add(cURLs.Titulo, text);
-			TreeNodeCollection treeNodeCollection = ((treeNode == null) ? nodes : treeNode.ChildNodes);
-			treeNodeCollection.Add(treeNode2);
+			((treeNode == null) ? nodes : treeNode.ChildNodes).Add(treeNode2);
 			if (!flag)
 			{
 				continue;

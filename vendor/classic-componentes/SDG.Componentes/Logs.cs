@@ -27,11 +27,9 @@ public class Logs
 			text = DateTime.Now.ToString() + " Error[app] : ";
 			if (ex is HttpException)
 			{
-				object obj2 = text;
-				text = string.Concat(obj2, "(", ((HttpException)ex).GetHttpCode(), ") ");
+				text = text + "(" + ((HttpException)ex).GetHttpCode() + ") ";
 			}
-			string text2 = text;
-			text = text2 + Request.Url.ToString() + " - '" + ex.Message.ToString() + "'";
+			text = text + Request.Url.ToString() + " - '" + ex.Message.ToString() + "'";
 			text += "\r\n";
 		}
 		catch
@@ -55,13 +53,12 @@ public class Logs
 			text += "Contenido";
 			text += "\r\n";
 			Request.InputStream.Seek(0L, SeekOrigin.Begin);
-			StreamReader streamReader = new StreamReader(Request.InputStream);
-			string text4 = streamReader.ReadToEnd();
-			if (!string.IsNullOrEmpty(text4))
+			string text3 = new StreamReader(Request.InputStream).ReadToEnd();
+			if (!string.IsNullOrEmpty(text3))
 			{
-				text += text4;
+				text += text3;
 				text += "\r\n";
-				text += HttpUtility.UrlDecode(text4);
+				text += HttpUtility.UrlDecode(text3);
 				text += "\r\n";
 			}
 		}
@@ -105,17 +102,13 @@ public class Logs
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static string GetCurrentMethod(int stack)
 	{
-		StackTrace stackTrace = new StackTrace();
-		StackFrame frame = stackTrace.GetFrame(stack);
-		return frame.GetMethod().Name;
+		return new StackTrace().GetFrame(stack).GetMethod().Name;
 	}
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	public static string GetCurrentClass(int stack = 1)
 	{
-		StackTrace stackTrace = new StackTrace();
-		StackFrame frame = stackTrace.GetFrame(stack);
-		return frame.GetMethod().DeclaringType.ToString();
+		return new StackTrace().GetFrame(stack).GetMethod().DeclaringType.ToString();
 	}
 
 	public static bool WriteClassLog(string log, string ClassName = null, string functionName = null)
@@ -153,7 +146,7 @@ public class Logs
 
 	public static bool Write(string log, params object[] args)
 	{
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			log = string.Format(log, args);
 		}

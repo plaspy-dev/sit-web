@@ -34,11 +34,11 @@
     ],
     [
       "App_Code/EBUS/motorola/RepairMotorola.cs",
-      "ad6deeb8aa8a3c5054dc8026d7ade3a53576e22867b7224713e9536347a30a77"
+      "b808c349e881541069e0e8d2ca3c304c4d33d6c314b9a470e4c7d901a8ec4c94"
     ],
     [
       "App_Code/EBUS/samsung/ESB.Samsung.cs",
-      "6f4e5ab3e1a7f4377c44020f81bd4b49c075182dd93c9c6ed7f83b152b5db856"
+      "31c4c2b2ffbc5cd71b632f828938de0f21036b1af9dc9da12d5d5ae90cadaa0e"
     ],
     [
       "App_Code/EBUS/samsung/Response.cs",
@@ -46,7 +46,7 @@
     ],
     [
       "App_Code/EBUS/samsung/SamsungUtils.cs",
-      "f4f53b0adddac9109d2bece3ebb0362f67ee478ca77dc55a378a30b6ecbe4b0f"
+      "e022ad1f2d71fcb781bb77b6b3637f31869dcef9d41f3ab249596055eac4ec2e"
     ],
     [
       "App_Code/EBUS/samsung/saGSPNdev.cs",
@@ -90,7 +90,7 @@
     ],
     [
       "sit/reparacion.aspx.cs",
-      "fd69e9c42749b7904d3cdfa2c5dd466d2a42a6e184ab144d018da10c467b6e94"
+      "df9d094f2a11cf8cb45d0b04f7ee3f9bed014a3d094e661269583aa6a4dffe74"
     ],
     [
       "webservices/resultado.aspx",
@@ -106,7 +106,7 @@
   "inputs": [
     [
       "App_Code/ExternalOrderModels.cs",
-      "dc64c79fda2ffa8149b86bf7100f79bf73a64def5afeec6187cf9b4927489fab"
+      "1aa31878cd5c744691fd583dce6b12ba0d96cf97a928df134519776dc7217d8c"
     ],
     [
       "App_Code/ExternalServiceLabels.cs",
@@ -150,15 +150,15 @@
     ],
     [
       "Bin/Google.Apis.Auth.PlatformServices.dll",
-      "887077f02078851bf42c948fff11e636d7445e83878fbf88f611b77186b21181"
+      "3d6671dd0a84490c4b72e556f8a8a25d962b4582f90e3cbbb2b5089826db3997"
     ],
     [
       "Bin/Google.Apis.Auth.dll",
-      "043c542c85a9de63d5cc0d11c87172e678a568f9ef6713b8e9555634389afeed"
+      "4faf9bdd928d281621991435cc77040b9cbfafb978f0a6d64dd3a13a18c51bba"
     ],
     [
       "Bin/Google.Apis.Core.dll",
-      "7f7cb73febff1a3a0d7c10146e96a3e7dd8f794adcb07129e9eadb9a0a61a21b"
+      "fb160116c67441b63d8a540f16193f94331dcee67920cc35b8552ad245be484d"
     ],
     [
       "Bin/Google.Apis.Datastore.v1beta1.dll",
@@ -166,11 +166,11 @@
     ],
     [
       "Bin/Google.Apis.PlatformServices.dll",
-      "f5f58d988f561b73b7745f8d73a53ca0c39faf0a710d0ee7a9430d6495cd20ee"
+      "9a65ee1d226d54346baf66972ca95a03853c0eac1a64914b545b9794472d2519"
     ],
     [
       "Bin/Google.Apis.Storage.v1.dll",
-      "cd54f32809bc27cacaca945ba911888208e76499d9128b9db175b4f1ee5df4af"
+      "203b441b57df92bac1b163cb522488b2d300c4bab634fe9ef3813ea33df29ec6"
     ],
     [
       "Bin/Google.Apis.Tasks.v1.dll",
@@ -178,7 +178,7 @@
     ],
     [
       "Bin/Google.Apis.dll",
-      "86f92ddc89b7c5c788afa4a4e8b99f4f9dcc97c31381ad7f70b2ac1a3754b21b"
+      "023fc527991e13fff4111c89e12c558a396d34b80e3c814513447e52d1276a80"
     ],
     [
       "Bin/HtmlAgilityPack.dll",
@@ -206,7 +206,7 @@
     ],
     [
       "Bin/Newtonsoft.Json.dll",
-      "526f69142edc80cb1f261acdb7c73ce3db841d21ac26bee6715f604c8a238be1"
+      "9eca2c5ed187b5e1319c359aabf8382992131efe1854b899c23a93fe227496e3"
     ],
     [
       "Bin/Renci.SshNet.dll",
@@ -230,11 +230,15 @@
     ],
     [
       "Global.asax",
-      "d1795278e925d04c6a0726dc42043c995391223084ff4c082e8bf14756fd502b"
+      "48ff8aef5c89198658fd33493b71bf63fe4af1389460758f64b1d7ae31e59b81"
     ],
     [
       "Web.config",
       "a80ec247cb60fe292346e4f8db7f8635b0e5069027113d04d26ca9b8bc060969"
+    ],
+    [
+      "archivo/uploadHandler.ashx",
+      "aa5299e25d4ccf3ae651d94f3986cba71ce32fc0029a9d26f37102f2f41a7739"
     ],
     [
       "callcenter/agenda.ashx",
@@ -242,7 +246,7 @@
     ],
     [
       "foto/foto.ashx",
-      "d6b315509eb751205a33a6aaf54c36dbdcfd8de63efd663dee55c62755d41859"
+      "d35984a15fc8cac6065e36525a0cbc24aadaa807ef0b4efb0c92c1e189051e35"
     ],
     [
       "imprimir/barcode.ashx",
@@ -253,16 +257,12 @@
       "6745ec7facfbd04cd3cad2b4a1358954bcc35d0dcb797b994acfbd725338f347"
     ],
     [
-      "motorola/reparacion.ashx",
-      "807852954f689bfd8ea9972676c33f2a68848c77ddc464aa20570cda65bfa627"
-    ],
-    [
       "notificaciones/notificacion.ashx",
-      "46487ea29d3398885260794f1a2d5cefeaaff5e15f698c441bf4f7f2a9ba8a65"
+      "d061a2eb8f938d25ac0e7f611b6c9e8e5c937c483be8e0087f5d3b5ce2f731bc"
     ],
     [
       "notificaciones/regionales.ashx",
-      "ab695213c9d845ee605b40b5c835113c190b3ed6c222ea56398d317b0967e081"
+      "877a1952eb240d410761de4f821d972656e1f43aabe8f42f2de4a4e91af9cdde"
     ],
     [
       "sistemas/check.ashx",

@@ -302,8 +302,7 @@ public class Usuario
 		{
 			try
 			{
-				Usuario usuario2 = (Usuario)Activator.CreateInstance(Assembly.Load("App_Code").GetType(ConfigurationManager.AppSettings["Usuario"]));
-				return usuario2.ValidateUser(usuario, password);
+				return ((Usuario)Activator.CreateInstance(Assembly.Load("App_Code").GetType(ConfigurationManager.AppSettings["Usuario"]))).ValidateUser(usuario, password);
 			}
 			catch
 			{
@@ -318,8 +317,7 @@ public class Usuario
 		{
 			try
 			{
-				Usuario usuario = (Usuario)Activator.CreateInstance(Assembly.Load("App_Code").GetType(ConfigurationManager.AppSettings["Usuario"]));
-				return usuario.ValidateUser();
+				return ((Usuario)Activator.CreateInstance(Assembly.Load("App_Code").GetType(ConfigurationManager.AppSettings["Usuario"]))).ValidateUser();
 			}
 			catch
 			{

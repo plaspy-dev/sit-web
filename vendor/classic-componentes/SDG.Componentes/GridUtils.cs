@@ -55,8 +55,7 @@ public class GridUtils
 	public static string RenderGrid(GridView gridView, SqlDataSource sql, bool clases)
 	{
 		StringBuilder stringBuilder = new StringBuilder();
-		DataView dataView = (DataView)sql.Select(DataSourceSelectArguments.Empty);
-		DataTable table = dataView.Table;
+		DataTable table = ((DataView)sql.Select(DataSourceSelectArguments.Empty)).Table;
 		if (table.Rows.Count == 0)
 		{
 			return gridView.EmptyDataText;
@@ -358,9 +357,7 @@ public class GridUtils
 							sqlDataSource.CacheDuration = 1;
 							sqlDataSource.EnableCaching = true;
 						}
-						DataView dataView = (DataView)sqlDataSource.Select(DataSourceSelectArguments.Empty);
-						DataTable table = dataView.Table;
-						num = table.Rows.Count;
+						num = ((DataView)sqlDataSource.Select(DataSourceSelectArguments.Empty)).Table.Rows.Count;
 						if (label != null)
 						{
 							label.Text = GetLabelText(num, resultadoText, resultadosText);

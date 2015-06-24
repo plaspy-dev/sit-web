@@ -122,8 +122,14 @@ public partial class ESB
                 {
                     if (string.IsNullOrEmpty(info.WTYSymptomCode))
                     {
-                        info.WTYSymptomCode = Shared.Get(reader["csintoma"].ToString()).Nombre;
-                        info.RepairDesc = Shared.Get(reader["creparacion"].ToString()).Nombre;
+                        Shared codigoreparacion = Shared.Get(reader["creparacion"].ToString());
+                        if (!string.IsNullOrEmpty(codigoreparacion.Nombre))
+                        {
+                            info.WTYSymptomCode = Shared.Get(reader["csintoma"].ToString()).Nombre;
+                            info.WTYDefectCode = codigoreparacion.Nombre[0].ToString();
+                            info.WTYRepairCode = codigoreparacion.Nombre.Substring(1);
+                            info.RepairDesc = codigoreparacion.Descripcion;
+                        }
                     }
 
                     if (reader["numeroparte"] != DBNull.Value)

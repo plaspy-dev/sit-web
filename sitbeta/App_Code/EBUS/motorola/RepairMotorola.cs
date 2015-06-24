@@ -167,10 +167,12 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
                 info.WorkOrderNumber = reader["motorolaWorkOrder"].ToString();
             }
 
-            info.TransactionCode = string.IsNullOrEmpty(info.ExchangeSerial) ? "REP" : "PCB"; // son los codigos de motorola
+            // OOW - fuera de garantia.
+            info.TransactionCode = "REP";
+            // info.TransactionCode = string.IsNullOrEmpty(info.ExchangeSerial) ? "REP" : "PCB"; // son los codigos de motorola
 
 
-            /*query = new Query("movimiento");
+            query = new Query("movimiento");
 
             query["cac"] = "IF(enviof IS NULL, NULL, IF(llegada IS NULL, ciudad, NULL))"; // se supone que debe volver al mismo CAC
 
@@ -183,7 +185,7 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
                     if (!string.IsNullOrEmpty(sucursal.szParametro1))  // solo lo modificamos si esta en un CAC
                         info.MASCCode = sucursal.szParametro1;
                 }
-            }*/
+            }
             
 
             Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*\"))");

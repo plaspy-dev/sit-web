@@ -41,7 +41,6 @@ public class foto : IHttpHandler,IRequiresSessionState {
                 context.Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlPathEncode(id));
                 context.Response.Flush();
                 response.ResponseStream.CopyTo(context.Response.OutputStream);
-                context.Response.End();
             }
         } catch {
             System.Threading.Thread.Sleep(3000);

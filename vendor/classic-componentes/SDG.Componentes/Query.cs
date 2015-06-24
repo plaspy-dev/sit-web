@@ -126,7 +126,7 @@ public class Query
 		{
 			return "";
 		}
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			condicion = string.Format(condicion, args);
 		}
@@ -160,22 +160,13 @@ public class Query
 		return text;
 	}
 
-	public string GetInsert(bool replace)
-	{
-		string statement = GetInsert();
-		if (!replace || statement.Length == 0)
-			return statement;
-		const string prefix = "INSERT INTO ";
-		return "REPLACE INTO " + statement.Substring(prefix.Length);
-	}
-
-	public string GetInsert()
+	public string GetInsert(bool replace = false)
 	{
 		if (dCampos.Count == 0)
 		{
 			return "";
 		}
-		string text = "INSERT INTO " + m_szTabla + " (";
+		string text = (replace ? "REPLACE INTO " : "INSERT INTO ") + m_szTabla + " (";
 		bool flag = false;
 		foreach (KeyValuePair<string, string> dCampo in dCampos)
 		{
@@ -220,7 +211,7 @@ public class Query
 		{
 			return "";
 		}
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			condicion = string.Format(condicion, args);
 		}
@@ -253,7 +244,7 @@ public class Query
 
 	public string GetDelete(string condicion, params object[] args)
 	{
-		if (args.Length > 0)
+		if (args.Length != 0)
 		{
 			condicion = string.Format(condicion, args);
 		}

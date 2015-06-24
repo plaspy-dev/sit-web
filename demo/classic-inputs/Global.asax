@@ -88,10 +88,14 @@
         routes.MapPageRoute("~/mensajero/domicilios.aspx", "Mensajero/Domicilios", "~/mensajero/domicilios.aspx");
         
         RouteTable.Routes.Add(new Route("ODS/Archivo/{f}", new HttpHandlerRoute("~/sit/archivo.ashx")));
+        RouteTable.Routes.Add(new Route("ODS/ArchivoAWS/{f}", new HttpHandlerRoute("~/sit/archivoaws.ashx")));
         RouteTable.Routes.Add(new Route("ODS/Imprimir/{ods}", new HttpHandlerRoute("~/imprimir/ods.ashx")));
         RouteTable.Routes.Add(new Route("BarCode/{n}.gif", new HttpHandlerRoute("~/imprimir/barcode.ashx")));
         RouteTable.Routes.Add(new Route("Imagen/{tipo}/{id}", new HttpHandlerRoute("~/foto/foto.ashx")));
 
+        // esta es la ruta de cada ODS
+        routes.MapPageRoute("~/ods/Default.aspx", "ODS/{ods}", "~/ods/Default.aspx", false, new RouteValueDictionary { { "ods", null }, { "modid", null } });
+        
         routes.MapPageRoute("~/contrasena.aspx", "Contrasena", "~/contrasena.aspx");
 
         // sistemas

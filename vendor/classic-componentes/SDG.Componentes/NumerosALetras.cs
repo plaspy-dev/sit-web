@@ -25,8 +25,7 @@ public class NumerosALetras
 		for (int i = 0; i < 10; i++)
 		{
 			string text = m_saDeca[i];
-			int num = 20 + 10 * i;
-			if (num + 10 > val)
+			if (20 + 10 * i + 10 > val)
 			{
 				if (val % 10 != 0)
 				{
@@ -57,8 +56,10 @@ public class NumerosALetras
 		}
 		else if (num < 2)
 		{
-			text.Remove(text.Length - 1);
-			text.Remove(text.Length - 1);
+			string text2 = text;
+			text2.Remove(text2.Length - 1);
+			string text3 = text;
+			text3.Remove(text3.Length - 1);
 		}
 		return text;
 	}
@@ -86,17 +87,16 @@ public class NumerosALetras
 		}
 		for (int i = 1; i < 5; i++)
 		{
-			double num = Math.Pow(1000.0, i);
-			if (num > valor)
+			if (Math.Pow(1000.0, i) > valor)
 			{
-				int num2 = i - 1;
-				double num3 = Math.Pow(1000.0, num2);
-				double num4 = Math.Floor(valor / num3);
-				double num5 = valor - num4 * num3;
-				string text = ((num2 > 1 && num4 != 1.0) ? (convert_nnn(Convert.ToInt32(num4)) + " " + m_saMasDeMil[num2] + "es") : ((num4 != 1.0) ? (convert_nnn(Convert.ToInt32(num4)) + " " + m_saMasDeMil[num2]) : ((num2 != 1 && num2 != 3) ? (convert_nnn(Convert.ToInt32(num4)) + " " + m_saMasDeMil[num2]) : m_saMasDeMil[num2])));
-				if (num5 > 0.0)
+				int num = i - 1;
+				double num2 = Math.Pow(1000.0, num);
+				double num3 = Math.Floor(valor / num2);
+				double num4 = valor - num3 * num2;
+				string text = ((num > 1 && num3 != 1.0) ? (convert_nnn(Convert.ToInt32(num3)) + " " + m_saMasDeMil[num] + "es") : ((num3 != 1.0) ? (convert_nnn(Convert.ToInt32(num3)) + " " + m_saMasDeMil[num]) : ((num != 1 && num != 3) ? (convert_nnn(Convert.ToInt32(num3)) + " " + m_saMasDeMil[num]) : m_saMasDeMil[num])));
+				if (num4 > 0.0)
 				{
-					text = ((!comas) ? (text + " " + ToLetras(num5)) : (text + ", " + ToLetras(num5)));
+					text = ((!comas) ? (text + " " + ToLetras(num4)) : (text + ", " + ToLetras(num4)));
 				}
 				return text;
 			}
