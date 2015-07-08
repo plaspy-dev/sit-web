@@ -97,6 +97,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 TPropiedades.TextMode= TextBoxMode.SingleLine;
                 TPropiedades.CssClass="";
             }
+            TReparacion.ReadOnly = !usuario.CanUpdate();
+            RReparacion.Visible = usuario.CanUpdate();
 #if DEBUG
             TPropiedades.TextMode= TextBoxMode.SingleLine;
             TPropiedades.CssClass="";
@@ -106,6 +108,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 CM.Visible = true;
                 CM.Checked = Request.QueryString["m"] != "0";
             }
+            C2R.Visible = usuario.CanAdmin();
 
             STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
             CUsuario.FillDropDown(DTecnico, CUsuario.Grupos.Tecnicos, STecnico.SelectParameters["usuario"].DefaultValue);
@@ -176,6 +179,16 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 CM.Checked = false;
                                 if (!usuario.CanUpdate())
                                     CM.Text = "Omitiendo matriz de sintomas";
+                            }
+
+                            // cantidad de repuestos
+                            if (SDG.SIT.Cache.Get("ODS_Skip2R_" + TODS.Text) != null)
+                            {
+                                C2R.Visible = true;
+                                C2R.Enabled = usuario.CanAdmin();
+                                C2R.Checked = false;
+                                if (!usuario.CanAdmin())
+                                    C2R.Text = "Sin límite de repuestos";
                             }
 
                             try
@@ -759,7 +772,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
         }
 
-        if (totalrepuestos > MaxRepuestos && !Usuario.GetInstance().CanAdmin()) {
+        if (C2R.Checked && totalrepuestos > MaxRepuestos && !Usuario.GetInstance().CanAdmin())
+        {
             LMensaje.Text = string.Format("Se ha superado el número máximo de repuestos a usar ({0}).", MaxRepuestos);
             return;
         }
@@ -873,9 +887,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 return;
             }
 
+            Shared estado = Shared.Get(DEstado.SelectedValue);
+
             query = new Query("fechas");
 
-            query["reparacion"] = Query.GetMySQLDateFormat(TReparacion.Text, true);
+            query["reparacion"] = (!usuario.CanUpdate() && estado.nReservado == (int)Shared.Tipos.EstadoFinal && TReparacion.Text.Length==0) ? "SYSDATE()" : Query.GetMySQLDateFormat(TReparacion.Text, true);
             query["elaboracion"] = Query.GetMySQLDateFormat(TRevision.Text);
             query["autorizacion"] = Query.GetMySQLDateFormat(TAutorizacion.Text);
             query["lastAccess"] = "SYSDATE()";
@@ -899,7 +915,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             query = new Query("descripcion");
             
             query["PropiedadesEx"] = "";
-            Shared estado = Shared.Get(DEstado.SelectedValue);
 
             if (DEstado.SelectedValue != "")
             {
@@ -1151,6 +1166,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             if (usuario.CanUpdate() && !CM.Checked)
                 SDG.SIT.Cache.Set("ODS_SkipMatrix_" + id, "1");
             else SDG.SIT.Cache.Remove("ODS_SkipMatrix_" + id);
+
+            if(usuario.CanAdmin() && !C2R.Checked)
+                SDG.SIT.Cache.Set("ODS_Skip2R_" + id, "1");
+            else SDG.SIT.Cache.Remove("ODS_Skip2R_" + id);
 
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");

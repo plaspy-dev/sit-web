@@ -68,7 +68,7 @@
                 <asp:SqlDataSource ID="SCiudad" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=1 AND szReservado IS NULL ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=1 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
                 </asp:SqlDataSource>
                 <asp:DropDownList ID="DReemplazo" runat="server" DataSourceID="SModelo" Visible="false" DataTextField="nombre" DataValueField="id">
                 </asp:DropDownList>

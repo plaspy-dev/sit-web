@@ -6,6 +6,7 @@
 <head runat="server">
     <title>Consulta ODS</title>
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("fontawesome/css/font-awesome.min.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%= ResolveClientUrl("~/ods/estilo.css")%>" />
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
     <script type="text/javascript">
         $(function () {

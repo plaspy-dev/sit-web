@@ -18,6 +18,7 @@ public class Cliente
     public string Direccion {get;set;}
     public string Email {get;set;}
     public int? CAC {get;set;}
+    public string Tipo { get; set; }
 
 	public Cliente()
 	{
@@ -37,6 +38,7 @@ public class Cliente
                 query += "direccion";
                 query += "email";
                 query += "cac";
+                query += "tipo";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("documento=" + Query.GetValor(documento)));
                 if (reader != null && reader.Read())
@@ -46,6 +48,7 @@ public class Cliente
                     info.Telefono = reader["telefono"].ToString();
                     info.Direccion= reader["direccion"].ToString();
                     info.Email = reader["email"].ToString();
+                    info.Tipo = reader["tipo"].ToString();
                     try { info.CAC = Convert.ToInt32(reader["cac"]); } catch {}
                 }
             }

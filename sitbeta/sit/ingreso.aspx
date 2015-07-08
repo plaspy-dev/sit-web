@@ -330,7 +330,7 @@ input[type="text"],textarea
             </ContentTemplate>
         </asp:UpdatePanel></td>
         <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." ID="R2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td colspan="3" class="tdr">
+        <td>
             <asp:UpdatePanel ID="UN" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:TextBox runat="server" ID="TNombre" Width="98%"></asp:TextBox>
@@ -339,6 +339,26 @@ input[type="text"],textarea
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>
+        </td>
+        <td>Tipo<asp:RequiredFieldValidator ControlToValidate="DTipo" ErrorMessage="Por favor seleccione un tipo de usuario." 
+	        ID="R8" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdr">
+            <asp:UpdatePanel runat="server" ID="UTC" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DTipo" runat="server" DataSourceID="STipo" CssClass="anchomaxcombo" 
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    </asp:DropDownList>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
+            <asp:SqlDataSource ID="STipo" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=44 AND szReservado IS NULL ORDER BY nombre">
+            </asp:SqlDataSource>
         </td>
     </tr>
     <tr>

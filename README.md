@@ -11,7 +11,7 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-This edition was recorded on 2015-06-24. It keeps the equipment and repair details of each service order in one place for workshop operators.
+This edition was recorded on 2015-07-08. It keeps the equipment and repair details of each service order in one place for workshop operators.
 
 ### Features
 
@@ -21,7 +21,7 @@ This edition was recorded on 2015-06-24. It keeps the equipment and repair detai
 
 ### Requirements
 
-The demonstration builds the recovered shared library. This snapshot does not declare a serial check.
+The shared library matches the required interfaces in archived edition 73.
 
 Use Windows with .NET Framework 4.8 and its ASP.NET compiler, the .NET SDK, Python 3 and Git. The test used .NET SDK 11.0.100, IIS Express and disposable MySQL 5.7.44. The exact original SDK and IIS Express patch versions are unknown.
 
@@ -70,7 +70,7 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 
 ### Descripción general
 
-Esta edición quedó registrada el 2015-06-24. Reúne los datos del equipo y su reparación en la ficha de cada orden de servicio del taller.
+Esta edición quedó registrada el 2015-07-08. Reúne los datos del equipo y su reparación en la ficha de cada orden de servicio del taller.
 
 ### Funciones
 
@@ -80,7 +80,7 @@ Esta edición quedó registrada el 2015-06-24. Reúne los datos del equipo y su 
 
 ### Requisitos
 
-La demostración compila la biblioteca compartida recuperada. Este corte no declara una comprobación de serial.
+La biblioteca del respaldo 73 coincide con las interfaces que exige la aplicación.
 
 Usa Windows con .NET Framework 4.8 y su compilador de ASP.NET, el SDK de .NET, Python 3 y Git. La prueba usó el SDK de .NET 11.0.100, IIS Express y MySQL 5.7.44 desechable. Se desconocen la versión original del SDK y la revisión exacta de IIS Express.
 

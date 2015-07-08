@@ -78,11 +78,10 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
+            Add("Tipo de clientes", (int)Shared.Tipos.TipoCliente, parent);
             Add("Tipo de Repuesto", (int)Shared.Tipos.TipoRepuestos, parent);
             Add("Tipo de servicio", (int)Shared.Tipos.TipoServicio, parent);
             Add("Tipo de SS", (int)Shared.Tipos.TipoSeedStock, parent);
-            
-            // Add("", , parent);
 
             if (HTipo.Value.Length == 0)
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");

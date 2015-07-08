@@ -41,24 +41,31 @@
 		    ErrorMessage="Por favor ingrese un documento." ID="R1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REDocumento" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td width="1" align="right"><asp:TextBox runat="server" ID="TDocumento" CssClass="likenumero"></asp:TextBox></td>
-        <td width="100%"></td>
-    </tr>
-    <tr>
         <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." 
 	ID="R2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td align="right"><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
+        <td width="100%"></td>
     </tr>
     <tr>
         <td>Teléfono<asp:RegularExpressionValidator ID="RTelefono" ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono valido" 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="RETelefono" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td align="right"><asp:TextBox runat="server" ID="TTelefono" CssClass="likenumero"></asp:TextBox></td>
-    </tr>
-    <tr>
         <td>Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una dirección." ID="R3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td align="right"><asp:TextBox runat="server" ID="TDireccion"></asp:TextBox></td>
     </tr>
     <tr>
+        <td>Tipo</td>
+        <td align="right"><asp:DropDownList ID="DTipo" runat="server" DataSourceID="STipo" CssClass="anchomaxcombo" 
+                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="STipo" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=44 AND szReservado IS NULL ORDER BY nombre">
+            </asp:SqlDataSource>
+        </td>
         <td>Email<asp:RequiredFieldValidator ControlToValidate="TEmail" ErrorMessage="Por favor ingrese una dirección de correo." ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td align="right"><asp:TextBox runat="server" ID="TEmail"></asp:TextBox></td>
     </tr>
@@ -75,16 +82,18 @@
             </asp:SqlDataSource></td>
     </tr>
     <tr>
-        <td colspan="3"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label><asp:ValidationSummary runat="server" ID="V" /></td>
+        <td colspan="5"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label><asp:ValidationSummary runat="server" ID="V" /></td>
     </tr>
     <tr>
-        <td colspan="2" align="right">
+        <td>
+            <asp:Button runat="server" ID="BEliminar" Text="Eliminar" OnClientClick="confirm('¿Esta seguro de eliminar este cliente?');"
+                CausesValidation="false" Visible="false" onclick="BEliminar_Click" />
+        </td>
+        <td colspan="3" align="right">
             <asp:Button runat="server" ID="BAceptar" Text="Aceptar" 
                 onclick="BAceptar_Click" />
             <asp:Button runat="server" ID="BCancelar" Text="Cancelar" 
                 CausesValidation="false" onclick="BCancelar_Click" />
-            <asp:Button runat="server" ID="BEliminar" Text="Eliminar" OnClientClick="confirm('¿Esta seguro de eliminar este cliente?');"
-                CausesValidation="false" Visible="false" onclick="BEliminar_Click" />
         </td>
     </tr>
 </table>

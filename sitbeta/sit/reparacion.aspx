@@ -674,7 +674,9 @@ input[type="text"],textarea { text-transform: uppercase; }
     <tr>
         <td colspan="2">
             <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="2" Visible="false" />
-            <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
+            <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /><br />
+            <asp:CheckBox runat="server" Text="Máximo dos repuestos" Visible="false" ID="C2R" Checked="true" />
+        </td>
         <td colspan="2" align="right">
             <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 

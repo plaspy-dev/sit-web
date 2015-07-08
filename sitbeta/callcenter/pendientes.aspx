@@ -93,10 +93,17 @@
             <asp:BoundField HeaderText="Último resultado" DataField="resultado" SortExpression="resultado" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ingreso" DataField="ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
             <asp:BoundField HeaderText="CAC" DataField="cac" SortExpression="cac" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Estado final" DataField="estadofinal" SortExpression="estadofinal" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Estado intermedio" DataField="estadointermedio" SortExpression="estadointermedio" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Status" DataField="status" SortExpression="status" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Observaciones" DataField="status_obs" SortExpression="status_obs" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Usuario" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Tipo" DataField="tipo" SortExpression="tipo" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Teléfono" DataField="telefono" SortExpression="telefono" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="MIN" DataField="min" SortExpression="min" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Dirección" DataField="direccion" SortExpression="direccion" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Servicio" DataField="servicio" SortExpression="servicio" ItemStyle-Wrap="false" />
         </Columns>
     </asp:GridView>
     <div style="text-align: right;">
@@ -115,6 +122,13 @@
                     ,resultado.nombre AS resultado
                     ,status.nombre AS status
                     ,status_obs.nombre AS status_obs
+                    ,clienteods.nombre AS nombre
+                    ,clienteods.telefono AS telefono
+                    ,clienteods.direccion AS direccion
+                    ,servicio.nombre AS servicio
+                    ,cac.descripcion AS ciudad
+                    ,telefono.numero AS min
+                    ,tipo.nombre AS tipo
                     FROM 
 					(
 					(SELECT fechas.id,fechas.ingreso AS fecha 
@@ -201,6 +215,8 @@
 					LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
 					LEFT JOIN shared AS status ON (status.id=seguimiento_domicilio.status)
 					LEFT JOIN shared AS status_obs ON (status_obs.id=seguimiento_domicilio.status_obs)
+                    LEFT JOIN shared AS servicio ON (telefono.servicio=servicio.id)
+                    LEFT JOIN shared AS tipo ON (tipo.id=clienteods.tipo)
 					GROUP BY fechas.id
                     ORDER BY IFNULL(telefono.servicio,0)!=20616,
                         !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)

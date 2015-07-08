@@ -54,6 +54,7 @@ public class Shared
         SamsungStatus=41,
         MotivoEstadoIntemedio=42,
         TipoServicio=43,
+        TipoCliente=44,
         ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };

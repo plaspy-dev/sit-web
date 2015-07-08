@@ -30,6 +30,7 @@ public partial class administrador_cliente : System.Web.UI.Page
                     query+="direccion";
                     query+="email";
                     query+="cac";
+                    query += "tipo";
 
                     MySqlDataReader reader = conector.Query(query.GetSelect("documento=" + Query.GetValor(Request.QueryString["cdoc"])));
                     if (reader != null && reader.Read()) {
@@ -40,6 +41,7 @@ public partial class administrador_cliente : System.Web.UI.Page
                         TTelefono.Text = reader["telefono"].ToString();
                         TDireccion.Text = reader["direccion"].ToString();
                         TEmail.Text = reader["email"].ToString();
+                        Utilidades.SelectInDropDown(DTipo, reader["tipo"], Shared.Get(reader["tipo"].ToString()).Nombre);
                         Utilidades.SelectInDropDown(DCAC, reader["cac"], Shared.Get(reader["cac"].ToString()).Nombre);
                         BAceptar.Enabled = usuario.CanUpdate();
                         BEliminar.Visible = usuario.CanDelete();
@@ -65,6 +67,7 @@ public partial class administrador_cliente : System.Web.UI.Page
             query["direccion"] = TDireccion.Text;
             query["email"] = TEmail.Text;
             query["cac"] = DCAC.SelectedValue;
+            query["tipo"] = DTipo.SelectedValue;
 
             conector.StartTransaction();
             if (string.IsNullOrEmpty(id))
