@@ -185,6 +185,10 @@
       "48d0ae38add888e4a98e3f655b6276a56a682311f99d35e6b67fc372ab5d1de3"
     ],
     [
+      "Bin/ICSharpCode.SharpZipLib.dll",
+      "4a725d909902cf702a1d034ca99e71672740ba6360797cf5be8cdd4886bf41b5"
+    ],
+    [
       "Bin/Ionic.Zip.dll",
       "3b3e541682e48f3fd2872f85a06278da2f3e7877ee956da89b90d732a1eaa0bd"
     ],
@@ -267,6 +271,14 @@
     [
       "sistemas/check.ashx",
       "38e8325f153b792e6f85907ec813439ed689ef72ad2953f73a6158170354d192"
+    ],
+    [
+      "sit/archivo.ashx",
+      "3e92e583fe77f585fd2eedb3c5583c5a1098b7da2362df822fb7dc55113679e1"
+    ],
+    [
+      "sit/archivoaws.ashx",
+      "7d86c539e532ffa4932be96b6c003a0437c7d61dc4950e87d373dc6004cf9225"
     ],
     [
       "css9/jquery-ui-1.11.1.css",
@@ -355,10 +367,6 @@
     [
       "js9/jquery.ui.datepicker-es.js",
       "2ef25317921515d225cd2de6c165037432afab30bb331938c587b3ae4382968b"
-    ],
-    [
-      "css9/images/ui-bg_flat_75_ffffff_40x100.png",
-      "8f32b2be15017b6e167474e36548158ad0d044d6e8c0d6fcb286c072a21682b6"
     ]
   ]
 }

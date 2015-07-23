@@ -18,6 +18,7 @@
 "/demo/classic-inputs/Bin/Google.Apis.Tasks.v1.dll" -text
 "/demo/classic-inputs/Bin/Google.Apis.dll" -text
 "/demo/classic-inputs/Bin/HtmlAgilityPack.dll" -text
+"/demo/classic-inputs/Bin/ICSharpCode.SharpZipLib.dll" -text
 "/demo/classic-inputs/Bin/Ionic.Zip.dll" -text
 "/demo/classic-inputs/Bin/Microsoft.Threading.Tasks.Extensions.dll" -text
 "/demo/classic-inputs/Bin/Microsoft.Threading.Tasks.dll" -text
@@ -39,6 +40,8 @@
 "/demo/classic-inputs/notificaciones/notificacion.ashx" -text
 "/demo/classic-inputs/notificaciones/regionales.ashx" -text
 "/demo/classic-inputs/sistemas/check.ashx" -text
+"/demo/classic-inputs/sit/archivo.ashx" -text
+"/demo/classic-inputs/sit/archivoaws.ashx" -text
 "/vendor/classic-componentes/Properties/AssemblyInfo.cs" -text
 "/vendor/classic-componentes/SDG.Componentes.DateTimeValidator.js" -text
 "/vendor/classic-componentes/SDG.Componentes.csproj" -text
@@ -94,4 +97,3 @@
 "/demo/classic-inputs/js9/jquery.cookie.js" -text
 "/demo/classic-inputs/js9/jquery.inputmask.bundle.js" -text
 "/demo/classic-inputs/js9/jquery.ui.datepicker-es.js" -text
-"/demo/classic-inputs/css9/images/ui-bg_flat_75_ffffff_40x100.png" -text

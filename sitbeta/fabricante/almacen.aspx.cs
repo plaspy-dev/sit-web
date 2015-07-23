@@ -6,7 +6,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
 using System.IO;
-using System.IO.Compression;
+// using System.IO.Compression;
 using System.Configuration;
 using Amazon;
 using Amazon.S3;

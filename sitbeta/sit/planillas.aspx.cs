@@ -10,6 +10,13 @@ using SDG.Componentes;
 using System.Text.RegularExpressions;
 using System.Text;
 using System.Data;
+using System.IO.Compression;
+using ICSharpCode.SharpZipLib.GZip;
+using ICSharpCode.SharpZipLib.Tar;
+using Amazon.S3.Model;
+using Google.Apis.Storage.v1;
+using Google.Apis.Storage.v1.Data;
+using Google.Apis.Download;
 
 public partial class sit_planillas : System.Web.UI.Page
 {
@@ -23,8 +30,12 @@ public partial class sit_planillas : System.Web.UI.Page
         CAMPO_CAC_NO_OBLIGATORIO=32,
         CAMPO_MARCA=64,
         CAMPO_REGIONALES=128,
-        CAC_OBLIGATORIO=256
+        CAC_OBLIGATORIO=256,
+        CAMPO_CONDICION_INGRESO = 512,
+        CAMPO_ESTADO_FINAL = 1024
     }
+
+    public const string PrefixFolder = "archivo";
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -40,6 +51,14 @@ public partial class sit_planillas : System.Web.UI.Page
 
             DConsulta.DataSource = Usuario.GetInstance().CanAdmin() ? Consulta.GetConsultas().OrderBy(x => x.Nombre).ToList() : Consulta.GetConsultas(Usuario.GetInstance().GetPermisos()).OrderBy(x => x.Nombre).ToList();
             DConsulta.DataBind();
+
+            LBCIngreso.DataBind();
+            foreach (ListItem item in LBCIngreso.Items)
+                item.Selected = true;
+            LBEstadoFinal.DataBind();
+            foreach (ListItem item in LBEstadoFinal.Items)
+                item.Selected = true;
+
             Utilidades.SelectInDropDown(DConsulta, Conector.GetCookie("planilla"));
             ChangeValidators();
             ViewState["consulta"] = DConsulta.SelectedValue.Split(',')[0];
@@ -67,7 +86,34 @@ public partial class sit_planillas : System.Web.UI.Page
             if (consultas.Count == 0)
                 return;
             Consulta consulta = consultas[0];
-            SResultados.SelectCommand = consulta.FinalQuery;
+
+            string cingreso = "";
+            string estadofinal = "";
+            bool todos = true;
+            foreach (ListItem item in LBCIngreso.Items)
+            {
+                if (item.Selected)
+                {
+                    if (!string.IsNullOrEmpty(cingreso))
+                        cingreso += ",";
+                    cingreso += item.Value;
+                } else todos = false;
+            }
+            if (todos)
+                cingreso = "0";
+            todos = true;
+            foreach (ListItem item in LBEstadoFinal.Items)
+            {
+                if (item.Selected)
+                {
+                    if (!string.IsNullOrEmpty(estadofinal))
+                        estadofinal += ",";
+                    estadofinal += item.Value;
+                } else todos = false;
+            }
+            if (todos)
+                estadofinal = "0";
+            SResultados.SelectCommand = consulta.FinalQuery.Replace("@estadofinal", estadofinal).Replace("@cingreso", cingreso);
             LMensaje.Text = consulta.FinalQuery;
             SResultados.SelectParameters["usuario"].DefaultValue = Usuario.GetInstance().GetID();
         }
@@ -87,12 +133,16 @@ public partial class sit_planillas : System.Web.UI.Page
         RDigitador.Enabled = (enabled & Enabled.CAMPO_DIGITADOR) == Enabled.CAMPO_DIGITADOR;
         RCAC.Enabled = (enabled & Enabled.CAMPO_CAC) == Enabled.CAMPO_CAC;
         RMarca.Enabled = (enabled & Enabled.CAMPO_MARCA) == Enabled.CAMPO_MARCA;
+        REstadoFinal.Enabled = (enabled & Enabled.CAMPO_ESTADO_FINAL) == Enabled.CAMPO_ESTADO_FINAL;
+        RCIngreso.Enabled = (enabled & Enabled.CAMPO_CONDICION_INGRESO) == Enabled.CAMPO_CONDICION_INGRESO;
         /*.Enabled = (enabled & Enabled.) == Enabled.;
         .Enabled = (enabled & Enabled.) == Enabled.;*/
     }
 
     protected void BRealizar_Click(object sender, EventArgs e)
     {
+        BDFotos.Visible = false;
+        bool ods=false;
         ChangeValidators();
         Validate();
         if (!IsValid)
@@ -118,6 +168,7 @@ public partial class sit_planillas : System.Web.UI.Page
             Regex reg = new Regex("[^a-zA-Z0-9]");
             if (consulta.Columnas[i].Valor == "$ods.numero") // es el numero de la ODS
             {
+                ods = true;
                 HyperLinkField field = new HyperLinkField();
                 field.SortExpression =
                     field.DataTextField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");
@@ -158,14 +209,44 @@ public partial class sit_planillas : System.Web.UI.Page
             }
         }
 
+        string cingreso = "";
+        string estadofinal = "";
+        bool todos = true;
+        foreach (ListItem item in LBCIngreso.Items)
+        {
+            if (item.Selected)
+            {
+                if (!string.IsNullOrEmpty(cingreso))
+                    cingreso += ",";
+                cingreso += item.Value;
+            } else todos = false;
+        }
+        if (todos)
+            cingreso = "0";
+        todos = true;
+        foreach (ListItem item in LBEstadoFinal.Items)
+        {
+            if (item.Selected)
+            {
+                if (!string.IsNullOrEmpty(estadofinal))
+                    estadofinal += ",";
+                estadofinal += item.Value;
+            }
+            else todos = false;
+        }
+        if (todos)
+            estadofinal = "0";
+
         // Logs.WriteLog(consulta.FinalQuery);
         ViewState["consulta"] = consulta.Id;
-        SResultados.SelectCommand = consulta.FinalQuery;
+        LMensaje.Text = 
+        SResultados.SelectCommand = consulta.FinalQuery.Replace("@estadofinal", estadofinal).Replace("@cingreso", cingreso);
         GResultados.Visible = true;
         // GResultados.DataBind();
         if (GridUtils.GetRowsCount(GResultados, LTotal) > 0)
         {
             ((ing)Master).SetPrintFile("planillas.html", true);
+            BDFotos.Visible = ods && Usuario.GetInstance().CanAdmin();
         } else {
             ((ing)Master).SetPrintFile("");
         }
@@ -271,7 +352,9 @@ public partial class sit_planillas : System.Web.UI.Page
         LGuia.Visible= TGuia.Visible= (enabled & Enabled.CAMPO_GUIA) == Enabled.CAMPO_GUIA;
         LDigitador.Visible= DDigitador.Visible = (enabled & Enabled.CAMPO_DIGITADOR) == Enabled.CAMPO_DIGITADOR;
         LCAC.Visible = DCAC.Visible = (enabled & Enabled.CAMPO_CAC) == Enabled.CAMPO_CAC;
-        LMarca.Visible= DMarca.Visible = (enabled & Enabled.CAMPO_MARCA) == Enabled.CAMPO_MARCA;
+        LMarca.Visible = DMarca.Visible = (enabled & Enabled.CAMPO_MARCA) == Enabled.CAMPO_MARCA;
+        LEstadoF.Enabled = (enabled & Enabled.CAMPO_ESTADO_FINAL) == Enabled.CAMPO_ESTADO_FINAL;
+        LCIngreso.Enabled = (enabled & Enabled.CAMPO_CONDICION_INGRESO) == Enabled.CAMPO_CONDICION_INGRESO;
 
         string titulo = GetAtributo(consulta, "tituloex");
         if (string.IsNullOrEmpty(titulo))
@@ -308,6 +391,108 @@ public partial class sit_planillas : System.Web.UI.Page
                     } catch { }
                 }
                 print.Contenido = print.Contenido.Replace(string.Format("SUM({0})", i), string.Format("{0:N0}",valor));
+            }
+        }
+    }
+
+    protected void BDFotos_Click(object sender, EventArgs e)
+    {
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*1000;
+
+        int nOds = -1;
+        for (int i = 0; i < GResultados.Columns.Count; i++) {
+            if (GResultados.Columns[i] is HyperLinkField)
+            {
+                nOds = i;
+                break;
+            }
+        }
+        if (nOds == -1)
+        {
+            LMensaje.Text = "No se encontro la columna con el número de ODS";
+            return;
+        }
+
+        DataView resultados = (DataView)SResultados.Select(DataSourceSelectArguments.Empty);
+        if (resultados.Table.Rows.Count == 0) {
+            LMensaje.Text = "No se encontro ninguna ODS en la consulta";
+            return;
+        }
+
+        Response.Clear();
+        Response.ContentType = "application/x-compressed";
+        Response.AddHeader("Last-Modified", DateTime.Now.ToUniversalTime().ToString("r"));
+        Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlPathEncode("archivo.tgz"));
+        Response.Flush();
+
+        using (GZipOutputStream gzoStream = new GZipOutputStream(Response.OutputStream))
+        using (TarOutputStream tarOutputStream = new TarOutputStream(gzoStream))
+        {
+            tarOutputStream.IsStreamOwner = false;
+
+            foreach (DataRow row in resultados.Table.Rows)
+            {
+                string ods =row[nOds].ToString();
+
+                List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
+                foreach (string filepath in archivos)
+                {
+                    string filename = Path.GetFileName(filepath);
+                    string tarName = PrefixFolder + "/" + ods + "/" + filename;
+
+                    // Create a tar entry named as appropriate. You can set the name to anything,
+                    // but avoid names starting with drive or UNC.
+
+                    TarEntry entry = TarEntry.CreateTarEntry(tarName);
+                    using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaFotosReparacion + "/" + filename }))
+                    {
+                        // Must set size, otherwise TarOutputStream will fail when output exceeds.
+                        entry.Size = response.ContentLength;
+
+                        // Add the entry to the tar stream, before writing the data.
+                        tarOutputStream.PutNextEntry(entry);
+                        response.ResponseStream.CopyTo(tarOutputStream);
+
+                        tarOutputStream.CloseEntry();
+                        Response.Flush();
+                        if (!Response.IsClientConnected)
+                            return;
+                    }
+                }
+
+                // agregamos la digitalizacion
+                ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
+                list.Prefix = GoogleBucket.PrefixDigitalizacion + ods;
+
+                Objects files = list.Execute();
+                if (files.Items != null && files.Items.Count > 0)
+                {
+                    foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
+                    {
+                        string filename = Path.GetFileName(obj.Name);
+                        string tarName = PrefixFolder + "/" + ods + "/" + filename;
+
+                        // Create a tar entry named as appropriate. You can set the name to anything,
+                        // but avoid names starting with drive or UNC.
+
+                        TarEntry entry = TarEntry.CreateTarEntry(tarName);
+
+                        // Must set size, otherwise TarOutputStream will fail when output exceeds.
+                        entry.Size = (long)obj.Size;
+
+                        // Add the entry to the tar stream, before writing the data.
+                        tarOutputStream.PutNextEntry(entry);
+
+                        MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
+                        downloader.ChunkSize = 256 * 1024; // 256 Kb
+                        downloader.Download(obj.MediaLink, tarOutputStream);
+                        tarOutputStream.CloseEntry();
+                            
+                        Response.Flush();
+                        if (!Response.IsClientConnected)
+                            return;
+                    }
+                }
             }
         }
     }

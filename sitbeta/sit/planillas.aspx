@@ -1,13 +1,23 @@
 ﻿<%@ Page Title="Planillas" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="planillas.aspx.cs" Inherits="sit_planillas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
+<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
 <script type="text/javascript">
     function enable(elemento, enable) {
         elemento.prop("disabled", !enable);
-        elemento.toggle(enable);
+        if (elemento.is("select") && elemento.attr("multiple")) {
+            elemento.next().toggle(enable);
+        } else elemento.toggle(enable);
         $("label[for='" + $(elemento).attr('id') + "']").toggle(enable);
     }
     $(function () {
+        $("#<%=LBEstadoFinal.ClientID %>,#<%= LBCIngreso.ClientID %>").multiselect({
+            noneSelectedText: "(Ninguno)",
+            checkAllText: "Todos",
+            uncheckAllText: "Ninguno",
+            selectedText: "# seleccionados"
+        });
         var guiadevol = typeof (cacs) !== "undefined" && $("#<%= TGuia.ClientID %>").val().length == 0;
         $("#<%= DCAC.ClientID %>").change(function() {
             if (guiadevol) {
@@ -28,6 +38,8 @@
             enable($("#<%= DDigitador.ClientID %>"), (enabled & 16) == 16);
             enable($("#<%= TGuia.ClientID %>"), (enabled & 4) == 4);
             enable($("#<%= DMarca.ClientID %>"), (enabled & 64) == 64);
+            enable($("#<%= LBCIngreso.ClientID %>"), (enabled & 512) == 512);
+            enable($("#<%= LBEstadoFinal.ClientID %>"), (enabled & 1024) == 1024);
 
             enableValidator($("#<%= RInicio.ClientID %>")[0], (enabled & 2) == 2);
             enableValidator($("#<%= RFin.ClientID %>")[0], (enabled & 8) == 8);
@@ -35,6 +47,8 @@
             enableValidator($("#<%= RDigitador.ClientID %>")[0], (enabled & 16) == 16);
             enableValidator($("#<%= RGuia.ClientID %>")[0], (enabled & 4) == 4);
             enableValidator($("#<%= RMarca.ClientID %>")[0], (enabled & 64) == 64);
+            enableValidator($("#<%= RCIngreso.ClientID %>")[0], (enabled & 512) == 512);
+            enableValidator($("#<%= REstadoFinal.ClientID %>")[0], (enabled & 1024) == 1024);
         }).change();
     });
 </script>
@@ -61,8 +75,12 @@
 	                ID="RDigitador" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td><asp:Label runat="server" ID="LGuia" Text="Guía" AssociatedControlID="TGuia" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TGuia" ErrorMessage="Por favor ingrese una guía." 
 	            ID="RGuia" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+            <td><asp:Label runat="server" ID="LCIngreso" AssociatedControlID="LBCIngreso" Text="Condición ingreso"></asp:Label><asp:RequiredFieldValidator ControlToValidate="LBCIngreso" ErrorMessage="Por favor seleccione una condición." 
+	            ID="RCIngreso" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+            <td><asp:Label runat="server" ID="LEstadoF" AssociatedControlID="LBEstadoFinal" Text="Estado final"></asp:Label><asp:RequiredFieldValidator ControlToValidate="LBEstadoFinal" ErrorMessage="Por favor ingrese un estado final." 
+	            ID="REstadoFinal" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td></td>
-            <td></td>
+            <td><asp:LinkButton runat="server" ID="BDFotos" Visible="false" Text="descargar fotos" CausesValidation="false" OnClick="BDFotos_Click"></asp:LinkButton></td>
         </tr>
         <tr>
             <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="amc" DataTextField="Nombre" DataValueField="IdEnabled">
@@ -97,6 +115,31 @@
                     SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
                 </asp:SqlDataSource></td>
             <td><asp:TextBox runat="server" ID="TGuia" CssClass="hide"></asp:TextBox></td>
+            <td><asp:ListBox ID="LBCIngreso" runat="server" DataSourceID="SCIngreso" CssClass="amc" SelectionMode="Multiple" Height="20px"
+                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                </asp:ListBox>
+                <asp:SqlDataSource ID="SCIngreso" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT POW(2, @curRow:=@curRow+1) AS id,nombre 
+                        FROM shared 
+                        JOIN (SELECT @curRow:=-1) r
+                        WHERE nReservado=11                         
+                        AND (szReservado!='-1' OR szReservado IS NULL) 
+                        ORDER BY id">
+                </asp:SqlDataSource></td>
+            <td><asp:ListBox ID="LBEstadoFinal" runat="server" DataSourceID="SEstado" CssClass="amc" SelectionMode="Multiple" Height="20px"
+                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                </asp:ListBox>
+                <asp:SqlDataSource ID="SEstado" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT nombre,id FROM shared WHERE 
+                            nReservado=14  
+                            AND (szReservado!=-1 OR szReservado IS NULL) 
+                            ORDER BY nombre">
+                </asp:SqlDataSource>
+            </td>
             <td><asp:Button runat="server" ID="BRealizar" Text="Realizar" onclick="BRealizar_Click" /></td>
             <td class="nowrap"><asp:Label runat="server" ID="LTotal"></asp:Label></td>
         </tr>
