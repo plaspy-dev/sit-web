@@ -169,6 +169,8 @@ public partial class fabricante_ods : System.Web.UI.Page
                 PDOA.Visible = reader["doa"] != DBNull.Value;
                 if (reader["doa"] != DBNull.Value) 
                     LDOA.Text = reader["doa"].ToString()=="1" ? "Si" : "No";
+                if (LEstadoFinal.Text.Length > 0)
+                    estadointermedio = LEstadoFinal.Text;
             }
 
             LSintomas.Text = "";
@@ -177,8 +179,8 @@ public partial class fabricante_ods : System.Web.UI.Page
             Decimal totalfactura = 0;
             string szSintomas = "";
             string szReparacion = "";
-            ArrayList sintomas = new ArrayList();
-            ArrayList reparaciones = new ArrayList();
+            List<string> sintomas = new List<string>();
+            List<string> reparaciones = new List<string>();
 
             Query qPartes = new Query("partes");
 
@@ -253,6 +255,8 @@ public partial class fabricante_ods : System.Web.UI.Page
             }
             for (int i = 0; i < reparaciones.Count; i++)
             {
+                if (string.IsNullOrEmpty(reparaciones[i]))
+                    continue;
                 if (i > 0)
                 {
                     if (i == reparaciones.Count - 1)
@@ -342,9 +346,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                         if (LDevolucion.Text.Length != 0)
                         {
                             estado = "Enviado el " + LDevolucion.Text + " con guía No. " + LGuiaD.Text;
-                        }
-                        else if (LLlegada.Text.Length != 0)
-                        { // llego a interno
+                        } else if (LLlegada.Text.Length != 0) { // llego a interno
                             if (revision.Length != 0 && entrega.Length == 0)
                             {
                                 estado = estadointermedio;

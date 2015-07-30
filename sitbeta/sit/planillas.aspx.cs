@@ -454,44 +454,49 @@ public partial class sit_planillas : System.Web.UI.Page
                         response.ResponseStream.CopyTo(tarOutputStream);
 
                         tarOutputStream.CloseEntry();
-                        Response.Flush();
                         if (!Response.IsClientConnected)
                             return;
+                        Response.Flush();
                     }
                 }
 
                 // agregamos la digitalizacion
-                ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
-                list.Prefix = GoogleBucket.PrefixDigitalizacion + ods;
-
-                Objects files = list.Execute();
-                if (files.Items != null && files.Items.Count > 0)
+                try
                 {
-                    foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
+                    ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
+                    list.Prefix = GoogleBucket.PrefixDigitalizacion + ods;
+
+                    Objects files = list.Execute();
+                    if (files.Items != null && files.Items.Count > 0)
                     {
-                        string filename = Path.GetFileName(obj.Name);
-                        string tarName = PrefixFolder + "/" + ods + "/" + filename;
+                        foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
+                        {
+                            string filename = Path.GetFileName(obj.Name);
+                            string tarName = PrefixFolder + "/" + ods + "/" + filename;
 
-                        // Create a tar entry named as appropriate. You can set the name to anything,
-                        // but avoid names starting with drive or UNC.
+                            // Create a tar entry named as appropriate. You can set the name to anything,
+                            // but avoid names starting with drive or UNC.
 
-                        TarEntry entry = TarEntry.CreateTarEntry(tarName);
+                            TarEntry entry = TarEntry.CreateTarEntry(tarName);
 
-                        // Must set size, otherwise TarOutputStream will fail when output exceeds.
-                        entry.Size = (long)obj.Size;
+                            // Must set size, otherwise TarOutputStream will fail when output exceeds.
+                            entry.Size = (long)obj.Size;
 
-                        // Add the entry to the tar stream, before writing the data.
-                        tarOutputStream.PutNextEntry(entry);
+                            // Add the entry to the tar stream, before writing the data.
+                            tarOutputStream.PutNextEntry(entry);
 
-                        MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
-                        downloader.ChunkSize = 256 * 1024; // 256 Kb
-                        downloader.Download(obj.MediaLink, tarOutputStream);
-                        tarOutputStream.CloseEntry();
-                            
-                        Response.Flush();
-                        if (!Response.IsClientConnected)
-                            return;
+                            MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
+                            downloader.ChunkSize = 256 * 1024; // 256 Kb
+                            downloader.Download(obj.MediaLink, tarOutputStream);
+                            tarOutputStream.CloseEntry();
+
+                            if (!Response.IsClientConnected)
+                                return;
+                            Response.Flush();
+                        }
                     }
+                } catch (Exception ex) {
+                    Logs.Write(DateTime.Now + " Exception Google: " + ex.ToString());
                 }
             }
         }

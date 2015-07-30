@@ -49,7 +49,7 @@ public partial class webservices_resultado : System.Web.UI.Page
                         switch (servicio) { 
                             case ESB.NombreWebService.MotorolaUpdateCase:
                                 RepairData.Value = reader["contenido"].ToString().Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&apos;");
-                                if (LResultado.Text.ToLower().IndexOf("success") == -1)
+                                if (LResultado.Text.ToLower().IndexOf("success") == -1 && LResultado.Text.Length>0)
                                 {
                                     HVer.Visible = true;
                                     HVer.NavigateUrl = MotorolaUtil.MotorolaRepairURL + "&ResponseKey=" + LResultado.Text.Split(':')[1];

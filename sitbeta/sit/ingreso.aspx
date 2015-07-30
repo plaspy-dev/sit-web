@@ -206,7 +206,7 @@ input[type="text"],textarea
         <td colspan="3">
             <asp:UpdatePanel ID="UCA" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" Width="100%"
+                    <asp:DropDownList ID="DAmdocsCase" runat="server" DataSourceID="SAmdocsCase" Width="352px"
                         DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DAmdocsCase_SelectedIndexChanged">
                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                     </asp:DropDownList>

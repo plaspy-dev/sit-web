@@ -1178,6 +1178,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
     int ReloadPhotos() {
 
+        if (TODS.Text.Length < 5) {
+            DFotos.DataSource = null;
+            DFotos.DataBind();
+            return 0;
+        }
+
         List<Miscelaneos> fotos = new List<Miscelaneos>();
         List<string> archivos= S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text);
         foreach (string file in archivos) {

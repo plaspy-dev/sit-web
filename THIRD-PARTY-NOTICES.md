@@ -28,16 +28,17 @@
 | WebGrease.dll | Microsoft and contributors | [NuGet 1.5.2](https://www.nuget.org/packages/WebGrease/1.5.2) | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/WebGrease.dll` | `bbe6b3b04a07561f362ffbcb7b20dce1fa30090394e3f7fd32541fcb80ffd29d` |
 | itextsharp.dll | iText authors | Archived edition 73 / Edición archivada 73 | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `demo/classic-inputs/Bin/itextsharp.dll` | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
 | itextsharp.xmlworker.dll | iText XML Worker authors | Archived edition 73 / Edición archivada 73 | Embedded notices / Avisos incorporados | `demo/classic-inputs/Bin/itextsharp.xmlworker.dll` | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
-| jquery-ui-1.11.1.css | jQuery UI contributors | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/css9/jquery-ui-1.11.1.css` | `695529448ee2235f22353e42b3bd83efde8a1e77312ce4722001e28730084191` |
-| jquery-1.10.1.min.js | jQuery Foundation and contributors | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery-1.10.1.min.js` | `8bf150f6b29d6c9337de6c945a8f63c929b203442040688878bc2753fe13e007` |
-| jquery-1.11.1.min.js | jQuery Foundation and contributors | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery-1.11.1.min.js` | `540bc6dec1dd4b92ea4d3fb903f69eabf6d919afd48f4e312b163c28cff0f441` |
-| jquery-ui-1.10.3.min.js | jQuery UI contributors | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery-ui-1.10.3.min.js` | `9671f8be70ad94a5362e60f4656d5d53ba214d32ab70a3f9d1603d7dadf9d1c1` |
-| jquery-ui-1.11.1.min.js | jQuery UI contributors | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery-ui-1.11.1.min.js` | `a1076819fd353028b7e3f3a5a09ce8adaaa995b8db1b55570f2fce9e8b5ded2f` |
-| jquery-ui-timepicker-addon-1.4.5.js | Trent Richardson | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery-ui-timepicker-addon-1.4.5.js` | `f55d59138503c589d4b3c467e537427792b88594c20505435d9f6523138d8112` |
-| jquery.autonumeric.js | Robert Knothe and Sokolov Yura | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery.autonumeric.js` | `4cdb22a7d0ee47071da9d58c55508e7b0e7dba071fed9e0a9c4217a36d2f346f` |
-| jquery.cookie.js | Klaus Hartl | Archived edition 73 / Edición archivada 73 | MIT / GPL-2.0 | `demo/classic-inputs/js9/jquery.cookie.js` | `63cec22b5f22fc12c02cfc2dea8bf57b937a77b53d32839749eb81f81a5ef05f` |
-| jquery.inputmask.bundle.js | Robin Herbots | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery.inputmask.bundle.js` | `91b18f98eec8ad207cf704f5559baf36c7bdf90c7512b89100fb02905252ecde` |
-| jquery.ui.datepicker-es.js | jQuery UI contributors | Archived edition 73 / Edición archivada 73 | MIT | `demo/classic-inputs/js9/jquery.ui.datepicker-es.js` | `2ef25317921515d225cd2de6c165037432afab30bb331938c587b3ae4382968b` |
+| jquery-ui-1.11.1.css | jQuery UI contributors | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/css9/jquery-ui-1.11.1.css` | `695529448ee2235f22353e42b3bd83efde8a1e77312ce4722001e28730084191` |
+| jquery-1.10.1.min.js | jQuery Foundation and contributors | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery-1.10.1.min.js` | `8bf150f6b29d6c9337de6c945a8f63c929b203442040688878bc2753fe13e007` |
+| jquery-1.11.1.min.js | jQuery Foundation and contributors | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery-1.11.1.min.js` | `540bc6dec1dd4b92ea4d3fb903f69eabf6d919afd48f4e312b163c28cff0f441` |
+| jquery-ui-1.10.3.min.js | jQuery UI contributors | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery-ui-1.10.3.min.js` | `9671f8be70ad94a5362e60f4656d5d53ba214d32ab70a3f9d1603d7dadf9d1c1` |
+| jquery-ui-1.11.1.min.js | jQuery UI contributors | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery-ui-1.11.1.min.js` | `a1076819fd353028b7e3f3a5a09ce8adaaa995b8db1b55570f2fce9e8b5ded2f` |
+| jquery-ui-timepicker-addon-1.4.5.js | Trent Richardson | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery-ui-timepicker-addon-1.4.5.js` | `f55d59138503c589d4b3c467e537427792b88594c20505435d9f6523138d8112` |
+| jquery.autonumeric.js | Robert Knothe and Sokolov Yura | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery.autonumeric.js` | `4cdb22a7d0ee47071da9d58c55508e7b0e7dba071fed9e0a9c4217a36d2f346f` |
+| jquery.cookie.js | Klaus Hartl | Archive 73 / Respaldo 73 | MIT / GPL-2.0 | `demo/classic-inputs/js9/jquery.cookie.js` | `63cec22b5f22fc12c02cfc2dea8bf57b937a77b53d32839749eb81f81a5ef05f` |
+| jquery.inputmask.bundle.js | Robin Herbots | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery.inputmask.bundle.js` | `91b18f98eec8ad207cf704f5559baf36c7bdf90c7512b89100fb02905252ecde` |
+| jquery.ui.datepicker-es.js | jQuery UI contributors | Archive 73 / Respaldo 73 | MIT | `demo/classic-inputs/js9/jquery.ui.datepicker-es.js` | `2ef25317921515d225cd2de6c165037432afab30bb331938c587b3ae4382968b` |
+| ui-bg_flat_75_ffffff_40x100.png | jQuery UI contributors | Cotejo de la biblioteca de interfaz archivada / Matched archived interface library | MIT | `demo/classic-inputs/css9/images/ui-bg_flat_75_ffffff_40x100.png` | `8f32b2be15017b6e167474e36548158ad0d044d6e8c0d6fcb286c072a21682b6` |
 
 ## Web libraries / Bibliotecas web
 

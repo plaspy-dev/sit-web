@@ -30,7 +30,7 @@
     ],
     [
       "App_Code/EBUS/motorola/MotorolaUtil.cs",
-      "92793c300ff6e025176b1ab641d5f580db988163494631da5e19935884ef6966"
+      "3f91f7266b3553da5857aa5380d5492621bb5afa626b3d3c619fc1a845bc8998"
     ],
     [
       "App_Code/EBUS/motorola/RepairMotorola.cs",
@@ -78,11 +78,11 @@
     ],
     [
       "sit/ingreso.aspx",
-      "b7b10c62ada773f4405738e4c45c883cff4aea05ea3f415943c6892eb726cc09"
+      "72f2dc19ed148d8f9ada3f1726cc505c0a0caeeb8c6a30a567705a54e39f6019"
     ],
     [
       "sit/ingreso.aspx.cs",
-      "0635d2222a31aad72007aceb926d21fc88a6fd379eab0bb12121012b1a6179c8"
+      "7285cc48b34a7d82e4051212c599554f2686f0d27251e67e764c2cb7a5db4247"
     ],
     [
       "sit/reparacion.aspx",
@@ -90,7 +90,7 @@
     ],
     [
       "sit/reparacion.aspx.cs",
-      "507060d59854c190280239f0e8a831daae1cd10f5918140763826908e9367e67"
+      "729d2731f8c44705f19ec5043f6d55b3c9fb02a0bfb4403e33f2402f0799d582"
     ],
     [
       "webservices/resultado.aspx",
@@ -98,7 +98,7 @@
     ],
     [
       "webservices/resultado.aspx.cs",
-      "845987d747ebea07e9de09df3a14ffec65d52e56fd344c9ed973fe25be3547f0"
+      "47ed964cbb3dd715eb9c96af2be3f3291e9b4f27f83ae7250250187a40c1a8a0"
     ]
   ],
   "excluded-line-endings": "lf",
@@ -273,14 +273,6 @@
       "38e8325f153b792e6f85907ec813439ed689ef72ad2953f73a6158170354d192"
     ],
     [
-      "sit/archivo.ashx",
-      "3e92e583fe77f585fd2eedb3c5583c5a1098b7da2362df822fb7dc55113679e1"
-    ],
-    [
-      "sit/archivoaws.ashx",
-      "7d86c539e532ffa4932be96b6c003a0437c7d61dc4950e87d373dc6004cf9225"
-    ],
-    [
       "css9/jquery-ui-1.11.1.css",
       "695529448ee2235f22353e42b3bd83efde8a1e77312ce4722001e28730084191"
     ],
@@ -367,6 +359,10 @@
     [
       "js9/jquery.ui.datepicker-es.js",
       "2ef25317921515d225cd2de6c165037432afab30bb331938c587b3ae4382968b"
+    ],
+    [
+      "css9/images/ui-bg_flat_75_ffffff_40x100.png",
+      "8f32b2be15017b6e167474e36548158ad0d044d6e8c0d6fcb286c072a21682b6"
     ]
   ]
 }

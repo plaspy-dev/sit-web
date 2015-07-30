@@ -177,7 +177,7 @@ namespace SDG.EBUS.Motorola
                 info.Address1 = reader["direccion"].ToString();
                 string nombre = reader["nombre"].ToString();
                 int pos = nombre.IndexOf(" ");
-                info.FirstName = nombre.Substring(0, pos).Trim();
+                info.FirstName = pos==-1 ? nombre : nombre.Substring(0, pos).Trim();
                 if (pos != -1)
                     info.LastName = nombre.Substring(pos + 1).Trim();
                 if (string.IsNullOrEmpty(info.Phone))

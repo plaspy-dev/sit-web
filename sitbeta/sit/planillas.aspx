@@ -80,7 +80,7 @@
             <td><asp:Label runat="server" ID="LEstadoF" AssociatedControlID="LBEstadoFinal" Text="Estado final"></asp:Label><asp:RequiredFieldValidator ControlToValidate="LBEstadoFinal" ErrorMessage="Por favor ingrese un estado final." 
 	            ID="REstadoFinal" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td></td>
-            <td><asp:LinkButton runat="server" ID="BDFotos" Visible="false" Text="descargar fotos" CausesValidation="false" OnClick="BDFotos_Click"></asp:LinkButton></td>
+            <td><asp:LinkButton runat="server" ID="BDFotos" Visible="false" Text="descargar archivos" CausesValidation="false" OnClick="BDFotos_Click"></asp:LinkButton></td>
         </tr>
         <tr>
             <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="amc" DataTextField="Nombre" DataValueField="IdEnabled">

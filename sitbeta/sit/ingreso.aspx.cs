@@ -940,7 +940,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (DAmdocsCase.SelectedValue == "") { // buscamos el caso automaticamente para amdocs
                     string idAmdocs= AmdocsHelpers.GetCase(TImei.Text, TMin.Text);
-                    DAmdocsCase.SelectedValue = idAmdocs;
+                    Utilidades.SelectInDropDown(DAmdocsCase, idAmdocs, idAmdocs + "-" + TNombre.Text);
                 }
 
                 if (DAmdocsCase.SelectedValue != "")

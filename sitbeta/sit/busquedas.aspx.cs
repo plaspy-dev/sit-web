@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
+using SDG.Web.UI.WebControls;
 
 public partial class busquedas : System.Web.UI.Page
 {
@@ -14,6 +15,9 @@ public partial class busquedas : System.Web.UI.Page
         if(!IsPostBack) {
             Usuario usuario= Usuario.GetUsuario();
             PNombre.Visible = usuario.CanAdmin();
+            PRepuestos.Visible = usuario.CanInsert();
+
+            GMIN.GetGridColumn("Observaciones reparación (CENTRO DE PRUEBA SIT)").Visible = usuario.CanInsert();
 
             for (int i = 2; i < GMIN.Columns.Count; i++)
                 GMIN.Columns[i].Visible = usuario.GetGrupo() == 4114 || usuario.CanAdmin();
