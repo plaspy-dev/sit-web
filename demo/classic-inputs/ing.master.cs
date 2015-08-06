@@ -1,0 +1,242 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Text;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Collections;
+using System.IO.Compression;
+using SDG.Componentes;
+
+public partial class ing : System.Web.UI.MasterPage
+{
+    public event EventHandler _ImprimirClicked = null;
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        // CUsuario.CheckVariables();
+        CUsuario usuario = (CUsuario)Usuario.GetUsuario();
+        usuario.CheckVersion(Page);
+        if (usuario.EquipoRegistrado() && !UsuarioEquipo.IsIE8orLower(Request.UserAgent))
+        {
+            if (usuario.GetForceURL().Length != 0)
+            {
+                CURLs url = new CURLs(usuario.GetForceURL().ToLower(), "", "");
+                if (HttpContext.Current.Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
+                {// es la misma
+                    Response.Redirect(usuario.GetForceURL());
+                    return;
+                }
+            }
+        }
+
+        if (Session["szMensaje"] != null)
+        {
+            LPagina.Text += " " + Session["szMensaje"].ToString();
+            Session["szMensaje"] = null;
+        }
+        else
+        {
+            LPagina.Text = Page.Title;
+        }
+        if (Session["szAlerta"] != null)
+        {
+            LAlerta.Text = Session["szAlerta"].ToString();
+            Session["szAlerta"] = null;
+        }
+        else
+        {
+            LAlerta.Text = "";
+        }
+
+        if (!IsPostBack)
+        {
+            Type t = Type.GetType("Mono.Runtime");
+            if (t != null) // se esta ejecutando en mono
+                LMonoFix.Text = string.Format("<script type='text/javascript' src='{0}'></script>", SITVersion.JSPath("mono.js"));
+
+            LVersion.Text = SITVersion.Number;
+            LUsuario.Text = usuario.GetNombre();
+
+            if (!string.IsNullOrEmpty((string)ViewState["printfile"]) && usuario.CanPrint()) {
+
+                if (Request.QueryString["p"] == "1") {
+                    LImprimir_Click(sender, e);
+                } else if (Request.QueryString["e"] == "1") {
+                    LGuardar_Click(sender, e);
+                }
+            }
+        }
+        usuario.CreateMenu(TMenu, Session["parametros"] == null ? "" : Session["parametros"].ToString());
+        bool expandido = false;
+        foreach (TreeNode nodo in TMenu.Nodes) {
+            if (nodo.Expanded.Value) {
+                expandido = true;
+                break;
+            }
+        }
+        if (!expandido && TMenu.Nodes.Count>0) 
+            TMenu.Nodes[0].Expand();
+        Session["parametros"] = null;
+    }
+
+    public void SetPrintFile(string archivo)
+    {
+        SetPrintFile(archivo, false);
+    }
+
+    public void SetParametros(string parametro) {
+
+        Session["parametros"] = parametro;
+    }
+
+    public bool RestoreState() {
+        try
+        {
+            if (!string.IsNullOrEmpty(Request.QueryString["ss"]))
+                return Utilidades.RestoreState(c.Controls, Crypt.DesencriptarDES(Request.QueryString["ss"], System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
+        } catch {}
+        return false;
+    }
+
+    public void SetPrintFile(string archivo, bool savestate) {
+
+        HGuardar.NavigateUrl = HImprimir.NavigateUrl = Request.Url.AbsolutePath + Request.Url.Query;
+        HImprimir.NavigateUrl += Request.Url.Query.Length == 0 ? "?p=1" : "&p=1";
+        HGuardar.NavigateUrl += Request.Url.Query.Length == 0 ? "?e=1" : "&e=1";
+
+        if(savestate) {
+            HImprimir.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
+            HGuardar.NavigateUrl += "&ss=" + HttpUtility.UrlEncode(Crypt.EncriptarDES(Utilidades.SaveState(c.Controls), System.Environment.GetEnvironmentVariable("SIT_WEB_STATE_KEY")));
+        }
+
+        ViewState["printfile"] = archivo;
+        HGuardar.Visible = HImprimir.Visible = !string.IsNullOrEmpty((string)ViewState["printfile"]) && CUsuario.GetUsuario().CanPrint();
+    }
+
+    public void SetPrintFilePost(string archivo) {
+        SetPrintFilePost(archivo, true);
+    }
+
+    public void SetPrintFilePost(string archivo, bool clases)
+    {
+        ViewState["printfile"] = archivo;
+        ViewState["printfile_class"] = clases ? null : "1";
+        LGuardar.Visible = LImprimir.Visible = !string.IsNullOrEmpty((string)ViewState["printfile"]) && CUsuario.GetUsuario().CanPrint();
+    }
+
+    public void SetODS(string ods) {
+
+        PPropiedades.Visible = 
+        UCModSIT.Visible = !string.IsNullOrEmpty(ods);
+        HImprimir.NavigateUrl = "~/ODS/Imprimir/" + ods;
+        HImprimir.Visible = Usuario.GetInstance().CanPrint();
+        SetParametros("?ods=" + ods);
+    }
+    public void SetModificacion(string idModificaciones)
+    {
+        PPropiedades.Visible = 
+        MModificaciones.Visible = !string.IsNullOrEmpty(idModificaciones);
+        MModificaciones.IdModificacion = idModificaciones;
+    }
+    public void SetAlerta(string mensaje) {
+        if (!ScriptManager.GetCurrent(Page).IsInAsyncPostBack)
+            LAlerta.Text = mensaje;
+        else Session["szAlerta"] = mensaje;
+    }
+
+    public void SetResultado(String titulo, string url=null)
+    {
+        Session["szMensaje"] = titulo;
+        if (string.IsNullOrEmpty(url))
+            url = Request.Url.AbsolutePath;
+        Response.Redirect(url);
+    }
+
+    protected void OnAlerta_Click(object sender, EventArgs e) {
+        
+        /*LinkButton link = (LinkButton)sender;
+
+        SAlertas.SelectCommand = string.Format(link.CommandName, GetAlmacen());
+        ((HyperLinkField)GAlertas.Columns[0]).DataNavigateUrlFormatString = link.CommandArgument;
+        GAlertas.DataBind();
+        /*if (GAlertas.Rows.Count==1) {
+            Response.Redirect(string.Format(link.CommandArgument, GAlertas.DataKeys[0].Value.ToString()));
+        } else {
+            PAlertas.Visible = true;
+        }*/
+        // PAlertas.Visible = true;
+    }
+
+    protected void LImprimir_Click(object sender, EventArgs e)
+    {
+        PrintEventArgs evento = new PrintEventArgs();
+        string archivo = (string)ViewState["printfile"];
+        if (string.IsNullOrEmpty(archivo))
+            return;
+        if (!archivo.StartsWith("~/"))
+            archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
+        else archivo = Server.MapPath(archivo);
+        using (StreamReader reader = new StreamReader(archivo))
+        {
+            evento.Contenido = reader.ReadToEnd();
+            reader.Close();
+        }
+
+        // llamamos a la pagina cliente
+        if (_ImprimirClicked != null)
+        {
+            _ImprimirClicked(this, evento);
+        }
+        
+        evento.Contenido = evento.Contenido.Replace("../css/", SITVersion.CssPath(""));
+
+        evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"]==null);
+        // agregamos el script para imprimir
+#if DEBUG
+//        evento.Contenido= evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {}</script></body>");
+#else
+        // evento.Contenido = evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.print) {window.print();}window.close();}</script></body>");
+        evento.Contenido = evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () { if (window.print) { window.print(); setTimeout(function () { window.close(); }, 1); } }</script></body>");
+#endif
+        Response.Clear();
+        Response.Write(evento.Contenido);
+        Response.End();
+    }
+
+    protected void LGuardar_Click(object sender, EventArgs e)
+    {
+        PrintEventArgs evento = new PrintEventArgs();
+        string archivo = (string)ViewState["printfile"];
+        if (string.IsNullOrEmpty(archivo))
+            return;
+        if (!archivo.StartsWith("~/"))
+            archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
+        else archivo = Server.MapPath(archivo);
+        using (StreamReader reader = new StreamReader(archivo))
+        {
+            evento.Contenido = reader.ReadToEnd();
+            reader.Close();
+        }
+
+        if (_ImprimirClicked != null)
+        {
+            _ImprimirClicked(this, evento);
+        }
+
+        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, SITVersion.CssPath("")));
+        evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
+        evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
+
+        Response.Clear();
+        
+        Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(Page.Title) + ".xls");
+        Response.ContentType = "application/vnd.ms-excel";
+
+        Response.ContentEncoding = Encoding.GetEncoding("utf-8");
+        Response.Write(evento.Contenido);
+        Response.End();
+    }
+}

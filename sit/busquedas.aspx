@@ -29,6 +29,7 @@
         <td><asp:Button runat="server" ID="BMIN" Text="Buscar" ValidationGroup="min" 
                 onclick="BMIN_Click" /></td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PRepuestos" Visible="false">
     <tr class="GridRow">
         <td>Buscar repuestos</td>
         <td nowrap="nowrap"><asp:TextBox runat="server" ID="TRepuestos"></asp:TextBox>
@@ -58,6 +59,7 @@
         <td><asp:Button runat="server" ID="BListar" Text="Buscar" CausesValidation="false" 
                 onclick="BListar_Click" /></td>
     </tr>
+    </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PNombre">
     <tr class="GridRow">
         <td>Nombre de usuario</td>

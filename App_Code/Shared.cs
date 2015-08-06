@@ -54,12 +54,14 @@ public class Shared
         SamsungStatus=41,
         MotivoEstadoIntemedio=42,
         TipoServicio=43,
+        TipoCliente=44,
         ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };
 
     public const string CAC_ABIERTO="6599";
     public const string CAC_INTERNO = "199";
+    public const string EstadoIntermedioPrespuesto = "4296";
 
     public string Id { get; set; }
     public string Nombre { get; set; }

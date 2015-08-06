@@ -64,6 +64,7 @@ public class CUsuario : Usuario
 
     public const string UsuarioDomicilio = "20167";
     public const string UsuarioFabricante = "16602";
+    public const string UsuarioCaducado = "15491";
     public enum Grupos
     {
         Digitadores= 2,

@@ -93,10 +93,17 @@
             <asp:BoundField HeaderText="Último resultado" DataField="resultado" SortExpression="resultado" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Ingreso" DataField="ingreso" SortExpression="ingreso" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
             <asp:BoundField HeaderText="CAC" DataField="cac" SortExpression="cac" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Estado final" DataField="estadofinal" SortExpression="estadofinal" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Estado intermedio" DataField="estadointermedio" SortExpression="estadointermedio" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Status" DataField="status" SortExpression="status" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Observaciones" DataField="status_obs" SortExpression="status_obs" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Usuario" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Tipo" DataField="tipo" SortExpression="tipo" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Teléfono" DataField="telefono" SortExpression="telefono" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="MIN" DataField="min" SortExpression="min" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Dirección" DataField="direccion" SortExpression="direccion" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Servicio" DataField="servicio" SortExpression="servicio" ItemStyle-Wrap="false" />
         </Columns>
     </asp:GridView>
     <div style="text-align: right;">
@@ -115,6 +122,13 @@
                     ,resultado.nombre AS resultado
                     ,status.nombre AS status
                     ,status_obs.nombre AS status_obs
+                    ,clienteods.nombre AS nombre
+                    ,clienteods.telefono AS telefono
+                    ,clienteods.direccion AS direccion
+                    ,servicio.nombre AS servicio
+                    ,cac.descripcion AS ciudad
+                    ,telefono.numero AS min
+                    ,tipo.nombre AS tipo
                     FROM 
 					(
 					(SELECT fechas.id,fechas.ingreso AS fecha 
@@ -144,7 +158,7 @@
 						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
 						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados)))
 							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
-							ORDER BY 
+							ORDER BY IFNULL(telefono.servicio,0)!=20616,
 							    !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
 							        AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
 							    ,fechas.ingreso 
@@ -153,6 +167,7 @@
 					    FROM seguimiento_telefonico
 					    LEFT JOIN shared AS resultado ON (resultado.id=seguimiento_telefonico.estado)
 					    LEFT JOIN fechas ON (fechas.id=seguimiento_telefonico.ods)
+                        LEFT JOIN telefono ON (telefono.id=fechas.id)
 					    LEFT JOIN ods ON (fechas.id=ods.numero)
 					    LEFT JOIN empleados ON (empleados.id=fechas.id)
 					    LEFT JOIN descripcion ON (descripcion.id=fechas.id)
@@ -179,7 +194,7 @@
 					    	LEFT JOIN shared AS r ON (r.id=s.estado)
 							 WHERE s.ods=seguimiento_telefonico.ods AND s.fecha>seguimiento_telefonico.fecha AND r.parametro1&1=1
 						 )))
-					    ORDER BY seguimiento_telefonico.fecha
+					    ORDER BY IFNULL(telefono.servicio,0)!=20616,seguimiento_telefonico.fecha
 					    LIMIT 40)
 					) AS h
 					LEFT JOIN fechas ON (fechas.id=h.id)
@@ -200,8 +215,10 @@
 					LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
 					LEFT JOIN shared AS status ON (status.id=seguimiento_domicilio.status)
 					LEFT JOIN shared AS status_obs ON (status_obs.id=seguimiento_domicilio.status_obs)
+                    LEFT JOIN shared AS servicio ON (telefono.servicio=servicio.id)
+                    LEFT JOIN shared AS tipo ON (tipo.id=clienteods.tipo)
 					GROUP BY fechas.id
-                    ORDER BY 
+                    ORDER BY IFNULL(telefono.servicio,0)!=20616,
                         !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
                             AND seguimiento_telefonico.fecha IS NULL AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
                         ,h.fecha

@@ -33,6 +33,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
             Shared.FillDropDown(DMemoria, Shared.Tipos.Memoria);
             Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio);
+            Shared.FillDropDown(DTipo, Shared.Tipos.TipoCliente);
             SRecibidoPor.SelectParameters["usuario"].DefaultValue = usuario.Id;
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores, usuario.Id);
 
@@ -198,6 +199,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query += "direccion";
                             query += "email";
                             query += "nombre";
+                            query += "tipo";
+
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
@@ -206,6 +209,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TDireccion.Text = reader["direccion"].ToString();
                                 TEmail.Text = reader["email"].ToString();
                                 TNombre.Text = reader["nombre"].ToString();
+                                Utilidades.SelectInDropDown(DTipo, reader["tipo"], Shared.Get(reader["tipo"].ToString()).Nombre);
                             }
 
                             query = new Query("empleados");
@@ -222,11 +226,11 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 Utilidades.SelectInDropDown(DRecibidoPor, reader["recibidopor"], CUsuario.GetNombre(reader["recibidopor"].ToString()));
                                 ViewState["digitador"] = reader["digitador"].ToString();
 
-
                                 UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
                             }
 
                             query = new Query("telefono");
+
                             query += "modelo";
                             query += "esn";
                             query += "propiedades";
@@ -393,36 +397,10 @@ public partial class sit_ingreso : System.Web.UI.Page
                                                 MenuItem item = new MenuItem(obj.Name.Replace(GoogleBucket.PrefixDigitalizacion, ""));
                                                 item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(obj.Name.Replace(GoogleBucket.PrefixDigitalizacion, ""));
                                                 padre.ChildItems.Add(item);
-                                                /*LMensaje.Text += obj.Name + "<br/>";
-                                                LMensaje.Text += obj.Size + "<br/>";
-                                                LMensaje.Text += obj.Updated + "<br/>";
-                                                LMensaje.Text += obj.MediaLink + "<br/><br/>";*/
                                             }
                                         }
                                         MArchivos.Visible = true;
                                     }
-
-                                    /*Digitalizacion.SIT archivos = new Digitalizacion.SIT();
-                                    archivos.Url = ConfigurationManager.AppSettings["Digitalizacion.SIT"];
-                                    string[] szArchivos = archivos.getODS(TODS.Text).Split('/');
-                                    if (szArchivos.Length == 1)
-                                    {
-                                        MenuItem item = new MenuItem(szArchivos[0]);
-                                        item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(szArchivos[0]);
-                                        MArchivos.Items.Add(item);
-                                        MArchivos.Visible = true;
-                                    } else if (szArchivos.Length > 1) {
-                                        MenuItem padre = new MenuItem(szArchivos.Length + " Archivos");
-                                        padre.NavigateUrl = "javascript:void();";
-                                        MArchivos.Items.Add(padre);
-                                        foreach (string archivo in szArchivos)
-                                        {
-                                            MenuItem item = new MenuItem(archivo);
-                                            item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(archivo);
-                                            padre.ChildItems.Add(item);
-                                        }
-                                        MArchivos.Visible = true;
-                                    }*/
                                 }
                             }
                             catch { }
@@ -462,15 +440,6 @@ public partial class sit_ingreso : System.Web.UI.Page
         bool regional = string.IsNullOrEmpty(cac.szReservado) || cac.szReservado.ToLower().StartsWith("r");
         PInconsistencias.Visible = regional;
         PPrestamo.Visible = !regional;
-        /*if (string.IsNullOrEmpty((string)ViewState["amdocsID"])) {
-            DAmdocsCase.DataBind();
-            PAmdocs.Visible = DAmdocsCase.Items.Count > 1;
-        }
-        if (string.IsNullOrEmpty((string)ViewState["casoClaro"])) {
-
-            DCasoClaro.DataBind();
-            PCasoClaro.Visible = DCasoClaro.Items.Count > 1;
-        }*/
     }
 
     protected void DMotivo_SelectedIndexChanged(object sender, EventArgs e) {
@@ -607,10 +576,6 @@ public partial class sit_ingreso : System.Web.UI.Page
             TInconsistencias.Text = 
                 DIncosistencias.SelectedValue = "";
         }
-        /*if (string.IsNullOrEmpty((string)ViewState["ods"])) {
-            RConfirmar.Enabled = true;
-            CConfirmar.Enabled = true;
-        }*/
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -618,8 +583,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         LMensaje.Text = "";
         UpdateValidators();
         Validate("");
-        /*RConfirmar.Enabled = false;
-        CConfirmar.Enabled = false;*/
+
         if (!IsValid) 
             return;
 
@@ -647,9 +611,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                 return;
             }
         }
-
-        /*LMensaje.Text = "es valido";
-        return;*/
 
         using (CConector conector = new CConector())
         {
@@ -818,6 +779,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 tablausuario["direccion"] = query["direccion"] = TDireccion.Text.ToUpper();
                 tablausuario["email"] = query["email"] = TEmail.Text.ToUpper();
                 tablausuario["nombre"] = query["nombre"] = TNombre.Text.ToUpper();
+                tablausuario["tipo"] = query["tipo"] = DTipo.SelectedValue;
 
                 if (string.IsNullOrEmpty((string)ViewState["ods"]))
                 {
@@ -978,7 +940,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (DAmdocsCase.SelectedValue == "") { // buscamos el caso automaticamente para amdocs
                     string idAmdocs= AmdocsHelpers.GetCase(TImei.Text, TMin.Text);
-                    DAmdocsCase.SelectedValue = idAmdocs;
+                    Utilidades.SelectInDropDown(DAmdocsCase, idAmdocs, idAmdocs + "-" + TNombre.Text);
                 }
 
                 if (DAmdocsCase.SelectedValue != "")
@@ -997,12 +959,26 @@ public partial class sit_ingreso : System.Web.UI.Page
                 if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
                 {
                     Shared modelo = Shared.Get(UCModelo.IdModelo);
-                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung)
+                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && TCompra.Text.Length>0) // solo los que entran en garantia
                     {
-                        if (!ESB.InsertWebService(conector, id, null, string.IsNullOrEmpty((string)ViewState["samsungTicket"]) ? ESB.NombreWebService.SamsungCreate : ESB.NombreWebService.SamsungUpdate))
+                        if (string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
                         {
-                            LMensaje.Text = conector.LastError;
-                            return;
+                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SamsungCreate))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                            if (!ESB.InsertWebService(conector, id, "ST025;HE005", ESB.NombreWebService.SamsungUpdate))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                        } else {
+                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SamsungUpdate))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
                         }
                     }
                 }
@@ -1049,12 +1025,13 @@ public partial class sit_ingreso : System.Web.UI.Page
 
     protected void TDocumento_TextChanged(object sender, EventArgs e)
     {
-        TTelefono.Text = TDireccion.Text = TEmail.Text = TNombre.Text = "";
-        
-        TDireccion.ReadOnly=
+        DTipo.SelectedValue= TTelefono.Text = TDireccion.Text = TEmail.Text = TNombre.Text = "";
+
+        TDireccion.ReadOnly =
             TEmail.ReadOnly =
             TNombre.ReadOnly =
             TTelefono.ReadOnly = false;
+        DTipo.Enabled = true;
 
         // primero buscamos el cliente en Amdocs
         // Buscamos el cliente en Amdocs
@@ -1087,11 +1064,13 @@ public partial class sit_ingreso : System.Web.UI.Page
             TDireccion.Text = info.Direccion;
             TEmail.Text = info.Email;
             TTelefono.Text = info.Telefono;
+            Utilidades.SelectInDropDown(DTipo, info.Tipo, Shared.Get(info.Tipo).Nombre);
 
             TDireccion.ReadOnly =
             TEmail.ReadOnly =
             TNombre.ReadOnly =
             TTelefono.ReadOnly = true;
+            DTipo.Enabled = DTipo.SelectedValue!="";
             return;
         }
 
@@ -1140,6 +1119,13 @@ public partial class sit_ingreso : System.Web.UI.Page
             querys.Add("DELETE FROM clienteods WHERE ods={0}");
             querys.Add("DELETE FROM partes WHERE ods={0}");
             querys.Add("DELETE FROM seguimiento_telefonico WHERE ods={0}");
+            string claim= conector.QueryString("SELECT claim FROM ods WHERE numero={0}", id);
+            if (!string.IsNullOrEmpty(claim))
+            {
+                string[] valores= claim.Split('?');
+                if(valores.Length>1) 
+                    querys.Add(string.Format("UPDATE claims SET cantidad=cantidad-1 WHERE marca={0} AND nombre={1}", Query.GetValor(valores[0]), Query.GetValor(valores[1])));
+            }
             /*querys.Add("");
             querys.Add("");*/
             querys.Add("DELETE FROM ods WHERE numero={0}");

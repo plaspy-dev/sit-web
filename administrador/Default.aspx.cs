@@ -36,6 +36,18 @@ public partial class administrador_Default : System.Web.UI.Page
 
     private bool ParseResultados = false;
 
+    protected void FillModelos() {
+
+        LModelos.Items.Clear();
+        List<Shared> listamodelos = Shared.Get(Shared.Tipos.Modelos).OrderBy(x => Shared.Get(x.parametro1.ToString()).Nombre).ThenBy(x => x.Nombre).ToList();
+        foreach (Shared info in listamodelos)
+        {
+            ListItem item = new ListItem(info.Nombre, info.Id);
+            item.Attributes["OptionGroup"] = Shared.Get(info.parametro1.ToString()).Nombre;
+            LModelos.Items.Add(item);
+        }
+    }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         TNombre.Focus();
@@ -52,7 +64,7 @@ public partial class administrador_Default : System.Web.UI.Page
             BAceptar.Enabled= usuario.CanInsert();
             GResultado.Columns[1].Visible = usuario.CanDelete();
             GResultado.Columns[0].Visible = usuario.CanUpdate();
-
+            
             TreeNode parent = Add("SIT");
 
             Add("Ciudades", (int)Shared.Tipos.Ciudades, parent);
@@ -78,11 +90,10 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
+            Add("Tipo de clientes", (int)Shared.Tipos.TipoCliente, parent);
             Add("Tipo de Repuesto", (int)Shared.Tipos.TipoRepuestos, parent);
             Add("Tipo de servicio", (int)Shared.Tipos.TipoServicio, parent);
             Add("Tipo de SS", (int)Shared.Tipos.TipoSeedStock, parent);
-            
-            // Add("", , parent);
 
             if (HTipo.Value.Length == 0)
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
@@ -109,8 +120,8 @@ public partial class administrador_Default : System.Web.UI.Page
                     DataControlField modelos = GResultado.GetGridColumn("Necesita1");
                     GResultado.GetGridColumn("Parámetro Adicional").Visible =
                     GResultado.GetGridColumn("Estado Amdocs").Visible =
-                    GResultado.GetGridColumn("Estado Samsung").Visible= 
-                    PEstadoSamsung.Visible = 
+                    // GResultado.GetGridColumn("Estado Samsung").Visible= 
+                    // PEstadoSamsung.Visible = 
                     modelos.Visible =
                     PParametroAdicional.Visible =
                     PAmdocs.Visible= 
@@ -124,15 +135,18 @@ public partial class administrador_Default : System.Web.UI.Page
                     DataControlField repuestos = GResultado.GetGridColumn("Necesita1");
                     DataControlField motivo = GResultado.GetGridColumn("Necesita2");
                     GResultado.GetGridColumn("Estado Amdocs").Visible =
-                    GResultado.GetGridColumn("Estado Samsung").Visible = 
-                    
+                    GResultado.GetGridColumn("Estado Samsung").Visible =
+
+                    PModelos.Visible=
                     PEstadoSamsung.Visible = 
                     PAmdocs.Visible= 
                     motivo.Visible= 
                     repuestos.Visible =
                     CNecesita2.Visible= 
                     CNecesita.Visible = true;
-                    
+
+                    FillModelos();
+
                     repuestos.HeaderText =
                     CNecesita.Text = "Requiere repuestos";
                     motivo.HeaderText= 
@@ -257,6 +271,20 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["szParametro2"] = DAmdocs.SelectedValue;
             if (PEstadoSamsung.Visible)
                 query["parametro2"] = DESamgung.SelectedValue;
+            if (PModelos.Visible)
+            {
+                bool todos = true;
+                string final = "0";
+                foreach (ListItem item in LModelos.Items) {
+                    if (item.Selected)
+                    {
+                        final += "," + item.Value;
+                    } else {
+                        todos = false;
+                    }
+                }
+                query["szReservado"] = todos ? "" : final;
+            }
 
             if (HId.Value.Length == 0)
             {
@@ -309,8 +337,18 @@ public partial class administrador_Default : System.Web.UI.Page
                 CNecesita.Checked= ((CheckBox) GResultado.SelectedRow.FindControl("CN1")).Checked;
                 Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
                 Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
-                Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
+                if(PEstadoSamsung.Visible)
+                    Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
                 CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN2")).Checked;
+                if (PModelos.Visible) {
+                    FillModelos();
+                    bool todos= string.IsNullOrEmpty(info.szReservado);
+                    if (info.szReservado == null)
+                        info.szReservado = "";
+                    string[] valores = info.szReservado.Split(',');
+                    foreach (ListItem item in LModelos.Items) 
+                        item.Selected = todos || valores.Contains(item.Value);
+                }
                 break;
             case (int)Shared.Tipos.Garantia:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;

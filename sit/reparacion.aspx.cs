@@ -20,6 +20,7 @@ using Amazon.S3.Transfer;
 
 public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
+    public const int MaxRepuestos = 2;
     public const int MaxLenPropiedades=84;
     public const int MaxFileSize = 1024 * 1024 * 1024;
 
@@ -96,6 +97,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 TPropiedades.TextMode= TextBoxMode.SingleLine;
                 TPropiedades.CssClass="";
             }
+            TReparacion.ReadOnly = !usuario.CanUpdate();
+            RReparacion.Visible = usuario.CanUpdate();
 #if DEBUG
             TPropiedades.TextMode= TextBoxMode.SingleLine;
             TPropiedades.CssClass="";
@@ -105,15 +108,16 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 CM.Visible = true;
                 CM.Checked = Request.QueryString["m"] != "0";
             }
+            C2R.Visible = usuario.CanAdmin();
 
             STecnico.SelectParameters["usuario"].DefaultValue = (usuario.CanUpdate() || usuario.GetGrupo() != (int)CUsuario.Grupos.Tecnicos) ? "0" : usuario.GetID();
             CUsuario.FillDropDown(DTecnico, CUsuario.Grupos.Tecnicos, STecnico.SelectParameters["usuario"].DefaultValue);
             if(usuario.CanUpdate())
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
-            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue);
+            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
 
-            GEI.Columns[0].Visible = usuario.CanAdmin();
+            GEI.Columns[0].Visible = usuario.CanDelete();
 
             TODS.Focus();
             BAceptar.Enabled = usuario.CanInsert();
@@ -175,6 +179,16 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 CM.Checked = false;
                                 if (!usuario.CanUpdate())
                                     CM.Text = "Omitiendo matriz de sintomas";
+                            }
+
+                            // cantidad de repuestos
+                            if (SDG.SIT.Cache.Get("ODS_Skip2R_" + TODS.Text) != null)
+                            {
+                                C2R.Visible = true;
+                                C2R.Enabled = usuario.CanAdmin();
+                                C2R.Checked = false;
+                                if (!usuario.CanAdmin())
+                                    C2R.Text = "Sin límite de repuestos";
                             }
 
                             try
@@ -681,7 +695,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         // cambiamos el valor de los validadores segun las variables.
         DTVRevision.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
         DTVAutorizacion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TRevision.Text);
-        DTVReparacion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TRevision.Text, TAutorizacion.Text);
+        DTVReparacion.MinumunValue = Usuario.GetInstance().CanUpdate() 
+            ? Shared.GetMaximunDateTime(ViewState["ingreso"], TRevision.Text, TAutorizacion.Text)
+            : DateTime.Now.AddMinutes(-15);
 
         // agregamos la reparacion
         for (int i = 0; i < GR.Rows.Count; i++)
@@ -702,6 +718,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     {
         LMensaje.Text = "";
         // repuestos validos
+        int totalrepuestos = 0;
         List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
         for (int i = 0; i < GR.Rows.Count; i++)
         {
@@ -719,35 +736,46 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             // revisamos los repuestos obligatorios
             DropDownList dpartes = (DropDownList)GR.Rows[i].FindControl("DI");
-            foreach (Shared obligatorio in obligatorios)
+            if (dpartes.SelectedValue.Length > 0)
             {
-                if (dpartes.SelectedValue == obligatorio.Descripcion)
+                totalrepuestos++;
+                foreach (Shared obligatorio in obligatorios)
                 {
-                    bool found = false;
-                    for (int j = 0; j < GR.Rows.Count; j++)
+                    if (dpartes.SelectedValue == obligatorio.Descripcion)
                     {
-                        DropDownList drep = (DropDownList)GR.Rows[j].FindControl("DI");
-                        if (drep.SelectedValue == obligatorio.Extra)
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                    // agregamos el repuesto.
-                    if (!found)
-                    {
+                        totalrepuestos--; // necesita otro repuestos obligatorio
+                        bool found = false;
                         for (int j = 0; j < GR.Rows.Count; j++)
                         {
-                            DropDownList dsintoma = (DropDownList)GR.Rows[j].FindControl("DS");
-                            if (dsintoma.SelectedValue == "")
+                            DropDownList drep = (DropDownList)GR.Rows[j].FindControl("DI");
+                            if (drep.SelectedValue == obligatorio.Extra)
                             {
-                                Utilidades.SelectInDropDown((DropDownList)GR.Rows[j].FindControl("DI"), obligatorio.Extra);
+                                found = true;
                                 break;
+                            }
+                        }
+                        // agregamos el repuesto.
+                        if (!found)
+                        {
+                            for (int j = 0; j < GR.Rows.Count; j++)
+                            {
+                                DropDownList dsintoma = (DropDownList)GR.Rows[j].FindControl("DS");
+                                if (dsintoma.SelectedValue == "")
+                                {
+                                    Utilidades.SelectInDropDown((DropDownList)GR.Rows[j].FindControl("DI"), obligatorio.Extra);
+                                    break;
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+
+        if (C2R.Checked && totalrepuestos > MaxRepuestos && !Usuario.GetInstance().CanAdmin())
+        {
+            LMensaje.Text = string.Format("Se ha superado el número máximo de repuestos a usar ({0}).", MaxRepuestos);
+            return;
         }
 
         UpdateValidators();
@@ -859,9 +887,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 return;
             }
 
+            Shared estado = Shared.Get(DEstado.SelectedValue);
+
             query = new Query("fechas");
 
-            query["reparacion"] = Query.GetMySQLDateFormat(TReparacion.Text, true);
+            query["reparacion"] = (!usuario.CanUpdate() && estado.nReservado == (int)Shared.Tipos.EstadoFinal && TReparacion.Text.Length==0) ? "SYSDATE()" : Query.GetMySQLDateFormat(TReparacion.Text, true);
             query["elaboracion"] = Query.GetMySQLDateFormat(TRevision.Text);
             query["autorizacion"] = Query.GetMySQLDateFormat(TAutorizacion.Text);
             query["lastAccess"] = "SYSDATE()";
@@ -885,7 +915,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             query = new Query("descripcion");
             
             query["PropiedadesEx"] = "";
-            Shared estado = Shared.Get(DEstado.SelectedValue);
 
             if (DEstado.SelectedValue != "")
             {
@@ -1073,7 +1102,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
             {
-                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SamsungUpdate))
+                string estadoSamsung = TReparacion.Text.Length>0 ? "ST035;HL005" : "";
+                if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio)
+                    estadoSamsung = Shared.Get(estado.parametro2.ToString()).Extra;
+
+                if (!ESB.InsertWebService(conector, id, estadoSamsung, ESB.NombreWebService.SamsungUpdate))
                 {
                     LMensaje.Text = conector.LastError;
                     return;
@@ -1118,7 +1151,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         if (Request.Files[i].ContentLength <= 0)
                             continue;
                         TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
-                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion, GetPhotoName(id, i+DFotos.Items.Count));
+                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion
+                            , GetPhotoName(id, i+DFotos.Items.Count,Path.GetExtension(Request.Files[i].FileName)
+                            ));
                     }
                     catch (Exception ex)
                     {
@@ -1132,6 +1167,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 SDG.SIT.Cache.Set("ODS_SkipMatrix_" + id, "1");
             else SDG.SIT.Cache.Remove("ODS_SkipMatrix_" + id);
 
+            if(usuario.CanAdmin() && !C2R.Checked)
+                SDG.SIT.Cache.Set("ODS_Skip2R_" + id, "1");
+            else SDG.SIT.Cache.Remove("ODS_Skip2R_" + id);
+
             ((ing)Master).SetParametros("?ods=" + id);
             ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
         }
@@ -1139,24 +1178,28 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
     int ReloadPhotos() {
 
+        if (TODS.Text.Length < 5) {
+            DFotos.DataSource = null;
+            DFotos.DataBind();
+            return 0;
+        }
+
         List<Miscelaneos> fotos = new List<Miscelaneos>();
-        for (int i = 0; i < 100; i++)
-        {
-            string archivo = GetPhotoName(TODS.Text, i);
-            if (S3Bucket.GetMetaData(S3Bucket.CarpetaFotosReparacion + "/" + archivo) == null)
-                break;
-            fotos.Add(new Miscelaneos(archivo, "~/Imagen/ODS/" + archivo));
+        List<string> archivos= S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text);
+        foreach (string file in archivos) {
+            string szFile = Path.GetFileName(file);
+            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/" + szFile));
         }
         DFotos.DataSource = fotos;
         DFotos.DataBind();
         return fotos.Count;
     }
 
-    string GetPhotoName(string ods, int numero)
+    string GetPhotoName(string ods, int numero, string extension)
     {
         if (numero == 0)
-            return ods + ".jpg";
-        return ods + "-" + (numero + 1) + ".jpg";
+            return ods + extension;
+        return ods + "-" + (numero + 1) + extension;
     }
 
     protected void DRepuesto_SelectedIndexChanged(object sender, EventArgs e)
@@ -1171,7 +1214,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         try
         {
             CVFoto.ErrorMessage =
-            RFoto.ErrorMessage = "Por favor seleccione una imagen con el nombre de la ODS y con formato JPG (Max: 1MB).";
+            RFoto.ErrorMessage = "Por favor seleccione una imagen con el nombre de la ODS y con formato JPG o ZIP (Max: 1MB).";
             Shared estadomarca = Shared.Get(Shared.Tipos.ParametrosEstadoFinal).Where(x => x.szReservado == HMarca.Value && x.Nombre == DEstado.SelectedValue).FirstOrDefault();
             RFoto.Enabled = estadomarca!=null && estadomarca.parametro2 != null && estadomarca.parametro2.Value > 0 && ViewState["garantiain"] != null;
 
@@ -1181,7 +1224,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             CVFoto.Attributes["nf"] = fotos<1 ? "1" : fotos.ToString();
             if (fotos > 1) {
                 RFoto.ErrorMessage =
-                CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + fotos + " imágenes con el nombre de la ODS y con formato JPG (Max: 1MB).";
+                CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + fotos + " imágenes con el nombre de la ODS y con formato JPG o ZIP (Max: 1MB).";
             }
         } catch { }
     }
@@ -1407,30 +1450,39 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text + "&m=" + (CM.Checked ? 1 : 0));
     }
 
+    public int GetPosition(string archivo) {
+
+        Regex regex = new Regex("\\d+-(\\d+)\\.(jpg|zip)", RegexOptions.IgnoreCase);
+        Match match = regex.Match(archivo);
+        int posicion = 0;
+        if (match.Success)
+        {
+            posicion = Convert.ToInt32(match.Groups[1].Value)-1;
+        }
+        return posicion;
+    }
+
     protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
     {
         string archivo= DFotos.DataKeys[e.Item.ItemIndex].ToString();
+        int posicion = GetPosition(archivo);
 
-        Regex regex= new Regex("\\d+-(\\d+)\\.jpg", RegexOptions.IgnoreCase);
-        Match match= regex.Match(archivo);
-        int posicion=0;
-        if(match.Success) 
-            posicion= Convert.ToInt32(match.Groups[1].Value);
-
-        for(int i=posicion;i<100; i++) {
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text).OrderBy(x=>GetPosition(x)).ToList();
+        for (int i = posicion; i < archivos.Count; i++) {
             try
             {
                 DeleteObjectRequest request = new DeleteObjectRequest
                 {
                     BucketName = S3Bucket.BucketName,
-                    Key = S3Bucket.CarpetaFotosReparacion + "/" + GetPhotoName(TODS.Text, i)
+                    Key = archivos[i]
                 };
                 S3Bucket.amazonS3Client.DeleteObject(request);
             } catch (Exception ex) {
-                LMensaje.Text = "No se pudo eliminar el archivo: " + GetPhotoName(TODS.Text, i);
+                LMensaje.Text = "No se pudo eliminar el archivo: " + GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
                 return;
             }
-            if(S3Bucket.GetMetaData(S3Bucket.CarpetaFotosReparacion + "/" + GetPhotoName(TODS.Text, i+1)) == null) 
+
+            if (i == archivos.Count - 1)
                 break;
 
             try
@@ -1439,12 +1491,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 {
                     SourceBucket= S3Bucket.BucketName,
                     DestinationBucket = S3Bucket.BucketName,
-                    SourceKey= S3Bucket.CarpetaFotosReparacion + "/" + GetPhotoName(TODS.Text, i+1),
-                    DestinationKey= S3Bucket.CarpetaFotosReparacion + "/" + GetPhotoName(TODS.Text, i)
+                    SourceKey= archivos[i+1],
+                    DestinationKey= S3Bucket.CarpetaFotosReparacion + "/" + GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i+1]))
                 };
                 CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
             } catch (Exception ex) {
-                LMensaje.Text = "No se pudo renombrar el archivo: " + GetPhotoName(TODS.Text, i+1);
+                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i+1]);
                 return;
             }
         }
@@ -1465,7 +1517,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     return;
                 if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))
                     return;
-                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg") && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg"))
+                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg") 
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
                     return;
             }
             args.IsValid = true;

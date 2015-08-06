@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Globalization;
+using System.Configuration;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
@@ -14,17 +15,19 @@ using SDG.EBUS.Motorola;
 
 public partial class sit_envio : System.Web.UI.Page
 {
-    public const string URLServientrega = "http://www.servientrega.com/RastreoContado/RastreoContado2.faces?idPais=1&idGuia=";
+    public static string URLServientrega = ConfigurationManager.AppSettings["Servientrega:TrackingURL"];
 
     [Serializable]
     public class MultipleODS {
         public string ODS {get;set;}
         public string IdMov { get; set; }
         public string MotorolaWorkOrder { get; set; }
+        public string samsungTicket { get; set; }
         public MultipleODS(string ods) {
             ODS = ods;
         }
     }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         DWT.Start();
@@ -100,6 +103,7 @@ public partial class sit_envio : System.Web.UI.Page
                         query += "valorf2";
                         query += "observacionesEnvio";
                         query += "motorolaWorkOrder";
+                        query += "samsungTicket";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -131,6 +135,8 @@ public partial class sit_envio : System.Web.UI.Page
                             try { TValor2.Text = Convert.ToDouble(reader["valorf2"]).ToString(CultureInfo.InvariantCulture); } catch { }
                             if (reader["motorolaWorkOrder"] != DBNull.Value)
                                 ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
+                            if (reader["samsungTicket"] != DBNull.Value)
+                                ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
                             // verificamos la correccion
                             if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
                                 UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
@@ -227,9 +233,9 @@ public partial class sit_envio : System.Web.UI.Page
                                 }
 
                                 if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
-                                    HGuiaD.NavigateUrl = URLServientrega + TGuiaDevol.Text;
+                                    HGuiaD.NavigateUrl = string.Format(URLServientrega,TGuiaDevol.Text);
                                 if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
-                                    HGuiaE.NavigateUrl = URLServientrega + TGuiaEnvio.Text;
+                                    HGuiaE.NavigateUrl = string.Format(URLServientrega, TGuiaEnvio.Text);
                             }
                             DWT.AddTime();
                             query = new Query("telefono");
@@ -353,9 +359,9 @@ public partial class sit_envio : System.Web.UI.Page
         Shared.DisableAllControls(Page.Master.FindControl("c").Controls, UCNuevaCorreccion, TODS); // volvemos a desactivar los campos porque enablefields activa algunos
 
         if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
-            HGuiaD.NavigateUrl = URLServientrega + TGuiaDevol.Text;
+            HGuiaD.NavigateUrl = string.Format(URLServientrega, TGuiaDevol.Text);
         if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
-            HGuiaE.NavigateUrl = URLServientrega + TGuiaEnvio.Text;
+            HGuiaE.NavigateUrl = string.Format(URLServientrega, TGuiaEnvio.Text);
         return true;
     }
 
@@ -822,7 +828,7 @@ public partial class sit_envio : System.Web.UI.Page
                     }
                     if (TEntrega.Text.Length > 0 && TEntrega.Text != PageState.GetValue((byte[])ViewState["original"], TEntrega.ID))
                     {
-                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomer).ToString(), ESB.NombreWebService.MotorolaShip))
+                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturnedtoCustomer).ToString(), ESB.NombreWebService.MotorolaShip))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -837,6 +843,21 @@ public partial class sit_envio : System.Web.UI.Page
                             return;
                         }
                     }
+                }
+            }
+
+            if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
+            {
+                Shared cac = (Shared)ViewState["cac"];
+                string estadoSamsung = "";
+                if (TEntrega.Text.Length > 0 || (string.IsNullOrEmpty(cac.szReservado) && TDevolucion.Text.Length>0)) {// no es un cac
+                    estadoSamsung = "ST040;HG005";
+                }
+
+                if (!ESB.InsertWebService(conector, id, estadoSamsung, ESB.NombreWebService.SamsungUpdate))
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
                 }
             }
 
@@ -895,12 +916,15 @@ public partial class sit_envio : System.Web.UI.Page
 
             query += "numero";
             query += "motorolaWorkOrder";
+            query += "samsungTicket";
 
             MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODSM.Text)));
             if (reader != null && reader.Read())
             {
                 ods.ODS= TODSM.Text = reader["numero"].ToString();
                 ods.MotorolaWorkOrder = reader["motorolaWorkOrder"].ToString();
+                ods.samsungTicket = reader["samsungTicket"].ToString();
+
                 ((ing)Master).SetODS(TODSM.Text);
                 BAceptarM.Enabled = usuario.CanInsert();
 
@@ -1173,6 +1197,7 @@ public partial class sit_envio : System.Web.UI.Page
             List<ArchivoPlano.EstadoArchivosPlanos> estadosMotorola= new List<ArchivoPlano.EstadoArchivosPlanos>();
             Shared cac = (Shared)ViewState["cac"];
             bool bEsCAC= !string.IsNullOrEmpty(cac.szReservado);
+            string SamsungState = "";
 
             if(DDestino.Enabled)
                 query["ciudad"] = DDestino.SelectedValue;
@@ -1206,8 +1231,11 @@ public partial class sit_envio : System.Web.UI.Page
             }
             if (TDevolucion.Enabled)
             {
-                if (!bEsCAC && TDevolucion.Text.Length > 0) 
+                if (!bEsCAC && TDevolucion.Text.Length > 0)
+                {
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional);
+                    SamsungState = "ST040;HG005";
+                }
                 query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
             }
             if (query.Count == 0) { // no se modifico nada
@@ -1263,6 +1291,12 @@ public partial class sit_envio : System.Web.UI.Page
                             LMensaje.Text = conector.LastError;
                             return;
                         }
+                    }
+                }
+                if (!string.IsNullOrEmpty(odss[i].samsungTicket) && !string.IsNullOrEmpty(SamsungState)) {
+                    if (!ESB.InsertWebService(conector, odss[i].ODS, SamsungState, ESB.NombreWebService.SamsungUpdate)) {
+                        LMensaje.Text = conector.LastError;
+                        return;
                     }
                 }
             }

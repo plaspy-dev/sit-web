@@ -69,7 +69,7 @@
                 <asp:SqlDataSource ID="SGrupos" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM grupocc" >
+                    SelectCommand="SELECT id, nombre FROM grupocc ORDER BY nombre" >
                 </asp:SqlDataSource>
             </td>
             <td>

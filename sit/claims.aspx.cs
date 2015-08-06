@@ -248,6 +248,21 @@ public partial class sit_claims : System.Web.UI.Page
                     LMensaje.Text = conector.LastError;
                     return;
                 }
+                // aqui actualizamos el claim actual
+
+                Query queryt = new Query("claims");
+                queryt["nombre"] = TNombre.Text.Trim();
+                queryt["marca"] = DMarca.SelectedItem.Text.Trim();
+                queryt["fecha"] = "SYSDATE()";
+                queryt["usuario"] = CUsuario.GetInstance().Id;
+                queryt.AddCampo("cantidad", string.Format("(SELECT COUNT(*) FROM ods WHERE claim=CONCAT({0},'?',{1}))", Query.GetValor(DMarca.SelectedItem.Text.Trim()), Query.GetValor(TNombre.Text.Trim())), false);
+
+                if (conector.QueryMod(queryt.GetInsert(true)) == -1) {
+                    GResultados.Visible = false;
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+
                 conector.Commit();
                 ((ing)Master).SetResultado("Claim " + TNombre.Text + " creado con exito.", Request.Url.AbsolutePath + "?c=" + TNombre.Text + "&m=" + DMarca.SelectedValue + "&v=1");
                 return;

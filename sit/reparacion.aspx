@@ -53,7 +53,9 @@ input[type="text"],textarea { text-transform: uppercase; }
             for (var i = 0; i < inputFoto.files.length; i++) {
                 if (!inputFoto.files[i].name.startsWith('<%= ViewState["ods"] %>')) // tiene que iniciar con el numero de ods
                     return;
-                if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg"))
+                if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") 
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg")
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("zip"))
                     return;
                 if (inputFoto.files[i].size > maxSizeFile)
                     return;
@@ -461,12 +463,14 @@ input[type="text"],textarea { text-transform: uppercase; }
                 <asp:SqlDataSource ID="SEstado" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id,descripcion,parametro1,szReservado,extra FROM shared WHERE (nReservado=14 OR nReservado=25) 
+                    SelectCommand="SELECT nombre,id FROM shared WHERE (nReservado=14 OR nReservado=25) 
                             AND (szReservado NOT LIKE -1 OR szReservado IS NULL) 
                             AND (@fabricante=1 OR nombre!='Escalado al fabricante')
+                            AND (nReservado=14 OR szReservado IS NULL OR FIND_IN_SET(@modelo, szReservado)!=0)
                             ORDER BY nombre">
                             <SelectParameters>
                                 <asp:Parameter Name="fabricante" DefaultValue="0" />
+                                <asp:ControlParameter Name="modelo" ControlID="HModelo" PropertyName="Value" />
                             </SelectParameters>
                 </asp:SqlDataSource></td>
         <td class="tdr" colspan="3" valign="top">
@@ -611,7 +615,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                             <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
                         </ItemTemplate>
                         <FooterTemplate>
-                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron imágenes"></asp:Label>
+                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
                         </FooterTemplate>
                     </asp:DataList>
                 </ContentTemplate>
@@ -620,11 +624,11 @@ input[type="text"],textarea { text-transform: uppercase; }
     </tr>
     <asp:PlaceHolder runat="server" ID="PSubirImagenes">
     <tr>
-        <td class="tdl">Imagen
+        <td class="tdl">Archivo
             <asp:UpdatePanel runat="server" ID="UI" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione una imagen." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                    <asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 2 imágenes." 
+                    <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione un archivo." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                    <asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 2 archivos." 
                         ClientValidationFunction="cvFoto_ServerValidate" OnServerValidate="CVFoto_ServerValidate"
                         Display="Dynamic" SetFocusOnError="true" ControlToValidate="FFoto">*</asp:CustomValidator>
                 </ContentTemplate>
@@ -672,7 +676,9 @@ input[type="text"],textarea { text-transform: uppercase; }
     <tr>
         <td colspan="2">
             <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="2" Visible="false" />
-            <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /></td>
+            <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /><br />
+            <asp:CheckBox runat="server" Text="Máximo dos repuestos" Visible="false" ID="C2R" Checked="true" />
+        </td>
         <td colspan="2" align="right">
             <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 

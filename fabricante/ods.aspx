@@ -17,7 +17,7 @@
       <tr>
         <td align="right">ODS</td>
         <td align="left">
-            <asp:TextBox ID="TODS" runat="server"></asp:TextBox>
+            <asp:TextBox ID="TODS" CssClass="entero" runat="server"></asp:TextBox>
             <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" />
             <asp:RequiredFieldValidator ID="R1" runat="server" 
                 ErrorMessage="Por favor ingrese un número de ODS." ControlToValidate="TODS" 
@@ -79,7 +79,7 @@
                     <asp:Label ID="LTelefono" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr>
+            <tr class="altrow">
                 <td class="tdl" nowrap="nowrap">Fecha entrega</td>
                 <td>
                     <asp:Label ID="LEntrega" runat="server" Font-Bold="True"></asp:Label>

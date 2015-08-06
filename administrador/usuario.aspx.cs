@@ -12,6 +12,8 @@ using System.Configuration;
 
 public partial class administrador_usuario : System.Web.UI.Page
 {
+    public const int MaxEquiposRegistrados = 4;
+
     protected void Page_Load(object sender, EventArgs e)
     {
         SEstadosCall.SelectCommand = SEstadosCall.SelectCommand.Replace("@estados", Configuracion.GetEstados());
@@ -181,6 +183,12 @@ public partial class administrador_usuario : System.Web.UI.Page
     {
         if (!IsValid)
             return;
+        LMensaje.Text = "";
+        if (GEquipos.Rows.Count > MaxEquiposRegistrados || (CEquipo.Checked && GEquipos.Rows.Count == MaxEquiposRegistrados)) {
+            LMensaje.Text = string.Format("Se ha alcanzado el máximo de equipos registrados ({0}). Por favor elimine los que ya no usa.", MaxEquiposRegistrados);
+            return;
+        }
+
         Query query = new Query("usuarios");
         using (CConector conector = new CConector())
         {

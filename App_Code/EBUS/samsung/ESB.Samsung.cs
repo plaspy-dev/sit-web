@@ -9,6 +9,7 @@ using SDG.EBUS.Samsung;
 
 public partial class ESB
 {
+    private static Regex regexNumberPhone = new Regex("^(\\d)\\1*$");
     private static Regex regexSN = new Regex("SN:(\\w+)", RegexOptions.IgnoreCase);
     public static string ExtractSN(string valor)
     {
@@ -18,13 +19,17 @@ public partial class ESB
         return null;
     }
 
-    public static string SamsungProcess(Conector conector, string ods, Query query, bool update)
+    public static string SamsungProcess(Conector conector, string ods, string nuevoEstado, Query query, bool update)
     {
-        string contenido = ActualizarODSSamsung(conector, ods, update);
-        if (string.IsNullOrEmpty(contenido)) // no actualizamos si no existe el token de samsung
-            return null;
-
-        query["contenido"] = contenido;
+        string contenido = "";
+        if (!string.IsNullOrEmpty(nuevoEstado) && nuevoEstado.StartsWith("<")) {
+            contenido = nuevoEstado;
+        } else {
+            contenido = ActualizarODSSamsung(conector, ods, update, ref nuevoEstado);
+            if (string.IsNullOrEmpty(contenido)) // no actualizamos si no existe el token de samsung
+                return null;
+            query["contenido"] = contenido;
+        }
         saGSPNdev request = new saGSPNdev();
         request.Url = SamsungUtils.SamsungEndPoint;
 
@@ -33,30 +38,29 @@ public partial class ESB
         {
             SDG.EBUS.Samsung.Response.rootdoc respuesta = Serializar.DesSerializeXML<SDG.EBUS.Samsung.Response.rootdoc>(response, false, false);
             query["nResultado"] = respuesta.RetCode.ToString();
-            if (respuesta.RetCode == 0 && !update) // es un caso nuevo
+            if (respuesta.RetCode == 0)
             {
                 Query queryods = new Query("ods");
-                queryods["samsungTicket"] = respuesta.TicketNo;
+                queryods["samsungTicket"] = respuesta.TicketNo + ";" + nuevoEstado;
                 if (conector.QueryMod(queryods.GetUpdate("numero={0}", ods)) == -1)
                 {
                     // hace algo con el error
                 }
-            }
-            else
-            {
+            } else {
                 query["error"] = respuesta.ErrMsg;
             }
         }
         return response;
     }
 
-    public static string ActualizarODSSamsung(Conector conector, string ods, bool update=false) {
+    public static string ActualizarODSSamsung(Conector conector, string ods, bool update, ref string estado) {
 
         Query query;
         MySqlDataReader reader;
         rootdoc info = new rootdoc(update);
         info.ASCTicketNo = ods;
-        Shared estado = null;
+        string EstadoSamsung = "";
+        string ReasonSasmung = "";
 		// info.WtyExceptionCode, esto es en caso que se rechace la garantia
         /*
             Company	Code	Description
@@ -94,7 +98,12 @@ public partial class ESB
             reader = conector.Query(query.GetSelect("numero=" + ods));
             if (reader != null && reader.Read())
             {
-                info.TicketNo = reader["samsungTicket"].ToString();
+                string[] ticket= reader["samsungTicket"].ToString().Split(';');
+                info.TicketNo= ticket[0];
+                if(ticket.Length>1)
+                    EstadoSamsung= ticket[1];
+                if (ticket.Length > 2)
+                    ReasonSasmung = ticket[2];
             }
             if (string.IsNullOrEmpty(info.TicketNo))
                 return null;
@@ -113,21 +122,30 @@ public partial class ESB
                 {
                     if (string.IsNullOrEmpty(info.WTYSymptomCode))
                     {
-                        info.WTYSymptomCode = Shared.Get(reader["csintoma"].ToString()).Nombre;
-                        info.RepairDesc = Shared.Get(reader["creparacion"].ToString()).Nombre;
+                        Shared codigoreparacion = Shared.Get(reader["creparacion"].ToString());
+                        if (!string.IsNullOrEmpty(codigoreparacion.Nombre))
+                        {
+                            info.WTYSymptomCode = Shared.Get(reader["csintoma"].ToString()).Nombre;
+                            info.WTYDefectCode = codigoreparacion.Nombre[0].ToString();
+                            info.WTYRepairCode = codigoreparacion.Nombre.Substring(1);
+                            info.RepairDesc = codigoreparacion.Descripcion;
+                        }
                     }
 
-                    rootdoc.RootTable.TableRow row = new rootdoc.RootTable.TableRow();
-                    row.PartsSegNo = pos.ToString("0000");
-                    Repuesto repuesto= Repuesto.Get(reader["numeroparte"].ToString());
-                    row.PartsNo = repuesto.Codigo;
-                    // row.SamsungOrderNo, esto esta con las ordenes de compra
-                    // row.PartsStatus, no se a que se refiere
-                    // row.RepairLocation, no se a que se refiere
-                    // row.MaterialSerial, no llevamos seriales de los repuestos
-                    // row.DeleteFlag, toca sincronizar los materiales con samsung, toca almacenarlos serializados en la base de datos.
-                    info.Table.Row.Add(row);
-                    pos++;
+                    if (reader["numeroparte"] != DBNull.Value)
+                    {
+                        rootdoc.RootTable.TableRow row = new rootdoc.RootTable.TableRow();
+                        row.PartsSegNo = pos.ToString("0000");
+                        Repuesto repuesto = Repuesto.Get(reader["numeroparte"].ToString());
+                        row.PartsNo = repuesto.Codigo;
+                        // row.SamsungOrderNo, esto esta con las ordenes de compra
+                        // row.PartsStatus, no se a que se refiere
+                        // row.RepairLocation, no se a que se refiere
+                        // row.MaterialSerial, no llevamos seriales de los repuestos
+                        // row.DeleteFlag, toca sincronizar los materiales con samsung, toca almacenarlos serializados en la base de datos.
+                        info.Table.Row.Add(row);
+                        pos++;
+                    }
                 }
             }
 
@@ -159,11 +177,11 @@ public partial class ESB
             if (update) {
                 info.NewModelCode= Shared.Get(reader["nuevo_modelo"].ToString()).Nombre;
                 info.NewImei = Shared.ExtractIMEI(reader["propiedadesEx"].ToString());
-                string szEstado= reader["propiedadesEx"].ToString().Split('?')[0];
+                /*string szEstado= reader["propiedadesEx"].ToString().Split('?')[0];
                 if (!string.IsNullOrEmpty(szEstado)) {
                     Shared estadoActual = Shared.Get(szEstado);
                     estado = Shared.Get(estadoActual.parametro2.ToString());
-                }
+                }*/
             }
         }
 
@@ -172,7 +190,7 @@ public partial class ESB
         query += "ingreso";
         if (update)
         {
-            query += "elaboracion";
+            // query += "elaboracion";
             query += "reparacion";
             query += "salidafinal";
         }
@@ -190,11 +208,14 @@ public partial class ESB
             info.CustTime = info.ReceiveTime;
 
             if (update) {
-                if (reader["elaboracion"] != DBNull.Value) {
+                info.EngineerAssignDate = info.ReceiveDate;
+                info.EngineerAssignTime = info.ReceiveTime;
+
+                /*if (reader["elaboracion"] != DBNull.Value) {
                     DateTime revision = (DateTime)reader["elaboracion"];
                     info.EngineerAssignDate = revision.ToString("yyyyMMdd");
                     info.EngineerAssignTime = revision.ToString("HHmmss");
-                }
+                }*/
                 if (reader["reparacion"] != DBNull.Value) {
                     DateTime reparacion = (DateTime)reader["reparacion"];
                     info.RepairCompleteDate = reparacion.ToString("yyyyMMdd");
@@ -221,9 +242,11 @@ public partial class ESB
         {
             string nombre = reader["nombre"].ToString();
             int pos = nombre.IndexOf(" ");
-            info.CustFName = nombre.Substring(0, pos);
+            info.CustFName = pos==-1 ? nombre : nombre.Substring(0, pos);
             if (pos != -1)
                 info.CustLName = nombre.Substring(pos + 1);
+            if (string.IsNullOrEmpty(info.CustLName))
+                info.CustLName = info.CustFName;
             info.HomePhone= reader["telefono"].ToString();
             info.UniqueID = reader["documento"].ToString();
             info.OfficePhone = reader["telefono"].ToString();
@@ -244,10 +267,9 @@ public partial class ESB
         {
             Shared sucursal = Shared.Get(reader["sucursal"].ToString());
             info.City = sucursal.Descripcion;
-            if (update) { 
-                Shared tecnico= Shared.Get(reader["tecnico"].ToString());
-                info.EngineerCode = tecnico.Descripcion;
-                info.EngineerName = tecnico.Nombre;
+            if (update) {
+                info.EngineerCode = reader["tecnico"].ToString();
+                info.EngineerName = CUsuario.GetNombre(reader["tecnico"].ToString());
             }
             info.State = Shared.GetDepartamento(conector, sucursal.Descripcion).szReservado;
             if (string.IsNullOrEmpty(info.State) || info.State=="-1")
@@ -293,10 +315,15 @@ LN32R71BAX/XAO
         }
 
         if (update) {
-            if (estado != null)
-            {
-                info.Status = estado.szReservado;
-                info.DelayReason = estado.Nombre;
+
+            if (!string.IsNullOrEmpty(estado)) { 
+                string []estados=estado.Split(';');
+                info.Status= estados[0];
+                if(estados.Length>1)
+                    info.DelayReason = estados[1];
+            } else if (!string.IsNullOrEmpty(EstadoSamsung)) {
+                info.Status = EstadoSamsung;
+                info.DelayReason = ReasonSasmung;
             }
             /*
             Company	Code	Description
@@ -335,16 +362,25 @@ LN32R71BAX/XAO
 -	ST040	HG010	Warranty claimed
 -	ST052	Cancelled by ASC
              */
+            estado = info.Status + ";" + info.DelayReason;
         }
 
-        if (string.IsNullOrEmpty(info.CellPhone)) {
-            info.CellPhone = "1111111111";
-        }
+        info.CellPhone= CheckNumberPhone(info.CellPhone);
+        info.HomePhone= CheckNumberPhone(info.HomePhone);
 
         Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*\"))");
         string resultado = regex.Replace(Serializar.SerializeXML(info, false, false), "");
         /*regex= new Regex("<(\\w+)>([^<>]+)?<\\/\\1>", RegexOptions.IgnoreCase);
         resultado = regex.Replace(resultado, "<$1><![CDATA[$2]]></$1>");*/
         return resultado;
+    }
+
+    public static string CheckNumberPhone(string number) {
+        if (!string.IsNullOrEmpty(number))
+        {
+            if (!regexNumberPhone.Match(number).Success)
+                return number;
+        }
+        return "0310000142";
     }
 }
