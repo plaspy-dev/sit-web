@@ -28,6 +28,7 @@
                             <Columns>
 		                        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
                                 <asp:BoundField DataField="claim" HeaderText="Claim" SortExpression="claim" ItemStyle-Wrap="false" />
+                                <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                 <asp:BoundField DataField="total" HeaderText="Total" SortExpression="total" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                             </Columns>
                         </asp:GridView>
@@ -39,24 +40,9 @@
                 <asp:SqlDataSource ID="SClaims" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="
-                                SELECT claim, SUM(total) AS total
-                                FROM 
-                                    ((
-                                        SELECT SUBSTRING_INDEX(claim,'?', -1) AS claim,COUNT(*) AS total 
-                                        FROM ods 
-                                        WHERE 
-                                        claim LIKE CONCAT(TRIM(@marca), '%')
-                                        GROUP BY claim
-                                     ) UNION (
-                                        SELECT SUBSTRING_INDEX(claim,'?', -1) AS claim,COUNT(*) AS total 
-                                        FROM ods1 
-                                        WHERE 
-                                        claim LIKE CONCAT(TRIM(@marca), '%')
-                                        GROUP BY claim
-                                    )) AS t
-                            GROUP BY claim
-                            ORDER BY claim">
+                    SelectCommand="SELECT nombre AS claim, fecha, cantidad AS total 
+                            FROM claims WHERE marca=@marca
+                            ORDER BY fecha DESC">
                             <SelectParameters>
                                 <asp:ControlParameter Name="marca" ControlID="DMarca" PropertyName="SelectedValue" />
                             </SelectParameters>

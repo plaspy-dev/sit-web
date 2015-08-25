@@ -1,6 +1,20 @@
 ﻿<%@ Page Title="Parámetros" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="administrador_Default" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.filter.css")%>" />
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.filter.js")%>"></script>
+    <script type="text/javascript">
+        $(function () {
+            $("#<%=LModelos.ClientID %>").multiselect({
+                noneSelectedText: "(Ninguno)",
+                checkAllText: "Todos",
+                uncheckAllText: "Ninguno",
+                selectedText: "# seleccionados"
+            }).multiselectfilter({ label: "", placeholder: "Buscar", width: "40" });
+        });
+    </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <asp:Panel ID="Panel1" runat="server" DefaultButton="BAceptar">
@@ -134,6 +148,14 @@
                 </td>
             </tr>
         </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PModelos" Visible="false">
+            <tr>
+                <td>Modelos</td>
+                <td>
+                    <sdg:ExtendedListBox runat="server" Height="1" SelectionMode="Multiple" ID="LModelos" DataTextField="nombre" DataValueField="id"></sdg:ExtendedListBox>
+                </td>
+            </tr>
+            </asp:PlaceHolder>
           <tr>
             <td></td>
             <td><asp:CheckBox runat="server" ID="CNecesita" Visible="false" Text="Necesita" /></td>

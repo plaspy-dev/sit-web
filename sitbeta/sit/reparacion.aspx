@@ -463,12 +463,14 @@ input[type="text"],textarea { text-transform: uppercase; }
                 <asp:SqlDataSource ID="SEstado" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id,descripcion,parametro1,szReservado,extra FROM shared WHERE (nReservado=14 OR nReservado=25) 
+                    SelectCommand="SELECT nombre,id FROM shared WHERE (nReservado=14 OR nReservado=25) 
                             AND (szReservado NOT LIKE -1 OR szReservado IS NULL) 
                             AND (@fabricante=1 OR nombre!='Escalado al fabricante')
+                            AND (@fabricante=1 OR nReservado=14 OR szReservado IS NULL OR FIND_IN_SET(@modelo, szReservado)!=0)
                             ORDER BY nombre">
                             <SelectParameters>
                                 <asp:Parameter Name="fabricante" DefaultValue="0" />
+                                <asp:ControlParameter Name="modelo" ControlID="HModelo" PropertyName="Value" />
                             </SelectParameters>
                 </asp:SqlDataSource></td>
         <td class="tdr" colspan="3" valign="top">

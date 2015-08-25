@@ -1119,6 +1119,13 @@ public partial class sit_ingreso : System.Web.UI.Page
             querys.Add("DELETE FROM clienteods WHERE ods={0}");
             querys.Add("DELETE FROM partes WHERE ods={0}");
             querys.Add("DELETE FROM seguimiento_telefonico WHERE ods={0}");
+            string claim= conector.QueryString("SELECT claim FROM ods WHERE numero={0}", id);
+            if (!string.IsNullOrEmpty(claim))
+            {
+                string[] valores= claim.Split('?');
+                if(valores.Length>1) 
+                    querys.Add(string.Format("UPDATE claims SET cantidad=cantidad-1 WHERE marca={0} AND nombre={1}", Query.GetValor(valores[0]), Query.GetValor(valores[1])));
+            }
             /*querys.Add("");
             querys.Add("");*/
             querys.Add("DELETE FROM ods WHERE numero={0}");

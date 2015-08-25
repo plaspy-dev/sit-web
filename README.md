@@ -11,7 +11,7 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-This edition was recorded on 2015-07-30. It keeps the equipment and repair details of each service order in one place for workshop operators.
+This edition was recorded on 2015-08-24. It keeps the equipment and repair details of each service order in one place for workshop operators.
 
 ### Features
 
@@ -70,7 +70,7 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 
 ### Descripción general
 
-Esta edición quedó registrada el 2015-07-30. Reúne los datos del equipo y su reparación en la ficha de cada orden de servicio del taller.
+Esta edición quedó registrada el 2015-08-24. Reúne los datos del equipo y su reparación en la ficha de cada orden de servicio del taller.
 
 ### Funciones
 

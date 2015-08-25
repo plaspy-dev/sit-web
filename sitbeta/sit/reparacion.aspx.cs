@@ -114,7 +114,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             CUsuario.FillDropDown(DTecnico, CUsuario.Grupos.Tecnicos, STecnico.SelectParameters["usuario"].DefaultValue);
             if(usuario.CanUpdate())
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
-            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue);
+            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
 
             GEI.Columns[0].Visible = usuario.CanDelete();
@@ -275,6 +275,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 }
                                 JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
                             }
+
+                            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
 
                             query = new Query("empleados");
 

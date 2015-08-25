@@ -181,7 +181,9 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
             {
                 if (reader["cac"] != DBNull.Value)
                 {
-                    Shared sucursal = Shared.Get(reader["cac"].ToString());
+                    // este es el original pero siempre lo reemplazamos por interno
+                    Shared sucursal = Shared.Get(MotorolaUtil.DefaultCAC);
+                    // Shared sucursal = Shared.Get(reader["cac"].ToString());
                     if (!string.IsNullOrEmpty(sucursal.szParametro1))  // solo lo modificamos si esta en un CAC
                         info.MASCCode = sucursal.szParametro1;
                 }

@@ -17,12 +17,13 @@ public partial class busquedas : System.Web.UI.Page
             PNombre.Visible = usuario.CanAdmin();
             PRepuestos.Visible = usuario.CanInsert();
 
-            GMIN.GetGridColumn("Observaciones reparación (CENTRO DE PRUEBA SIT)").Visible = usuario.CanInsert();
-
             for (int i = 2; i < GMIN.Columns.Count; i++)
-                GMIN.Columns[i].Visible = usuario.GetGrupo() == 4114 || usuario.CanAdmin();
+                GMIN.Columns[i].Visible = usuario.GetGrupo() == 4114 || usuario.CanAdmin() || usuario.CanUpdate();
+
+            GMIN.GetGridColumn("Observaciones reparación (CENTRO DE PRUEBA SIT)").Visible = usuario.CanInsert();
         }
     }
+
     protected void Update(GridView grid) {
 
         if(CBusquedaCompleta.Checked) {
