@@ -122,7 +122,7 @@ table .tablecollapse {
 {
     text-align: right;
 }
-.nowrap 
+.nowrap,.nw
 {
     white-space: nowrap;
 }
@@ -353,4 +353,7 @@ table .tablecollapse {
     color: #B40303;
     border-left: 1px solid #ccc;
     border-right: 1px solid #ccc;
+}
+.px {
+    width: 1px;
 }

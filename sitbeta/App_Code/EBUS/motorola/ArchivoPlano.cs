@@ -80,6 +80,7 @@ namespace SDG.EBUS.Motorola
             switch (estado) { 
                 case EstadoArchivosPlanos.ItemsReceivedFromL2:
                     query += "enviof";
+                    sucursal = Shared.Get(MotorolaUtil.DefaultCAC);
                     break;
                 case EstadoArchivosPlanos.ItemsReceivedFromL3:
                     query += "llegada";

@@ -279,7 +279,7 @@ input[type="text"],textarea
         </td>
         <td width=1>Fecha<sdg:DateTimeValidator runat="server" ID="DTVFecha" ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ID="R4" 
-                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RegularExpressionValidator1" ControlToValidate="TFecha" 
+                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RE1" ControlToValidate="TFecha" 
                             ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
                             ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" 
                             runat="server" >*</asp:RegularExpressionValidator>
@@ -532,7 +532,7 @@ input[type="text"],textarea
                 </asp:SqlDataSource></td>
     </tr>
     <tr>
-        <td colspan="2" class="tdHeader"><div>Condición ingreso<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
+        <td colspan="2" class="tdHeader"><div>Condición ingreso<asp:CustomValidator runat="server" ID="CV1" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
                                         ClientValidationFunction="onValidate_CIngreso" OnServerValidate="OnValidate_CIngreso"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
         <td colspan="4" class="tdHeader"><div>Inspección física</div></td>
@@ -641,7 +641,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="6" class="tdHeader"><div>Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
-                                        ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas"
+                                        ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas" ID="CV2"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
     </tr>
     <tr>
@@ -766,7 +766,7 @@ input[type="text"],textarea
         <td colspan="5"><asp:TextBox runat="server" ID="TComentarios" TextMode="MultiLine" Rows="1" Width="98%"></asp:TextBox></td>
     </tr>
     <tr>
-        <td colspan="6">
+        <td colspan="6" style="word-break: break-word;">
             <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
             <asp:ValidationSummary runat="server" />
         </td>

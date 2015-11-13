@@ -191,7 +191,8 @@ public partial class ing : System.Web.UI.MasterPage
             _ImprimirClicked(this, evento);
         }
         
-        evento.Contenido = evento.Contenido.Replace("../css/", SITVersion.CssPath(""));
+        evento.Contenido = evento.Contenido.Replace("../css/", SITVersion.CssPath(""))
+                        .Replace("../js/", SITVersion.JSPath(""));
 
         evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"]==null);
         // agregamos el script para imprimir
@@ -226,7 +227,9 @@ public partial class ing : System.Web.UI.MasterPage
             _ImprimirClicked(this, evento);
         }
 
-        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, SITVersion.CssPath("")));
+        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, SITVersion.CssPath("")))
+            .Replace("../js/", Utilidades.GetURLFullPath(Page, SITVersion.JSPath("")))
+            ;
         evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
         evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
 

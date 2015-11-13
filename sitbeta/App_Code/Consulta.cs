@@ -22,12 +22,18 @@ public class Consulta
             FechaHora,
             Hora,
             Fecha,
+            Currency,
             NoHtmlEncode=8
         };
         public string Titulo { get; set; }
         public string Valor { get; set; }
         public Tipos Tipo { get; set;}
         public string CssClass { get; set; }
+        public bool Visible { get; set; }
+        public bool DisplayOnPrint { get; set; }
+        public Columna() {
+            Visible = true;
+        }
     }
 
     [Serializable]
@@ -227,6 +233,12 @@ public class Consulta
                         columna.Tipo = (Columna.Tipos)Convert.ToInt32(nodo.InnerText);
                     }
                     catch { }
+                    break;
+                case "visible":
+                    columna.Visible = nodo.InnerText=="true";
+                    break;
+                case "displayonprint":
+                    columna.DisplayOnPrint = nodo.InnerText == "true";
                     break;
             }
         }

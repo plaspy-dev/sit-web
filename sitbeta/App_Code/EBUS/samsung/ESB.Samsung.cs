@@ -24,6 +24,8 @@ public partial class ESB
         string contenido = "";
         if (!string.IsNullOrEmpty(nuevoEstado) && nuevoEstado.StartsWith("<")) {
             contenido = nuevoEstado;
+            rootdoc info= Serializar.DesSerializeXML<rootdoc>(nuevoEstado, false, false);
+            nuevoEstado = info.Status + ";" + info.DelayReason;
         } else {
             contenido = ActualizarODSSamsung(conector, ods, update, ref nuevoEstado);
             if (string.IsNullOrEmpty(contenido)) // no actualizamos si no existe el token de samsung

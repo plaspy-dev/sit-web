@@ -5,20 +5,23 @@ using System.Web;
 using System.Net.Mail;
 using MySql.Data.MySqlClient;
 using SDG.Componentes;
+using System.Text.RegularExpressions;
 
 public class Notificaciones
 {
 	public Notificaciones() {}
+    public static Regex regexMail = new Regex(@"\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*");
     
     public static bool IsValidEmail(string email)
     {
-        try
+        return regexMail.IsMatch(email);
+        /*try
         {
             MailAddress addr = new MailAddress(email);
             return addr.Address == email;
         } catch {
             return false;
-        }
+        }*/
     }
 
     public static bool IsAvailable(CConector conector, string ods) {

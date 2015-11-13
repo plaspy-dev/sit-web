@@ -17,6 +17,7 @@ using Amazon.S3.Model;
 using Google.Apis.Storage.v1;
 using Google.Apis.Storage.v1.Data;
 using Google.Apis.Download;
+using SDG.Web.UI.WebControls;
 
 public partial class sit_planillas : System.Web.UI.Page
 {
@@ -40,7 +41,7 @@ public partial class sit_planillas : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
 #if DEBUG
-        LMensaje.Visible=true;
+        // LMensaje.Visible=true;
 #endif
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
@@ -177,6 +178,7 @@ public partial class sit_planillas : System.Web.UI.Page
                 field.DataNavigateUrlFields = new string[] { field.DataTextField };
                 field.Target = "_blank";
                 field.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
+                field.Visible = consulta.Columnas[i].Visible;
                 GResultados.Columns.Add(field);
             } else { // es otro campo cualquiera
                 BoundField bound = new BoundField();
@@ -184,7 +186,7 @@ public partial class sit_planillas : System.Web.UI.Page
                     bound.DataField = reg.Replace(consulta.Columnas[i].Titulo.Normalize(NormalizationForm.FormD), "");
                 bound.HeaderText = consulta.Columnas[i].Titulo;
                 if (!string.IsNullOrEmpty(consulta.Columnas[i].CssClass))
-                    bound.HeaderStyle.CssClass = consulta.Columnas[i].CssClass;
+                    bound.ItemStyle.CssClass= bound.HeaderStyle.CssClass = consulta.Columnas[i].CssClass;
                 switch (consulta.Columnas[i].Tipo)
                 {
                     case Consulta.Columna.Tipos.Fecha:
@@ -202,9 +204,14 @@ public partial class sit_planillas : System.Web.UI.Page
                         bound.DataFormatString = "{0:#,#}";
                         bound.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
                         break;
+                    case Consulta.Columna.Tipos.Currency:
+                        bound.DataFormatString = "{0:C0}";
+                        bound.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
+                        break;
                 }
                 if ((consulta.Columnas[i].Tipo & Consulta.Columna.Tipos.NoHtmlEncode) == Consulta.Columna.Tipos.NoHtmlEncode) 
                     bound.HtmlEncode = false;
+                bound.Visible = consulta.Columnas[i].Visible;
                 GResultados.Columns.Add(bound);
             }
         }
@@ -275,7 +282,7 @@ public partial class sit_planillas : System.Web.UI.Page
             {
                 if (!gridView.Columns[i].Visible)
                     continue;
-                resultado.AppendFormat("<th class='h{0}' bgcolor='#EEEEEE'><b>{1}</b></th>", i, gridView.Columns[i].HeaderText);
+                resultado.AppendFormat("<th class='h{0}'><b>{1}</b></th>", i, gridView.Columns[i].HeaderText);
             }
         }
         resultado.Append("</tr>");
@@ -374,24 +381,32 @@ public partial class sit_planillas : System.Web.UI.Page
                                 .Replace("$szFechaFormato$", GetAtributo(consulta, "fecha"))
                                 .Replace("$szCodigo$", GetAtributo(consulta, "codigo"))
                                 .Replace("$szFechaActual$", DateTime.Now.ToString())
-                                .Replace("$szResumen$", GetAtributo(consulta, "final")
-                                                        .Replace("%0", tabla.Rows.Count.ToString())
-                                                        )
+                                .Replace("$szResumen$", GetAtributo(consulta, "final"))
+                                .Replace("$szConsolidado$", GetAtributo(consulta, "consolidado"))
+                                .Replace("%0", tabla.Rows.Count.ToString())
                                 ;
-
+        for (int i = 0; i < GResultados.Columns.Count; i++)
+            GResultados.Columns[i].Visible = true;
         for (int i = 0; i < GResultados.Columns.Count; i++)
         {
             if (print.Contenido.Contains(string.Format("SUM({0})", i)))
             {
-                double valor= 0;
+                decimal valor= 0;
                 foreach (GridViewRow row in GResultados.Rows) {
                     try
                     {
-                        valor += Convert.ToDouble(row.Cells[i].Text);
+                        valor+= Utilidades.ParseCurrency(row.Cells[i].Text);
+                        // valor += Convert.ToDouble(row.Cells[i].Text);
                     } catch { }
                 }
                 print.Contenido = print.Contenido.Replace(string.Format("SUM({0})", i), string.Format("{0:N0}",valor));
             }
+        }
+        foreach (Consulta.Columna columna in consulta.Columnas.Where(x => x.Visible==false && x.DisplayOnPrint == false))
+        {
+            DataControlField info = GResultados.GetGridColumn(columna.Titulo);
+            if (info != null)
+                info.Visible = false;
         }
     }
 

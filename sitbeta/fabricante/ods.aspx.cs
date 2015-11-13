@@ -185,7 +185,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             Query qPartes = new Query("partes");
 
             qPartes["partesautorizado"] = "CAST(partes.autorizado AS UNSIGNED)";
-            qPartes["partesvalor"] = "items.valor";
+            qPartes["partesvalor"] = "partes.precio";
             qPartes["partesdsintoma"] = "sintoma.descripcion";
             qPartes["partesdreparacion"] = "reparacion.descripcion";
 

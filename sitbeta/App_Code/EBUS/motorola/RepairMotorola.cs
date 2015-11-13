@@ -107,11 +107,10 @@ namespace SDG.EBUS.Motorola
 
             query["sintoma"] = "csintoma.nombre";
             query["reparacion"] = "creparacion.nombre";
-            query["parte"] = "items.codigo";
+            query["parte"] = "partes.numeroparte";
 
             reader = conector.Query(query.GetSelect("ods=" + ods, @"LEFT JOIN shared AS csintoma ON (csintoma.id=partes.csintoma)
-LEFT JOIN shared AS creparacion ON (creparacion.id=partes.creparacion)
-LEFT JOIN items ON (items.id=partes.numeroparte)"));
+LEFT JOIN shared AS creparacion ON (creparacion.id=partes.creparacion)"));
             if (reader != null)
             {
                 int count = 0;
@@ -135,7 +134,7 @@ LEFT JOIN items ON (items.id=partes.numeroparte)"));
                     Parts parte = new Parts();
                     parte.Qty = 1;
                     Repuesto repuesto= Repuesto.Get(reader["parte"].ToString());
-                    parte.Partnum = repuesto.Id;
+                    parte.Partnum = repuesto.Codigo;
                     parte.PRDC = repuesto.Ubicacion;
                     parte.PRDN = "000";
 

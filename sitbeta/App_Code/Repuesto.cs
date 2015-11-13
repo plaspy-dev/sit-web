@@ -19,10 +19,35 @@ public class Repuesto
     public string Codigo { get; set; }
     public string Ubicacion { get; set; }
     public Decimal Valor  { get; set; }
+    public int? Grupo { get; set; }
 
 	public Repuesto()
 	{
 	}
+
+
+    public static Repuesto GetNombre(string nombre) {
+
+        if (string.IsNullOrEmpty(nombre))
+            return new Repuesto();
+        Repuesto item = (Repuesto)Cache.Get("rin_" + nombre);
+        if (item == null) {
+            using (CConector conector = new CConector())
+            {
+                item = new Repuesto();
+
+                Query query = new Query("items");
+
+                query += "id";
+
+                MySqlDataReader reader = conector.Query(query.GetSelect("nombre=" + Query.GetValor(nombre) + " AND szReservado!=-1"));
+                if (reader != null && reader.Read())
+                    item = Get(reader["id"].ToString());
+                Cache.Set("rin_" + nombre, item);
+            }
+        }
+        return item;
+    }
 
     public static Repuesto Get(string id)
     {
@@ -43,6 +68,7 @@ public class Repuesto
                 query += "valor";
                 query += "codigo";
                 query += "ubicacion";
+                query += "grupo";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
                 if (reader != null && reader.Read())
@@ -53,6 +79,7 @@ public class Repuesto
                     item.Codigo = reader["codigo"].ToString();
                     item.Valor = Convert.ToDecimal(reader["valor"]);
                     item.Ubicacion = reader["ubicacion"].ToString();
+                    try { item.Grupo = Convert.ToInt32(reader["grupo"]); } catch { }
                 }
                 Cache.Set("ri_" + id, item);
             }
@@ -99,5 +126,6 @@ public class Repuesto
         string key = "rpq_" + id;
         Cache.Remove(key); // las consultas
         Cache.FlushAll("rpq_");
+        Cache.FlushAll("rin_"); // por nombre
     }
 }

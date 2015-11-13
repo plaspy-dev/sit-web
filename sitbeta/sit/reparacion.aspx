@@ -427,7 +427,7 @@ input[type="text"],textarea { text-transform: uppercase; }
     <asp:PlaceHolder runat="server" ID="PEstadoIAntiguo" Visible="false">
     <tr>
         <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
-        <td class="tdr" colspan="3"><asp:Label runat="server" ID="LPropiedades"></asp:Label></td>
+        <td class="tdr" colspan="3"><asp:Literal runat="server" ID="LPropiedades"></asp:Literal></td>
     </tr>
     <tr class="altrow">
         <td colspan="4" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
@@ -478,7 +478,11 @@ input[type="text"],textarea { text-transform: uppercase; }
                 <ContentTemplate>
                     <table width="100%" cellpadding=1 cellspacing=1>
                         <tr>
-                            <td><asp:TextBox runat="server" ID="TPropiedades" Width="99%" TextMode="MultiLine" Rows="1" CssClass="autogrow"></asp:TextBox></td>
+                            <td style="word-break: break-word">
+                                <asp:TextBox runat="server" ID="TPropiedades" Width="99%" TextMode="MultiLine" Rows="1" CssClass="autogrow"></asp:TextBox>
+                                <asp:Literal runat="server" ID="LRepuestos" Visible="false"></asp:Literal>
+                                <asp:Label runat="server" ID="LTotalP" Font-Bold="true" Visible="false" style="float:right"></asp:Label>
+                            </td>
                             <td width=1><asp:Button runat="server" ID="BRepuestos" Text="..." CausesValidation="false" Visible="false" /></td>
                         </tr>
                     </table>

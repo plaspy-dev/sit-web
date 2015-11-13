@@ -78,6 +78,8 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Estados Intermedios", (int)Shared.Tipos.EstadoIntermedio, parent);
             Add("Estados Samsung", (int)Shared.Tipos.SamsungStatus, parent);
             Add("Garantía", (int)Shared.Tipos.Garantia, parent);
+            Add("Grupo teléfonos", (int)Shared.Tipos.GrupoTelefono, parent);
+            Add("Grupo repuestos", (int)Shared.Tipos.GrupoRepuesto, parent);
             Add("Inconsistencias", (int)Shared.Tipos.Inconsistencias, parent);
             Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);
             Add("Memoria", (int)Shared.Tipos.Memoria, parent);
@@ -189,7 +191,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     TDescripcion.Visible = false;
                     GResultado.GetGridColumn("Descripción").HeaderText =
                         LDescripcion.Text= "Ciudad";
-                    PMotorola.Visible = true;
+                    PCAV.Visible = true;
                     break;
                 case (int)Shared.Tipos.DomicilioStatus:
                     GResultado.GetGridColumn("Necesita1").Visible = 
@@ -263,8 +265,11 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["szReservado"]=TszReservado.Text;
             if (DCiudad.Visible)
                 query["descripcion"] = DCiudad.SelectedItem.Text;
-            if (PMotorola.Visible)
+            if (PCAV.Visible)
+            {
                 query["szParametro1"] = TMotorola.Text;
+                query["szParametro2"] = TIdAmdocs.Text;
+            }
             if (PProblemasMotorola.Visible)
                 query["extra"] = DProblemaMotorola.SelectedValue;
             if (PAmdocs.Visible)
@@ -362,6 +367,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CO")).Checked;
                 Conector.SelectInComboText(DCiudad, GResultado.GetGridCellText("Ciudad", GResultado.SelectedIndex));
                 TMotorola.Text = info.szParametro1;
+                TIdAmdocs.Text = info.szParametro2;
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
                 Conector.SelectInComboText(DModelo, GResultado.GetGridCellText("Nombre", GResultado.SelectedIndex));

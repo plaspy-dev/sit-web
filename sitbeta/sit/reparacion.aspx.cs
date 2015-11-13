@@ -47,24 +47,30 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public class Reparacion
     {
         public static Random random = new Random();
+        protected string _IdRepuesto;
+
         public int Id { get; set; }
         public string IdTabla { get; set; }
         public bool Autoriza { get; set; }
         public string IdSintoma { get; set; }
         public string IdReparacion { get; set; }
-        public string IdRepuesto { get; set; }
-        public string IdFalla { get; set; }
-        public int GeneratedKey { get; set; }
-        public Decimal Valor
-        {
-            get
+        public string IdRepuesto {
+            get {
+                return _IdRepuesto;
+            }
+            set
             {
-                if (string.IsNullOrEmpty(IdRepuesto))
-                    return 0;
-                return Repuesto.Get(IdRepuesto).Valor;
+                if (_IdRepuesto != value && !string.IsNullOrEmpty(value)) // Actualizamos el precio solo cuando se cambia el repuesto
+                    Valor = Repuesto.Get(value).Valor;
+                _IdRepuesto = value;
             }
         }
+        public string IdFalla { get; set; }
+        public int GeneratedKey { get; set; }
+        public decimal Valor { get; protected set; }
         public bool Eliminado { get; set; }
+        public string NombreRepuesto { get; set; }
+        public string DescripcionRepuesto { get; set; }
 
         public Reparacion(int row)
         {
@@ -72,16 +78,102 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             GeneratedKey = random.Next();
         }
 
-        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla)
+        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla, decimal valor)
         {
             Id = row;
             Autoriza = autoriza;
             IdTabla = idtabla;
             IdSintoma = sintoma;
             IdReparacion = reparacion;
-            IdRepuesto = repuesto;
+            _IdRepuesto = repuesto;
             IdFalla = falla;
             GeneratedKey = random.Next();
+            Valor = valor;
+        }
+
+        protected Reparacion(string repuesto, string precioRepuesto) {
+
+            NombreRepuesto = repuesto;
+            Repuesto info= Repuesto.GetNombre(NombreRepuesto);
+            _IdRepuesto = info.Id;
+            DescripcionRepuesto = info.Descripcion;
+            try { Valor = Convert.ToDecimal(precioRepuesto, CultureInfo.InvariantCulture); } catch { }
+            if (string.IsNullOrEmpty(_IdRepuesto))
+                _IdRepuesto = NombreRepuesto;
+        }
+
+        protected Reparacion(string repuesto, decimal precioRepuesto)
+        {
+            NombreRepuesto = repuesto;
+            Repuesto info = Repuesto.GetNombre(NombreRepuesto);
+            _IdRepuesto = info.Id;
+            Valor = precioRepuesto;
+            DescripcionRepuesto = info.Descripcion;
+            if (string.IsNullOrEmpty(_IdRepuesto))
+                _IdRepuesto = NombreRepuesto;
+        }
+
+        protected Reparacion(string repuesto)
+        {
+            NombreRepuesto = repuesto;
+            Repuesto info = Repuesto.GetNombre(NombreRepuesto);
+            IdRepuesto = info.Id;
+            DescripcionRepuesto = info.Descripcion;
+            if (string.IsNullOrEmpty(_IdRepuesto))
+                _IdRepuesto = NombreRepuesto;
+        }
+
+        public static Decimal GetValor(List<Reparacion> pendientes, List<Reparacion> reparacion, string IdRepuesto) {
+            Reparacion info = null;
+            if (pendientes != null)
+                info = pendientes.Find(x => x.IdRepuesto == IdRepuesto);
+            if(info==null)
+                info= reparacion.Find(x => x.IdRepuesto == IdRepuesto);
+            return info==null ? Repuesto.Get(IdRepuesto).Valor : info.Valor;
+        }
+
+        public static Decimal GetValorNombre(List<Reparacion> pendientes, List<Reparacion> reparacion, string nombrerepuesto)
+        {
+            return GetValor(pendientes, reparacion, Repuesto.GetNombre(nombrerepuesto).Id);
+        }
+
+        public static List<Reparacion> SetPrecios(string pendientes, string precios) {
+
+            string[] repuestos= pendientes.Split(',');
+            string[] preciorepuestos= precios.Split(',');
+            List<Reparacion> reparacion = new List<Reparacion>();
+            for (int i = 0; i < repuestos.Length; i++) {
+                try {
+                    reparacion.Add(new Reparacion(repuestos[i], preciorepuestos[i]));
+                } catch {
+                    reparacion.Add(new Reparacion(repuestos[i]));
+                }
+            }
+            return reparacion;
+        }
+
+        public static List<Reparacion> RebuildPrecios(List<Reparacion> pendientes, List<Reparacion> reparacion, string repuestospendientes) {
+
+            string[] repuestos = repuestospendientes.Split(',');
+            List<Reparacion> listado = new List<Reparacion>();
+            for (int i = 0; i < repuestos.Length; i++)
+            {
+                listado.Add(new Reparacion(repuestos[i], Reparacion.GetValorNombre(pendientes, reparacion, repuestos[i])));
+            }
+            return listado;
+        }
+
+        public static string GetPrecios(List<Reparacion> pendientes) {
+
+            if (pendientes == null)
+                return null;
+            string resultado = "";
+            foreach (Reparacion info in pendientes) {
+                if (!string.IsNullOrEmpty(resultado))
+                    resultado += ",";
+                resultado+= info.Valor.ToString(CultureInfo.InvariantCulture);
+            }
+            return resultado;
         }
     };
 
@@ -333,6 +425,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "digitadorEstado";
                             query += "fechaEstado";
                             query += "doa";
+                            query += "precios";
                             DWT.AddTime();
 
                             EstadoI estadoi = new EstadoI();
@@ -354,6 +447,16 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     TDOA.Visible = false;
                                     BAceptar.OnClientClick = "";
                                 }
+
+                                ViewState["precioPendiente"] = Reparacion.SetPrecios(reader["pendiente"].ToString(), reader["precios"].ToString());
+
+                                // esta parte se guarda por compatiblidad con versiones anteriores
+                                LEstadoI.Text = Shared.Get(reader["estado"].ToString()).Nombre;
+                                LPropiedades.Text = GetRepuestosPendientes();
+                                LDigitadoPor.Text = string.Format("Digitador por {0} el {1}"
+                                                            , CUsuario.GetNombre(reader["digitadorEstado"].ToString())
+                                                            , Query.GetFromMySQLDate(reader["fechaEstado"], true));
+
                                 string[] estado = reader["PropiedadesEx"].ToString().Split('?');
                                 if (estado.Length > 0 && estado[0].Length > 0)
                                 {
@@ -372,13 +475,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                                 Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
                                 UCModelo.IdModelo = reader["nuevo_modelo"].ToString();
-
-                                // esta parte se guarda por compatiblidad con versiones anteriores
-                                LEstadoI.Text = Shared.Get(reader["estado"].ToString()).Nombre;
-                                LPropiedades.Text = reader["pendiente"].ToString();
-                                LDigitadoPor.Text = string.Format("Digitador por {0} el {1}"
-                                                            , CUsuario.GetNombre(reader["digitadorEstado"].ToString())
-                                                            , Query.GetFromMySQLDate(reader["fechaEstado"], true));
 
                                 bool visibleAntiguo= LEstadoI.Text.Length > 0 && DEstado.SelectedValue != reader["estado"].ToString() && reader["digitadorEstado"].ToString().Length > 0;
                                 PEstadoIAntiguo.Visible = visibleAntiguo;
@@ -433,12 +529,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "numeroparte";
                             query += "ubicacion";
                             query += "cfalla";
+                            query += "precio";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null)
                             {
                                 while (reader.Read())
                                 {
+                                    decimal Valor = 0m;
+                                    try { Valor = Convert.ToDecimal(reader["precio"]);  } catch { }
                                     reparacion.Add(new Reparacion(
                                         reparacion.Count
                                         , reader["id"].ToString()
@@ -447,6 +546,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                         , reader["creparacion"].ToString()
                                         , reader["numeroparte"].ToString()
                                         , reader["cfalla"].ToString()
+                                        , Valor
                                     ));
                                 }
                             }
@@ -460,7 +560,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             for (int i = 0; i < repuestos.Items.Count; i++)
                             {
                                 if (repuestos.Items[i].Value.Length > 0)
-                                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+                                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Reparacion.GetValor((List<Reparacion>)ViewState["precioPendiente"], reparacion, repuestos.Items[i].Value));
                             }
                             JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
                             DWT.AddTime();
@@ -640,7 +740,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             for (int i = 0; i < repuestos.Items.Count; i++)
             {
                 if (repuestos.Items[i].Value.Length > 0)
-                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Repuesto.Get(repuestos.Items[i].Value).Valor);
+                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Reparacion.GetValor((List<Reparacion>)ViewState["precioPendiente"], reparacion, repuestos.Items[i].Value));
             }
         }
         JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
@@ -893,7 +993,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             query = new Query("fechas");
 
-            query["reparacion"] = (!usuario.CanUpdate() && estado.nReservado == (int)Shared.Tipos.EstadoFinal && TReparacion.Text.Length==0) ? "SYSDATE()" : Query.GetMySQLDateFormat(TReparacion.Text, true);
+            string fechaReparacion = (!usuario.CanUpdate() && estado.nReservado == (int)Shared.Tipos.EstadoFinal && TReparacion.Text.Length == 0) 
+                ? Query.GetMySQLDateFormat(DateTime.Now, true) 
+                : Query.GetMySQLDateFormat(TReparacion.Text, true);
+            query["reparacion"] = fechaReparacion;
             query["elaboracion"] = Query.GetMySQLDateFormat(TRevision.Text);
             query["autorizacion"] = Query.GetMySQLDateFormat(TAutorizacion.Text);
             query["lastAccess"] = "SYSDATE()";
@@ -926,6 +1029,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 } else {
                     query["estado"] = DEstado.SelectedValue;
                     query["pendiente"] = TPropiedades.Text;
+                    query["precios"] = Reparacion.GetPrecios((List<Reparacion>)ViewState["precioPendiente"]);
 
                     if (GEI.Rows.Count==0 && Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
                     {
@@ -981,6 +1085,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 query["creparacion"] = lReparacion[i].IdReparacion;
                 query["numeroparte"] = lReparacion[i].IdRepuesto;
                 query["cfalla"] = lReparacion[i].IdFalla;
+                query["precio"] = lReparacion[i].Valor;
                 query["ubicacion"] = "";
 
                 if (string.IsNullOrEmpty(lReparacion[i].IdTabla))
@@ -1064,7 +1169,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Marca", flexAttriValue = marca.Nombre }); // marca
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = modelo.Descripcion }); // modelo
                         }
-                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = TReparacion.Text });
+                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = fechaReparacion });
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_MSISDN", flexAttriValue = ViewState["telefono_numero"].ToString() }); // min
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_TipoSolicitud", flexAttriValue = tipoSolicitud.ToString() }); // un listado de atributos
                         if (TPropiedades.Text.Contains("IMEI:"))
@@ -1080,7 +1185,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         }
                         try
                         {
-                            TimeSpan ts = Convert.ToDateTime(TReparacion.Text) - (DateTime)ViewState["fecha_ingreso"];
+                            TimeSpan ts = Query.GetFromMySQLDate(fechaReparacion) - (DateTime)ViewState["fecha_ingreso"];
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
                         } catch { }
                         // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
@@ -1104,7 +1209,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
             {
-                string estadoSamsung = TReparacion.Text.Length>0 ? "ST035;HL005" : "";
+                string estadoSamsung = fechaReparacion.Length>0 ? "ST035;HL005" : "";
                 if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio)
                     estadoSamsung = Shared.Get(estado.parametro2.ToString()).Extra;
 
@@ -1115,7 +1220,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
-            if (TReparacion.Text.Length>0 && !string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
+            if (fechaReparacion.Length>0 && !string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
             {
                 if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaUpdateCase)) {
 
@@ -1206,10 +1311,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
     protected void DRepuesto_SelectedIndexChanged(object sender, EventArgs e)
     {
+        List<Reparacion> reparacion = (List<Reparacion>)ViewState["partes"];
         DropDownList repuesto = (DropDownList)sender;
         GridViewRow row = (GridViewRow)repuesto.Parent.Parent;
         Label label= (Label)row.FindControl("LV");
-        label.Text = string.Format("{0:C0}", repuesto.SelectedValue=="" ? 0 : Repuesto.Get(repuesto.SelectedValue).Valor);
+        label.Text = string.Format("{0:C0}", repuesto.SelectedValue=="" ? 0 : Reparacion.GetValor((List<Reparacion>)ViewState["precioPendiente"], reparacion, repuesto.SelectedValue));
     }
 
     public void CheckFotoValidator() {
@@ -1229,6 +1335,24 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + fotos + " imágenes con el nombre de la ODS y con formato JPG o ZIP (Max: 1MB).";
             }
         } catch { }
+    }
+
+    public string GetRepuestosPendientes() {
+
+        string repuestos = "";
+
+        List<Reparacion> pendientes = (List<Reparacion>)ViewState["precioPendiente"];
+        if (pendientes != null)
+        {
+            foreach (Reparacion repuesto in pendientes)
+            {
+                if (!string.IsNullOrEmpty(repuestos))
+                    repuestos += ",";
+                repuestos += string.Format("<span title='{1} - {2:C0}'>{0}</span>", HttpUtility.HtmlEncode(repuesto.NombreRepuesto), HttpUtility.HtmlEncode(repuesto.DescripcionRepuesto), repuesto.Valor);
+            }
+            LTotalP.Text = string.Format("{0:C0}", pendientes.Sum(x => x.Valor));
+        }
+        return repuestos;
     }
 
     protected void DEstado_SelectedIndexChanged(object sender, EventArgs e) {
@@ -1290,11 +1414,19 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         if (BRepuestos.Visible) // los repuestos estan visibles
         {
             RPropiedades.ErrorMessage = "Por favor seleccione un repuesto pendiente.";
+            LTotalP.Visible = 
+            LRepuestos.Visible = true;
             TPropiedades.ReadOnly = true;
+            TPropiedades.CssClass += " hide";
+
+            LRepuestos.Text = GetRepuestosPendientes();
             propiedades = "";
         } else {
             RPropiedades.ErrorMessage = "Por favor ingrese una propiedad.";
+            LTotalP.Visible =
+            LRepuestos.Visible = false;
             TPropiedades.ReadOnly = false;
+            TPropiedades.CssClass = TPropiedades.CssClass.Replace(" hide", "");
             RPropiedades.Enabled = !string.IsNullOrEmpty(propiedades.Trim());
         }
 
@@ -1409,6 +1541,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 TPropiedades.Text += GRepuestos.DataKeys[i].Value.ToString();
             }
         }
+        ViewState["precioPendiente"] = Reparacion.RebuildPrecios((List<Reparacion>)ViewState["precioPendiente"], (List<Reparacion>)ViewState["partes"], TPropiedades.Text);
+        LRepuestos.Text = GetRepuestosPendientes();
     }
 
     protected void GRepuestos_RowDataBound(object sender, GridViewRowEventArgs e) {

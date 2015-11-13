@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System;
 using System.Globalization;
 using System.Reflection;
@@ -496,4 +497,13 @@ public class Utilidades
 	{
 		return HttpUtility.HtmlDecode(grid.Rows[fila].Cells[GetGridColumnIndex(grid, columna)].Text).Trim();
 	}
+
+        public static decimal ParseCurrency(string input, CultureInfo culture= null) {
+            if (culture == null)
+                culture = CultureInfo.CurrentCulture;
+            string cleanValue = Regex.Replace(input, @"[^\d" + culture.NumberFormat.NumberDecimalSeparator + "]", "");
+            if (string.IsNullOrEmpty(cleanValue))
+                return 0;
+            return decimal.Parse(cleanValue, culture);
+        }
 }

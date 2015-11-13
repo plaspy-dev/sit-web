@@ -83,13 +83,25 @@
                         <td><asp:TextBox runat="server" ID="TCodigo"></asp:TextBox></td>
                     </tr>
                     <tr>
+                        <td>Ubicación</td>
+                        <td><asp:TextBox runat="server" ID="TUbicacion"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td>Grupo</td>
+                        <td><asp:DropDownList ID="DGrupo" runat="server" DataSourceID="SGrupo" CssClass="anchomaxcombo" 
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:SqlDataSource ID="SGrupo" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=46 AND szReservado IS NULL ORDER BY nombre">
+                            </asp:SqlDataSource></td>
+                    </tr>
+                    <tr>
                         <td>Valor<asp:RegularExpressionValidator ControlToValidate="TValor" ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RDecimal" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero decimal." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
                         <td><asp:TextBox runat="server" ID="TValor" CssClass="dinero"></asp:TextBox></td>
-                    </tr>
-                    <tr>
-                        <td>Ubicación</td>
-                        <td><asp:TextBox runat="server" ID="TUbicacion"></asp:TextBox></td>
                     </tr>
                     <tr>
                         <td>Modelos</td>
@@ -177,7 +189,7 @@
                     </tr>
                 </table>
                 <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" 
-                    DataSourceID="SRepuestos" EmptyDataText="No se encontraron repuestos" 
+                    DataSourceID="SRepuestos" EmptyDataText="No se encontraron repuestos" Width="100%"
                     AllowSorting="true" DataKeyNames="id" AllowPaging="true" PageSize="50"
                     onselectedindexchanged="GRepuestos_SelectedIndexChanged" Visible="true">
                     <RowStyle CssClass="GridRow"></RowStyle>
@@ -189,33 +201,31 @@
                     <Columns>
 		                <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
                         <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
-                        <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" 
-                            ItemStyle-Wrap="false" >
+                        <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" ItemStyle-Wrap="false" >
 <ItemStyle Wrap="False"></ItemStyle>
                         </asp:BoundField>
                         <asp:BoundField DataField="codigo" HeaderText="Código" SortExpression="codigo" 
                             ItemStyle-Wrap="false" >
 <ItemStyle Wrap="False"></ItemStyle>
                         </asp:BoundField>
-                        <asp:TemplateField HeaderText="Descripción" SortExpression="descripcion">
+                        <asp:TemplateField HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%">
                             <ItemTemplate>
                                 <div class="d"><%# Eval("descripcion") %></div>
                             </ItemTemplate>
                         </asp:TemplateField>
+                        <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" ItemStyle-Wrap="false" >
+<ItemStyle Wrap="False"></ItemStyle>
+                        </asp:BoundField>
+                        <asp:BoundField DataField="ubicacion" HeaderText="Ubicación" SortExpression="ubicacion" ItemStyle-Wrap="false" />
                         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" 
                             DataFormatString="{0:C0}" ItemStyle-HorizontalAlign="Right" 
                             ItemStyle-Wrap="false" >
 <ItemStyle HorizontalAlign="Right" Wrap="False"></ItemStyle>
                         </asp:BoundField>
-                        <asp:BoundField DataField="ubicacion" HeaderText="Ubicación" 
-                            SortExpression="ubicacion" ItemStyle-Wrap="false" >
-<ItemStyle Wrap="False"></ItemStyle>
-                        </asp:BoundField>
                         <asp:TemplateField HeaderText="Oculto" SortExpression="costo" ItemStyle-HorizontalAlign="Right">
                             <ItemTemplate>
                                 <asp:CheckBox runat="server" ID="C" Enabled="false" Checked='<%# Eval("costo").ToString()=="1" %>' />
                             </ItemTemplate>
-
 <ItemStyle HorizontalAlign="Right"></ItemStyle>
                         </asp:TemplateField>
                     </Columns>
@@ -224,12 +234,14 @@
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                         DeleteCommand="UPDATE items SET szReservado='-1' WHERE id=@id;"
-                        SelectCommand="SELECT id, nombre 
-                                ,codigo,descripcion,valor,ubicacion,costo
+                        SelectCommand="SELECT items.id, items.nombre 
+                                ,items.codigo,items.descripcion,items.valor,items.ubicacion,items.costo
+                                ,grupo.nombre AS grupo
                                 FROM items 
+                                LEFT JOIN shared AS grupo ON (grupo.id=items.grupo)
                                 WHERE 
-                                szReservado!=-1
-                                AND (nReservado=@marca OR FIND_IN_SET(@marca,szReservado)!=0)
+                                items.szReservado!=-1
+                                AND (items.nReservado=@marca OR FIND_IN_SET(@marca,items.szReservado)!=0)
                                 ORDER BY nombre">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="TrModelos" Name="marca" PropertyName="SelectedValue" />

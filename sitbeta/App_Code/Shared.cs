@@ -55,6 +55,8 @@ public class Shared
         MotivoEstadoIntemedio=42,
         TipoServicio=43,
         TipoCliente=44,
+        GrupoTelefono=45,
+        GrupoRepuesto=46,
         ResultadoContacto= 10001,
         DomicilioMensajero = 10002,
     };

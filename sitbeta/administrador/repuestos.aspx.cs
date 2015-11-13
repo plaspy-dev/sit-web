@@ -83,7 +83,6 @@ public partial class administrador_repuestos : System.Web.UI.Page
 
         using (CConector conector = new CConector())
         {
-
             Query query = new Query("items");
 
             query += "id";
@@ -95,6 +94,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
             query += "szReservado";
             query += "referencia";
             query += "costo";
+            query += "grupo";
 
             MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
             if (reader != null && reader.Read())
@@ -106,6 +106,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 TDescripcion.Text = reader["descripcion"].ToString();
                 TValor.Text = reader["valor"].ToString();
                 TUbicacion.Text = reader["ubicacion"].ToString();
+                DGrupo.SelectedValue = reader["grupo"].ToString();
                 LModelos.SelectedIndex = -1;
                 ViewState["modelos"] =
                     SCodigoCCT.SelectParameters["modelos"].DefaultValue =
@@ -179,6 +180,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
             query["valor"] = TValor.Text.Length == 0 ? "0" : TValor.Text.Replace("$", "").Replace(",", "");
             query["ubicacion"]=TUbicacion.Text;
             query["costo"]= COculto.Checked ? "1" : "";
+            query["grupo"] = DGrupo.SelectedValue;
             string modelos="";
             foreach(ListItem item in LModelos.Items) {
                 if(item.Selected) {

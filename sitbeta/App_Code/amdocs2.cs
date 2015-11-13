@@ -56,6 +56,30 @@ public class amdocs2 : Iamdocs2
         query["flexible_attributes"] = Serializar.SerializeXML(FlexibleAttributes, true);
         query["additional_attributes"] = Serializar.SerializeXML(AdditionalAttributes, true);
 
+        FlexibleAttributeVO flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_MSISDN");
+        if (flexible != null)
+            query["min"] = flexible.FlexAttriValue;
+        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_IdentifierNumber");
+        if (flexible != null)
+            query["documento"] = flexible.FlexAttriValue;
+        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_IMEI");
+        if (flexible != null)
+            query["imei"] = flexible.FlexAttriValue;
+        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "dealerId");
+        if (flexible != null)
+        {
+            query["cac"] = flexible.FlexAttriValue;
+            if (!string.IsNullOrEmpty(flexible.FlexAttriValue))
+            {
+                List<Shared> cacs = Shared.Get(Shared.Tipos.Sucursales);
+                Shared cac= cacs.Find(x => x.szParametro2 == flexible.FlexAttriValue);
+                if (cac != null)
+                    query["cacId"] = cac.Id;
+            }
+        }
+        query["processed"] = "SYSDATE()";
+
+        
         // CaseTypeLevels
         // FlexibleAttributes
         // AdditionalAttributes

@@ -134,6 +134,18 @@
                                     <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td>Grupo</td>
+                                    <td><asp:DropDownList ID="DGrupo" runat="server" DataSourceID="SGrupo" CssClass="anchomaxcombo" 
+                                            DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                            <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SGrupo" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=45 AND szReservado IS NULL ORDER BY nombre">
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
                                     <td>Valor<asp:RegularExpressionValidator ControlToValidate="TValor" ValidationExpression="^\$[+-]?[0-9]{1,3}(?:,?[0-9]{3})*(?:\.[0-9]{2})?$" ID="RDecimal" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero decimal." ValidationGroup="modelo" Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
                                     <td><asp:TextBox runat="server" ID="TValor" CssClass="dinero"></asp:TextBox></td>
@@ -169,6 +181,7 @@
                                     <asp:BoundField HeaderText="Referencia comercial" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Referencia prestamo" DataField="prestamo" SortExpression="prestamo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Referencia fabricante" DataField="szParametro2" SortExpression="szParametro2" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Grupo" DataField="grupo" SortExpression="grupo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Valor" DataField="valor" SortExpression="valor" DataFormatString="{0:C0}" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:TemplateField HeaderText="Oculto" SortExpression="oculto">
                                         <ItemTemplate>
@@ -181,12 +194,15 @@
                                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
-                                    SelectCommand="SELECT id, nombre,descripcion 
-                                        ,CAST(extra AS UNSIGNED) AS valor
-                                        ,szReservado='-2' AS oculto
-                                        ,szParametro1 AS prestamo
-                                        ,szParametro2
-                                        FROM shared WHERE nReservado=13 AND parametro1=@marca AND szReservado!=-1 ORDER BY nombre">
+                                    SelectCommand="SELECT shared.id, shared.nombre,shared.descripcion 
+                                        ,CAST(shared.extra AS UNSIGNED) AS valor
+                                        ,shared.szReservado='-2' AS oculto
+                                        ,shared.szParametro1 AS prestamo
+                                        ,shared.szParametro2
+                                        ,grupo.nombre AS grupo
+                                        FROM shared 
+                                        LEFT JOIN shared AS grupo ON (grupo.id=shared.parametro2)
+                                        WHERE shared.nReservado=13 AND shared.parametro1=@marca AND shared.szReservado!=-1 ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
                                     </SelectParameters>

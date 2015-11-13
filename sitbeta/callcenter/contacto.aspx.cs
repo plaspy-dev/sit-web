@@ -9,6 +9,7 @@ using MySql.Data.MySqlClient;
 using System.Data.Common;
 using System.Collections;
 using SDG.Web.UI.WebControls;
+using System.Globalization;
 
 public partial class callcenter_contacto : System.Web.UI.Page
 {
@@ -60,6 +61,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
         string marcaId = "";
         string modeloId = "";
         string pendientes="";
+        string pendientesPrecios = "";
         string entrega = "";
         bool bTieneDomicilio = false;
         Usuario usuario = Usuario.GetInstance();
@@ -147,6 +149,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             descripcion["NModelo"] = "modelon.nombre";
             descripcion += "observacionesUsuario";
             descripcion["estadotmp"] = "CAST(IFNULL(SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1),estado) AS CHAR)";
+            descripcion+= "precios";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
             if (reader != null && reader.Read())
@@ -160,8 +163,11 @@ public partial class callcenter_contacto : System.Web.UI.Page
                 LNModelo.Text = reader["NModelo"].ToString();
                 LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
                 SEstado.SelectParameters["estado"].DefaultValue = reader["estadotmp"].ToString();
-                if(LEstadoFinal.Text.Length==0)
+                if (LEstadoFinal.Text.Length == 0)
+                {
                     pendientes = reader["pendiente"].ToString();
+                    pendientesPrecios = reader["precios"].ToString();
+                }
             }
 
             LSintomas.Text = "";
@@ -177,7 +183,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
             List<Repuestos> repuestos = new List<Repuestos>();
 
             qPartes["partesautorizado"] = "CAST(partes.autorizado AS UNSIGNED)";
-            qPartes["partesvalor"] = "items.valor";
+            qPartes["partesvalor"] = "partes.precio";
             qPartes["partesdsintoma"] = "sintoma.descripcion";
             qPartes["partesdreparacion"] = "reparacion.descripcion";
 
@@ -261,8 +267,22 @@ public partial class callcenter_contacto : System.Web.UI.Page
 
             if (!string.IsNullOrEmpty(pendientes))
             {
+                string[] repuestosPendientes = pendientes.Split(',');
+                string[] precios = pendientesPrecios.Split(',');
+
+                for (int i = 0; i < repuestosPendientes.Length; i++) {
+                    Repuestos repuestoPendiente;
+                    try {
+                        repuestoPendiente = new Repuestos(repuestosPendientes[i], Convert.ToDecimal(precios[i], CultureInfo.InvariantCulture));
+                    } catch {
+                        repuestoPendiente = new Repuestos(repuestosPendientes[i], Repuesto.Get(repuestosPendientes[i]).Valor);
+                    }
+                    repuestos.Add(repuestoPendiente);
+                    totalcompleto += repuestoPendiente.Precio;
+                }
+
                 // repuestos pendientes
-                reader = conector.Query(string.Format("SELECT descripcion AS nombre,valor"
+                /*reader = conector.Query(string.Format("SELECT descripcion AS nombre,valor"
                             + " FROM items "
                             + " WHERE (costo IS NULL OR costo!=1) "
                             + " AND nReservado={0}"
@@ -276,7 +296,7 @@ public partial class callcenter_contacto : System.Web.UI.Page
                         repuestos.Add(new Repuestos(reader["nombre"].ToString(), valorrepuesto));
                         totalcompleto += valorrepuesto;
                     }
-                }
+                }*/
             }
 
             RRepuestos.DataSource = repuestos;

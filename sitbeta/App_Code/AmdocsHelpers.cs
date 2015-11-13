@@ -47,6 +47,18 @@ public class AmdocsHelpers
                 flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_IMEI");
                 if (flexible != null)
                     query["imei"] = flexible.FlexAttriValue;
+                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "dealerId");
+                if (flexible != null)
+                {
+                    query["cac"] = flexible.FlexAttriValue;
+                    if (!string.IsNullOrEmpty(flexible.FlexAttriValue))
+                    {
+                        List<Shared> cacs = Shared.Get(Shared.Tipos.Sucursales);
+                        Shared cac = cacs.Find(x => x.szParametro2 == flexible.FlexAttriValue);
+                        if (cac != null)
+                            query["cacId"] = cac.Id;
+                    }
+                }
                 query["processed"] = "SYSDATE()";
 
                 conectorUpdate.QueryMod(query.GetUpdate("id={0}", Query.GetValor(reader["id"].ToString())));

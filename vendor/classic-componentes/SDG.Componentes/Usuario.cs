@@ -12,6 +12,13 @@ namespace SDG.Componentes;
 
 public class Usuario
 {
+	public static void EndSession()
+
+		{
+
+			HttpContext.Current.Session["__SDG.Usuario"] = null;
+
+		}
 	[Flags]
 	public enum Permisos
 	{

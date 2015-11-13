@@ -191,6 +191,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = TReferencia.Text;
             query["szReservado"] = COculto.Checked ? "-2" : LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
+            query["parametro2"] = DGrupo.SelectedValue;
             query["extra"] = TValor.Text.Replace("$", "").Replace(",", "");
             query["szParametro1"] = TRPrestamo.Text;
             query["szParametro2"] = TReferencia2.Text;
@@ -235,6 +236,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TReferencia.Text = 
         TRPrestamo.Text=
         TValor.Text = "";
+        DGrupo.SelectedIndex= 0;
         COculto.Checked = false;
         BAceptarM.Enabled = Usuario.GetInstance().CanInsert();
     }
@@ -246,6 +248,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TModelo.Text = info.Nombre;
         TReferencia.Text = info.Descripcion;
         TReferencia2.Text = info.szParametro2;
+        DGrupo.SelectedValue = info.parametro2.HasValue ? info.parametro2.ToString() : "";
         TRPrestamo.Text = info.szParametro1;
         TValor.Text = info.Extra;
         COculto.Checked = info.szReservado == "-2";
