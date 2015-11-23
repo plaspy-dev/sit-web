@@ -89,6 +89,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             IdFalla = falla;
             GeneratedKey = random.Next();
             Valor = valor;
+            if (valor == 0)
+                Valor = Repuesto.Get(_IdRepuesto).Valor;
         }
 
         protected Reparacion(string repuesto, string precioRepuesto) {
@@ -98,6 +100,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             _IdRepuesto = info.Id;
             DescripcionRepuesto = info.Descripcion;
             try { Valor = Convert.ToDecimal(precioRepuesto, CultureInfo.InvariantCulture); } catch { }
+            if (Valor == 0)
+                Valor = info.Valor;
             if (string.IsNullOrEmpty(_IdRepuesto))
                 _IdRepuesto = NombreRepuesto;
         }
@@ -191,10 +195,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             TReparacion.ReadOnly = !usuario.CanUpdate();
             RReparacion.Visible = usuario.CanUpdate();
-#if DEBUG
+/*#if DEBUG
             TPropiedades.TextMode= TextBoxMode.SingleLine;
             TPropiedades.CssClass="";
-#endif
+#endif*/
 
             if (usuario.CanUpdate()) {
                 CM.Visible = true;
@@ -501,14 +505,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             DWT.AddTime();
 
-                            query = new Query("movimiento");
+                            /*query = new Query("movimiento");
 
                             query += "enviof";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
-                            }
+                            }*/
 
                             query = new Query("amdocs_case");
 
@@ -1169,7 +1173,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Marca", flexAttriValue = marca.Nombre }); // marca
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = modelo.Descripcion }); // modelo
                         }
-                        atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = fechaReparacion });
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_MSISDN", flexAttriValue = ViewState["telefono_numero"].ToString() }); // min
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_TipoSolicitud", flexAttriValue = tipoSolicitud.ToString() }); // un listado de atributos
                         if (TPropiedades.Text.Contains("IMEI:"))
@@ -1183,11 +1186,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 color = "GENERICO";
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Color", flexAttriValue = color }); // no usamos color para la devolucion
                         }
-                        try
+                        if (!string.IsNullOrEmpty(fechaReparacion))
                         {
-                            TimeSpan ts = Query.GetFromMySQLDate(fechaReparacion) - (DateTime)ViewState["fecha_ingreso"];
-                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
-                        } catch { }
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_FechaRepa", flexAttriValue = fechaReparacion });
+                            try
+                            {
+                                TimeSpan ts = Query.GetFromMySQLDate(fechaReparacion) - (DateTime)ViewState["fecha_ingreso"];
+                                atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_DiasExtGarant", flexAttriValue = ts.Days.ToString() }); // extension de garantia
+                            } catch { }
+                        }
                         // atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Costo", flexAttriValue = "" }); // el costo de la reparacion
 
                         if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, AmdocsStatus.GetEnumEstado(estado.szParametro2), atributosFlexibles))

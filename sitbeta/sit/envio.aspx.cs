@@ -788,11 +788,12 @@ public partial class sit_envio : System.Web.UI.Page
                         return;
                     }
                     
-                    if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
+                    // este estado siempre lo rechaza
+                    /*if (!ESB.UpdateCaseAmdocs(conector, (string)ViewState["idAmdocs"], id, AmdocsStatus.Estado.CerradoFinal, null))
                     {
                         LMensaje.Text = conector.LastError;
                         return;
-                    }
+                    }*/
                 }
             }
 

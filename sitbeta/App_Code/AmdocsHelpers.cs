@@ -19,7 +19,7 @@ public class AmdocsHelpers
         CambEqp
     }
 
-    [System.Obsolete("Es necesario colocar este metodo cuando se crea un caso nuevo en Amdocs es necesario migrar la VPN", false)]
+    /*[System.Obsolete("Es necesario colocar este metodo cuando se crea un caso nuevo en Amdocs es necesario migrar la VPN", false)]
     private static void UpdateCases(Conector conector, Conector conectorUpdate) {
 
         Query query = new Query("amdocs_case");
@@ -64,15 +64,14 @@ public class AmdocsHelpers
                 conectorUpdate.QueryMod(query.GetUpdate("id={0}", Query.GetValor(reader["id"].ToString())));
             }
         }
-    }
+    }*/
 
     public static string GetCase(string imei, string min) {
 
         using (CConector conector = new CConector())
         {
-            using (CConector conectorUpdate = new CConector())
-                UpdateCases(conector, conectorUpdate);
-
+            /*using (CConector conectorUpdate = new CConector())
+                UpdateCases(conector, conectorUpdate);*/
             return conector.QueryString("SELECT id FROM amdocs_case WHERE ods IS NULL AND creacion>SYSDATE()-INTERVAL 1 HOUR AND (imei={0} OR min={1})", Query.GetValor(Shared.ExtractIMEI(imei)), Query.GetValor(min));
         }
     }
@@ -81,9 +80,8 @@ public class AmdocsHelpers
 
         using (CConector conector = new CConector())
         {
-            using (CConector conectorUpdate = new CConector())
-                UpdateCases(conector, conectorUpdate);
-
+            /*using (CConector conectorUpdate = new CConector())
+                UpdateCases(conector, conectorUpdate);*/
             return conector.QueryString("SELECT id FROM amdocs_case WHERE ods IS NULL AND creacion>SYSDATE()-INTERVAL 1 HOUR AND documento={0}", Query.GetValor(documento));
         }
     }
