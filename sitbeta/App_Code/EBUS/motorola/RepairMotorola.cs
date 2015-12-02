@@ -96,11 +96,20 @@ namespace SDG.EBUS.Motorola
             reader = conector.Query(query.GetSelect("id=" + ods));
             if (reader != null && reader.Read())
             {
-                info.ExchangeSerial = Shared.ExtractIMEI(reader["PropiedadesEx"].ToString());
+                string propiedades = reader["PropiedadesEx"].ToString();
+                info.ExchangeSerial = Shared.ExtractIMEI(propiedades);
                 if (!string.IsNullOrEmpty(info.ExchangeSerial))
                 {
                     info.ExchangeMfrSerial = "NA"; // MSN cambiado
                 } else info.ExchangeSerial = "";
+                string estadof = propiedades.Split('?')[0];
+                
+                // OOW - fuera de garantia.
+                // Reparado fuera de garantia y Revision con costo. 686 y 5924
+                info.TransactionCode = "REP";
+                // info.TransactionCode = string.IsNullOrEmpty(info.ExchangeSerial) ? "REP" : "PCB"; // son los codigos de motorola
+                if (estadof== "686" || estadof== "5924")
+                    info.TransactionCode = "RUR";
             }
 
             query = new Query("partes");
@@ -165,10 +174,6 @@ LEFT JOIN shared AS creparacion ON (creparacion.id=partes.creparacion)"));
             {
                 info.WorkOrderNumber = reader["motorolaWorkOrder"].ToString();
             }
-
-            // OOW - fuera de garantia.
-            info.TransactionCode = "REP";
-            // info.TransactionCode = string.IsNullOrEmpty(info.ExchangeSerial) ? "REP" : "PCB"; // son los codigos de motorola
 
 
             query = new Query("movimiento");

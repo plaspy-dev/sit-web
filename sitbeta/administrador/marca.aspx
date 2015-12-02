@@ -57,6 +57,7 @@
                     <li><a href="#tcodigos">Códigos de reparación</a></li>
                     <li><a href="#testadosf">Estados finales</a></li>
                     <li><a href="#trepuestos">Repuestos obligatorios</a></li>
+                    <li><a href="#trepuestos2">Repuestos obligatorios EF</a></li>
                     <li><a href="#tcolores">Colores</a></li>
                     <li><a href="#timeis">IMEIs</a></li>
                 </ul>
@@ -635,6 +636,109 @@
                                         LEFT JOIN items AS repuesto ON (repuesto.id=shared.descripcion)
                                         LEFT JOIN items AS obligatorio ON (obligatorio.id=shared.extra)
                                         WHERE shared.nReservado=29 AND shared.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">
+                                    <SelectParameters>
+                                        <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+                <div class="hide" id="trepuestos2">
+                    <asp:UpdatePanel runat="server" ID="U2" UpdateMode="Conditional">
+                        <ContentTemplate>
+                            <table>
+                                <tr>
+                                    <td>Modelo<asp:RequiredFieldValidator ControlToValidate="DModelos2" ErrorMessage="Por favor seleccione un modelo." ValidationGroup="repuestos2"
+	ID="R21" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DModelos2" runat="server" DataSourceID="SModelo2" CssClass="amc" 
+                                            DataTextField="nombre" DataValueField="id" AutoPostBack="true">
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SModelo2" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=13 AND parametro1=@marca AND (szReservado IS NULL OR szReservado NOT IN ('-1','-2')) ORDER BY nombre">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
+                                    <td>Estado final<asp:RequiredFieldValidator ControlToValidate="DEstadoF2" ErrorMessage="Por favor seleccione un estado final."  ValidationGroup="repuestos2"
+	ID="R22" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DEstadoF2" runat="server" DataSourceID="SEstadoF" CssClass="amc" 
+                                            DataTextField="nombre" DataValueField="id">
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SEstadoF" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id,nombre
+                                                            FROM shared 
+                                                            WHERE 
+                                                            nReservado=14
+                                                            AND (szReservado IS NULL OR szReservado!=-1) 
+                                                            ORDER BY nombre">
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
+                                    <td>Obligatorio<asp:RequiredFieldValidator ControlToValidate="DObligatorio2" ErrorMessage="Por favor seleccione un repuesto."  ValidationGroup="repuestos2"
+	ID="R23" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                                    <td><asp:DropDownList ID="DObligatorio2" runat="server" DataSourceID="SRepuesto3" CssClass="amc" 
+                                            DataTextField="nombre" DataValueField="id">
+                                        </asp:DropDownList>
+                                        <asp:SqlDataSource ID="SRepuesto3" runat="server" 
+                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                            SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
+                                                            FROM items 
+                                                            WHERE (costo IS NULL OR costo!=1) 
+                                                            AND nReservado=@marca 
+                                                            AND FIND_IN_SET(@modelo,szReservado)!=0
+                                                            ORDER BY nombre">
+                                            <SelectParameters>
+                                                <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
+                                                <asp:ControlParameter ControlID="DModelos2" Name="modelo" PropertyName="SelectedValue" />
+                                            </SelectParameters>
+                                        </asp:SqlDataSource></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="repuestos2" /></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarR2" Text="Aceptar" ValidationGroup="repuestos" onclick="BAceptarR2_Click" /> 
+                                        <asp:Button runat="server" ID="BCancelarR2" CausesValidation="false" Text="Cancelar" onclick="BCancelarR2_Click" /></td>
+                                </tr>
+                            </table>
+                            <asp:GridView ID="GRepuestos2" runat="server" AutoGenerateColumns="False" 
+                                DataSourceID="SRepuestos2" EmptyDataText="No se encontraron repuestos" 
+                                DataKeyNames="id" AllowSorting="true" 
+                                onselectedindexchanged="GRepuestos2_SelectedIndexChanged">
+                                <RowStyle CssClass="GridRow"></RowStyle>
+                                <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                <PagerStyle CssClass="GridPager"></PagerStyle>
+                                <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                                <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                <Columns>
+		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                    <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Estado Final" DataField="estadof" SortExpression="estadof" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Obligatorio" DataField="obligatorio" SortExpression="obligatorio" ItemStyle-Wrap="false" />
+                                </Columns>
+                            </asp:GridView>
+                                <asp:SqlDataSource ID="SRepuestos2" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
+                                    SelectCommand="SELECT shared.id
+                                        ,modelo.nombre AS modelo
+                                        ,estadof.nombre AS estadof
+                                        ,obligatorio.nombre AS obligatorio
+                                        FROM shared 
+                                        LEFT JOIN shared AS modelo ON (modelo.id=shared.nombre)
+                                        LEFT JOIN shared AS estadof ON (estadof.id=shared.descripcion)
+                                        LEFT JOIN items AS obligatorio ON (obligatorio.id=shared.extra)
+                                        WHERE shared.nReservado=47 AND shared.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
                                     </SelectParameters>

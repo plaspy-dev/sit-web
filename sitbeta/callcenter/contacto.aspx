@@ -173,13 +173,13 @@
                         <HeaderTemplate><table class="repuesto" width="100%" cellpadding=0 cellspacing=0></HeaderTemplate>
                         <ItemTemplate>
                             <tr class="a">
-                                <td nowrap="nowrap"><%# Eval("Nombre") %></td>
+                                <td nowrap="nowrap"><%# Eval("NombreCompleto") %></td>
                                 <td width="1" align="right" nowrap="nowrap"><%# Eval("Precio", "{0:C0}") %></td>
                             </tr>
                         </ItemTemplate>
                         <AlternatingItemTemplate>
                             <tr class="c">
-                                <td nowrap="nowrap"><%# Eval("Nombre") %></td>
+                                <td nowrap="nowrap"><%# Eval("NombreCompleto") %></td>
                                 <td width="1" align="right" nowrap="nowrap"><%# Eval("Precio", "{0:C0}") %></td>
                             </tr>
                         </AlternatingItemTemplate>

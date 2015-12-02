@@ -216,7 +216,7 @@ input[type="text"],textarea { text-transform: uppercase; }
     </tr>
     <tr>
         <td colspan="4">
-            <asp:UpdatePanel runat="server" UpdateMode="Conditional">
+            <asp:UpdatePanel runat="server" UpdateMode="Conditional" ID="UP">
                 <ContentTemplate>
                     <asp:GridView ID="GR" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
                         Width="100%" OnRowDeleting="GR_RowDeleting">
@@ -327,6 +327,9 @@ input[type="text"],textarea { text-transform: uppercase; }
                         </Columns>
                     </asp:GridView>
                 </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
             </asp:UpdatePanel>
         </td>
     </tr>

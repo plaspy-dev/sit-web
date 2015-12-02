@@ -23,6 +23,7 @@ public partial class administrador_marca : System.Web.UI.Page
                     BAceptarL.Enabled =
                     BAceptarM.Enabled =
                     BAceptarR.Enabled =
+                    BAceptarR2.Enabled =
                     BAceptarS.Enabled = usuario.CanInsert();
 
                 GFalla.Columns[1].Visible=
@@ -31,6 +32,7 @@ public partial class administrador_marca : System.Web.UI.Page
                     GCodigos.Columns[1].Visible =
                     GEstados.Columns[1].Visible =
                     GRepuestos.Columns[1].Visible =
+                    GRepuestos2.Columns[1].Visible =
                     GColores.Columns[1].Visible =
                     GIMEIs.Columns[1].Visible = usuario.CanDelete();
 
@@ -757,5 +759,77 @@ public partial class administrador_marca : System.Web.UI.Page
         Utilidades.SelectInDropDown(DIModelo, info.parametro1);
         TIMEI2.Text = info.Nombre;
         BAceptarI.Enabled = Usuario.GetInstance().CanUpdate();
+    }
+
+
+    // repuestos
+    protected void BAceptarR2_Click(object sender, EventArgs e)
+    {
+        LMensaje.Text = "";
+        if (!IsValid)
+            return;
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            Query query = new Query("shared");
+            string id = (string)ViewState["repuesto2"];
+
+            query["nombre"] = DModelos2.SelectedValue;
+            query["descripcion"] = DEstadoF2.SelectedValue;
+            query["extra"] = DObligatorio2.SelectedValue;
+
+            if (string.IsNullOrEmpty(id))
+            {
+                query["nReservado"] = ((int)Shared.Tipos.RepuestosObligatoriosEF).ToString();
+                query["parametro1"] = LMarcas.SelectedValue;
+                int res = conector.QueryMod(query.GetInsert(), true);
+                if (res == -1)
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+                id = res.ToString();
+            }
+            else
+            {
+                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+            if (conector.InsertModificacionWeb(LMarcas.SelectedValue) == -1)
+                return;
+
+            conector.Commit();
+            Shared.Remove(id);
+            Shared.Remove(Shared.Tipos.RepuestosObligatoriosEF);
+            LMensaje.Text = DModelos2.SelectedItem.Text + " editado.";
+            GRepuestos2.DataBind();
+            BCancelarR2_Click(sender, e);
+        }
+    }
+
+    protected void BCancelarR2_Click(object sender, EventArgs e)
+    {
+        GRepuestos2.SelectedIndex = -1;
+        ViewState["repuesto2"] = null;
+        DModelos2.SelectedIndex = 0;
+        DObligatorio2.DataBind();
+        try { DObligatorio2.SelectedIndex = 0; } catch { }
+        DEstadoF2.SelectedIndex = 0;
+        BAceptarR2.Enabled = Usuario.GetInstance().CanInsert();
+    }
+
+    protected void GRepuestos2_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        DModelos2.Focus();
+        Shared info = Shared.Get(GRepuestos2.DataKeys[GRepuestos2.SelectedIndex].Value.ToString());
+        ViewState["repuesto2"] = info.Id;
+        Utilidades.SelectInDropDown(DModelos2, info.Nombre);
+        Utilidades.SelectInDropDown(DEstadoF2, info.Descripcion);
+        DObligatorio2.DataBind();
+        Utilidades.SelectInDropDown(DObligatorio2, info.Extra);
+        BAceptarR2.Enabled = Usuario.GetInstance().CanUpdate();
     }
 }

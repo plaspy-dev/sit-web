@@ -34,7 +34,7 @@
     ],
     [
       "App_Code/EBUS/motorola/RepairMotorola.cs",
-      "70f6726b629ad491355493268fab8a909f668afc82e392bbe1bfc657336e02df"
+      "f44d7fffee89730cc302be9a5c5ba59902a3dba96fc080091b216d1917c7cec8"
     ],
     [
       "App_Code/EBUS/samsung/ESB.Samsung.cs",
@@ -86,11 +86,11 @@
     ],
     [
       "sit/reparacion.aspx",
-      "5c46d8e0645a03419c2cc4b74b396e85458d705dca7317ff987e031e7a8df523"
+      "1090982b3cec3cd12df06d09648c42bce1f56e02cbc0be305b486cd101eb749c"
     ],
     [
       "sit/reparacion.aspx.cs",
-      "ac89341b095e7546ae783ffdcba543894f9b4ea4c10e09a346703f85ada193c2"
+      "0ab02e7704c1acc79a38386ca2cec114789d045ab55e0c6bd75bf44dc47d6f2f"
     ],
     [
       "webservices/resultado.aspx",
@@ -273,96 +273,12 @@
       "38e8325f153b792e6f85907ec813439ed689ef72ad2953f73a6158170354d192"
     ],
     [
-      "img/img/spacer.gif",
-      "89fe0ee6020314794fc2cfeacf3d10c31050cfe56f8ebddf1ed0a33fbe941fa7"
+      "sit/archivo.ashx",
+      "3e92e583fe77f585fd2eedb3c5583c5a1098b7da2362df822fb7dc55113679e1"
     ],
     [
-      "img/img/template_r1_c1.jpg",
-      "c282b0f7cec765b9420e2748346386badda060a33384ec480391c12a34031deb"
-    ],
-    [
-      "img/img/template_r1_c2.jpg",
-      "1115ef8e65214dd0aecdae483e463f3cb74fed8d3c08af2d9795ed2d3843de35"
-    ],
-    [
-      "img/img/template_r1_c3.jpg",
-      "2a9102d3f61ed81594da3f1118319cb317305073d9cf0a7a1c9c9551fb389014"
-    ],
-    [
-      "img/img/template_r2_c1.jpg",
-      "ff0f1324b781898d2e08e4a58e447bbb5cd865e453cd25a0a496a97e53ccddaa"
-    ],
-    [
-      "img/img/template_r2_c2.jpg",
-      "e0bc6d3fbbc5ec25cbc0a8f07b595f3cc01b1f988236a8ced5d405806ad0f2b8"
-    ],
-    [
-      "img/img/template_r2_c3.jpg",
-      "195f02cff47d23d6544c4cd0f81b1fa1de1a957b4207b035177e587fdf4907f3"
-    ],
-    [
-      "img/img/template_r3_c1.jpg",
-      "c3ef6bfdd3a26a16d68c375e9151621a67a429ca2951bb011845689e61f6aa06"
-    ],
-    [
-      "img/img/template_r3_c2.jpg",
-      "c6a4bc01b578106853ca299e66d02dc9b61c553270343efe9b3ea7d2e339c4de"
-    ],
-    [
-      "img/img/template_r3_c3.jpg",
-      "d16d92097660babdc95b04cfd373430c6a233ec0061183916d17a5d24a1752b2"
-    ],
-    [
-      "img/menubg.png",
-      "9db1872bceafcbbe75715a579a36d3a48b30c6e52152ffc98ea10cfa101a5d99"
-    ],
-    [
-      "img/mini-hero-bg.png",
-      "61c7ebee210fc4cbc6c02cfaf09ebfb50966a7ab9ded1a95eccf08b166265096"
-    ],
-    [
-      "css10/jquery-ui-1.11.1.css",
-      "695529448ee2235f22353e42b3bd83efde8a1e77312ce4722001e28730084191"
-    ],
-    [
-      "js10/jquery-1.10.1.min.js",
-      "8bf150f6b29d6c9337de6c945a8f63c929b203442040688878bc2753fe13e007"
-    ],
-    [
-      "js10/jquery-1.11.1.min.js",
-      "540bc6dec1dd4b92ea4d3fb903f69eabf6d919afd48f4e312b163c28cff0f441"
-    ],
-    [
-      "js10/jquery-ui-1.10.3.min.js",
-      "9671f8be70ad94a5362e60f4656d5d53ba214d32ab70a3f9d1603d7dadf9d1c1"
-    ],
-    [
-      "js10/jquery-ui-1.11.1.min.js",
-      "a1076819fd353028b7e3f3a5a09ce8adaaa995b8db1b55570f2fce9e8b5ded2f"
-    ],
-    [
-      "js10/jquery-ui-timepicker-addon-1.4.5.js",
-      "f55d59138503c589d4b3c467e537427792b88594c20505435d9f6523138d8112"
-    ],
-    [
-      "js10/jquery.autonumeric.js",
-      "4cdb22a7d0ee47071da9d58c55508e7b0e7dba071fed9e0a9c4217a36d2f346f"
-    ],
-    [
-      "js10/jquery.cookie.js",
-      "63cec22b5f22fc12c02cfc2dea8bf57b937a77b53d32839749eb81f81a5ef05f"
-    ],
-    [
-      "js10/jquery.inputmask.bundle.js",
-      "91b18f98eec8ad207cf704f5559baf36c7bdf90c7512b89100fb02905252ecde"
-    ],
-    [
-      "js10/jquery.ui.datepicker-es.js",
-      "2ef25317921515d225cd2de6c165037432afab30bb331938c587b3ae4382968b"
-    ],
-    [
-      "css10/images/ui-bg_flat_75_ffffff_40x100.png",
-      "8f32b2be15017b6e167474e36548158ad0d044d6e8c0d6fcb286c072a21682b6"
+      "sit/archivoaws.ashx",
+      "7d86c539e532ffa4932be96b6c003a0437c7d61dc4950e87d373dc6004cf9225"
     ]
   ]
 }

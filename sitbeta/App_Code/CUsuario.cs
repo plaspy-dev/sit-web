@@ -210,12 +210,12 @@ public class CUsuario : Usuario
 
         if (string.IsNullOrEmpty(Version)) {  // verificamos que sea final
             if (app.Contains("beta")) {
-                Usuario.LogOut();
+                Usuario.EndSession();
                 pagina.Response.Redirect(ReplaceFirst(pagina.Request.Url.PathAndQuery,"sitbeta", "sitw"));
             }
         } else if(Version=="1") { // solo beta
             if (!app.Contains("beta")) {
-                Usuario.LogOut();
+                Usuario.EndSession();
                 pagina.Response.Redirect(ReplaceFirst(pagina.Request.Url.PathAndQuery, "sitw", "sitbeta"));
             }
         }
@@ -402,7 +402,7 @@ public class CUsuario : Usuario
         return null;
     }
 
-    public static new void LogOut() {
+    public static new void EndSession() {
 
         CUsuario usuario = (CUsuario)CUsuario.GetInstance(false);
         if (usuario != null) {
@@ -411,7 +411,7 @@ public class CUsuario : Usuario
                 conector.QueryMod(new Query("chat_status").GetDelete("usuario=" + usuario.GetID()));
             }
         }
-        Usuario.LogOut();
+        Usuario.EndSession();
     }
 
     public void CheckURLCallCenter() {

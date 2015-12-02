@@ -15,10 +15,29 @@ public partial class callcenter_contacto : System.Web.UI.Page
 {
     class Repuestos {
         public string Nombre { get; set; }
+        public string Descripcion { get; set; }
+        public string NombreCompleto {
+            get {
+                string completo = Nombre;
+                if (!string.IsNullOrEmpty(Descripcion))
+                    completo += " - " + Descripcion.Split(';')[0];
+                return completo;
+            }
+        }
         public Decimal Precio { get; set; }
+        
         public Repuestos(string nombre, decimal precio) {
             Nombre = nombre;
             Precio = precio;
+            Repuesto info = Repuesto.GetNombre(nombre);
+            if (info != null)
+            {
+                if (Precio == 0)
+                {
+                    Precio = info.Valor;
+                }
+                Descripcion = info.Descripcion;
+            }
         }
     }
 
