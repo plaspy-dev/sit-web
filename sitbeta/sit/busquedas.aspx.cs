@@ -11,6 +11,7 @@ public partial class busquedas : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         if(!IsPostBack) {
             Usuario usuario= Usuario.GetUsuario();
@@ -40,16 +41,21 @@ public partial class busquedas : System.Web.UI.Page
                 }
             }
         }
-        GNombres.Visible= GListar.Visible = GRepuestos.Visible = GMIN.Visible = GIMEI.Visible = GDocumento.Visible = false;
+        GTelefonos.Visible= GNombres.Visible= GRepuestos.Visible = GMIN.Visible = GIMEI.Visible = GDocumento.Visible = false;
         grid.Visible = true;
-        GridUtils.GetRowsCount(grid, LResultados);
-        // ((ing)Master).SetExcel(grid);
+        ((ing)Master).SetPrintFilePost(
+            GridUtils.GetRowsCount(grid, LResultados) > 0 
+            ? "busquedas.html"
+            : null
+            );
     }
 
     protected void BBuscar_Click(object sender, EventArgs e)
     {
         if (!IsValid)
             return;
+        LT.Text = Title = "IMEI";
+        LCampos.Text = string.Format("IMEI: <b>{0}</b>", TIMEI.Text);
         TDocumento.Text = TMIN.Text = TRepuestos.Text = TNombre.Text= "";
         Update(GIMEI);
     }
@@ -57,6 +63,8 @@ public partial class busquedas : System.Web.UI.Page
     {
         if (!IsValid)
             return;
+        LT.Text = Title = "Documento";
+        LCampos.Text = string.Format("Documento: <b>{0}</b>", TDocumento.Text);
         TIMEI.Text = TMIN.Text = TRepuestos.Text = TNombre.Text = "";
         Update(GDocumento);
     }
@@ -64,6 +72,8 @@ public partial class busquedas : System.Web.UI.Page
     {
         if (!IsValid)
             return;
+        LT.Text = Title = "MIN";
+        LCampos.Text = string.Format("MIN: <b>{0}</b>", TMIN.Text);
         TIMEI.Text = TDocumento.Text = TRepuestos.Text = TNombre.Text = "";
         Update(GMIN);
     }
@@ -71,18 +81,34 @@ public partial class busquedas : System.Web.UI.Page
     {
         if (!IsValid)
             return;
-
+        LT.Text= Title = "Nombre";
+        LCampos.Text = string.Format("Nombre: <b>{0}</b>", TNombre.Text);
         TIMEI.Text = TDocumento.Text = TMIN.Text = TRepuestos.Text = "";
         Update(GNombres);
     }
     protected void BRepuestos_Click(object sender, EventArgs e)
     {
+        LT.Text = Title = "Repuestos";
+        LCampos.Text = string.Format("Marca: <b>{0}</b><br/>Modelo: <b>{1}</b><br/>Repuesto: <b>{2}</b>", DMarcas.SelectedItem.Text, DModelos.SelectedItem.Text, TRepuestos.Text);
         TIMEI.Text = TDocumento.Text = TMIN.Text = TNombre.Text = "";
         Update(GRepuestos);
     }
-    protected void BListar_Click(object sender, EventArgs e)
-    {
+
+    protected void BTelefonos_Click(object sender, EventArgs e) {
+
         TIMEI.Text = TDocumento.Text = TMIN.Text = TRepuestos.Text = TNombre.Text = "";
-        Update(GListar);
+        LT.Text = Title = "Teléfonos";
+        LCampos.Text = string.Format("Marca: <b>{0}</b>", DMarcas2.SelectedItem.Text);
+        Update(GTelefonos);
+    }
+
+    protected void OnImprimir(object sender, EventArgs e)
+    {
+        LCampos.Visible = true;
+
+        PrintEventArgs print = (PrintEventArgs)e;
+        print.Contenido
+            .Replace("$szFechaActual$", DateTime.Now.ToString())
+            ;
     }
 }

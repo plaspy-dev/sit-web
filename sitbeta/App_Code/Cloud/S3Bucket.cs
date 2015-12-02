@@ -57,7 +57,7 @@ public class S3Bucket
                 request = null;
             }
         } while (request != null);
-
+        files.Sort();
         return files;
     }
 }

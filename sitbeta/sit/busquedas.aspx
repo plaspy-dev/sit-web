@@ -8,6 +8,8 @@
         <td></td>
         <td>
             <asp:CheckBox ID="CBusquedaCompleta" runat="server" Text="Buscar en el histórico" />
+            <asp:Literal runat="server" ID="LCampos" Visible="false"></asp:Literal>
+            <asp:Label runat="server" ID="LT"></asp:Label>
         </td>
         <td></td>
     </tr>
@@ -31,9 +33,28 @@
     </tr>
     <asp:PlaceHolder runat="server" ID="PRepuestos" Visible="false">
     <tr class="GridRow">
-        <td>Buscar repuestos</td>
+        <td>Teléfonos</td>
+        <td nowrap="nowrap">
+                <asp:DropDownList ID="DMarcas2" runat="server" DataSourceID="SMarcas" ToolTip="Marca"  
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
+                </asp:DropDownList>
+        </td>
+        <td><asp:Button runat="server" ID="BTelefonos" Text="Buscar" CausesValidation="false" onclick="BTelefonos_Click" /></td>
+    </tr>
+    <tr class="GridAltRow">
+        <td>Repuestos</td>
         <td nowrap="nowrap"><asp:TextBox runat="server" ID="TRepuestos"></asp:TextBox>
-        <asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelos" 
+            <asp:DropDownList ID="DMarcas" runat="server" DataSourceID="SMarcas" ToolTip="Marca" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SMarcas" runat="server"
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=6 AND (szReservado!='-1' OR szReservado IS NULL) ORDER BY nombre">
+            </asp:SqlDataSource>
+        <asp:DropDownList ID="DModelos" runat="server" DataSourceID="SModelos" ToolTip="Modelo" 
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -45,19 +66,6 @@
         </td>
         <td><asp:Button runat="server" ID="BRepuestos" Text="Buscar" 
                 CausesValidation="false" onclick="BRepuestos_Click" /></td>
-    </tr>
-    <tr class="GridAltRow">
-        <td>Mostrar todos los repuestos</td>
-        <td><asp:DropDownList ID="DMarcas" runat="server" DataSourceID="SMarcas" 
-                    DataTextField="nombre" DataValueField="id">
-            </asp:DropDownList>
-            <asp:SqlDataSource ID="SMarcas" runat="server" 
-                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=6 AND (szReservado!='-1' OR szReservado IS NULL) ORDER BY nombre">
-            </asp:SqlDataSource></td>
-        <td><asp:Button runat="server" ID="BListar" Text="Buscar" CausesValidation="false" 
-                onclick="BListar_Click" /></td>
     </tr>
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PNombre">
@@ -270,6 +278,7 @@
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
         <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
+        <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" ItemStyle-Wrap="false"/>
         <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
         <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%"/>
         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:C0}" ItemStyle-Wrap="false"/>
@@ -278,21 +287,24 @@
     <asp:SqlDataSource ID="SRepuestos" runat="server" 
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-        SelectCommand="SELECT nombre,codigo,descripcion,valor
+        SelectCommand="SELECT items.nombre,items.codigo,items.descripcion,items.valor,grupo.nombre AS grupo
                 FROM items
+                LEFT JOIN shared AS grupo ON (grupo.id=items.grupo)
                 WHERE
-                szReservado!=-1
-                AND (costo IS NULL OR costo!=1 )
-                AND (@modelo=0 OR szReservado LIKE CONCAT('%,',@modelo,',%') OR  szReservado LIKE CONCAT(@modelo,',%') OR szReservado LIKE CONCAT('%,', @modelo) OR szReservado=@modelo)
-                AND (@repuesto='-1' OR descripcion LIKE CONCAT('%',@repuesto,'%'))
+                items.szReservado!=-1
+                AND (items.costo IS NULL OR items.costo!=1 )
+                AND (@marca=0 OR items.nReservado=@marca)
+                AND (@modelo=0 OR items.szReservado LIKE CONCAT('%,',@modelo,',%') OR  items.szReservado LIKE CONCAT(@modelo,',%') OR items.szReservado LIKE CONCAT('%,', @modelo) OR items.szReservado=@modelo)
+                AND (@repuesto='-1' OR items.descripcion LIKE CONCAT('%',@repuesto,'%'))
                 ORDER BY nombre">
           <SelectParameters>
             <asp:ControlParameter ControlID="TRepuestos" PropertyName="Text" Name="repuesto" DefaultValue="-1" />
+              <asp:ControlParameter ControlID="DMarcas" PropertyName="SelectedValue" Name="marca" />
             <asp:ControlParameter ControlID="DModelos" PropertyName="SelectedValue" Name="modelo" />
           </SelectParameters>
     </asp:SqlDataSource>
-    
-    <asp:GridView ID="GListar" runat="server" AutoGenerateColumns="False" DataSourceID="SListar" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50" Width="100%">
+
+    <asp:GridView ID="GTelefonos" runat="server" AutoGenerateColumns="False" DataSourceID="STelefonos" EmptyDataText="No se encontraron resultados" Visible="false" AllowSorting="true" AllowPaging="false" PageSize="50" Width="100%">
     <RowStyle CssClass="GridRow"></RowStyle>
     <FooterStyle CssClass="GridFooter"></FooterStyle>
     <PagerStyle CssClass="GridPager"></PagerStyle>
@@ -300,24 +312,25 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" />
-        <asp:BoundField DataField="codigo" HeaderText="Código fabricante" SortExpression="codigo"/>
+        <asp:BoundField DataField="nombre" SortExpression="nombre" HeaderText="Nombre" ItemStyle-Wrap="false" />
+        <asp:BoundField DataField="grupo" HeaderText="Grupo" SortExpression="grupo" ItemStyle-Wrap="false"/>
         <asp:BoundField DataField="descripcion" HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%"/>
         <asp:BoundField DataField="valor" HeaderText="Valor" SortExpression="valor" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:C0}" ItemStyle-Wrap="false"/>
     </Columns>
 </asp:GridView>
-    <asp:SqlDataSource ID="SListar" runat="server" 
+    <asp:SqlDataSource ID="STelefonos" runat="server" 
         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-        SelectCommand="SELECT nombre,codigo,descripcion,valor
-                FROM items
+        SelectCommand="SELECT shared.nombre,shared.descripcion,CAST(shared.extra AS SIGNED) AS valor,grupo.nombre AS grupo
+                FROM shared
+                LEFT JOIN shared AS grupo ON (grupo.id=shared.parametro2)
                 WHERE
-                szReservado!=-1
-                AND (costo IS NULL OR costo!=1 )
-                AND nReservado=@marca
+                shared.nReservado=13
+                AND (shared.szReservado IS NULL OR shared.szReservado!=-1)
+                AND (@marca=0 OR shared.parametro1=@marca)
                 ORDER BY nombre">
           <SelectParameters>
-            <asp:ControlParameter ControlID="DMarcas" PropertyName="SelectedValue" Name="marca" />
+            <asp:ControlParameter ControlID="DMarcas2" PropertyName="SelectedValue" Name="marca" />
           </SelectParameters>
     </asp:SqlDataSource>
 </asp:Content>

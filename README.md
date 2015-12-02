@@ -11,49 +11,56 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-This edition was recorded on 2015-12-02. It keeps the equipment and repair details of each service order in one place for workshop operators.
+SIT Web is the browser application for a technical support team. A service order is the record that follows a piece of equipment from a request for help through the work done on it. This archived edition contains the web pages and source used at that point in the project.
 
 ### Features
 
-- Consult service orders and their equipment details.
-- Review equipment brands and use the workshop account helpers for sign-in and session management.
-- Sign in and register the test device against a workshop account.
+- Sign in as an operator before using pages that require an account.
+- Look up existing records from the searches screen.
+- Use service-order pages to access records of equipment received for diagnosis or repair.
+- Open the warehouse and replacement-parts pages to review the records used by service staff.
+- Use the administration pages to review settings and the access assigned to operators.
+- Review the delivery and dispatch pages used to follow an equipment handoff.
 
 ### Requirements
 
-Use Windows with .NET Framework 4.8 and its ASP.NET compiler, the .NET SDK, Python 3 and Git. The test used .NET SDK 11.0.100, IIS Express and disposable MySQL 5.7.44. The exact original SDK and IIS Express patch versions are unknown.
+The archived files do not identify the original .NET Framework or IIS revision.
 
-### Getting started
+### Build and run
 
-Run `python demo/build-classic-core.py --output <new-directory>` in a Git checkout. The recipe verifies the recovered inputs, rebuilds the shared library of this edition and precompiles the local site under `/sit`.
+The Web Forms sources are in `sitbeta`. To diagnose missing inputs, use the ASP.NET compiler from .NET Framework on a disposable copy of that directory. The historical toolchain release is unknown. The first diagnostic is expected until the archived references are present.
+
+```powershell
+aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+```
 
 ### Usage
 
-Open the sign-in page and sign in with a fictional workshop account. The protected homepage returned HTTP 200, and the local server recorded the test equipment. The archived case integrations still need original service contracts. Their source files remain in Git and the local recipe sets aside the affected files in its temporary build copy. The test covered account validation and the protected homepage.
+Review the retained pages and their code-behind in `sitbeta`. A runnable demo needs matching inputs and a fictional MySQL instance.
+
+### Verification
+
+The local documentation identifies the archived Web Forms entry point. Verification of the full application is pending for this cut.
 
 ### Project structure
 
-- `THIRD-PARTY-LICENSES/` contains the original iTextSharp 5.4.4 AGPL license text.
-
-- `demo/` — Local build, example configuration and intake-file manifest.
-- `sitbeta/` — Web Forms site. Start at `default.aspx` or the configured sign-in page.
-- `vendor/` — Recovered source of the application’s shared library.
+The retained site is in `sitbeta/`.
 
 ### History
 
-The reconstruction keeps the author and commit dates of the archived editions. The build recipe and dependency records were added in 2026.
+This snapshot records the changes retained for 2015-12-02.
 
 ### Contributing
 
-Include the commit and a fictional example that reproduces the change.
+Include the Git revision, the page involved and the steps to reproduce the behavior with fictional records.
 
 ### Support
 
-Use repository issues to report a build error or a missing historical dependency.
+Report build or usage problems through the repository issues. Attach the compiler name and the first relevant diagnostic.
 
 ### License
 
-The application's own code uses the [MIT license](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.md) for the distributed build inputs.
+Original project code uses the [MIT license](LICENSE). Third-party files retain their notices.
 
 ## Español
 
@@ -62,48 +69,61 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 > [!WARNING]
 > Estado: legado
 
-### Descripción general
+### Descripción
 
-Esta edición quedó registrada el 2015-12-02. Reúne los datos del equipo y su reparación en la ficha de cada orden de servicio del taller.
+SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegador. Una orden de servicio es el registro que acompaña un equipo desde que se solicita ayuda hasta que se completa el trabajo. Esta edición conserva las pantallas web y el código de esa etapa del proyecto.
 
 ### Funciones
 
-- Consulta órdenes de servicio y los detalles de sus equipos.
-- Consulta las marcas de equipos y usa las funciones de ingreso y sesión de la cuenta del taller.
-- Inicia sesión y registra el equipo de prueba de una cuenta del taller.
+- Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
+- Busca registros existentes desde la pantalla de consultas.
+- Accede a las órdenes de servicio que registran equipos recibidos para diagnóstico o reparación.
+- Abre las pantallas de almacén y repuestos para consultar los registros que usa el personal de servicio.
+- Usa las pantallas de administración para revisar la configuración y los accesos de los operadores.
+- Consulta las pantallas de entrega y despacho que permiten seguir el traslado de un equipo.
 
 ### Requisitos
 
-Usa Windows con .NET Framework 4.8 y su compilador de ASP.NET, el SDK de .NET, Python 3 y Git. La prueba usó el SDK de .NET 11.0.100, IIS Express y MySQL 5.7.44 desechable. Se desconocen la versión original del SDK y la revisión exacta de IIS Express.
+Los archivos conservados no identifican las revisiones originales de .NET Framework ni de IIS.
 
-### Cómo empezar
+### Compilar y ejecutar
 
-Ejecuta `python demo/build-classic-core.py --output <carpeta-nueva>` en una copia de Git. La receta verifica los insumos recuperados, recompila la biblioteca compartida de esta edición y precompila el sitio local bajo `/sit`.
+Las fuentes de Web Forms están en `sitbeta`. Para identificar referencias ausentes, ejecuta el compilador de ASP.NET de .NET Framework en una copia desechable de esa carpeta. Se desconoce la revisión original de las herramientas. El compilador informa qué referencias siguen pendientes.
+
+```powershell
+aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+```
 
 ### Uso
 
-Abre el formulario de ingreso e inicia sesión con una cuenta ficticia del taller. La portada protegida devolvió HTTP 200 y el servidor local registró el equipo de prueba. Las integraciones archivadas de casos todavía necesitan sus contratos originales. Sus fuentes siguen en Git y la receta local aparta de la copia temporal los archivos afectados. La prueba cubrió la validación de la cuenta y la portada protegida.
+Revisa las pantallas y su código en `sitbeta`. Para ejecutar una demo hacen falta los insumos correspondientes y una instancia ficticia de MySQL.
+
+### Verificación
+
+La documentación identifica el punto de entrada archivado de Web Forms. La verificación de la aplicación completa sigue pendiente para este corte.
 
 ### Estructura del proyecto
 
-- `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp 5.4.4.
-
-- `demo/` — Compilación local, configuración de ejemplo y manifiesto de recepción.
-- `sitbeta/` — Sitio Web Forms. Abre `default.aspx` o la pantalla de ingreso configurada.
-- `vendor/` — Fuentes recuperadas de la biblioteca compartida de la aplicación.
+El sitio conservado está en `sitbeta/`.
 
 ### Historia
 
-La reconstrucción conserva las fechas de autoría y confirmación de las ediciones archivadas. La receta de compilación y el registro de dependencias se agregaron en 2026.
+Este corte conserva los cambios registrados el 2015-12-02.
 
 ### Contribuir
 
-Incluye el commit y un ejemplo ficticio que permita reproducir el cambio.
+Incluye el corte de Git, la página afectada y los pasos para reproducir el comportamiento con registros ficticios.
 
 ### Soporte
 
-Usa los issues del repositorio para informar fallos de compilación o dependencias históricas ausentes.
+Reporta los problemas de compilación o de uso en los issues del repositorio. Incluye el nombre del compilador y el primer diagnóstico pertinente.
 
 ### Licencia
 
-El código propio usa la [licencia MIT](LICENSE). Consulta los [avisos de terceros](THIRD-PARTY-NOTICES.md) para identificar los insumos de compilación incluidos.
+El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos.
+
+## Login setup / Configuración de ingreso
+
+Set `SIT_WEB_SESSION_KEY_2` in the IIS process before signing in. Use an independent session key for each installation.
+
+Define `SIT_WEB_SESSION_KEY_2` en el proceso de IIS antes de iniciar sesión. Usa una clave propia para cada instalación.

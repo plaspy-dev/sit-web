@@ -7,6 +7,13 @@
 	font-weight: bold;
 }
 </style>
+<script type="text/javascript">
+    $(function () {
+        $("#<%= TODS.ClientID %>").change(function () {
+            $("#<%= Buscar.ClientID %>").click();
+        });
+    });
+</script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <table border="0">
@@ -217,6 +224,23 @@
                 <td class="tdl tdb">Retorno</td>
                 <td class="tdr tdb">
                     <asp:Label ID="LRetorno" runat="server" Font-Bold="True"></asp:Label>
+                </td>
+            </tr>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="RF">
+            <tr>
+                <td colspan="4" class="tdHeader" align="center"><div>Registro Fotográfico</div></td>
+            </tr>
+            <tr class="altrow">
+                <td colspan="4" class="tda">
+                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" Width="100%">
+                        <ItemTemplate>
+                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                        </FooterTemplate>
+                    </asp:DataList>
                 </td>
             </tr>
             </asp:PlaceHolder>

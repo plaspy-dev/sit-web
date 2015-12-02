@@ -7,6 +7,7 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Collections;
+using System.IO;
 
 public partial class fabricante_ods : System.Web.UI.Page
 {
@@ -16,6 +17,8 @@ public partial class fabricante_ods : System.Web.UI.Page
         LMensaje.Text = Request["mensaje"];
         if (!IsPostBack)
         {
+            CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+            RF.Visible = usuario.CanPrint();
             if (!string.IsNullOrEmpty(Utilidades.QueryString(this, "ods")))
             {
                 TODS.Text = Utilidades.QueryString(this, "ods");
@@ -28,6 +31,7 @@ public partial class fabricante_ods : System.Web.UI.Page
     protected void Buscar_Click(object sender, EventArgs e)
     {
         Validate();
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
         if (!IsValid)
             return;
         string estado = "";
@@ -102,7 +106,6 @@ public partial class fabricante_ods : System.Web.UI.Page
             reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.id AS marcaId,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
-                CUsuario usuario = (CUsuario)Usuario.GetUsuario();
                 if (!usuario.CanAccessMark(reader["marcaId"].ToString()))
                 {
                     LODS.Text = "";
@@ -415,6 +418,26 @@ public partial class fabricante_ods : System.Web.UI.Page
                 }
             }
             LEstado.Text = estado;
+            
+            if (usuario.CanPrint())
+            {
+                // cargamos las fotos
+                if (TODS.Text.Length < 5)
+                {
+                    DFotos.DataSource = null;
+                    DFotos.DataBind();
+                }
+
+                List<Miscelaneos> fotos = new List<Miscelaneos>();
+                List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text);
+                foreach (string file in archivos)
+                {
+                    string szFile = Path.GetFileName(file);
+                    fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/" + szFile));
+                }
+                DFotos.DataSource = fotos;
+                DFotos.DataBind();
+            }
         }
     }
 }
