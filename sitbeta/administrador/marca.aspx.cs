@@ -50,7 +50,6 @@ public partial class administrador_marca : System.Web.UI.Page
                     TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
                     TPropiedades.Text = marca.szReservado;
                     CFactura.Checked = marca.parametro1 == 1;
-
                     ((ing)Master).SetModificacion(LMarcas.SelectedValue);
                 }
             }
@@ -775,12 +774,12 @@ public partial class administrador_marca : System.Web.UI.Page
             string id = (string)ViewState["repuesto2"];
 
             query["nombre"] = DModelos2.SelectedValue;
-            query["descripcion"] = DEstadoF2.SelectedValue;
+            query["descripcion"] = DCReparacion2.SelectedValue;
             query["extra"] = DObligatorio2.SelectedValue;
 
             if (string.IsNullOrEmpty(id))
             {
-                query["nReservado"] = ((int)Shared.Tipos.RepuestosObligatoriosEF).ToString();
+                query["nReservado"] = ((int)Shared.Tipos.RepuestosObligatoriosCR).ToString();
                 query["parametro1"] = LMarcas.SelectedValue;
                 int res = conector.QueryMod(query.GetInsert(), true);
                 if (res == -1)
@@ -803,7 +802,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             conector.Commit();
             Shared.Remove(id);
-            Shared.Remove(Shared.Tipos.RepuestosObligatoriosEF);
+            Shared.Remove(Shared.Tipos.RepuestosObligatoriosCR);
             LMensaje.Text = DModelos2.SelectedItem.Text + " editado.";
             GRepuestos2.DataBind();
             BCancelarR2_Click(sender, e);
@@ -817,7 +816,7 @@ public partial class administrador_marca : System.Web.UI.Page
         DModelos2.SelectedIndex = 0;
         DObligatorio2.DataBind();
         try { DObligatorio2.SelectedIndex = 0; } catch { }
-        DEstadoF2.SelectedIndex = 0;
+        DCReparacion2.SelectedIndex = 0;
         BAceptarR2.Enabled = Usuario.GetInstance().CanInsert();
     }
 
@@ -827,7 +826,7 @@ public partial class administrador_marca : System.Web.UI.Page
         Shared info = Shared.Get(GRepuestos2.DataKeys[GRepuestos2.SelectedIndex].Value.ToString());
         ViewState["repuesto2"] = info.Id;
         Utilidades.SelectInDropDown(DModelos2, info.Nombre);
-        Utilidades.SelectInDropDown(DEstadoF2, info.Descripcion);
+        Utilidades.SelectInDropDown(DCReparacion2, info.Descripcion);
         DObligatorio2.DataBind();
         Utilidades.SelectInDropDown(DObligatorio2, info.Extra);
         BAceptarR2.Enabled = Usuario.GetInstance().CanUpdate();

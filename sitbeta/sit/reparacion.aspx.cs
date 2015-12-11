@@ -370,6 +370,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     szObligatorios += string.Format("ob.push(new Obligatorio({0},{1}));", obligatorio.Descripcion, obligatorio.Extra);
                                 }
                                 JavaScriptUtil.RegisterScriptBlock(this, "obligatorio", szObligatorios);
+
+                                obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatoriosCR).Where(x => x.Nombre == HModelo.Value).ToList();
+                                szObligatorios = "var obcr= new Array();";
+                                foreach (Shared obligatorio in obligatorios)
+                                {
+                                    szObligatorios += string.Format("obcr.push(new Obligatorio({0},{1}));", obligatorio.Descripcion, obligatorio.Extra);
+                                }
+                                JavaScriptUtil.RegisterScriptBlock(this, "obligatoriocr", szObligatorios);
                             }
 
                             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
@@ -852,6 +860,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         // repuestos validos
         int totalrepuestos = 0;
         List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
+        List<Shared> obligatoriosCR = Shared.Get(Shared.Tipos.RepuestosObligatoriosCR).Where(x => x.Nombre == HModelo.Value).ToList();
+
         for (int i = 0; i < GR.Rows.Count; i++)
         {
             // revisamos que los codigos de reparacion no obliguen ningun estado final.
@@ -865,30 +875,28 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     return;
                 }
             }
+            // obligatorios por codigo de reparacion
+            if (dreparacion.SelectedValue.Length > 0) {
+                foreach (Shared obligatorio in obligatoriosCR.Where(x => x.Descripcion == dreparacion.SelectedValue))
+                {
+                    totalrepuestos--; // necesita otro repuestos obligatorio
+                    AddRepuestoObligatorio(obligatorio.Extra);
+                }
+            }
 
             // revisamos los repuestos obligatorios
             DropDownList dpartes = (DropDownList)GR.Rows[i].FindControl("DI");
             if (dpartes.SelectedValue.Length > 0)
             {
                 totalrepuestos++;
-                foreach (Shared obligatorio in obligatorios)
+                foreach (Shared obligatorio in obligatorios.Where(x=>x.Descripcion== dpartes.SelectedValue))
                 {
-                    if (dpartes.SelectedValue == obligatorio.Descripcion)
-                    {
-                        totalrepuestos--; // necesita otro repuestos obligatorio
-                        AddRepuestoObligatorio(obligatorio.Extra);
-                    }
+                    totalrepuestos--; // necesita otro repuestos obligatorio
+                    AddRepuestoObligatorio(obligatorio.Extra);
                 }
             }
         }
         
-        // obligatorios por estado final
-        obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatoriosEF).Where(x => x.Nombre == HModelo.Value && x.Descripcion==DEstado.SelectedValue).ToList();
-        foreach (Shared obligatorio in obligatorios) {
-            totalrepuestos--;
-            AddRepuestoObligatorio(obligatorio.Extra);
-        }
-
         if (C2R.Checked && totalrepuestos > MaxRepuestos && !Usuario.GetInstance().CanAdmin())
         {
             LMensaje.Text = string.Format("Se ha superado el número máximo de repuestos a usar ({0}).", MaxRepuestos);
@@ -1469,11 +1477,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension
             + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) 
             +  " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });");
-
-        // obligatorios por estado final
-        List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatoriosEF).Where(x => x.Nombre == HModelo.Value && x.Descripcion == DEstado.SelectedValue).ToList();
-        foreach (Shared obligatorio in obligatorios)
-            AddRepuestoObligatorio(obligatorio.Extra);
     }
 
     public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)

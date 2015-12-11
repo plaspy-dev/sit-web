@@ -9,7 +9,7 @@
         <td>
             <asp:CheckBox ID="CBusquedaCompleta" runat="server" Text="Buscar en el histórico" />
             <asp:Literal runat="server" ID="LCampos" Visible="false"></asp:Literal>
-            <asp:Label runat="server" ID="LT"></asp:Label>
+            <asp:Label runat="server" ID="LT" Visible="false"></asp:Label>
         </td>
         <td></td>
     </tr>
@@ -326,7 +326,7 @@
                 LEFT JOIN shared AS grupo ON (grupo.id=shared.parametro2)
                 WHERE
                 shared.nReservado=13
-                AND (shared.szReservado IS NULL OR shared.szReservado!=-1)
+                AND (shared.szReservado IS NULL OR shared.szReservado NOT IN (-2,-1))
                 AND (@marca=0 OR shared.parametro1=@marca)
                 ORDER BY nombre">
           <SelectParameters>

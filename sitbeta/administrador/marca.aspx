@@ -57,7 +57,7 @@
                     <li><a href="#tcodigos">Códigos de reparación</a></li>
                     <li><a href="#testadosf">Estados finales</a></li>
                     <li><a href="#trepuestos">Repuestos obligatorios</a></li>
-                    <li><a href="#trepuestos2">Repuestos obligatorios EF</a></li>
+                    <li><a href="#trepuestos2">Repuestos obligatorios CR</a></li>
                     <li><a href="#tcolores">Colores</a></li>
                     <li><a href="#timeis">IMEIs</a></li>
                 </ul>
@@ -663,27 +663,19 @@
                                         </asp:SqlDataSource></td>
                                 </tr>
                                 <tr>
-                                    <td>Estado final<asp:RequiredFieldValidator ControlToValidate="DEstadoF2" ErrorMessage="Por favor seleccione un estado final."  ValidationGroup="repuestos2"
+                                    <td>Código de reparación<asp:RequiredFieldValidator ControlToValidate="DCReparacion2" ErrorMessage="Por favor seleccione un estado final."  ValidationGroup="repuestos2"
 	ID="R22" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                                    <td><asp:DropDownList ID="DEstadoF2" runat="server" DataSourceID="SEstadoF" CssClass="amc" 
-                                            DataTextField="nombre" DataValueField="id">
-                                        </asp:DropDownList>
-                                        <asp:SqlDataSource ID="SEstadoF" runat="server" 
-                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                            SelectCommand="SELECT id,nombre
-                                                            FROM shared 
-                                                            WHERE 
-                                                            nReservado=14
-                                                            AND (szReservado IS NULL OR szReservado!=-1) 
-                                                            ORDER BY nombre">
-                                        </asp:SqlDataSource></td>
+                                    <td><asp:DropDownList ID="DCReparacion2" runat="server" DataSourceID="SCodigos" CssClass="amc" 
+                                            DataTextField="completo" DataValueField="id" AppendDataBoundItems="true">
+                                            <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                        </asp:DropDownList></td>
                                 </tr>
                                 <tr>
-                                    <td>Obligatorio<asp:RequiredFieldValidator ControlToValidate="DObligatorio2" ErrorMessage="Por favor seleccione un repuesto."  ValidationGroup="repuestos2"
+                                    <td>Repuesto obligatorio<asp:RequiredFieldValidator ControlToValidate="DObligatorio2" ErrorMessage="Por favor seleccione un repuesto."  ValidationGroup="repuestos2"
 	ID="R23" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                     <td><asp:DropDownList ID="DObligatorio2" runat="server" DataSourceID="SRepuesto3" CssClass="amc" 
-                                            DataTextField="nombre" DataValueField="id">
+                                            DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                            <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                         </asp:DropDownList>
                                         <asp:SqlDataSource ID="SRepuesto3" runat="server" 
                                             ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -704,13 +696,13 @@
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="repuestos2" /></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarR2" Text="Aceptar" ValidationGroup="repuestos" onclick="BAceptarR2_Click" /> 
+                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptarR2" Text="Aceptar" ValidationGroup="repuestos2" onclick="BAceptarR2_Click" /> 
                                         <asp:Button runat="server" ID="BCancelarR2" CausesValidation="false" Text="Cancelar" onclick="BCancelarR2_Click" /></td>
                                 </tr>
                             </table>
                             <asp:GridView ID="GRepuestos2" runat="server" AutoGenerateColumns="False" 
                                 DataSourceID="SRepuestos2" EmptyDataText="No se encontraron repuestos" 
-                                DataKeyNames="id" AllowSorting="true" 
+                                DataKeyNames="id" AllowSorting="true"  Width="100%"
                                 onselectedindexchanged="GRepuestos2_SelectedIndexChanged">
                                 <RowStyle CssClass="GridRow"></RowStyle>
                                 <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -722,7 +714,7 @@
 		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
-                                    <asp:BoundField HeaderText="Estado Final" DataField="estadof" SortExpression="estadof" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Código" DataField="codigo" SortExpression="codigo" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Obligatorio" DataField="obligatorio" SortExpression="obligatorio" ItemStyle-Wrap="false" />
                                 </Columns>
                             </asp:GridView>
@@ -732,11 +724,11 @@
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
                                     SelectCommand="SELECT shared.id
                                         ,modelo.nombre AS modelo
-                                        ,estadof.nombre AS estadof
+                                        ,CONCAT(codigo.nombre, ' - ',SUBSTRING_INDEX(codigo.descripcion, '?', 1)) AS codigo
                                         ,obligatorio.nombre AS obligatorio
                                         FROM shared 
                                         LEFT JOIN shared AS modelo ON (modelo.id=shared.nombre)
-                                        LEFT JOIN shared AS estadof ON (estadof.id=shared.descripcion)
+                                        LEFT JOIN shared AS codigo ON (codigo.id=shared.descripcion)
                                         LEFT JOIN items AS obligatorio ON (obligatorio.id=shared.extra)
                                         WHERE shared.nReservado=47 AND shared.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">
                                     <SelectParameters>

@@ -57,7 +57,7 @@ public class Shared
         TipoCliente=44,
         GrupoTelefono=45,
         GrupoRepuesto=46,
-        RepuestosObligatoriosEF = 47,
+        RepuestosObligatoriosCR = 47,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

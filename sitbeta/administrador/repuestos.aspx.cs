@@ -32,8 +32,10 @@ public partial class administrador_repuestos : System.Web.UI.Page
 
                 if (marca.Id == Request.QueryString["m"] || (modelo!=null && modelo.parametro1.ToString()==marca.Id))
                 {
+                    SModelos.SelectParameters["marca"].DefaultValue =
+                    SRepuestoC.SelectParameters["marca"].DefaultValue = marca.Id;
                     ViewState["marca"] = marca.Id;
-                    tmarca.Select();    
+                    tmarca.Select();
                     tmarca.Expand();
                 }
                 TrModelos.Nodes.Add(tmarca);
@@ -111,6 +113,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 ViewState["modelos"] =
                     SCodigoCCT.SelectParameters["modelos"].DefaultValue =
                     reader["szReservado"].ToString();
+                LModelos.DataBind();
                 foreach (string modelo in reader["szReservado"].ToString().Split(','))
                 {
                     ListItem item = LModelos.Items.FindByValue(modelo);
@@ -118,6 +121,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
                         item.Selected = true;
                 }
                 LRepuestos.SelectedIndex = -1;
+                LRepuestos.DataBind();
                 foreach (string repuesto in reader["referencia"].ToString().Split(','))
                 {
 
@@ -250,6 +254,6 @@ public partial class administrador_repuestos : System.Web.UI.Page
     }
     protected void BCancelar_Click(object sender, EventArgs e)
     {
-        Response.Redirect(Request.Url.ToString());
+        Response.Redirect(Request.Url.AbsolutePath + "?m=" + Request.QueryString["m"]);
     }
 }

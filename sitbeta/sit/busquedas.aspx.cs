@@ -104,6 +104,7 @@ public partial class busquedas : System.Web.UI.Page
 
     protected void OnImprimir(object sender, EventArgs e)
     {
+        LT.Visible =
         LCampos.Visible = true;
 
         PrintEventArgs print = (PrintEventArgs)e;

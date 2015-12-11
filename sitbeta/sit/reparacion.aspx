@@ -40,7 +40,6 @@ input[type="text"],textarea { text-transform: uppercase; }
         };
     }
     if (typeof String.prototype.startsWith != 'function') {
-        // see below for better implementation!
         String.prototype.startsWith = function (str) {
             return this.indexOf(str) === 0;
         };
@@ -137,6 +136,25 @@ input[type="text"],textarea { text-transform: uppercase; }
             return false;
         });
     });
+
+    function addObligatorio(repuesto, sintoma) {
+        var found = false;
+        $(".repuesto").each(function() {
+            if ($(this).val() == repuesto) {
+                found = true;
+                return false;
+            }
+        });
+        if (!found) {
+            $(sintoma ? ".sintoma" : ".repuesto").each(function() {
+                if ($(this).val() == "") {
+                    $(this).parent().parent().find(".repuesto").val(repuesto).change();
+                    return false;
+                }
+            });
+        }
+    }
+
     $inicio(function () {
         $("#<%= DEstado.ClientID %>,.sintoma").change(fixValidatorPostBack); // fix para algun validador que falla, ASP y Mono.
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
@@ -153,7 +171,13 @@ input[type="text"],textarea { text-transform: uppercase; }
         $(".reparacion").change(function() {
             enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
             enableValidator($(this).parent().parent().find(".vrfalla")[0], $(this).val() != "");
+            for (var i in obcr) {
+                if (obcr[i].repuesto == $(this).val()) {
+                    addObligatorio(obcr[i].obligatorio, false);
+                }
+            }
         }).change();
+
         $(".repuesto").change(function() {
             var valor = 0;
             if ($(this).val() != "")
@@ -161,23 +185,9 @@ input[type="text"],textarea { text-transform: uppercase; }
             $(this).parent().parent().find(".lv").text(currencyFormatted(valor));
             updatTotal();
             enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
-            // $(this).parent().parent().find(".sintoma").change();
             for (var i in ob) {
                 if (ob[i].repuesto == $(this).val()) {
-                    var found = false;
-                    $(".repuesto").each(function() {
-                        if ($(this).val() == ob[i].obligatorio)
-                            found = true;
-                    });
-                    if (!found) {
-                        var added = false;
-                        $(".sintoma").each(function() {
-                            if (!added && $(this).val() == "") {
-                                $(this).parent().parent().find(".repuesto").val(ob[i].obligatorio).change();
-                                added = true;
-                            }
-                        });
-                    }
+                    addObligatorio(ob[i].obligatorio, true);
                 }
             }
         }).change();
@@ -327,9 +337,6 @@ input[type="text"],textarea { text-transform: uppercase; }
                         </Columns>
                     </asp:GridView>
                 </ContentTemplate>
-                <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
-                </Triggers>
             </asp:UpdatePanel>
         </td>
     </tr>
