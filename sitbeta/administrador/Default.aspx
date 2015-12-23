@@ -138,9 +138,13 @@
                 <td><asp:TextBox runat="server" ID="TIdAmdocs"></asp:TextBox></td>
             </tr>
           <tr>
-            <td class="nowrap">MASCCode (SIT Web)</td>
+            <td class="nowrap">MASCCode SIT Web</td>
             <td><asp:TextBox runat="server" ID="TMotorola"></asp:TextBox></td>
           </tr>
+              <tr>
+                  <td class="nowrap">Contraseña SIT Web</td>
+                  <td><asp:TextBox runat="server" ID="TPasswordMotorola"></asp:TextBox></td>
+              </tr>
           </asp:PlaceHolder>
         <asp:PlaceHolder runat="server" ID="PProblemasMotorola" Visible="false">
             <tr>

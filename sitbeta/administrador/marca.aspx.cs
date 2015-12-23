@@ -196,6 +196,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["extra"] = TValor.Text.Replace("$", "").Replace(",", "");
             query["szParametro1"] = TRPrestamo.Text;
             query["szParametro2"] = TReferencia2.Text;
+            query["szParametro3"] = TNumeroParte.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -207,9 +208,7 @@ public partial class administrador_marca : System.Web.UI.Page
                     return;
                 }
                 id = res.ToString();
-            }
-            else
-            {
+            } else {
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
                     LMensaje.Text = conector.LastError;
@@ -233,6 +232,7 @@ public partial class administrador_marca : System.Web.UI.Page
         GModelos.SelectedIndex = -1;
         ViewState["modelo"] = null;
         TReferencia2.Text= 
+            TNumeroParte.Text=
         TModelo.Text = 
         TReferencia.Text = 
         TRPrestamo.Text=
@@ -249,6 +249,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TModelo.Text = info.Nombre;
         TReferencia.Text = info.Descripcion;
         TReferencia2.Text = info.szParametro2;
+        TNumeroParte.Text = info.szParametro3;
         DGrupo.SelectedValue = info.parametro2.HasValue ? info.parametro2.ToString() : "";
         TRPrestamo.Text = info.szParametro1;
         TValor.Text = info.Extra;

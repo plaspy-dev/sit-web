@@ -805,7 +805,10 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     if (TLlegada.Text.Length > 0 && TLlegada.Text != PageState.GetValue((byte[])ViewState["original"], TLlegada.ID))
                     {
-                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL2).ToString(), ESB.NombreWebService.MotorolaShip))
+                        if ((!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS) 
+                            && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.CustomShippingType.ReceiveFromL2).ToString(), ESB.NombreWebService.MotorolaShipWS))
+                            || (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer) 
+                                && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL2).ToString(), ESB.NombreWebService.MotorolaShip)))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -813,7 +816,10 @@ public partial class sit_envio : System.Web.UI.Page
                     }
                     if (TRegreso.Text.Length > 0 && TRegreso.Text != PageState.GetValue((byte[])ViewState["original"], TRegreso.ID))
                     {
-                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL3).ToString(), ESB.NombreWebService.MotorolaShip))
+                        if ((!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS)
+                            && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.CustomShippingType.ReceiveFromL3L4).ToString(), ESB.NombreWebService.MotorolaShipWS))
+                            || (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer)
+                                && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL3).ToString(), ESB.NombreWebService.MotorolaShip)))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -821,7 +827,10 @@ public partial class sit_envio : System.Web.UI.Page
                     }
                     if (TEnvio.Text.Length > 0 && TEnvio.Text != PageState.GetValue((byte[])ViewState["original"], TEnvio.ID))
                     {
-                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsShippedFromL2).ToString(), ESB.NombreWebService.MotorolaShip))
+                        if ((!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS)
+                            && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.CustomShippingType.ShipToL3L4).ToString(), ESB.NombreWebService.MotorolaShipWS))
+                            || (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer)
+                                && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsShippedFromL2).ToString(), ESB.NombreWebService.MotorolaShip)))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -829,7 +838,10 @@ public partial class sit_envio : System.Web.UI.Page
                     }
                     if (TEntrega.Text.Length > 0 && TEntrega.Text != PageState.GetValue((byte[])ViewState["original"], TEntrega.ID))
                     {
-                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturnedtoCustomer).ToString(), ESB.NombreWebService.MotorolaShip))
+                        if ((!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS)
+                            && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.CustomShippingType.ReturnToCustomer).ToString(), ESB.NombreWebService.MotorolaShipWS))
+                            || (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer)
+                                && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturnedtoCustomer).ToString(), ESB.NombreWebService.MotorolaShip)))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -838,7 +850,10 @@ public partial class sit_envio : System.Web.UI.Page
                 } else { // es una regional
                     if (TDevolucion.Text.Length > 0 && TDevolucion.Text != PageState.GetValue((byte[])ViewState["original"], TDevolucion.ID))
                     {
-                        if (!ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional).ToString(), ESB.NombreWebService.MotorolaShip))
+                        if ((!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS)
+                            && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.CustomShippingType.ReturnToRegional).ToString(), ESB.NombreWebService.MotorolaShipWS))
+                            || (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer)
+                                && !ESB.InsertWebService(conector, id, ((int)ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional).ToString(), ESB.NombreWebService.MotorolaShip)))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -1196,6 +1211,7 @@ public partial class sit_envio : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             Query query = new Query("movimiento");
             List<ArchivoPlano.EstadoArchivosPlanos> estadosMotorola= new List<ArchivoPlano.EstadoArchivosPlanos>();
+            List<ArchivoPlano.CustomShippingType> estadosMotorolaWS = new List<ArchivoPlano.CustomShippingType>();
             Shared cac = (Shared)ViewState["cac"];
             bool bEsCAC= !string.IsNullOrEmpty(cac.szReservado);
             string SamsungState = "";
@@ -1214,20 +1230,27 @@ public partial class sit_envio : System.Web.UI.Page
                 query["guiaf"] = TGuiaDevol.Text.Trim().ToUpper();
             if (TEnvio.Enabled)
             {
-                if (bEsCAC && TEnvio.Text.Length > 0) 
+                if (bEsCAC && TEnvio.Text.Length > 0)
+                {
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsShippedFromL2);
+                    estadosMotorolaWS.Add(ArchivoPlano.CustomShippingType.ShipToL3L4);
+                }
                 query["envio"] = Query.GetMySQLDateFormat(TEnvio.Text);
             }
             if (TLlegada.Enabled)
             {
-                if (bEsCAC && TLlegada.Text.Length > 0) 
+                if (bEsCAC && TLlegada.Text.Length > 0) { 
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL2);
+                    estadosMotorolaWS.Add(ArchivoPlano.CustomShippingType.ReceiveFromL2);
+                }
                 query["enviof"] = Query.GetMySQLDateFormat(TLlegada.Text);
             }
             if (TRegreso.Enabled)
             {
-                if(bEsCAC && TRegreso.Text.Length>0) 
+                if(bEsCAC && TRegreso.Text.Length>0) { 
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReceivedFromL3);
+                    estadosMotorolaWS.Add(ArchivoPlano.CustomShippingType.ReceiveFromL3L4);
+                }
                 query["llegada"] = Query.GetMySQLDateFormat(TRegreso.Text, true);
             }
             if (TDevolucion.Enabled)
@@ -1235,6 +1258,7 @@ public partial class sit_envio : System.Web.UI.Page
                 if (!bEsCAC && TDevolucion.Text.Length > 0)
                 {
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional);
+                    estadosMotorolaWS.Add(ArchivoPlano.CustomShippingType.ReturnToRegional);
                     SamsungState = "ST040;HG005";
                 }
                 query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
@@ -1286,11 +1310,26 @@ public partial class sit_envio : System.Web.UI.Page
 
                 // agregamos los estados de motorola
                 if(!string.IsNullOrEmpty(odss[i].MotorolaWorkOrder)) {
-                    foreach(ArchivoPlano.EstadoArchivosPlanos estado in estadosMotorola) {
-                        if (!ESB.InsertWebService(conector, odss[i].ODS, ((int)estado).ToString(), ESB.NombreWebService.MotorolaShip))
+                    if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer)) {
+                        foreach (ArchivoPlano.EstadoArchivosPlanos estado in estadosMotorola) {
+
+                            if (!ESB.InsertWebService(conector, odss[i].ODS, ((int)estado).ToString(), ESB.NombreWebService.MotorolaShip))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS))
+                    {
+                        foreach (ArchivoPlano.CustomShippingType estado in estadosMotorolaWS)
                         {
-                            LMensaje.Text = conector.LastError;
-                            return;
+                            if (!ESB.InsertWebService(conector, odss[i].ODS, ((int)estado).ToString(), ESB.NombreWebService.MotorolaShipWS))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
                         }
                     }
                 }

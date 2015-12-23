@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using MotorolaWS;
 
 namespace SDG.EBUS.Motorola
 {
@@ -17,6 +18,18 @@ namespace SDG.EBUS.Motorola
             ItemsReceivedFromL3, // llegada
             ItemsReturnedtoCustomer, // salidaFinal
             ItemsReturntoCustomerRegional, // llegadaf
+        }
+
+        public enum CustomShippingType
+        {
+            Ninguno=-1,
+            ShipToL3L4 = ShippingType.ShipToL3L4,
+            ReceiveFromL2 = ShippingType.ReceiveFromL2,
+            ShipToL2 = ShippingType.ShipToL2,
+            ReceiveFromL3L4 = ShippingType.ReceiveFromL3L4,
+            ReturnToCustomer = ShippingType.ReturnToCustomer,
+            BulkShip = ShippingType.BulkShip,
+            ReturnToRegional = 0x80000
         }
 
         public ArchivoPlano()

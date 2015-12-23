@@ -10,6 +10,7 @@ using System.Xml.Serialization;
 using System.ComponentModel;
 using System.ServiceModel;
 using System.Web.Services.Protocols;
+using SDG.EBUS.Motorola;
 
 /// <summary>
 /// Descripción breve de ESB
@@ -33,7 +34,13 @@ public partial class ESB
         [Description("Samsung Update")]
         SamsungUpdate,
         [Description("Motorola Ship")]
-        MotorolaShip
+        MotorolaShip,
+        [Description("Motorola Ship WS")]
+        MotorolaShipWS,
+        [Description("Motorola Parts Hold")]
+        MotorolaPartsHold,
+        [Description("Motorola Update Test")]
+        MotorolaUpdateCaseTest
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -114,7 +121,10 @@ public partial class ESB
                         query["resultado"] = archivos.getODS(ods);
                         break;
                     case NombreWebService.MotorolaUpdateCase:
-                        query["resultado"] = MotorolaUpdateCase(conector, ods, query, contenido);
+                        query["resultado"] = MotorolaUpdateCase(conector, ods, query, contenido, MotorolaUtil.MotorolaRepairURL);
+                        break;
+                    case NombreWebService.MotorolaUpdateCaseTest:
+                        query["resultado"] = MotorolaUpdateCase(conector, ods, query, contenido, MotorolaUtil.MotorolaRepairURLTest);
                         break;
                     case NombreWebService.SamsungCreate:
                         query["resultado"] = SamsungProcess(conector, ods, null, query, false);
@@ -124,6 +134,15 @@ public partial class ESB
                         break;
                     case NombreWebService.MotorolaShip:
                         query["resultado"] = MotorolaShipCase(conector, ods, query, contenido);
+                        break;
+                    case NombreWebService.MotorolaCreate:
+                        query["resultado"] = MotorolaCreate(conector, ods, query, contenido);
+                        break;
+                    case NombreWebService.MotorolaShipWS:
+                        query["resultado"]= MotorolaShipWS(conector, ods, query, contenido);
+                        break;
+                    case NombreWebService.MotorolaPartsHold:
+                        query["resultado"] = MotorolaPartsHold(conector, ods, query, contenido);
                         break;
                     default:
                         return null;

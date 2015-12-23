@@ -20,7 +20,7 @@ using System.Configuration;
 /// </summary>
 public partial class ESB
 {
-    public static string MotorolaUpdateCase(Conector conector, string ods, Query query, string contenido)
+    public static string MotorolaUpdateCase(Conector conector, string ods, Query query, string contenido, string url)
     {
         string mensaje = "";
         if (string.IsNullOrEmpty(contenido))
@@ -35,7 +35,7 @@ public partial class ESB
 
         bool retorno = false;
         
-        HttpWebRequest request = (HttpWebRequest)WebRequest.Create(MotorolaUtil.MotorolaRepairURL);
+        HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
         request.Method = "POST";
 
         byte[] byteArray = Encoding.UTF8.GetBytes(formContent);
@@ -83,7 +83,7 @@ public partial class ESB
             query["contenido"] = contenido;
         }
 
-        using (SftpClient clientFTP = new SftpClient(ConfigurationManager.AppSettings["Motorola:SFTP:Server"], ConfigurationManager.AppSettings["Motorola:SFTP:User"], ConfigurationManager.AppSettings["Motorola:SFTP:Password"]))
+        using (SftpClient clientFTP = new SftpClient(MotorolaUtil.MotorolaSFTPServer, ConfigurationManager.AppSettings["Motorola:SFTP:User"], ConfigurationManager.AppSettings["Motorola:SFTP:Password"]))
         {
             clientFTP.Connect();
             using (Stream s = GenerateStreamFromString(contenido))

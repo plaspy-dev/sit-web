@@ -76,8 +76,9 @@ public class Shared
     public string Extra { get; set; }
     public string szParametro1 { get; set; }
     public string szParametro2 { get; set; }
+    public string szParametro3 { get; set; }
 
-	public Shared()
+    public Shared()
 	{
         nReservado = 0;
 	}
@@ -128,6 +129,7 @@ public class Shared
                 query += "szReservado";
                 query += "szParametro1";
                 query += "szParametro2";
+                query += "szParametro3";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=16 AND nombre=" + Query.GetValor(nombre)));
                 if (reader != null && reader.Read())
@@ -138,6 +140,7 @@ public class Shared
                     item.szReservado = reader["szReservado"].ToString();
                     item.szParametro1 = reader["szParametro1"].ToString();
                     item.szParametro2 = reader["szParametro2"].ToString();
+                    item.szParametro3 = reader["szParametro3"].ToString();
                 }
             }
             Cache.Set("shc_" + nombre, item);
@@ -227,6 +230,7 @@ public class Shared
                 query += "parametro2";
                 query += "szParametro1";
                 query += "szParametro2";
+                query += "szParametro3";
                 query += "extra";
                 
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre"));
@@ -247,6 +251,7 @@ public class Shared
                         item.nReservado = Convert.ToInt32(reader["nReservado"]);
                         item.szParametro1 = reader["szParametro1"].ToString();
                         item.szParametro2 = reader["szParametro2"].ToString();
+                        item.szParametro3 = reader["szParametro2"].ToString();
                         lista.Add(item);
                     }
                 }
@@ -277,6 +282,7 @@ public class Shared
                 query += "parametro2";
                 query += "szParametro1";
                 query += "szParametro2";
+                query += "szParametro3";
                 query += "extra";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
@@ -289,6 +295,7 @@ public class Shared
                     item.Extra = reader["extra"].ToString();
                     item.szParametro1 = reader["szParametro1"].ToString();
                     item.szParametro2 = reader["szParametro2"].ToString();
+                    item.szParametro3 = reader["szParametro3"].ToString();
                     if (reader["parametro1"] != DBNull.Value)
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)

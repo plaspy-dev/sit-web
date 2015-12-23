@@ -135,6 +135,10 @@
                                     <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td>Numero parte</td>
+                                    <td><asp:TextBox runat="server" ID="TNumeroParte"></asp:TextBox></td>
+                                </tr>
+                                <tr>
                                     <td>Grupo</td>
                                     <td><asp:DropDownList ID="DGrupo" runat="server" DataSourceID="SGrupo" CssClass="anchomaxcombo" 
                                             DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">

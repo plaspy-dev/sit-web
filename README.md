@@ -48,7 +48,7 @@ The retained site is in `sitbeta/`.
 
 ### History
 
-This snapshot records the changes retained for 2015-12-11.
+This snapshot records the changes retained for 2015-12-22.
 
 ### Contributing
 
@@ -108,7 +108,7 @@ El sitio conservado está en `sitbeta/`.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2015-12-11.
+Este corte conserva los cambios registrados el 2015-12-22.
 
 ### Contribuir
 

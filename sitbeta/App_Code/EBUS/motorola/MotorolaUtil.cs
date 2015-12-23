@@ -74,24 +74,6 @@ namespace SDG.EBUS.Motorola
                 Address3 = "";
                 Address4 = "";
             }
-
-            public string SetMSN(string propiedades)
-            {
-                MSN = "";
-
-                Regex regexMSN = new Regex("msn:(\\w+)", RegexOptions.IgnoreCase);
-                Match match = regexMSN.Match(propiedades);
-                if (match.Success)
-                    MSN = match.Groups[1].Value;
-
-                if (string.IsNullOrEmpty(MSN)) {  // usamos el generico
-                    string modelo = Model;
-                    if (string.IsNullOrEmpty(Model))
-                        modelo = "XXX";
-                    MSN= string.Format("{0}XNXXXXX", modelo.Substring(0, 3));
-                }
-                return MSN;
-            }
         }
 
         public RepairData Repair = new RepairData();
@@ -100,8 +82,12 @@ namespace SDG.EBUS.Motorola
     public class MotorolaUtil
     {
         // servidor de pruebas
+        public static readonly string MotorolaEndPointWS = ConfigurationManager.AppSettings["Motorola:EndPointWebServices"];
+        public static readonly string MotorolaSFTPServer = ConfigurationManager.AppSettings["Motorola:SFTP:Server"];
+
         public static readonly string MotorolaCreateURL = ConfigurationManager.AppSettings["Motorola:Create"];
         public static readonly string MotorolaRepairURL = ConfigurationManager.AppSettings["Motorola:Repair"];
+        public static readonly string MotorolaRepairURLTest = ConfigurationManager.AppSettings["Motorola:RepairTest"];
         public static readonly string MotorolaParentURL = ConfigurationManager.AppSettings["Motorola:URLParent"];
 
         public static readonly string UserMotorola = ConfigurationManager.AppSettings["Motorola:User"];
@@ -111,6 +97,25 @@ namespace SDG.EBUS.Motorola
         public const string DefaultCAC = "199"; // CAC interno.
 
         public MotorolaUtil() { }
+
+        public static string SetMSN(string propiedades, string Model)
+        {
+            string MSN = "";
+
+            Regex regexMSN = new Regex("msn:(\\w+)", RegexOptions.IgnoreCase);
+            Match match = regexMSN.Match(propiedades);
+            if (match.Success)
+                MSN = match.Groups[1].Value;
+
+            if (string.IsNullOrEmpty(MSN))
+            {  // usamos el generico
+                string modelo = Model;
+                if (string.IsNullOrEmpty(Model))
+                    modelo = "XXX";
+                MSN = string.Format("{0}XNXXXXX", modelo.Substring(0, 3));
+            }
+            return MSN;
+        }
 
         public static string CreateODSMotorola(Conector conector, string ods)
         {
@@ -137,7 +142,7 @@ namespace SDG.EBUS.Motorola
                 info.MobilePhone = reader["numero"].ToString();
                 info.PurchaseDate = Query.GetFromMySQLDate(reader["compra"]);
 
-                info.SetMSN(reader["propiedades"].ToString());
+                info.MSN= MotorolaUtil.SetMSN(reader["propiedades"].ToString(), info.Model);
                 if (string.IsNullOrEmpty(info.MobilePhone))
                     info.MobilePhone = "1111111111";
             }
@@ -171,7 +176,6 @@ namespace SDG.EBUS.Motorola
             reader = conector.Query(query.GetSelect("ods=" + ods));
             if (reader != null && reader.Read())
             {
-
                 info.EmailAddress = reader["email"].ToString();
                 info.Phone = reader["telefono"].ToString();
                 info.Address1 = reader["direccion"].ToString();

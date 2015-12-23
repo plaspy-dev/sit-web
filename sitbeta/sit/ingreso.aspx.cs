@@ -956,9 +956,19 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
+                Shared modelo = Shared.Get(UCModelo.IdModelo);
+
+                if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS) && modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola) {
+
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaCreate))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+
                 if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
-                {
-                    Shared modelo = Shared.Get(UCModelo.IdModelo);
+                {    
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && TCompra.Text.Length>0) // solo los que entran en garantia
                     {
                         if (string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
@@ -982,6 +992,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         }
                     }
                 }
+
 
                 if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
                 {

@@ -17,6 +17,7 @@ using System.Text.RegularExpressions;
 using System.Web.Configuration;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
+using SDG.EBUS.Motorola;
 
 public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
@@ -60,6 +61,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             set
             {
+                Valor = 0;
                 if (_IdRepuesto != value && !string.IsNullOrEmpty(value)) // Actualizamos el precio solo cuando se cambia el repuesto
                     Valor = Repuesto.Get(value).Valor;
                 _IdRepuesto = value;
@@ -127,11 +129,19 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 _IdRepuesto = NombreRepuesto;
         }
 
+        public void UpdateValue(List<Reparacion> pendientes, List<Reparacion> reparacion) {
+
+            Valor = GetValor(pendientes, reparacion, IdRepuesto);
+        }
+
         public static Decimal GetValor(List<Reparacion> pendientes, List<Reparacion> reparacion, string IdRepuesto) {
+
+            if (string.IsNullOrEmpty(IdRepuesto))
+                return 0m;
             Reparacion info = null;
             if (pendientes != null)
                 info = pendientes.Find(x => x.IdRepuesto == IdRepuesto);
-            if (info == null)
+            if (info == null && reparacion!=null)
                 info = reparacion.Find(x => x.IdRepuesto == IdRepuesto);
             return info == null ? Repuesto.Get(IdRepuesto).Valor : info.Valor;
         }
@@ -549,7 +559,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 while (reader.Read())
                                 {
                                     decimal Valor = 0m;
-                                    try { Valor = Convert.ToDecimal(reader["precio"]); } catch { }
+                                    if (!string.IsNullOrEmpty(reader["numeroparte"].ToString()))
+                                    {
+                                        try { Valor = Convert.ToDecimal(reader["precio"]); } catch { }
+                                        if (Valor == 0)
+                                            Valor = Reparacion.GetValor((List<Reparacion>)ViewState["precioPendiente"], reparacion, reader["numeroparte"].ToString());
+                                    }
+
                                     reparacion.Add(new Reparacion(
                                         reparacion.Count
                                         , reader["id"].ToString()
@@ -700,11 +716,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     info.IdReparacion = dreparacion.SelectedValue;
                     info.IdRepuesto = drepuesto.SelectedValue;
                     info.IdFalla = dfalla.SelectedValue;
+                    info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 } else {
                     info.IdSintoma = Request.Form[dsintoma.UniqueID];
                     info.IdReparacion = Request.Form[dreparacion.UniqueID];
                     info.IdRepuesto = Request.Form[drepuesto.UniqueID];
                     info.IdFalla = Request.Form[dfalla.UniqueID];
+                    info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 }
             }
             else
@@ -713,7 +731,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     info.IdReparacion = Request.Form[dreparacion.UniqueID];
                 // info.IdReparacion = dreparacion.SelectedValue;
                 if (string.IsNullOrEmpty(info.IdRepuesto))
+                {
                     info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                    info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
+                }
                 // info.IdRepuesto = drepuesto.SelectedValue;
                 if (string.IsNullOrEmpty(info.IdFalla))
                     info.IdFalla = Request.Form[dfalla.UniqueID];
@@ -1246,12 +1267,30 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
-            if (fechaReparacion.Length>0 && !string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
+            if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"]))
             {
-                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaUpdateCase)) {
+                if (fechaReparacion.Length > 0) // actualizamos motorola
+                {
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaUpdateCase))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                    if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaRepairURLTest) && !ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaUpdateCaseTest)) {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                } else if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS) && estado.nReservado == (int)Shared.Tipos.EstadoIntermedio) { // esta pendiente
 
-                    LMensaje.Text = conector.LastError;
-                    return;
+                    string repuestos= GetRepuestosPendientes(false);
+                    if (string.IsNullOrEmpty(repuestos)) // esta pendiente por telefono
+                        repuestos = Shared.Get(HModelo.Value).szParametro3;
+
+                    if (!ESB.InsertWebService(conector, id, repuestos, ESB.NombreWebService.MotorolaPartsHold))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
                 }
             }
 
@@ -1363,7 +1402,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         } catch { }
     }
 
-    public string GetRepuestosPendientes() {
+    public string GetRepuestosPendientes(bool format=true) {
 
         string repuestos = "";
 
@@ -1374,9 +1413,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             {
                 if (!string.IsNullOrEmpty(repuestos))
                     repuestos += ",";
-                repuestos += string.Format("<span title='{1} - {2:C0}'>{0}</span>", HttpUtility.HtmlEncode(repuesto.NombreRepuesto), HttpUtility.HtmlEncode(repuesto.DescripcionRepuesto), repuesto.Valor);
+                if (format)
+                    repuestos += string.Format("<span title='{1} - {2:C0}'>{0}</span>", HttpUtility.HtmlEncode(repuesto.NombreRepuesto), HttpUtility.HtmlEncode(repuesto.DescripcionRepuesto), repuesto.Valor);
+                else repuestos += repuesto.NombreRepuesto;
             }
-            LTotalP.Text = string.Format("{0:C0}", pendientes.Sum(x => x.Valor));
+            if(format)
+                LTotalP.Text = string.Format("{0:C0}", pendientes.Sum(x => x.Valor));
         }
         return repuestos;
     }

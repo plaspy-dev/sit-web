@@ -269,6 +269,7 @@ public partial class administrador_Default : System.Web.UI.Page
             {
                 query["szParametro1"] = TMotorola.Text;
                 query["szParametro2"] = TIdAmdocs.Text;
+                query["szParametro3"] = TPasswordMotorola.Text;
             }
             if (PProblemasMotorola.Visible)
                 query["extra"] = DProblemaMotorola.SelectedValue;
@@ -368,6 +369,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 Conector.SelectInComboText(DCiudad, GResultado.GetGridCellText("Ciudad", GResultado.SelectedIndex));
                 TMotorola.Text = info.szParametro1;
                 TIdAmdocs.Text = info.szParametro2;
+                TPasswordMotorola.Text = info.szParametro3;
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
                 Conector.SelectInComboText(DModelo, GResultado.GetGridCellText("Nombre", GResultado.SelectedIndex));
