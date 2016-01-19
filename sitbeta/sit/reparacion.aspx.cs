@@ -264,6 +264,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         {
                             DWT.AddTime();
                             PD.Visible = true;
+
                             UCCorreccion.Visible = usuario.CanUpdate();
                             BAceptar.Enabled = usuario.CanInsert();
                             ViewState["ods"] =
@@ -1651,7 +1652,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
     protected void CM_CheckedChanged(object sender, EventArgs e) {
 
-        Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text + "&m=" + (CM.Checked ? 1 : 0));
+        Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text + "&corId=" + Request.QueryString["corId"] + "&m=" + (CM.Checked ? 1 : 0));
     }
 
     public int GetPosition(string archivo) {

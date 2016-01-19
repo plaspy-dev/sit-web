@@ -376,7 +376,36 @@ public partial class sit_ingreso : System.Web.UI.Page
                             {
                                 if (usuario["archivo"] == "1")
                                 {
-                                    ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
+                                    query = new Query("digitalizacion");
+
+                                    query["archivo"] = "GROUP_CONCAT(archivo)";
+
+                                    string archivos= conector.QueryString(query.GetSelect("ods="+ Query.GetValor(TODS.Text)));
+                                    if (!string.IsNullOrEmpty(archivos)) {
+                                        string[] files = archivos.Split(',');
+
+                                        if (files.Length == 1)
+                                        {
+                                            MenuItem item = new MenuItem(files[0]);
+                                            item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(files[0]);
+                                            MArchivos.Items.Add(item);
+                                        }
+                                        else {
+                                            MenuItem padre = new MenuItem(files.Length + " Archivos");
+                                            padre.NavigateUrl = "javascript:void(0);";
+                                            MArchivos.Items.Add(padre);
+
+                                            foreach (string file in files)
+                                            {
+                                                MenuItem item = new MenuItem(file);
+                                                item.NavigateUrl = "~/ODS/Archivo/" + HttpUtility.UrlEncode(file);
+                                                padre.ChildItems.Add(item);
+                                            }
+                                        }
+                                        MArchivos.Visible = true;
+                                    }
+
+                                    /*ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
                                     list.Prefix = GoogleBucket.PrefixDigitalizacion + TODS.Text;
 
                                     Objects files = list.Execute();
@@ -400,7 +429,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                             }
                                         }
                                         MArchivos.Visible = true;
-                                    }
+                                    }*/
                                 }
                             }
                             catch { }

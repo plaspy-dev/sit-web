@@ -77,6 +77,8 @@ public partial class fabricante_ods : System.Web.UI.Page
             LFCompra.Text = "";
             // LComentariosUsuario.Text = "";
             LAccionReparacion.Text = "";
+            LFallaT.Text = "";
+            PFallaT.Visible = false;
 
             MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso,ods.observaciones FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
@@ -182,8 +184,10 @@ public partial class fabricante_ods : System.Web.UI.Page
             Decimal totalfactura = 0;
             string szSintomas = "";
             string szReparacion = "";
+            string szFallaT = "";
             List<string> sintomas = new List<string>();
             List<string> reparaciones = new List<string>();
+            List<string> fallas = new List<string>();
 
             Query qPartes = new Query("partes");
 
@@ -191,6 +195,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             qPartes["partesvalor"] = "partes.precio";
             qPartes["partesdsintoma"] = "sintoma.descripcion";
             qPartes["partesdreparacion"] = "reparacion.descripcion";
+            qPartes["falla"] = "falla.descripcion";
 
             /*qPartes["partessintoma"] = "sintoma.nombre";
             qPartes["partesreparacion"] = "reparacion.nombre";
@@ -199,6 +204,7 @@ public partial class fabricante_ods : System.Web.UI.Page
 
             reader = conector.Query(qPartes.GetSelect("partes.ods=" + Query.GetValor(TODS.Text)
                 , "LEFT JOIN shared AS sintoma ON (sintoma.id=partes.csintoma)"
+                + " LEFT JOIN shared AS falla ON (falla.id=partes.cfalla)"
                 + " LEFT JOIN shared AS reparacion ON (reparacion.id=partes.creparacion)"
                 + " LEFT JOIN items ON (items.id=partes.numeroparte)"
                 ));
@@ -213,62 +219,26 @@ public partial class fabricante_ods : System.Web.UI.Page
                             totalfactura += Convert.ToDecimal(reader["partesvalor"]);
                     }
                     catch { }
-                    bool found = false;
-                    for (int i = 0; i < sintomas.Count; i++)
-                    {
-                        if (sintomas[i].ToString() == reader["partesdsintoma"].ToString())
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found)
-                        sintomas.Add(reader["partesdsintoma"].ToString());
 
-                    string reparacion = reader["partesdreparacion"].ToString();
-                    int pos = reparacion.LastIndexOf("?");
-                    if (pos != -1)
-                        reparacion = reparacion.Substring(0, pos);
-                    found = false;
-                    for (int i = 0; i < reparaciones.Count; i++)
-                    {
-                        if (reparaciones[i].ToString() == reparacion)
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found)
-                    {
-                        reparaciones.Add(reparacion);
-                    }
+                    string valor = reader["falla"].ToString();
+                    if (!string.IsNullOrEmpty(valor) && !fallas.Contains(valor))
+                        fallas.Add(valor);
+
+                    valor = reader["partesdsintoma"].ToString();
+                    if (!string.IsNullOrEmpty(valor) && !sintomas.Contains(valor))
+                        sintomas.Add(valor);
+
+                    valor = reader["partesdreparacion"].ToString().Split('?')[0];
+                    if (!string.IsNullOrEmpty(valor) && !reparaciones.Contains(valor))
+                        reparaciones.Add(valor);
                     partes++;
                 }
             }
 
-            for (int i = 0; i < sintomas.Count; i++)
-            {
-                if (i > 0)
-                {
-                    if (i == sintomas.Count - 1)
-                        szSintomas += " y ";
-                    else szSintomas += ", ";
-                }
-                szSintomas += sintomas[i];
-            }
-            for (int i = 0; i < reparaciones.Count; i++)
-            {
-                if (string.IsNullOrEmpty(reparaciones[i]))
-                    continue;
-                if (i > 0)
-                {
-                    if (i == reparaciones.Count - 1)
-                        szReparacion += " y ";
-                    else szReparacion += ", ";
-                }
-                szReparacion += reparaciones[i];
-            }
-
+            szSintomas= string.Join(", ", sintomas);
+            szReparacion = string.Join(", ", reparaciones);
+            szFallaT = string.Join(", ", fallas);
+            
             if (szSintomas.Length != 0)
                 szSintomas = "Al momento de la revisi&oacute;n se evidencia " + szSintomas + ".";
             if (szReparacion.Length != 0)
@@ -277,6 +247,8 @@ public partial class fabricante_ods : System.Web.UI.Page
             // LTotal.Text = string.Format("{0:C0}", totalfactura);
             LSintomas.Text = szSintomas;
             LAccionReparacion.Text = szReparacion;
+            LFallaT.Text = szFallaT;
+            PFallaT.Visible = LFallaT.Text.Length > 0;
 
             /*reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sintoma,shared.descripcion AS descripcion FROM partes LEFT JOIN shared ON (shared.id=partes.csintoma) WHERE partes.ods=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null)

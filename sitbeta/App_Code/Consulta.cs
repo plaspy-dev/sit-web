@@ -7,10 +7,18 @@ using System.Linq;
 using System.Web;
 using SDG.Componentes;
 using System.Text.RegularExpressions;
+using System.Xml.Serialization;
+using System.ComponentModel;
 
 [Serializable]
 public class Consulta
 {
+    public enum Tipo {
+        Planilla=1,
+        Claim,
+        Fabricante
+    }
+
     [Serializable]
     public class Columna {
         [Flags]
@@ -22,14 +30,35 @@ public class Consulta
             FechaHora,
             Hora,
             Fecha,
-            Currency,
+            Dinero,
             NoHtmlEncode=8
         };
+
+        [Flags]
+        public enum Enabled
+        {
+            CAMPO_CAC = 1,
+            CAMPO_FECHAINICIAL = 2,
+            CAMPO_GUIA = 4,
+            CAMPO_FECHAFINAL = 8,
+            CAMPO_DIGITADOR = 16,
+            CAMPO_CAC_NO_OBLIGATORIO = 32,
+            CAMPO_MARCA = 64,
+            CAMPO_REGIONALES = 128,
+            CAC_OBLIGATORIO = 256,
+            CAMPO_CONDICION_INGRESO = 512,
+            CAMPO_ESTADO_FINAL = 1024
+        }
+
         public string Titulo { get; set; }
         public string Valor { get; set; }
+        [DefaultValue(Tipos.Texto)]
         public Tipos Tipo { get; set;}
+        [DefaultValue("")]
         public string CssClass { get; set; }
+        [DefaultValue(true)]
         public bool Visible { get; set; }
+        [DefaultValue(false)]
         public bool DisplayOnPrint { get; set; }
         public Columna() {
             Visible = true;
@@ -40,6 +69,7 @@ public class Consulta
     public class Variable {
 
         public string Nombre { get; set; }
+        public string Descripcion { get; set; }
         public string Metodo { get; set; }
         public string Argumento { get; set; }
         public string ParentJoin { get; set; }
@@ -59,6 +89,9 @@ public class Consulta
                     case "join":
                         if(child.InnerText!="false")
                             Join = child.InnerText;
+                        break;
+                    case "#text":
+                        Descripcion = child.InnerText.Trim();
                         break;
                 }
             }
@@ -104,22 +137,41 @@ public class Consulta
         }
     }
 
+    private string _FinalQuery=null;
+
+    [XmlIgnore]
     public string Id { get; set; }
     public string Nombre { get; set; }
     public string Query { get; set; }
-    public string FinalQuery { get; set; }
+    [XmlIgnore]
+    public string FinalQuery { get {
+            if (_FinalQuery == null)
+                ParseQuery();
+            return _FinalQuery;
+        } }
     public string IdEnabled { get { return Id + "," + Enabled; } }
+    [DefaultValue(0)]
     public int Usuario { get; set; }
+    [DefaultValue(0)]
     public int Enabled { get; set; }
+    public string Usuarios { get; set; }
+    public string Grupos { get; set; }
+    [XmlIgnore]
     public string Ruta { get; set; }
-    public Dictionary<string, string> Atributos { get; set; }
+    public SerializableDictionary<string, string> Atributos { get; set; }
     public List<Columna> Columnas { get; set; }
 
-	public Consulta(string ruta, int id)
+    public Consulta() {
+        Atributos = new SerializableDictionary<string, string>();
+        Columnas = new List<Columna>();
+    }
+
+    [System.Obsolete("Ahora las consultas estan en la base de datos, los datos estan serializados no es necesario este constructor", false)]
+    public Consulta(string ruta, int id)
 	{
         Id = id.ToString();
         Ruta = ruta;
-        Atributos = new Dictionary<string, string>();
+        Atributos = new SerializableDictionary<string, string>();
         Columnas = new List<Columna>();
 
         XmlDocument xDoc = new XmlDocument();
@@ -146,6 +198,12 @@ public class Consulta
                             break;
                         case "columna":
                             LoadColumna(variables.ChildNodes);
+                            break;
+                        case "usuarios":
+                            Usuarios = variables.InnerText.Trim();
+                            break;
+                        case "grupos":
+                            Grupos = variables.InnerText.Trim();
                             break;
                         default:
                             Atributos[variables.Name.ToLower()] = variables.InnerText;
@@ -203,15 +261,15 @@ public class Consulta
                         + " AS " + 
                         SDG.Componentes.Query.GetValor(regQuery.Replace(columna.Titulo.Normalize(NormalizationForm.FormD), ""));
         }
-        FinalQuery = Query;
+        _FinalQuery = Query;
         foreach (string join in joins) {
             if (string.IsNullOrEmpty(join))
                 continue;
-            if (!FinalQuery.Contains(join))
-                FinalQuery= FinalQuery.Replace("WHERE", " " + join + " WHERE");
+            if (!_FinalQuery.Contains(join))
+                _FinalQuery = _FinalQuery.Replace("WHERE", " " + join + " WHERE");
         }
-        FinalQuery = 
-            FinalQuery.Replace("ods.*", variables.Length == 0 ? "" : variables.Remove(0, 1));
+        _FinalQuery =
+            _FinalQuery.Replace("ods.*", variables.Length == 0 ? "" : variables.Remove(0, 1));
     }
 
     public Columna LoadColumna(XmlNodeList atributos) {
@@ -248,18 +306,47 @@ public class Consulta
         return columna;
     }
 
-    public bool CheckPermisos(int permisos) {
+    public bool CheckPermisos(CUsuario usuario) {
+        // int permisos
+        bool canAccess = true;
         try
         {
-            int permiso=Convert.ToInt32(Atributos["permisos"]);
-            return (permiso&permisos)==permiso;
+            if (!string.IsNullOrEmpty(Usuarios)) {
+                canAccess = Usuarios.Split(',').Contains(usuario.Id.ToString());
+            }
+            if(!canAccess && !string.IsNullOrEmpty(Grupos)) {
+                canAccess= Grupos.Split(',').Contains(usuario.Grupo.ToString());
+            }
+            if (!canAccess) {
+                int permiso = Convert.ToInt32(Atributos["permisos"]);
+                canAccess= (permiso & usuario.GetPermisos()) == permiso;
+            }
         } catch { }
-        return true;
+        return canAccess;
     }
 
-    public static List<Consulta> GetConsultas(int permisos)
+    public static List<Consulta> GetConsultas(CUsuario usuario)
     {
-        List<Consulta> consultas = GetConsultas().Where(x=> x.CheckPermisos(permisos)).ToList();
+        // , int permisos
+        List<Consulta> consultas = GetConsultas().Where(x=> x.CheckPermisos(usuario)).ToList();
+        return consultas;
+    }
+
+    [System.Obsolete("Ahora las consultas estan en la base de datos", false)]
+    public static List<Consulta> GetOldConsultas(Tipo tipo) {
+
+        List<Consulta> consultas = new List<Consulta>();
+        string path = "planillas";
+        if (tipo == Tipo.Claim)
+            path = "claims";
+        else if (tipo == Tipo.Fabricante)
+            path = "fabricante";
+        int pos = 0;
+        foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/" + path + "/"), "*.xml"))
+        {
+            consultas.Add(new Consulta(ruta, pos));
+            pos++;
+        }
         return consultas;
     }
 
@@ -268,12 +355,13 @@ public class Consulta
         List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("consultas");
         if (consultas == null)
         {
+            List<Shared> sharedConsultas = Shared.Get(Shared.Tipos.Consultas);
+            sharedConsultas= sharedConsultas.Where(x => x.parametro1 == (int)Tipo.Planilla).ToList();
             consultas = new List<Consulta>();
-            int pos = 0;
-            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/planillas/"), "*.xml"))
-            {
-                consultas.Add(new Consulta(ruta, pos));
-                pos++;
+            foreach (Shared info in sharedConsultas) {
+                Consulta consulta = Serializar.DesSerializeXML<Consulta>(info.Descripcion, false, false);
+                consulta.Id = info.Id;
+                consultas.Add(consulta);
             }
             HttpRuntime.Cache.Insert("planillas", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
@@ -285,12 +373,14 @@ public class Consulta
         List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("claims");
         if (consultas == null)
         {
+            List<Shared> sharedConsultas = Shared.Get(Shared.Tipos.Consultas);
+            sharedConsultas = sharedConsultas.Where(x => x.parametro1 == (int)Tipo.Claim).ToList();
             consultas = new List<Consulta>();
-            int pos = 0;
-            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/claims/"), "*.xml"))
+            foreach (Shared info in sharedConsultas)
             {
-                consultas.Add(new Consulta(ruta, pos));
-                pos++;
+                Consulta consulta = Serializar.DesSerializeXML<Consulta>(info.Descripcion, false, false);
+                consulta.Id = info.Id;
+                consultas.Add(consulta);
             }
             HttpRuntime.Cache.Insert("claims", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
@@ -302,15 +392,26 @@ public class Consulta
         List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("fabricante");
         if (consultas == null)
         {
+            List<Shared> sharedConsultas = Shared.Get(Shared.Tipos.Consultas);
+            sharedConsultas = sharedConsultas.Where(x => x.parametro1 == (int)Tipo.Fabricante).ToList();
             consultas = new List<Consulta>();
-            int pos = 0;
-            foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/fabricante/"), "*.xml"))
+            foreach (Shared info in sharedConsultas)
             {
-                consultas.Add(new Consulta(ruta, pos));
-                pos++;
+                Consulta consulta = Serializar.DesSerializeXML<Consulta>(info.Descripcion, false, false);
+                consulta.Id = info.Id;
+                consultas.Add(consulta);
             }
             HttpRuntime.Cache.Insert("fabricante", consultas, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
         }
         return consultas;
+    }
+
+    public static void CleanConsultas() {
+
+        Shared.Remove(Shared.Tipos.Consultas);
+        HttpRuntime.Cache.Remove("variables");
+        HttpRuntime.Cache.Remove("planillas");
+        HttpRuntime.Cache.Remove("claims");
+        HttpRuntime.Cache.Remove("fabricante");
     }
 }

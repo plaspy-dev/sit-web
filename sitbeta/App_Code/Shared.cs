@@ -58,6 +58,7 @@ public class Shared
         GrupoTelefono=45,
         GrupoRepuesto=46,
         RepuestosObligatoriosCR = 47,
+        Consultas=48,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

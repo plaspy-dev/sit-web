@@ -21,21 +21,6 @@ using SDG.Web.UI.WebControls;
 
 public partial class sit_planillas : System.Web.UI.Page
 {
-    [Flags]
-    public enum Enabled { 
-        CAMPO_CAC=1,
-        CAMPO_FECHAINICIAL=2,
-        CAMPO_GUIA=4,
-        CAMPO_FECHAFINAL=8,
-        CAMPO_DIGITADOR=16,
-        CAMPO_CAC_NO_OBLIGATORIO=32,
-        CAMPO_MARCA=64,
-        CAMPO_REGIONALES=128,
-        CAC_OBLIGATORIO=256,
-        CAMPO_CONDICION_INGRESO = 512,
-        CAMPO_ESTADO_FINAL = 1024
-    }
-
     public const string PrefixFolder = "archivo";
 
     protected void Page_Load(object sender, EventArgs e)
@@ -50,7 +35,7 @@ public partial class sit_planillas : System.Web.UI.Page
             TInicio.Text = Query.GetFromMySQLDate(DateTime.Now.AddHours(-8), true);
             TFin.Text = Query.GetFromMySQLDate(DateTime.Now, true);
 
-            DConsulta.DataSource = Usuario.GetInstance().CanAdmin() ? Consulta.GetConsultas().OrderBy(x => x.Nombre).ToList() : Consulta.GetConsultas(Usuario.GetInstance().GetPermisos()).OrderBy(x => x.Nombre).ToList();
+            DConsulta.DataSource = Usuario.GetInstance().CanAdmin() ? Consulta.GetConsultas().OrderBy(x => x.Nombre).ToList() : Consulta.GetConsultas((CUsuario)Usuario.GetInstance()).OrderBy(x => x.Nombre).ToList();
             DConsulta.DataBind();
 
             LBCIngreso.DataBind();
@@ -127,15 +112,15 @@ public partial class sit_planillas : System.Web.UI.Page
 
         string[] parametros = DConsulta.SelectedValue.Split(',');
         // parametros[0] // id consulta
-        Enabled enabled= (Enabled)Convert.ToInt32(parametros[1]);
-        RInicio.Enabled = (enabled & Enabled.CAMPO_FECHAINICIAL) == Enabled.CAMPO_FECHAINICIAL;
-        RFin.Enabled = (enabled & Enabled.CAMPO_FECHAFINAL) == Enabled.CAMPO_FECHAFINAL;
-        RGuia.Enabled = (enabled & Enabled.CAMPO_GUIA) == Enabled.CAMPO_GUIA;
-        RDigitador.Enabled = (enabled & Enabled.CAMPO_DIGITADOR) == Enabled.CAMPO_DIGITADOR;
-        RCAC.Enabled = (enabled & Enabled.CAMPO_CAC) == Enabled.CAMPO_CAC;
-        RMarca.Enabled = (enabled & Enabled.CAMPO_MARCA) == Enabled.CAMPO_MARCA;
-        REstadoFinal.Enabled = (enabled & Enabled.CAMPO_ESTADO_FINAL) == Enabled.CAMPO_ESTADO_FINAL;
-        RCIngreso.Enabled = (enabled & Enabled.CAMPO_CONDICION_INGRESO) == Enabled.CAMPO_CONDICION_INGRESO;
+        Consulta.Columna.Enabled enabled= (Consulta.Columna.Enabled)Convert.ToInt32(parametros[1]);
+        RInicio.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_FECHAINICIAL) == Consulta.Columna.Enabled.CAMPO_FECHAINICIAL;
+        RFin.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_FECHAFINAL) == Consulta.Columna.Enabled.CAMPO_FECHAFINAL;
+        RGuia.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_GUIA) == Consulta.Columna.Enabled.CAMPO_GUIA;
+        RDigitador.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_DIGITADOR) == Consulta.Columna.Enabled.CAMPO_DIGITADOR;
+        RCAC.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_CAC) == Consulta.Columna.Enabled.CAMPO_CAC;
+        RMarca.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_MARCA) == Consulta.Columna.Enabled.CAMPO_MARCA;
+        REstadoFinal.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_ESTADO_FINAL) == Consulta.Columna.Enabled.CAMPO_ESTADO_FINAL;
+        RCIngreso.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_CONDICION_INGRESO) == Consulta.Columna.Enabled.CAMPO_CONDICION_INGRESO;
         /*.Enabled = (enabled & Enabled.) == Enabled.;
         .Enabled = (enabled & Enabled.) == Enabled.;*/
     }
@@ -204,7 +189,7 @@ public partial class sit_planillas : System.Web.UI.Page
                         bound.DataFormatString = "{0:#,#}";
                         bound.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
                         break;
-                    case Consulta.Columna.Tipos.Currency:
+                    case Consulta.Columna.Tipos.Dinero:
                         bound.DataFormatString = "{0:C0}";
                         bound.ItemStyle.HorizontalAlign = HorizontalAlign.Right;
                         break;
@@ -313,22 +298,6 @@ public partial class sit_planillas : System.Web.UI.Page
                 renderized++;
             }
         }
-        /*if (gridView.ShowFooter && gridView.FooterRow != null)
-        {
-            resultado.Append("<tr class='gf'>");
-            for (int i = 0; i < gridView.Columns.Count; i++)
-            {
-                if (!gridView.Columns[i].Visible)
-                    continue;
-                if (gridView.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Right)
-                    resultado.AppendFormat("<td align=right class='f{0}' style='text-align: right'>", i);
-                else if (gridView.Columns[i].FooterStyle.HorizontalAlign == HorizontalAlign.Center)
-                    resultado.AppendFormat("<td align=center class='f{0}' style='text-align: center'>", i);
-                else resultado.AppendFormat("<td class='f{0}'>", i);
-                resultado.AppendFormat("<b>{0}</b></td>", gridView.FooterRow.Cells[i].Text);
-            }
-            resultado.Append("</tr>");
-        }*/
         resultado.Append("</table>");
 
         return resultado.ToString();
@@ -342,6 +311,7 @@ public partial class sit_planillas : System.Web.UI.Page
         LDigitador.Text = LDigitador.Text + ": ";
         PrintEventArgs print = (PrintEventArgs)e;
 
+        GResultados.AllowPaging = false;
         string[] parametros = DConsulta.SelectedValue.Split(',');
         List<Consulta> consultas = Consulta.GetConsultas().Where(x => x.Id == parametros[0]).ToList();
         if (consultas.Count == 0)
@@ -353,15 +323,15 @@ public partial class sit_planillas : System.Web.UI.Page
             GResultados.Visible = false;
         }
         // parametros[0] // id consulta
-        Enabled enabled = (Enabled)Convert.ToInt32(parametros[1]);
-        TInicio.Visible = (enabled & Enabled.CAMPO_FECHAINICIAL) == Enabled.CAMPO_FECHAINICIAL;
-        TFin.Visible = (enabled & Enabled.CAMPO_FECHAFINAL) == Enabled.CAMPO_FECHAFINAL;
-        LGuia.Visible= TGuia.Visible= (enabled & Enabled.CAMPO_GUIA) == Enabled.CAMPO_GUIA;
-        LDigitador.Visible= DDigitador.Visible = (enabled & Enabled.CAMPO_DIGITADOR) == Enabled.CAMPO_DIGITADOR;
-        LCAC.Visible = DCAC.Visible = (enabled & Enabled.CAMPO_CAC) == Enabled.CAMPO_CAC;
-        LMarca.Visible = DMarca.Visible = (enabled & Enabled.CAMPO_MARCA) == Enabled.CAMPO_MARCA;
-        LEstadoF.Enabled = (enabled & Enabled.CAMPO_ESTADO_FINAL) == Enabled.CAMPO_ESTADO_FINAL;
-        LCIngreso.Enabled = (enabled & Enabled.CAMPO_CONDICION_INGRESO) == Enabled.CAMPO_CONDICION_INGRESO;
+        Consulta.Columna.Enabled enabled = (Consulta.Columna.Enabled)Convert.ToInt32(parametros[1]);
+        TInicio.Visible = (enabled & Consulta.Columna.Enabled.CAMPO_FECHAINICIAL) == Consulta.Columna.Enabled.CAMPO_FECHAINICIAL;
+        TFin.Visible = (enabled & Consulta.Columna.Enabled.CAMPO_FECHAFINAL) == Consulta.Columna.Enabled.CAMPO_FECHAFINAL;
+        LGuia.Visible= TGuia.Visible= (enabled & Consulta.Columna.Enabled.CAMPO_GUIA) == Consulta.Columna.Enabled.CAMPO_GUIA;
+        LDigitador.Visible= DDigitador.Visible = (enabled & Consulta.Columna.Enabled.CAMPO_DIGITADOR) == Consulta.Columna.Enabled.CAMPO_DIGITADOR;
+        LCAC.Visible = DCAC.Visible = (enabled & Consulta.Columna.Enabled.CAMPO_CAC) == Consulta.Columna.Enabled.CAMPO_CAC;
+        LMarca.Visible = DMarca.Visible = (enabled & Consulta.Columna.Enabled.CAMPO_MARCA) == Consulta.Columna.Enabled.CAMPO_MARCA;
+        LEstadoF.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_ESTADO_FINAL) == Consulta.Columna.Enabled.CAMPO_ESTADO_FINAL;
+        LCIngreso.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_CONDICION_INGRESO) == Consulta.Columna.Enabled.CAMPO_CONDICION_INGRESO;
 
         string titulo = GetAtributo(consulta, "tituloex");
         if (string.IsNullOrEmpty(titulo))

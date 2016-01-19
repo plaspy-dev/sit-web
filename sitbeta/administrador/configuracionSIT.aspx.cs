@@ -87,15 +87,6 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
         ScriptManager.RegisterClientScriptBlock(TProbarFactura, typeof(string), "mascaras", "$(function() { " + extension + elementos + " });", true);
     }
 
-    protected void BRecargar_Click(object sender, EventArgs e)
-    {
-        HttpRuntime.Cache.Remove("variables");
-        HttpRuntime.Cache.Remove("planillas");
-        HttpRuntime.Cache.Remove("claims");
-        HttpRuntime.Cache.Remove("fabricante");
-        LMensaje.Text = "Consultas recargadas exitosamente.";
-    }
-
     protected void BCache_Click(object sender, EventArgs e) {
 
         foreach (System.Collections.DictionaryEntry entry in HttpContext.Current.Cache)

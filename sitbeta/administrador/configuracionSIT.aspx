@@ -52,8 +52,6 @@
         <td colspan="4" class="tda">
             <asp:Button runat="server" ID="BExtensionGarantia" Text="Reconstruir Garantías" 
                 CausesValidation="false" onclick="BExtensionGarantia_Click" />
-            <asp:Button runat="server" Text="Recargar Consultas" ID="BRecargar" 
-                CausesValidation="false" onclick="BRecargar_Click" />
             <asp:Button runat="server" ID="BCache" Text="Eliminar Cache" CausesValidation="false" OnClick="BCache_Click" />
         </td>
     </tr>

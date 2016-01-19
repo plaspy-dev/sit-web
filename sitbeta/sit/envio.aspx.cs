@@ -561,7 +561,7 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             conector.Commit();
-            ((ing)Master).SetResultado("Orden de servicio " + ods + " editada.", Request.Url.AbsolutePath + "?ods=" + ods);
+            ((ing)Master).SetResultado("Orden de servicio " + ods + " editada.", Request.Url.AbsolutePath + "?ods=" + ods + "&corId=" + Request.QueryString["corId"]);
         }
     }
 

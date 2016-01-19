@@ -94,8 +94,8 @@ public partial class ESB
             string nombre = reader["nombre"].ToString().Trim();
             int pos = nombre.IndexOf(" ");
             request.RMAInfo.ConsumerFirstName = pos == -1 ? nombre : nombre.Substring(0, pos).Trim();
-            if (pos != -1)
-                request.RMAInfo.ConsumerLastName = nombre.Substring(pos + 1).Trim();
+            request.RMAInfo.ConsumerLastName = pos == -1 ? nombre : nombre.Substring(pos + 1).Trim();
+
             if (string.IsNullOrEmpty(request.RMAInfo.CustomerPhone))
                 request.RMAInfo.CustomerPhone = "1111111111";
         }
