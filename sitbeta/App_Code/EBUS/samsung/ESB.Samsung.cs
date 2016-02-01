@@ -370,8 +370,9 @@ LN32R71BAX/XAO
         info.CellPhone= CheckNumberPhone(info.CellPhone);
         info.HomePhone= CheckNumberPhone(info.HomePhone);
 
-        Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*\"))");
-        string resultado = regex.Replace(Serializar.SerializeXML(info, false, false), "");
+        Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*?\"))");
+        string resultado = Serializar.SerializeXML(info, false, false);
+        resultado = regex.Replace(resultado, "");
         /*regex= new Regex("<(\\w+)>([^<>]+)?<\\/\\1>", RegexOptions.IgnoreCase);
         resultado = regex.Replace(resultado, "<$1><![CDATA[$2]]></$1>");*/
         return resultado;

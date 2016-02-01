@@ -194,7 +194,7 @@ LEFT JOIN shared AS creparacion ON (creparacion.id=partes.creparacion)"));
             }
             
 
-            Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*\"))");
+            Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*?\"))");
             return regex.Replace(Serializar.SerializeXML(rep, false, false), "");
 
             // no es obligatorio, lo hago para disminuir el tamaño del paquete

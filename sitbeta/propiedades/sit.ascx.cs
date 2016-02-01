@@ -40,6 +40,7 @@ public partial class propiedades_sit : System.Web.UI.UserControl
             GActualizaciones.DataBind();
             PActualizaciones.Visible = GActualizaciones.Rows.Count > 0;
         }
+        ScriptManager.RegisterClientScriptBlock(UM, UM.GetType(), "updatesize", "$('#apropiedades').parent().css('min-width', $('#apropiedades').next().width());", true);
     }
 
     protected void GModificaciones_RowCreated(object sender, GridViewRowEventArgs e)

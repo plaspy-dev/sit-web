@@ -50,6 +50,21 @@
             });
             return false;
         });
+        var $tablerows = $("#tvariable tr");
+        $("#ivariable").keyup(function () {
+            if ($(this).val()) {
+                $tablerows.hide();
+                var data = this.value.split(" ");
+                var _rows = $();//an empty jQuery collection
+                $.each(data, function(i, v) {
+                    _rows= _rows.add($tablerows.filter(":contains('" + v + "')"));
+                });
+                _rows= _rows.add($(this).parent().parent());
+                _rows= _rows.show();
+            } else {
+                $tablerows.show();
+            }
+        });
     });
     function st(elemento) {
         $("#<%= TValor.ClientID %>").val(
@@ -271,7 +286,12 @@
                 <div id="dCampos" title="Campos" class="hide">
                     <div style="overflow-y: scroll; height: 400px;">
                         <asp:Repeater runat="server" ID="R">
-                            <HeaderTemplate><table class="tgrid"></HeaderTemplate>
+                            <HeaderTemplate><table id="tvariable" class="tgrid" style="width:100%">
+                                <tr>
+                                    <td>Filtro</td>
+                                    <td><input type="text" id="ivariable" style="float:right" /></td>
+                                </tr>
+                                </HeaderTemplate>
                             <FooterTemplate></table></FooterTemplate>
                             <ItemTemplate>
                                 <tr>

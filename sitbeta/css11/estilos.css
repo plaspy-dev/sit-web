@@ -172,7 +172,7 @@ table .tablecollapse {
     color: #B40303;
     font-size: 35px;
 }
-.GridPager,.GridFooter,.GridHeader
+.GridView th, .GridPager,.GridFooter,.GridHeader
 {
     /* ui-widget-header */
     border: 1px solid #ccc; 
@@ -214,22 +214,22 @@ table .tablecollapse {
 {
     border-right: 1px solid #ccc; 
 }
-.GridHeader th 
+.GridView th, .GridHeader th 
 {
     width: 1px;
     text-align: left;
 }
-.GridRow
+.GridView tr:nth-child(odd),.GridRow
 {
     border: 1px solid #ccc;
     background: #FFFFFF;
 }
-.GridAltRow 
+.GridView tr:nth-child(even), .GridAltRow 
 {
     border: 1px solid #ccc; 
     background: #f0f0f0;
 }
-.GridRow:hover,.GridAltRow:hover
+.GridView tr:hover, .GridRow:hover,.GridAltRow:hover
 {
     border: 1px solid #ccc; 
     background: #D1E2F2;
@@ -361,4 +361,7 @@ textarea {
     -webkit-box-sizing: border-box;
        -moz-box-sizing: border-box;
             box-sizing: border-box;
+}
+.tar {
+    text-align: right;
 }

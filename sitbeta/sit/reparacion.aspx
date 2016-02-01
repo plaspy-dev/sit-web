@@ -207,7 +207,10 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
         </td>
         <td width=1></td>
-        <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
+        <td align="right">
+            <asp:CheckBox runat="server" ID="CUpdatePrices" Text="Actualizar precios" />
+            <asp:Label runat="server" Font-Bold="true" ID="LModelo"></asp:Label>
+        </td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PD" Visible="false">
     <tr>
@@ -502,7 +505,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                             <table>
                                 <tr>
                                     <td>
-                                        <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" DataKeyNames="referencia"
+                                        <asp:GridView ID="GRepuestos" runat="server" AutoGenerateColumns="False" DataSourceID="SRepuestos" DataKeyNames="id,referencia"
                                                 EmptyDataText="No se encontraron repuestos" ShowHeader="false" OnRowDataBound="GRepuestos_RowDataBound">
                                             <RowStyle CssClass="GridRow"></RowStyle>
                                             <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -589,6 +592,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:UpdatePanel runat="server" ID="UModelo" UpdateMode="Conditional">
                 <ContentTemplate>
                     <uc1:Modelo ID="UCModelo" runat="server" CssClass="modelo" />
+                    <asp:Button runat="server" ID="BForceModelo" Text="Cargar repuestos" CausesValidation="false" OnClick="BForceModelo_Click" />
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="DEstado" />

@@ -84,6 +84,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);
             Add("Memoria", (int)Shared.Tipos.Memoria, parent);
             Add("Modelos compatibles", (int)Shared.Tipos.ModeloCompatibles, parent);
+            Add("Motivo devolución repuestos", (int)Shared.Tipos.MotivoDevolucionRepuestos, parent);
             Add("Motivo estado intemedio", (int)Shared.Tipos.MotivoEstadoIntemedio, parent);
             Add("Motivo no prestamo", (int)Shared.Tipos.MotivoNoPrestamo, parent);
             Add("Parámetros cambio de servicio", (int)Shared.Tipos.ParametrosCambioDeServicio, parent);
@@ -101,6 +102,13 @@ public partial class administrador_Default : System.Web.UI.Page
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
 
             switch(Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.MotivoDevolucionRepuestos:
+                    DataControlField necesita = GResultado.GetGridColumn("Necesita1");
+                    necesita.Visible =
+                    CNecesita.Visible = true;
+                    necesita.HeaderText = "Cambio";
+                    CNecesita.Text = "Entrega un nuevo repuesto";
+                    break;
                 case (int)Shared.Tipos.Ciudades:
                     PszReservado.Visible = true;
                     LszReservado.Text = "Código Samsung";
@@ -337,6 +345,9 @@ public partial class administrador_Default : System.Web.UI.Page
                 break;
             case (int)Shared.Tipos.Problemas:
                 Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
+                break;
+            case (int)Shared.Tipos.MotivoDevolucionRepuestos:
+                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;
                 break;
             case (int)Shared.Tipos.EstadoIntermedio:
             case (int)Shared.Tipos.EstadoFinal:

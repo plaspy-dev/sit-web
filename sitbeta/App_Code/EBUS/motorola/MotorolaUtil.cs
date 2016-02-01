@@ -212,7 +212,7 @@ namespace SDG.EBUS.Motorola
             info.POPReceiptNumber = "";
             info.AccountNumber = "";
 
-            Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*\"))");
+            Regex regex = new Regex("(<\\?xml.*?>| xmlns:(xs.=\".*?\"))");
             string resultado = regex.Replace(Serializar.SerializeXML(rep, false, false), "");
             /*regex= new Regex("<(\\w+)>([^<>]+)?<\\/\\1>", RegexOptions.IgnoreCase);
             resultado = regex.Replace(resultado, "<$1><![CDATA[$2]]></$1>");*/

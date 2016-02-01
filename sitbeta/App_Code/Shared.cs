@@ -59,6 +59,7 @@ public class Shared
         GrupoRepuesto=46,
         RepuestosObligatoriosCR = 47,
         Consultas=48,
+        MotivoDevolucionRepuestos=49,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

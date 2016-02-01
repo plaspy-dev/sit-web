@@ -17,15 +17,17 @@
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.cookie.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("main.js")%>"></script>
     <script type="text/javascript">
-        $(function() {
+        $(function () {
+            $("#apropiedades").parent().css("min-width", 50);
             $("#apropiedades").button().click(function() {
-                $("#dpropiedades").show('fold', {}, 500).find(":submit").click();
+                $("#dpropiedades").show('fold', {}, 500, function () { $("#apropiedades").parent().css("min-width", $("#apropiedades").next().width()); }).find(":submit").click();
+                $(this).parent().css("min-width", 100);
                 $(this).hide();
                 localStorage.sPropiedades = true;
                 return false;
             }).toggle(localStorage.sPropiedades != "true");
             $("#aHPropieades").click(function() {
-                $("#dpropiedades").hide('fold', {}, 500, function() { $("#apropiedades").show(); });
+                $("#dpropiedades").hide('fold', {}, 500, function () { $("#apropiedades").parent().css("min-width", 50); $("#apropiedades").show(); });
                 localStorage.sPropiedades = false;
                 return false;
             });

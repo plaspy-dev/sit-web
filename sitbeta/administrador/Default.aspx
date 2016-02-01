@@ -20,7 +20,7 @@
     <asp:Panel ID="Panel1" runat="server" DefaultButton="BAceptar">
     <table width="100%" border="0">
   <tr>
-    <td valign="top">
+    <td valign="top" class="px">
         <asp:TreeView ID="TTipo" runat="server"  ImageSet="Arrows" >
             <ParentNodeStyle Font-Bold="False" />
             <HoverNodeStyle Font-Underline="True" ForeColor="#5555DD" />
