@@ -34,6 +34,9 @@ public partial class administrador_grupos : System.Web.UI.Page
             TNombre.Focus();
             List<Parents> parents = new List<Parents>();
             List<CURLs> menu = Usuario.GetUsuario().GetFullMenu();
+
+            List<Parents> parentsEspecial = new List<Parents>();
+
             for(int i=0; i<menu.Count; i++) {
 
                 CURLs url = (CURLs)menu[i];
@@ -44,16 +47,31 @@ public partial class administrador_grupos : System.Web.UI.Page
                     CPermisos.Items.Add(new ListItem(url.Titulo, url.URL));
                     continue;
                 }
-                Parents padre = parents.Find(x => x.parent==url.Parent);
-                if(padre==null) {
-                    padre = new Parents(url.Parent);
-                    parents.Add(padre);
+                if (url["especial"] == "1") {
+                    Parents padre = parentsEspecial.Find(x => x.parent == url.Parent);
+                    if (padre == null)
+                    {
+                        padre = new Parents(url.Parent);
+                        parentsEspecial.Add(padre);
+                    }
+                    if (url.URL != "~")
+                        padre.permisos.Add(new Permisos(url.Titulo, url.URL));
+                } else {
+                    Parents padre = parents.Find(x => x.parent == url.Parent);
+                    if (padre == null)
+                    {
+                        padre = new Parents(url.Parent);
+                        parents.Add(padre);
+                    }
+                    if (url.URL != "~")
+                        padre.permisos.Add(new Permisos(url.Titulo, url.URL));
                 }
-                if (url.URL!="~")
-                    padre.permisos.Add(new Permisos(url.Titulo, url.URL));
             }
             R.DataSource = parents;
             R.DataBind();
+
+            REspeciales.DataSource = parentsEspecial;
+            REspeciales.DataBind();
         }
     }
 
@@ -137,7 +155,26 @@ public partial class administrador_grupos : System.Web.UI.Page
                 }
             }
 
-            
+            for (int j = 0; j < REspeciales.Items.Count; j++)
+            {
+                GridView grid = (GridView)REspeciales.Items[j].FindControl("P");
+
+                for (int i = 0; i < grid.Rows.Count; i++)
+                {
+                    permisos["url"] = grid.DataKeys[i].Value.ToString();
+
+                    CheckBox check;
+                    check = (CheckBox)grid.Rows[i].FindControl("t");
+                    if (check.Checked)
+                    {
+                        permisos["permiso"] = 1;
+                        if (conector.QueryMod(permisos.GetInsert()) == -1)
+                            return;
+                    }
+                }
+            }
+
+
 
             foreach (ListItem item in CPermisos.Items) {
                 
@@ -150,22 +187,6 @@ public partial class administrador_grupos : System.Web.UI.Page
                 }
             }
 
-            /*if (conector.QueryMod("DELETE FROM alertas_grupo WHERE grupo=" + grupo) == -1)
-                return;
-
-            query = new Query("alertas_grupo");
-            query["grupo"] = grupo;
-
-            for (int i = 0; i < GAlertas.Rows.Count; i++)
-            {
-                CheckBox check = (CheckBox)GAlertas.Rows[i].FindControl("CAlerta");
-                if (check.Checked)
-                {
-                    query["alerta"] = GAlertas.DataKeys[i].Value.ToString();
-                    if (conector.QueryMod(query.GetInsert()) == -1)
-                        return;
-                }
-            }*/
 
             conector.Commit();
             Session["alertas"] = null;
@@ -173,10 +194,12 @@ public partial class administrador_grupos : System.Web.UI.Page
             ((ing)Master).SetResultado(mensaje);
         }
     }
+
     protected void BCancelar_Click(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath);
     }
+
     protected void BEliminar_Click(object sender, EventArgs e)
     {
         using (CConector conector = new CConector())
@@ -198,6 +221,7 @@ public partial class administrador_grupos : System.Web.UI.Page
     protected void LGrupos_SelectedIndexChanged(object sender, EventArgs e)
     {
         List<Parents> parents = new List<Parents>();
+        List<Parents> parentsEspecial = new List<Parents>();
         List<CURLs> menu = Usuario.GetUsuario().GetFullMenu();
         
         CPermisos.Items.Clear();
@@ -215,14 +239,27 @@ public partial class administrador_grupos : System.Web.UI.Page
                 continue;
             }
 
-            Parents padre = parents.Find(x=> x.parent==url.Parent);
-            if (padre == null)
+            if (url["especial"] == "1")
             {
-                padre = new Parents(url.Parent);
-                parents.Add(padre);
+                Parents padre = parentsEspecial.Find(x => x.parent == url.Parent);
+                if (padre == null)
+                {
+                    padre = new Parents(url.Parent);
+                    parentsEspecial.Add(padre);
+                }
+                if (url.URL != "~")
+                    padre.permisos.Add(new Permisos(url.Titulo, url.URL, LGrupos.SelectedValue == "0" ? 1 : 0));
             }
-            if (url.URL != "~")
-                padre.permisos.Add(new Permisos(url.Titulo, url.URL, LGrupos.SelectedValue == "0" ? 63 : 0));
+            else {
+                Parents padre = parents.Find(x => x.parent == url.Parent);
+                if (padre == null)
+                {
+                    padre = new Parents(url.Parent);
+                    parents.Add(padre);
+                }
+                if (url.URL != "~")
+                    padre.permisos.Add(new Permisos(url.Titulo, url.URL, LGrupos.SelectedValue == "0" ? 63 : 0));
+            }
         }
 
         if (LGrupos.SelectedValue == "0")
@@ -241,8 +278,8 @@ public partial class administrador_grupos : System.Web.UI.Page
 
             using (CConector conector = new CConector())
             {
-
-                TNombre.Text = LGrupos.SelectedItem.Text;
+                string []nombres = LGrupos.SelectedItem.Text.Split(new string[] { " (" }, StringSplitOptions.None);
+                TNombre.Text = nombres.Length==1 ? nombres[0] : string.Join(" (", nombres.Where((source, index)=> index!=nombres.Length-1));
                 TDescripcion.Text = conector.QueryString("SELECT descripcion FROM grupocc WHERE id='" + LGrupos.SelectedValue + "'");
 
                 Query query = new Query("permisoscc");
@@ -263,18 +300,31 @@ public partial class administrador_grupos : System.Web.UI.Page
                             if (info != null)
                             {
                                 info.SetPermisos(nPermisos);
-                            } else { // puede ser un permiso especial
-                                ListItem item= CPermisos.Items.FindByValue(url);
-                                if (item != null) 
-                                    item.Selected = true;
                             }
                         }
+
+                        for (int i = 0; i < parentsEspecial.Count; i++)
+                        {
+                            Parents pagina = (Parents)parentsEspecial[i];
+                            Permisos info = pagina.FindURL(url);
+                            if (info != null)
+                            {
+                                info.SetPermisos(nPermisos);
+                            }
+                        }
+
+                        ListItem item = CPermisos.Items.FindByValue(url);
+                        if (item != null)
+                            item.Selected = true;
                     }
                 }
             }
         }
         R.DataSource = parents;
         R.DataBind();
+
+        REspeciales.DataSource = parentsEspecial;
+        REspeciales.DataBind();
 
         ((ing)Master).SetModificacion(LGrupos.SelectedValue);
     }
@@ -285,6 +335,15 @@ public partial class administrador_grupos : System.Web.UI.Page
 
             GridView grid = (GridView)e.Item.FindControl("P");
             grid.DataSource= ((Parents)e.Item.DataItem).permisos;
+        }
+    }
+
+    protected void RE_ItemCreated(object sender, RepeaterItemEventArgs e)
+    {
+        if (e.Item.DataItem != null)
+        {
+            GridView grid = (GridView)e.Item.FindControl("P");
+            grid.DataSource = ((Parents)e.Item.DataItem).permisos;
         }
     }
 }

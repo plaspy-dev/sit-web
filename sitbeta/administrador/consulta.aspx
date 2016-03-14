@@ -6,6 +6,7 @@
 <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.filter.js")%>"></script>
 <script type="text/javascript">
     $(function () {
+        $("body").attr("onkeydown", "");
         $("#<%=LUsuarios.ClientID %>,#<%= LGrupos.ClientID %>").multiselect({
             noneSelectedText: "(Ninguno)",
             checkAllText: "Todos",
@@ -68,8 +69,7 @@
     });
     function st(elemento) {
         $("#<%= TValor.ClientID %>").val(
-            $("#<%= TValor.ClientID %>").val() + " "
-            + $(elemento).text());
+            $("#<%= TValor.ClientID %>").val() + $(elemento).text());
         return false;
     }
 </script>
@@ -92,7 +92,7 @@
                     <tr>
                         <td valign="top">Consulta<asp:RequiredFieldValidator ControlToValidate="TQuery" ErrorMessage="Por favor ingrese una consulta." 
 	ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td colspan="3"><asp:TextBox runat="server" ID="TQuery" Width="100%" Height="100" TextMode="MultiLine"></asp:TextBox></td>
+                        <td colspan="3"><asp:TextBox runat="server" ID="TQuery" Rows="10" Width="100%" TextMode="MultiLine" e="1"></asp:TextBox></td>
                     </tr>
                     <asp:PlaceHolder runat="server" ID="PConsulta">
                     <tr>
@@ -188,7 +188,7 @@
 	                ID="R2" runat="server" Display="Dynamic" ValidationGroup="add" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                         <td class="px" valign="top"><asp:TextBox runat="server" ID="TTitulo"></asp:TextBox></td>
                                         <td class="px" valign="top" rowspan="2">Valor</td>
-                                        <td rowspan="2" colspan="2" valign="top"><asp:TextBox runat="server" Height="45" ID="TValor" Width="100%" TextMode="MultiLine"></asp:TextBox></td>
+                                        <td rowspan="2" colspan="2" valign="top"><asp:TextBox runat="server" Height="45" ID="TValor" Width="100%" TextMode="MultiLine" e="1"></asp:TextBox></td>
                                         <td class="tdr px" valign="top" rowspan="2"><input type="button" id="bBrowse" value="..." /></td>
                                     </tr>
                                     <tr>
@@ -234,7 +234,7 @@
 	                ID="R3" runat="server" Display="Dynamic" ValidationGroup="add" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                                         <td class="px" valign="top"><asp:TextBox runat="server" ID="TETitulo"></asp:TextBox></td>
                                         <td class="px" valign="top">Valor</td>
-                                        <td colspan="2"><asp:TextBox runat="server" ID="TEValor" Width="100%" TextMode="MultiLine"></asp:TextBox></td>
+                                        <td colspan="2"><asp:TextBox runat="server" ID="TEValor" Width="100%" TextMode="MultiLine" e="1"></asp:TextBox></td>
                                         <td class="tdr px"></td>
                                     </tr>
                                     </asp:PlaceHolder>
@@ -274,7 +274,6 @@
                     </tr>
                     <tr>
                         <td>
-                            <asp:Button runat="server" ID="BMigrate" Visible="false" Text="Migrar" CausesValidation="false" OnClick="BMigrate_Click" />
                             <asp:Button runat="server" ID="BDelete" Visible="false" Text="Eliminar" CausesValidation="false" OnClick="BDelete_Click" OnClientClick="return confirm('¿Esta seguro de eliminar la consulta esta acción no se puede deshacer?');" />
                         </td>
                         <td colspan="4" style="text-align:right">

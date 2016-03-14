@@ -175,6 +175,10 @@
                     </tr>
                     <tr>
                         <td></td>
+                        <td><asp:CheckBox runat="server" ID="CInventario" Text="Inventario" Checked="true" /></td>
+                    </tr>
+                    <tr>
+                        <td></td>
                         <td><asp:CheckBox runat="server" ID="COculto" Text="Oculto" /></td>
                     </tr>
                     <tr>
@@ -228,6 +232,12 @@
                             </ItemTemplate>
 <ItemStyle HorizontalAlign="Right"></ItemStyle>
                         </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Inventario" SortExpression="omitirinventario" ItemStyle-HorizontalAlign="Right">
+                            <ItemTemplate>
+                                <asp:CheckBox runat="server" ID="I" Enabled="false" Checked='<%# Eval("omitirinventario").ToString()!="1" %>' />
+                            </ItemTemplate>
+<ItemStyle HorizontalAlign="Right"></ItemStyle>
+                        </asp:TemplateField>
                     </Columns>
                 </asp:GridView>
                     <asp:SqlDataSource ID="SRepuestos" runat="server" 
@@ -236,7 +246,7 @@
                         DeleteCommand="UPDATE items SET szReservado='-1' WHERE id=@id;"
                         SelectCommand="SELECT items.id, items.nombre 
                                 ,items.codigo,items.descripcion,items.valor,items.ubicacion,items.costo
-                                ,grupo.nombre AS grupo
+                                ,grupo.nombre AS grupo,items.omitirinventario
                                 FROM items 
                                 LEFT JOIN shared AS grupo ON (grupo.id=items.grupo)
                                 WHERE 

@@ -112,7 +112,7 @@
                 <asp:SqlDataSource ID="SDigitador" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo=2 AND estado IS NULL ORDER BY nombre;">
+                    SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo IN (2,150) AND estado IS NULL ORDER BY nombre;">
                 </asp:SqlDataSource></td>
             <td><asp:TextBox runat="server" ID="TGuia" CssClass="hide"></asp:TextBox></td>
             <td><asp:ListBox ID="LBCIngreso" runat="server" DataSourceID="SCIngreso" CssClass="amc" SelectionMode="Multiple" Height="20px"

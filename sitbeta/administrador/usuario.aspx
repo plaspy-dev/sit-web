@@ -214,6 +214,13 @@
         </tr>
         </asp:PlaceHolder>
         <tr>
+            <td><asp:HyperLink runat="server" ID="HFirma" Text="Firma"></asp:HyperLink>
+                <asp:RegularExpressionValidator ID="RFirma" ControlToValidate="FFirma" ErrorMessage="Por favor ingrese un archivo de imagen con extensión .jpg" 
+		            Display="Dynamic" SetFocusOnError="true" ValidationExpression=".*\.(jpe?g|JPE?G)$" runat="server" >*</asp:RegularExpressionValidator>
+            </td>
+            <td><asp:FileUpload runat="server" ID="FFirma" /></td>
+        </tr>
+        <tr>
             <td></td>
             <td class="GridHeader">Acceso</td>
         </tr>

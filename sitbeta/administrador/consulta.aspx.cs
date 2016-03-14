@@ -23,7 +23,6 @@ public partial class administrador_consulta : System.Web.UI.Page
             temp.Id = "5";*/
 
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
-            BMigrate.Visible = Configuracion.DEBUG && usuario.Login=="fredy";
             ViewState["consulta"] = new Consulta();
 
             foreach (Consulta.Tipo info in (Consulta.Tipo[])Enum.GetValues(typeof(Consulta.Tipo)))
@@ -141,6 +140,7 @@ public partial class administrador_consulta : System.Web.UI.Page
         GExtra.DataBind();
 
         BDescargar.Visible = true;
+        BDelete.Visible = CUsuario.GetInstance().CanDelete();
         ViewState["consulta"] = consulta;
     }
 
@@ -505,38 +505,5 @@ public partial class administrador_consulta : System.Web.UI.Page
         TEValor.Text = consulta.Atributos[TETitulo.Text];
 
         TETitulo.Focus();
-    }
-
-    public bool Migrate(Consulta.Tipo tipo) {
-        List<Consulta> consultas= Consulta.GetOldConsultas(tipo);
-        using (CConector conector = new CConector())
-        {
-            conector.StartTransaction();
-            foreach (Consulta consulta in consultas)
-            {
-                Query query = new Query("shared");
-
-                query["nombre"] = consulta.Nombre;
-                query["descripcion"] = Serializar.SerializeXML(consulta, false, false);
-                query["parametro1"] = (int)tipo;
-                query["nReservado"] = (int)Shared.Tipos.Consultas;
-
-                if (conector.QueryMod(query.GetInsert()) == -1)
-                {
-                    LMensaje.Text = conector.LastError;
-                    return false;
-                }
-            }
-            conector.Commit();
-        }
-        return true;
-    }
-
-    protected void BMigrate_Click(object sender, EventArgs e)
-    {
-        if (Migrate(Consulta.Tipo.Planilla) && Migrate(Consulta.Tipo.Claim) && Migrate(Consulta.Tipo.Fabricante)) {
-            Consulta.CleanConsultas();
-            BCancelar_Click(sender, e);
-        }
     }
 }

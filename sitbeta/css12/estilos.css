@@ -365,3 +365,34 @@ textarea {
 .tar {
     text-align: right;
 }
+.submenu { z-index: 1; position:absolute; text-align: left }
+.submenu .ui-menu-item {}
+.submenu .ui-menu-item a 
+{
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-right: 35px;
+    white-space: nowrap;
+}
+.submenu .ui-menu-item span 
+{
+    
+}
+.submenu .ui-menu-item span 
+{
+    -webkit-border-radius: 50%;
+    -moz-border-radius: 50%;
+    border-radius: 50%;
+    color: #FFF;
+    padding: 5px;
+    font-weight: bold;
+    background-color: #FF0000;
+    border: solid 2px #FFF;
+    width: 20px;
+    min-width: 20px;
+    height: 17px;
+    text-align: center;
+    right: 1px;
+    padding-top: 8px;
+    position: absolute;
+}

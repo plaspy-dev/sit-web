@@ -9,6 +9,7 @@ using SDG.Componentes;
 using System.Data.SqlClient;
 using MySql.Data.MySqlClient;
 using System.Configuration;
+using Amazon.S3.Transfer;
 
 public partial class administrador_usuario : System.Web.UI.Page
 {
@@ -165,6 +166,8 @@ public partial class administrador_usuario : System.Web.UI.Page
                         GEquipos.DataSource = UsuarioEquipo.GetEquipos(ViewState["id"].ToString());
                         GEquipos.DataBind();
 
+                        if(S3Bucket.GetMetaData(S3Bucket.CarpetaFirmas + "/" + ViewState["id"].ToString() + ".jpg")!= null)
+                            HFirma.NavigateUrl = "~/ODS/Firma/" + ViewState["id"].ToString() + ".jpg";
 
                         conector.QueryMod("USE mysql");
                         CEscritorio.Visible = conector.QueryString("SELECT User FROM user WHERE User=" + Query.GetValor(Crypt.GetMD5(TUsuario.Text).Substring(0, 15))).Length > 0;
@@ -221,6 +224,8 @@ public partial class administrador_usuario : System.Web.UI.Page
             query["version"] = DVersion.SelectedValue;
             if (CCambiar.Checked)
                 query["ucambio"] = "";
+            if (FFirma.HasFile && FFirma.FileContent.Length > 0)
+                query["hassignature"] = "1";
 
             string estados = "0";
             bool todos = true;
@@ -301,8 +306,20 @@ public partial class administrador_usuario : System.Web.UI.Page
                 conector.QueryMod("DROP USER " + Query.GetValor(Crypt.GetMD5(TUsuario.Text).Substring(0, 15)));
 
             conector.Commit();
-            
+
+            if (FFirma.HasFile && FFirma.FileContent.Length > 0) {
+
+                try {
+                    TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
+                    fileTransferUtility.Upload(FFirma.FileContent, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFirmas, id + ".jpg");
+                } catch (Exception ex) {
+                    LMensaje.Text = "<br/>Error subiendo la foto " + FFirma.FileName + ": " + ex.Message;
+                    return;
+                }
+            }
+
             CUsuario.RemoveNombre(id);
+            CUsuario.CleanDevolucion(id);
             Cache.Remove("forceurl_" + id); // eliminamos la url obligatoria del usuario.
 
             query = new Query("chat_status");

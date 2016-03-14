@@ -62,27 +62,47 @@ public class CUsuario : Usuario
         }
     }
 
+    [Serializable]
+    public class Devoluciones {
+        public string ODS { get; set; }
+        public string IdRepuesto { get; set; }
+        public DateTime Solicitud { get; set; }
+        public string NombreRepuesto {
+            get {
+                return Repuesto.Get(IdRepuesto).Nombre;
+            }
+        }
+
+        public Devoluciones() { }
+        public Devoluciones(string ods,string idrepuesto, DateTime solicitud) {
+            ODS = ods;
+            IdRepuesto = idrepuesto;
+            Solicitud = solicitud;
+        }
+    }
+
     public const string UsuarioDomicilio = "20167";
     public const string UsuarioFabricante = "16602";
     public const string UsuarioCaducado = "15491";
+    public const int MaxMinutesToReturnBackItem = 60;
     public enum Grupos
     {
-        Digitadores= 2,
-        Tecnicos=3,
+        Digitadores = 2,
+        Tecnicos = 3,
     };
 
-    protected List<Horario> horario=null;
-    public DateTime? CuentaExpira {get;set;}
-    public DateTime? ContrasenaExpira { get; set;}
+    protected List<Horario> horario = null;
+    public DateTime? CuentaExpira { get; set; }
+    public DateTime? ContrasenaExpira { get; set; }
     public string Version { get; set; }
 
-    public int CuentaExpiraEn { 
+    public int CuentaExpiraEn {
         get {
             if (CuentaExpira.HasValue) {
                 return (CuentaExpira.Value.AddDays(1) - DateTime.Now).Days;
             }
             return int.MaxValue;
-        } 
+        }
     }
     public int ContrasenaExpiraEn {
         get {
@@ -93,18 +113,18 @@ public class CUsuario : Usuario
         }
     }
 
-    public CUsuario() {}
+    public CUsuario() { }
 
-    public CUsuario(string id, string nombre, int grupo, string login) : base (id, nombre, grupo, login)
-	{
-	}
+    public CUsuario(string id, string nombre, int grupo, string login) : base(id, nombre, grupo, login)
+    {
+    }
 
     public bool CanAccessMark(string idMarca) {
 
         if (CanAdmin())
             return true;
         string[] marcas = GetMarcas();
-        if (marcas != null) 
+        if (marcas != null)
             return marcas.Contains(idMarca);
         return false;
     }
@@ -166,6 +186,43 @@ public class CUsuario : Usuario
             lista.DataBind();
             lista.DataSource = null;
         }
+    }
+
+    public List<Devoluciones> GetDevolucion() {
+        List<Devoluciones> lista = (List<Devoluciones>)Cache.Get("ud_" + Id);
+        if (lista == null)
+        {
+            lista= new List<Devoluciones>();
+
+            Query query = new Query("solicitud_items");
+
+            query += "ods";
+            query += "repuesto";
+            query += "solicitud_devolucion";
+
+            using (CConector conector = new CConector())
+            {
+                MySqlDataReader reader= conector.Query(query.GetSelect("entregadopor={0} AND entrega IS NOT NULL AND solicitud_devolucion IS NOT NULL AND devuelto IS NULL ORDER BY solicitud_devolucion DESC", null, Query.GetValor(Id)));
+                if (reader != null) {
+                    while (reader.Read()) {
+
+                        lista.Add(new Devoluciones(
+                            reader["ods"].ToString(),
+                            reader["repuesto"].ToString(),
+                            (DateTime)reader["solicitud_devolucion"]
+                            ));
+                    }
+                }
+            }
+            
+            Cache.Set("ud_" + Id, lista);
+        }
+        return lista;
+    }
+
+    public static void CleanDevolucion(string idUser) {
+
+        Cache.Remove("ud_" + idUser);
     }
 
     public static void RemoveNombre(string id) {
@@ -241,6 +298,19 @@ public class CUsuario : Usuario
         if (HttpContext.Current.Request.Url.AbsolutePath.Contains(".asmx"))
             return true;
         return false;
+    }
+
+    public static bool HasSignature(string id) {
+
+        if (string.IsNullOrEmpty(id))
+            return false;
+        bool? signature = (bool?)Cache.Get("uss_" + id);
+        if (signature == null) {
+            using (CConector conector = new CConector())
+                signature = conector.QueryString("SELECT hassignature FROM usuarios WHERE id=" + id)=="1";
+            Cache.Set("uss_" + id, signature);
+        }
+        return signature==null ? false : signature.Value;
     }
 
     public static string GetCACUsuario(string id)

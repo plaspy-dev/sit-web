@@ -7,7 +7,7 @@ body {
 	margin-bottom: 0px;
 }
 @page { 
-	size: Letter portrait; 
+	size: Letter portrait;
 	margin: 1cm;
 }
 .encabezado {
@@ -99,4 +99,9 @@ label {
 	padding: 20px 10px; 
 	text-align: center; 
 	color: #cccccc;
+}
+.firma {
+	height: 59px;
+	max-width: 33%;
+	position: absolute;
 }

@@ -16,7 +16,7 @@ public class amdocs2 : Iamdocs2
         , string ContactPhoneNumber, List<string> CaseTypeLevels, string Notes, DateTime CreationDate, string AgentId, string Market
         , string AffiliateId, List<FlexibleAttributeVO> FlexibleAttributes, List<AdditionalAttributeVO> AdditionalAttributes)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CreateRepairCase");
+        /*Logs.WriteLog(DateTime.Now.ToString() + ":  CreateRepairCase");
         Logs.WriteLog("CaseTypeLevels");
         foreach (string valor in CaseTypeLevels)
             Logs.WriteLog(valor);
@@ -25,7 +25,7 @@ public class amdocs2 : Iamdocs2
             Logs.WriteLog(valor.FlexAttrName + "=" + valor.FlexAttriValue);
         Logs.WriteLog("AdditionalAttributes");
         foreach(AdditionalAttributeVO valor in AdditionalAttributes)
-            Logs.WriteLog(valor.AttrName + "=" + valor.AttriValue);
+            Logs.WriteLog(valor.AttrName + "=" + valor.AttriValue);*/
 
         Query query = new Query("amdocs_case");
 
@@ -103,10 +103,10 @@ public class amdocs2 : Iamdocs2
     public void UpdateTicket(string CaseId, string ExternalTicketId, string SystemName, string OldStatusDescription, string CaseStatus, string AgentId, DateTime UpdateDate
         , string Market, string AffiliateId, List<FlexibleAttributeVO> FlexibleAttribute)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  UpdateTicket");
+        /*Logs.WriteLog(DateTime.Now.ToString() + ":  UpdateTicket");
         Logs.WriteLog("FlexibleAttribute");
         foreach (FlexibleAttributeVO valor in FlexibleAttribute)
-            Logs.WriteLog(valor.FlexAttrName + "=" + valor.FlexAttriValue);
+            Logs.WriteLog(valor.FlexAttrName + "=" + valor.FlexAttriValue);*/
 
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
@@ -132,7 +132,7 @@ public class amdocs2 : Iamdocs2
 
     public void AddNotesToTicket(string CaseId, string ExternalTicketId, string SystemName, string Notes, string AgentId, string Market, string AffiliateId)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  AddNotesToTicket");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  AddNotesToTicket");
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
 
@@ -156,10 +156,10 @@ public class amdocs2 : Iamdocs2
     public void CloseTicket(string CaseId, string ExternalTicketId, string SystemName, string OldStatus, string NewStatus, string Notes, string ResolutionCode1
         , string ResolutionCode2, string AgentId, List<string> CaseTypeLevels, string Market, string AffiliateId, DateTime CloseDate)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CloseTicket");
+        /*Logs.WriteLog(DateTime.Now.ToString() + ":  CloseTicket");
         Logs.WriteLog("CaseTypeLevels");
         foreach (string valor in CaseTypeLevels)
-            Logs.WriteLog(valor);
+            Logs.WriteLog(valor);*/
 
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
@@ -190,7 +190,7 @@ public class amdocs2 : Iamdocs2
 
     public ResponseCheckResource CheckResource(string TypeDevice, string Value)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResource");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResource");
 
         ResponseCheckResource respuesta = new ResponseCheckResource();
         DateTime? reparacion=null;

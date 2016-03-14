@@ -234,6 +234,28 @@ public partial class sit_planillas : System.Web.UI.Page
         LMensaje.Text = 
         SResultados.SelectCommand = consulta.FinalQuery.Replace("@estadofinal", estadofinal).Replace("@cingreso", cingreso);
         GResultados.Visible = true;
+
+        string prequery= consulta.Atributos["preQuery"];
+        if (!string.IsNullOrEmpty(prequery))
+        {
+            prequery = prequery.Replace("@desde", Query.GetValor(TInicio.Text))
+                .Replace("@hasta", Query.GetValor(TFin.Text))
+                .Replace("@cac", DCAC.SelectedValue)
+                .Replace("@marca", DMarca.SelectedValue)
+                .Replace("@digitador", DDigitador.SelectedValue)
+                .Replace("@guia", TGuia.Text)
+                .Replace("@usuario", Usuario.GetInstance().Id)
+
+                .Replace("@estadofinal", estadofinal)
+                .Replace("@cingreso", cingreso);
+
+            using (CConector conector = new CConector()) {
+                if (conector.QueryMod(prequery) == -1) {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+        }
         // GResultados.DataBind();
         if (GridUtils.GetRowsCount(GResultados, LTotal) > 0)
         {

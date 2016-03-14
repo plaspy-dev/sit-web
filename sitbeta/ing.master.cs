@@ -24,7 +24,7 @@ public partial class ing : System.Web.UI.MasterPage
             if (usuario.GetForceURL().Length != 0)
             {
                 CURLs url = new CURLs(usuario.GetForceURL().ToLower(), "", "");
-                if (HttpContext.Current.Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
+                if (Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
                 {// es la misma
                     Response.Redirect(usuario.GetForceURL());
                     return;
@@ -59,6 +59,42 @@ public partial class ing : System.Web.UI.MasterPage
 
             LVersion.Text = SITVersion.Number;
             LUsuario.Text = usuario.GetNombre();
+
+            Usuario.Permisos permisos = (Usuario.Permisos)usuario.GetPermisosRaiz("~/almacen/ods.aspx");
+            if (permisos != 0)
+            {
+                List<CUsuario.Devoluciones> lista = usuario.GetDevolucion();
+                if (lista.Count > 0)
+                {
+                    if (permisos.HasFlag(Usuario.Permisos.Insert) && !permisos.HasFlag(Usuario.Permisos.Update)) // verificamos que no tenga nada expirado
+                    {
+                        CUsuario.Devoluciones info = lista[0];
+                        if (info.Solicitud < DateTime.Now.AddMinutes(-CUsuario.MaxMinutesToReturnBackItem))
+                        { // el usuario tiene un grupo expirado
+                            string url = "~/Almacen/ODS?ods=" + info.ODS;
+                            if (Request.Url.AbsolutePath + Request.Url.Query != ResolveUrl(url))
+                            {
+                                Response.Redirect(url);
+                                return;
+                            }
+                        } else if (info.Solicitud < DateTime.Now.AddMinutes(-CUsuario.MaxMinutesToReturnBackItem / 2)) {
+                            LMensaje.Text = "Repuesto pendiente devolución <a href='" + ResolveClientUrl("~/Almacen/ODS") + "?ods=" + info.ODS + "'>" + info.NombreRepuesto + "</a>";
+                        }
+                    }
+
+                    HDevol.Visible = true;
+                    HDevol.Text = string.Format("{0} Devoluci{1}", lista.Count, lista.Count == 1 ? "ón" : "ones");
+                    if (lista.Count == 1)
+                    {
+                        HDevol.NavigateUrl = "~/Almacen/ODS?ods=" + lista[0].ODS;
+                    }
+                    else {
+                        RDevol.Visible = true;
+                        RDevol.DataSource = lista;
+                        RDevol.DataBind();
+                    }
+                }
+            }
 
             if (!string.IsNullOrEmpty((string)ViewState["printfile"]) && usuario.CanPrint()) {
 

@@ -16,6 +16,9 @@ input[type="text"],textarea { text-transform: uppercase; }
 .doa {float: right;}
 .sintoma,.reparacion,.repuesto,.falla { max-width: 250px; min-width: 250px;}
 #<%= UI.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+.re.sd { color: #ccc; }
+.re.dd { color: #ccc; text-decoration: line-through;  }
+.re.le { color: #00ff00; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
@@ -167,6 +170,14 @@ input[type="text"],textarea { text-transform: uppercase; }
             });
             return false;
         });
+        $("#<%=BDevolver.ClientID %>").click(function() {
+            addDialog("#<%= PDevolver.ClientID %>", "#dDevolucion", true);
+            $("#<%=BCerrar.ClientID %>").click(function() {
+                $("#dDevolucion").dialog("close");
+                return false;
+            });
+            return false;
+        });
         $("#<%= GR.ClientID %> input:checkbox").change(updatTotal);
         $(".reparacion").change(function() {
             enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
@@ -208,8 +219,9 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
         <td width=1></td>
         <td align="right">
-            <asp:CheckBox runat="server" ID="CUpdatePrices" Text="Actualizar precios" />
             <asp:Label runat="server" Font-Bold="true" ID="LModelo"></asp:Label>
+            <uc1:Modelo ID="UCForceModelo" runat="server" Visible="false" CssClass="modelo" />
+            <asp:CheckBox runat="server" ID="CUpdatePrices" Visible="false" Text="Actualizar precios" />
         </td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PD" Visible="false">
@@ -383,8 +395,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                     SelectCommand="(SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre 
                                         FROM usuarios 
                                         WHERE (@usuario=0 OR @usuario=id) AND grupo=3 AND estado IS NULL
-                                    )
-                                    UNION (SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) FROM usuarios WHERE id=16602) -- agregamos al fabricante
+                                    ) UNION (SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) FROM usuarios WHERE @usuario=0 AND id=16602) -- agregamos al fabricante
                                     ORDER BY nombre;">
                                     <SelectParameters>
                                         <asp:Parameter Name="usuario" />
@@ -468,6 +479,65 @@ input[type="text"],textarea { text-transform: uppercase; }
         <asp:Label runat="server" ID="LDOA" CssClass="doa"></asp:Label></div>
         </td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PEntregados" Visible="false">
+    <tr>
+        <td class="tdl">Repuestos entregados</td>
+        <td colspan="3" class="tdr"><asp:Label runat="server" ID="LEntregados"></asp:Label><asp:Button runat="server" ID="BDevolver" Text="Devolver" style="float:right;" CausesValidation="false" />
+
+                    <asp:Panel runat="server" ID="PDevolver" Visible="false">
+                        <div id="dDevolucion" title="Devolución" class="hide">
+                            <div style="overflow: scroll; max-height: 400px; max-width: 650px;">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <asp:GridView ID="GDevolucion" runat="server" AutoGenerateColumns="False" DataSourceID="SDevolucion" DataKeyNames="repuesto,entregadopor"
+                                                EmptyDataText="No se encontraron repuestos" ShowHeader="true">
+                                            <RowStyle CssClass="GridRow"></RowStyle>
+                                            <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                            <PagerStyle CssClass="GridPager"></PagerStyle>
+                                            <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                            <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                                            <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="Repuesto" ItemStyle-Wrap="false">
+                                                    <ItemTemplate>
+                                                        <asp:CheckBox runat="server" ID="CR" Text='<%# Eval("nombre") %>' Checked="false" />
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Entrega" DataField="entrega" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
+                                            </Columns>
+                                        </asp:GridView>
+                                    </td>
+                                </tr>
+                            </table>
+                            </div>
+                            <div style="text-align: right;">
+                                <asp:Button runat="server" ID="BCerrar" CausesValidation="false" Text="Cerrar"  />
+                            </div>
+                            <asp:SqlDataSource ID="SDevolucion" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT solicitud_items.repuesto,CONCAT(items.nombre, ' - ', items.descripcion) AS nombre,solicitud_items.entrega
+                                        ,solicitud_items.entregadopor
+                                        FROM solicitud_items 
+                                        LEFT JOIN items ON (items.id=solicitud_items.repuesto)
+                                        WHERE ods=@ods
+                                        AND removido='0000-00-00 00:00:00'
+                                        AND entrega IS NOT NULL
+                                        AND devuelto IS NULL
+                                        AND solicitud_devolucion IS NULL
+                                        ">
+                                <SelectParameters>
+                                    <asp:ControlParameter ControlID="TODS" PropertyName="Text" Name="ods" />
+                                </SelectParameters>
+                            </asp:SqlDataSource>
+                        </div>
+                    </asp:Panel>
+
+
+        </td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
         <td class="tdl" valign="top" style="padding-top: 3px;"><asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="amc" AutoPostBack="true" AppendDataBoundItems="true"
                     DataTextField="nombre" DataValueField="id" onselectedindexchanged="DEstado_SelectedIndexChanged">
@@ -592,7 +662,6 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:UpdatePanel runat="server" ID="UModelo" UpdateMode="Conditional">
                 <ContentTemplate>
                     <uc1:Modelo ID="UCModelo" runat="server" CssClass="modelo" />
-                    <asp:Button runat="server" ID="BForceModelo" Text="Cargar repuestos" CausesValidation="false" OnClick="BForceModelo_Click" />
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="DEstado" />

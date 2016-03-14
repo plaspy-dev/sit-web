@@ -14,15 +14,9 @@
     }
     $(document).ready(function() {
 
-        $("#alertas").accordion({
-            autoHeight: false,
-            navigation: true,
-            collapsible: true,
-            active: false
-        });
         $("#accordion").accordion({
-            autoHeight: false,
-            navigation: true
+            collapsible: true,
+            heightStyle: "content"
         });
 
         for (j = 1; j < 100; j++) {
@@ -63,13 +57,18 @@
             <td valign="top">
                 <asp:ListBox ID="LGrupos" runat="server" AutoPostBack="True"  AppendDataBoundItems="true"
                     DataSourceID="SGrupos" DataTextField="nombre" DataValueField="id" 
-                    onselectedindexchanged="LGrupos_SelectedIndexChanged" Height="200px">
+                    onselectedindexchanged="LGrupos_SelectedIndexChanged" Height="400px">
                 <asp:ListItem Text="Administrador" Value="0"></asp:ListItem>
                 </asp:ListBox>
                 <asp:SqlDataSource ID="SGrupos" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM grupocc ORDER BY nombre" >
+                    SelectCommand="SELECT grupocc.id, CONCAT(grupocc.nombre, ' (',COUNT(usuarios.id), ')') AS nombre
+                                    FROM grupocc 
+                                    LEFT JOIN usuarios ON (usuarios.grupo=grupocc.id)
+                                    WHERE (usuarios.estado IS NULL OR usuarios.estado!=-1)
+                                    GROUP BY grupocc.id
+                                    ORDER BY nombre" >
                 </asp:SqlDataSource>
             </td>
             <td>
@@ -108,14 +107,9 @@
                     </tr>
                     <tr>
                         <td>
+                            <div id="accordion">
                             <asp:Repeater ID="R" runat="server" DataMember="parent" 
                                 onitemcreated="R_ItemCreated">
-                                <HeaderTemplate>
-                                    <div id="accordion">
-                                </HeaderTemplate>
-                                <FooterTemplate>
-                                    </div>
-                                </FooterTemplate>
                                 <ItemTemplate>
                                     <h3><a href="#"><%# Eval("parent") %></a></h3>
                                     <div class="hide">
@@ -132,7 +126,7 @@
                                                     <asp:CheckBox ID="t" runat="server" Checked='<%# Bind("todos") %>' />
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Página">
+                                            <asp:TemplateField HeaderText="Página" ItemStyle-Wrap="false">
                                                 <ItemTemplate>
                                                     <%# Eval("titulo") %>
                                                 </ItemTemplate>
@@ -172,13 +166,36 @@
                                     </div>
                                 </ItemTemplate>
                             </asp:Repeater>
+                            <asp:Repeater ID="REspeciales" runat="server" DataMember="parent" onitemcreated="RE_ItemCreated">
+                                <ItemTemplate>
+                                    <h3><a href="#"><%# Eval("parent") %></a></h3>
+                                    <div class="hide">
+                                        <asp:GridView ID="P" runat="server" AutoGenerateColumns="false" DataKeyNames="pagina" Width="100%" ShowHeader="false">
+                                            <RowStyle CssClass="GridRow"></RowStyle>
+                                            <FooterStyle CssClass="GridFooter"></FooterStyle>
+                                            <PagerStyle CssClass="GridPager"></PagerStyle>
+                                            <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+                                            <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+                                            <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="Todos" ItemStyle-Wrap="false">
+                                                    <ItemTemplate>
+                                                        <asp:CheckBox ID="t" runat="server" Checked='<%# Bind("lectura") %>' Text='<%# Bind("titulo") %>' />
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                            </Columns>
+                                        </asp:GridView>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
+                            </div>
                         </td>
                     </tr>
                     <tr>
                         <td align="right">
+                            <asp:Button ID="BEliminar" runat="server" CausesValidation="False" onclick="BEliminar_Click" Text="Eliminar" style="float:left" />
                             <asp:Button ID="BAceptar" runat="server" onclick="BAceptar_Click" Text="Aceptar" />
                             <asp:Button ID="BCancelar" runat="server" CausesValidation="False" onclick="BCancelar_Click" Text="Cancelar" />
-                            <asp:Button ID="BEliminar" runat="server" CausesValidation="False" onclick="BEliminar_Click" Text="Eliminar" />
                         </td>
                     </tr>
                 </table>

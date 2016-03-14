@@ -332,24 +332,6 @@ public class Consulta
         return consultas;
     }
 
-    [System.Obsolete("Ahora las consultas estan en la base de datos", false)]
-    public static List<Consulta> GetOldConsultas(Tipo tipo) {
-
-        List<Consulta> consultas = new List<Consulta>();
-        string path = "planillas";
-        if (tipo == Tipo.Claim)
-            path = "claims";
-        else if (tipo == Tipo.Fabricante)
-            path = "fabricante";
-        int pos = 0;
-        foreach (string ruta in Directory.GetFiles(HttpContext.Current.Server.MapPath("~/consultas/" + path + "/"), "*.xml"))
-        {
-            consultas.Add(new Consulta(ruta, pos));
-            pos++;
-        }
-        return consultas;
-    }
-
     public static List<Consulta> GetConsultas() {
 
         List<Consulta> consultas = (List<Consulta>)HttpRuntime.Cache.Get("consultas");

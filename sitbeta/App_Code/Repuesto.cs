@@ -20,6 +20,7 @@ public class Repuesto
     public string Ubicacion { get; set; }
     public Decimal Valor  { get; set; }
     public int? Grupo { get; set; }
+    public bool Inventario { get; set; }
 
 	public Repuesto()
 	{
@@ -69,6 +70,7 @@ public class Repuesto
                 query += "codigo";
                 query += "ubicacion";
                 query += "grupo";
+                query += "omitirinventario";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
                 if (reader != null && reader.Read())
@@ -79,6 +81,7 @@ public class Repuesto
                     item.Codigo = reader["codigo"].ToString();
                     item.Valor = Convert.ToDecimal(reader["valor"]);
                     item.Ubicacion = reader["ubicacion"].ToString();
+                    item.Inventario = reader["omitirinventario"].ToString() != "1";
                     try { item.Grupo = Convert.ToInt32(reader["grupo"]); } catch { }
                 }
                 Cache.Set("ri_" + id, item);

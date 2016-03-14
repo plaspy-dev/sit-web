@@ -16,7 +16,7 @@ public partial class almacen_ods : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
             BAceptar.Enabled = usuario.CanInsert();
-            GRepuestos.Columns[1].Visible = usuario.CanDelete();
+            GRepuestos.Columns[2].Visible = usuario.CanDelete();
 
             if (string.IsNullOrEmpty(Request.QueryString["ods"]))
                 return;
@@ -67,7 +67,8 @@ public partial class almacen_ods : System.Web.UI.Page
                     string[] estadof = reader["PropiedadesEx"].ToString().Split('?');
                     if (estadof.Length > 0 && estadof[0].Length > 0) {
                         estado = Shared.Get(estadof[0]);
-                        BAceptar.Enabled = usuario.CanAdmin();
+                        ViewState["estadof"] = 1;
+                        // BAceptar.Enabled = usuario.CanAdmin();
                     } else {
                         estado = Shared.Get(reader["estado"].ToString());
                     }
@@ -98,15 +99,20 @@ public partial class almacen_ods : System.Web.UI.Page
             conector.StartTransaction();
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             string ods = (string)ViewState["ods"];
+            List<string> entregadopor = new List<string>();
 
             for (int i = 0; i < GRepuestos.Rows.Count; i++)
             {
                 Query query = new Query("solicitud_items");
 
                 CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("C");
+                CheckBox checkLegalizacion = (CheckBox)GRepuestos.Rows[i].FindControl("L");
+                CheckBox checkCambio = (CheckBox)GRepuestos.Rows[i].FindControl("A");
                 DropDownList drop = (DropDownList)GRepuestos.Rows[i].FindControl("D");
                 bool update = false;
                 bool copy = false;
+
+                entregadopor.Add(GRepuestos.DataKeys[i].Values["entregadopor"].ToString());
 
                 if (check.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString()))
                 {
@@ -120,12 +126,19 @@ public partial class almacen_ods : System.Web.UI.Page
                     query["entrega"] = "";
                     update = true;
                 }
-                if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString()) {
+                if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString() || (checkCambio.Enabled && checkCambio.Checked)) {
                     query["motivodevolucion"] = drop.SelectedValue;
                     query["devuelto"] = string.IsNullOrEmpty(drop.SelectedValue) ? "" : "SYSDATE()";
                     query["removido"] = "SYSDATE()";
                     Shared motivo= Shared.Get(drop.SelectedValue);
-                    copy= motivo.parametro1 == 1;
+                    copy= motivo.parametro1 == 1 && checkCambio.Enabled && checkCambio.Checked;
+                    update = true;
+                }
+                if (checkLegalizacion.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["legalizado"].ToString())) {
+                    query["legalizado"] = "SYSDATE()";
+                    update = true;
+                } else if (!checkLegalizacion.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["legalizado"].ToString())) {
+                    query["legalizado"] = "";
                     update = true;
                 }
 
@@ -167,6 +180,8 @@ public partial class almacen_ods : System.Web.UI.Page
             }
 
             conector.Commit();
+            foreach (string ent in entregadopor) 
+                CUsuario.CleanDevolucion(ent);
             ((ing)Master).SetParametros("?ods=" + TODS.Text);
             ((ing)Master).SetResultado("ODS " + TODS.Text + " editada.");
         }
@@ -182,6 +197,10 @@ public partial class almacen_ods : System.Web.UI.Page
         if (e.Row.RowType == DataControlRowType.DataRow) {
             if (GRepuestos.DataKeys[e.Row.RowIndex].Values["removido"].ToString() != "0000-00-00 00:00:00") {
                 e.Row.CssClass += " deleted";
+            }
+            if (GRepuestos.DataKeys[e.Row.RowIndex].Values["solicitud_devolucion"].ToString() != "" 
+                && GRepuestos.DataKeys[e.Row.RowIndex].Values["motivodevolucion"].ToString()=="") {
+                e.Row.CssClass += " devolucion";
             }
         }
     }
@@ -199,5 +218,13 @@ public partial class almacen_ods : System.Web.UI.Page
             }
             GRepuestos.DataBind();
         }
+    }
+
+    protected void D_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        DropDownList drop = (DropDownList)sender;
+        CheckBox check= (CheckBox) drop.Parent.FindControl("A");
+        Shared motivo = Shared.Get(drop.SelectedValue);
+        check.Enabled = motivo.parametro1 == 1 && string.IsNullOrEmpty((string)ViewState["reparacion"]);
     }
 }

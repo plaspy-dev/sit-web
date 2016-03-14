@@ -18,6 +18,22 @@
     <script type="text/javascript" src="<%=SITVersion.JSPath("main.js")%>"></script>
     <script type="text/javascript">
         $(function () {
+            var mdevoluciones = $("#mdevoluciones").menu().hide();
+            if (mdevoluciones.length > 0) {
+                $('#<%= HDevol.ClientID %>').hover(function () {
+                    mdevoluciones.show().position({
+                        my: "left top",
+                        at: "left bottom",
+                        of: this
+                    });
+                    // Register a click outside the menu to close it
+                    $(document).one("click", function () {
+                        mdevoluciones.hide();
+                    });
+                }).click(function () { return false; });
+            }
+
+
             $("#apropiedades").parent().css("min-width", 50);
             $("#apropiedades").button().click(function() {
                 $("#dpropiedades").show('fold', {}, 500, function () { $("#apropiedades").parent().css("min-width", $("#apropiedades").next().width()); }).find(":submit").click();
@@ -70,6 +86,7 @@
     <span class="dpestana">
         <div>
              <ul id="uMenu" class="menu">
+                <li><asp:HyperLink runat="server" ID="HDevol" Visible="false" NavigateUrl="#"></asp:HyperLink></li>
                 <li id="lguardar">
                     <asp:LinkButton runat="server" ID="LGuardar" CausesValidation="false" 
                         Text="Guardar" Visible="false" CssClass="m_save" onclick="LGuardar_Click"></asp:LinkButton>
@@ -177,6 +194,15 @@
     </div>
     </ContentTemplate>
     </asp:UpdatePanel>
+    <asp:Repeater runat="server" ID="RDevol" Visible="false">
+        <HeaderTemplate><ul id="mdevoluciones" class="submenu hide"></HeaderTemplate>
+        <FooterTemplate></ul></FooterTemplate>
+        <ItemTemplate>
+            <li>
+                <asp:HyperLink runat="server" ID="H" NavigateUrl='<%# string.Format("~/Almacen/ODS?ods={0}", Eval("ODS")) %>' Text='<%# string.Format("{1} {0}", Eval("NombreRepuesto"), Eval("ods")) %>'></asp:HyperLink>
+            </li>
+        </ItemTemplate>
+    </asp:Repeater>
     </form>
     <script type="text/javascript">
         prm = Sys.WebForms.PageRequestManager.getInstance();
