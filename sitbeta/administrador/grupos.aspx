@@ -112,7 +112,7 @@
                                 onitemcreated="R_ItemCreated">
                                 <ItemTemplate>
                                     <h3><a href="#"><%# Eval("parent") %></a></h3>
-                                    <div class="hide">
+                                    <div class="hidet">
                                     <asp:GridView ID="P" runat="server" AutoGenerateColumns="false" DataKeyNames="pagina">
                                         <RowStyle CssClass="GridRow"></RowStyle>
                                         <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -169,7 +169,7 @@
                             <asp:Repeater ID="REspeciales" runat="server" DataMember="parent" onitemcreated="RE_ItemCreated">
                                 <ItemTemplate>
                                     <h3><a href="#"><%# Eval("parent") %></a></h3>
-                                    <div class="hide">
+                                    <div class="hidet">
                                         <asp:GridView ID="P" runat="server" AutoGenerateColumns="false" DataKeyNames="pagina" Width="100%" ShowHeader="false">
                                             <RowStyle CssClass="GridRow"></RowStyle>
                                             <FooterStyle CssClass="GridFooter"></FooterStyle>

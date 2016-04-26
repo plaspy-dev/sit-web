@@ -98,6 +98,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
             query += "costo";
             query += "grupo";
             query += "omitirinventario";
+            query += "idUNOE";
 
             MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
             if (reader != null && reader.Read())
@@ -111,6 +112,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
                 TUbicacion.Text = reader["ubicacion"].ToString();
                 DGrupo.SelectedValue = reader["grupo"].ToString();
                 CInventario.Checked = reader["omitirinventario"].ToString() != "1";
+                TIdUNOE.Text = reader["idUNOE"].ToString();
                 LModelos.SelectedIndex = -1;
                 ViewState["modelos"] =
                     SCodigoCCT.SelectParameters["modelos"].DefaultValue =
@@ -188,6 +190,7 @@ public partial class administrador_repuestos : System.Web.UI.Page
             query["costo"]= COculto.Checked ? "1" : "";
             query["omitirinventario"] = CInventario.Checked ? "" : "1";
             query["grupo"] = DGrupo.SelectedValue;
+            query["idUNOE"] = TIdUNOE.Text;
             string modelos="";
             foreach(ListItem item in LModelos.Items) {
                 if(item.Selected) {

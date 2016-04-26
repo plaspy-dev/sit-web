@@ -28,7 +28,7 @@ public partial class ods_Default : System.Web.UI.Page
                 using(CConector conector= new CConector()) {
                     List<MiscelaneosEx> datos = new List<MiscelaneosEx>();
                     if (TODS.Text.Length == 15) // es un IMEI
-                        ods= conector.QueryString("SELECT telefono.id FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE esn={0} AND  AND fechas.salidafinal IS NULL ORDER BY fechas.ingreso DESC LIMIT 1", Query.GetValor(ods));
+                        ods= conector.QueryString("SELECT telefono.id FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE esn={0} AND fechas.salidafinal IS NULL ORDER BY fechas.ingreso DESC LIMIT 1", Query.GetValor(ods));
                     
                     Query query = new Query("ods");
                     query += "observacionUsuario";
@@ -263,6 +263,23 @@ public partial class ods_Default : System.Web.UI.Page
                                 }
                             }
                         }
+
+                        // No es un CAC verificamos el domicilio
+                        if (!string.IsNullOrEmpty(cac.szReservado) && !cac.Nombre.ToLower().StartsWith("cps")) {
+
+                            // Tiene algun domicilio programado
+                            if (conector.QueryString(@"SELECT 1 FROM seguimiento_telefonico 
+                                            LEFT JOIN seguimiento_domicilio ON(seguimiento_domicilio.seguimiento = seguimiento_telefonico.id)
+                                            WHERE seguimiento_telefonico.ods = {0}
+                                            AND seguimiento_domicilio.seguimiento IS NOT NULL
+                                            AND DATE(seguimiento_domicilio.fecha) = DATE(SYSDATE())
+                                            ;", Query.GetValor(ods)) == "1") {
+                                estado = "En proceso domicilio";
+                                mensajeayuda = "Su equipo se encuentra en proceso de logística para ser entregado a domicilio.";
+                                PN.Visible = false;
+                            }
+                        }
+
                         datos.Add(new MiscelaneosEx("Estado actual ", estado, 12));
                         ClientScript.RegisterClientScriptBlock(typeof(string), "ayuda", string.Format("var ayuda='{0}'", mensajeayuda), true);
                         RDatos.DataSource = datos.OrderBy(x=>x.Orden);
@@ -280,7 +297,7 @@ public partial class ods_Default : System.Web.UI.Page
         if (!IsValid)
             return;
 
-        Response.Redirect("~/ODS/" + TODS.Text);
+        Response.Redirect("~/ODS/" + TODS.Text + "?f=" + Request.QueryString["f"]);
     }
 
     protected void BNotificar_Click(object sender, EventArgs e)

@@ -101,7 +101,8 @@ label {
 	color: #cccccc;
 }
 .firma {
-	height: 59px;
+	height: 89px;
 	max-width: 33%;
 	position: absolute;
+    padding-left: 40px;
 }

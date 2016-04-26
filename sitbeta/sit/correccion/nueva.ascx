@@ -2,7 +2,7 @@
 <asp:UpdatePanel runat="server" ID="UP" style="display: inline;">
     <ContentTemplate>
         <asp:Button runat="server" ID="BCorreccion" Text="Solicitar Corrección" OnClick="BCorreccion_Click" CausesValidation="false" />
-        <asp:Panel runat="server" ID="PNC" title="Nueva corrección" CssClass="hide" Visible="false">
+        <asp:Panel runat="server" ID="PNC" title="Nueva corrección" CssClass="hidet" Visible="false">
         <table style="width: 100%">
             <tr>
                 <td>Solicitud<asp:RequiredFieldValidator ControlToValidate="TMotivo" ErrorMessage="Por favor ingrese una solicitud." 

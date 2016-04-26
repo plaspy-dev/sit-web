@@ -829,7 +829,7 @@ input[type="text"],textarea
     });
 </script>
 <div id="dPConfirmar">
-<div id="dConfirmar" title="Confirmar propiedades" class="hide">
+<div id="dConfirmar" title="Confirmar propiedades" class="hidet">
 <asp:TextBox runat="server" ID="TConfirmar"></asp:TextBox><br />
 <asp:CompareValidator ID="CConfirmar" runat="server" ControlToCompare="TPropiedades" Enabled="false"
                     ControlToValidate="TConfirmar" Display="Dynamic" ErrorMessage="Las propiedades no coinciden"

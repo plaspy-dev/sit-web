@@ -61,7 +61,7 @@
         <tr>
             <td colspan="5">
                 <asp:GridView ID="GRepuestos" runat="server" CssClass="GridView" AutoGenerateColumns="False" DataSourceID="SRepuestos" 
-                    EmptyDataText="No se encontraron repuestos" DataKeyNames="repuesto,entrega,removido,motivodevolucion,entregadopor,solicitante,legalizado,solicitud_devolucion" OnRowCreated="GRepuestos_RowCreated"
+                    EmptyDataText="No se encontraron repuestos" DataKeyNames="id,repuesto,entrega,removido,motivodevolucion,entregadopor,solicitante,legalizado,solicitud_devolucion" OnRowCreated="GRepuestos_RowCreated"
                     OnRowDeleting="GRepuestos_RowDeleting">
                     <PagerStyle CssClass="GridPager"></PagerStyle>
                     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
@@ -94,21 +94,16 @@
                         <asp:BoundField DataField="fecha" HeaderText="Solicitud" SortExpression="fecha" ItemStyle-Wrap="false"/>
                         <asp:TemplateField HeaderText="Devolución" ItemStyle-Wrap="false">
                             <ItemTemplate>
-                                <asp:UpdatePanel runat="server" ID="U" UpdateMode="Conditional">
-                                    <ContentTemplate>
-                                        <asp:DropDownList ID="D" runat="server" DataSourceID="SDevolucion" CssClass="anchomaxcombo" OnSelectedIndexChanged="D_SelectedIndexChanged" 
-                                            Enabled='<%# CUsuario.GetInstance().CanUpdate() && Eval("entrega")!=DBNull.Value %>' AutoPostBack="true"
-                                            DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" SelectedValue='<%# Eval("motivodevolucion") %>'>
-                                            <asp:ListItem Text="(Ninguna)" Value=""></asp:ListItem>
-                                        </asp:DropDownList>
-                                        <asp:SqlDataSource ID="SDevolucion" runat="server" 
-                                            ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                            ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                            SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=49 AND szReservado IS NULL ORDER BY nombre">
-                                        </asp:SqlDataSource>
-                                        <asp:CheckBox runat="server" ID="A" Text="Cambio" Checked="false" Visible='<%# CUsuario.GetInstance().CanUpdate() && Eval("entrega")!=DBNull.Value %>' Enabled="false" />
-                                    </ContentTemplate>
-                                </asp:UpdatePanel>
+                                <asp:DropDownList ID="D" runat="server" DataSourceID="SDevolucion" CssClass="anchomaxcombo" 
+                                    Enabled='<%# CUsuario.GetInstance().CanUpdate() && Eval("entrega")!=DBNull.Value %>' 
+                                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" SelectedValue='<%# Eval("motivodevolucion") %>'>
+                                    <asp:ListItem Text="(Ninguna)" Value=""></asp:ListItem>
+                                </asp:DropDownList>
+                                <asp:SqlDataSource ID="SDevolucion" runat="server" 
+                                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=49 AND szReservado IS NULL ORDER BY nombre">
+                                </asp:SqlDataSource>
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>
@@ -124,6 +119,7 @@
                         ,motivodevolucion
                         ,solicitud_items.solicitante
                         ,solicitud_items.solicitud_devolucion
+                        ,solicitud_items.id
                         FROM solicitud_items 
                         LEFT JOIN items ON (items.id=solicitud_items.repuesto)
                         LEFT JOIN usuarios AS tecnico ON (tecnico.id=solicitud_items.solicitante)

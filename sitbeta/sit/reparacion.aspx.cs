@@ -940,6 +940,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     "SELECT GROUP_CONCAT(repuesto) FROM solicitud_items WHERE ods={0} AND entrega IS NOT NULL AND devuelto IS NULL"
                                     , Query.GetValor(TODS.Text))
                                         .Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+            if(requiereRepuestos && usuario.CanUpdate() && (repuestosEntregados.Length==0 || (repuestosEntregados.Length==1 && string.IsNullOrEmpty(repuestosEntregados[0]))))
+                requiereRepuestos = false;
+
             List<string> repuestosUsados = new List<string>();
             for (int i = 0; i < GR.Rows.Count; i++)
             {
@@ -1002,6 +1006,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 {
                     LMensaje.Text = "Por favor devuelva los repuestos " + nodevueltos;
                     return;
+                }
+
+                if (PDevolver.Visible)
+                {
+                    for (int i = 0; i < GDevolucion.Rows.Count; i++) {
+                        CheckBox check = (CheckBox)GDevolucion.Rows[i].FindControl("CR");
+                        if (check.Checked) {
+                            LMensaje.Text = "No se pueden devolver repuestos y realizar reparación simultaneamiente.";
+                            return;
+                        }
+                    }
                 }
 
                 if (requiereRepuestos) // tiene que reparar con todos los repuestos solicitados
@@ -1171,6 +1186,29 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             {
                 LMensaje.Text = conector.LastError;
                 return;
+            }
+
+            List<string> devoluciones = new List<string>();
+            // Guardamos las devoluciones
+            if (PDevolver.Visible)
+            {
+                query = new Query("solicitud_items");
+
+                query["solicitud_devolucion"] = "SYSDATE()";
+
+                for (int i = 0; i < GDevolucion.Rows.Count; i++)
+                {
+                    CheckBox check = (CheckBox)GDevolucion.Rows[i].FindControl("CR");
+                    if (check.Checked)
+                    { // hacer la devolucion
+                        devoluciones.Add(GDevolucion.DataKeys[i].Values["entregadopor"].ToString());
+                        if (conector.QueryMod(query.GetUpdate("ods={0} AND repuesto={1} AND removido='0000-00-00 00:00:00' AND entrega IS NOT NULL AND devuelto IS NULL AND solicitud_devolucion IS NULL", Query.GetValor(id), Query.GetValor(GDevolucion.DataKeys[i].Values["repuesto"]))) == -1)
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                }
             }
 
             query = new Query("descripcion");
@@ -1351,28 +1389,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                         LMensaje.Text = conector.LastError;
                         return;
-                    }
-                }
-            }
-
-            List<string> devoluciones = new List<string>();
-            // Guardamos las devoluciones
-            if (PDevolver.Visible)
-            {
-                query = new Query("solicitud_items");
-
-                query["solicitud_devolucion"] = "SYSDATE()";
-
-                for (int i = 0; i < GDevolucion.Rows.Count; i++)
-                {
-                    CheckBox check = (CheckBox)GDevolucion.Rows[i].FindControl("CR");
-                    if (check.Checked)
-                    { // hacer la devolucion
-                        devoluciones.Add(GDevolucion.DataKeys[i].Values["entregadopor"].ToString());
-                        if (conector.QueryMod(query.GetUpdate("ods={0} AND repuesto={1} AND removido='0000-00-00 00:00:00'", Query.GetValor(id), Query.GetValor(GDevolucion.DataKeys[i].Values["repuesto"]))) == -1) {
-                            LMensaje.Text = conector.LastError;
-                            return;
-                        }
                     }
                 }
             }

@@ -48,12 +48,12 @@
     </HeaderTemplate>
     <ItemTemplate>
         <h3><a href="#"><asp:Label runat="server" ID="LT" Text='<%# Eval("concepto") %>'></asp:Label> (<asp:Label runat="server" ID="LC" Text='<%# Eval("total") %>'></asp:Label> Teléfonos)</a></h3>
-        <div class="hide">
+        <div class="hidet">
             <asp:UpdatePanel runat="server" ID="UD" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:HiddenField runat="server" ID="HD" Value='<%# Eval("concepto") %>' />
                     <asp:Image runat="server" ID="IL" ImageUrl="~/img/ajax-loader.gif" />
-                    <asp:Button runat="server" ID="BA" OnClick="OnClickBA" CssClass="hide" />
+                    <asp:Button runat="server" ID="BA" OnClick="OnClickBA" CssClass="hidet" />
                     <asp:GridView ID="GO" Visible="false" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontraron ordenes" AllowSorting="true">
                         <RowStyle CssClass="GridRow"></RowStyle>
                         <FooterStyle CssClass="GridFooter"></FooterStyle>

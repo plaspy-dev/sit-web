@@ -5,6 +5,7 @@
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.filter.css")%>" />
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.filter.js")%>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("angular-1.5.3.min.js")%>"></script>
     <script type="text/javascript">
         $(function () {
             $("#<%=LModelos.ClientID %>").multiselect({
@@ -14,6 +15,72 @@
                 selectedText: "# seleccionados"
             }).multiselectfilter({ label: "", placeholder: "Buscar", width: "40" });
         });
+
+        var myApp = angular.module('SIT', []);
+        myApp.controller('Tags', ['$scope', function ($scope) {
+            $scope.tags = [];
+
+            $scope.init = function (jsonctrl) {
+                $scope.tags = [];
+                $scope.TJSON = $("#" + jsonctrl).val();
+                try {
+                    var elements = JSON.parse($scope.TJSON);
+                    for (var i in elements) {
+                        $scope.tags.push({ key: elements[i].i, value: elements[i].n, repuesto: elements[i].r });
+                    }
+                } catch (e) { }
+                $scope.onChangeKey();
+            }
+
+            $scope.onDelete = function (row) {
+                if (confirm('¿Esta seguro de eliminar este elemento?')) {
+                    var index = $scope.tags.indexOf(row);
+                    if (index > -1)
+                        $scope.tags.splice(index, 1);
+                    $scope.onChangeKey();
+                }
+            }
+
+            $scope.onDown = function (index) {
+                var temp = $scope.tags[index];
+                $scope.tags[index] = $scope.tags[index + 1];
+                $scope.tags[index + 1] = temp;
+                $scope.onChangeKey();
+            }
+
+            $scope.onUp = function (index) {
+
+                var temp = $scope.tags[index];
+                $scope.tags[index] = $scope.tags[index - 1];
+                $scope.tags[index - 1] = temp;
+                $scope.onChangeKey();
+            }
+
+            $scope.onChangeKey = function () {
+                var elements = [];
+                var emptyRow = -1;
+                for (var i = 0; i < $scope.tags.length; i++) { // get empty
+                    if ($scope.tags[i].key && $scope.tags[i].value) {
+                        var info = { i: $scope.tags[i].key, n: $scope.tags[i].value };
+                        if ($scope.tags[i].repuesto)
+                            info.r = true;
+                        elements.push(info);
+                    } else {
+                        if (emptyRow == -1) {
+                            emptyRow = i;
+                        } else {
+                            $scope.tags.splice(i, 1);
+                            i--;
+                        }
+                    }
+                }
+                if (emptyRow==-1)
+                    $scope.tags.push({ key: '', value: '' });
+                $scope.TJSON = $.isEmptyObject(elements) ? "" : JSON.stringify(elements);
+            }
+
+            $scope.onChangeKey();
+        }]);
     </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
@@ -38,7 +105,7 @@
       </tr>
       <tr>
         <td>
-        <table border="0">
+        <table border="0" style="border-collapse: collapse;">
           <tr>
             <td><asp:Label runat="server" Text="Nombre" ID="LNombre"></asp:Label></td>
             <td>
@@ -144,6 +211,34 @@
               <tr>
                   <td class="nowrap">Contraseña SIT Web</td>
                   <td><asp:TextBox runat="server" ID="TPasswordMotorola"></asp:TextBox></td>
+              </tr>
+              <tr>
+                  <td colspan="2" class="GridHeader">UNOE</td>
+              </tr>
+              <tr>
+                  <td colspan="2" class="tdr tdl tdb">
+                      <div class="panel-body" id="dtags" ng-app="SIT" ng-controller="Tags as tags" ng-init="init('<%= TCACUNOE.ClientID %>', false)">
+                            <asp:TextBox runat="server" ID="TCACUNOE" CssClass="hide" ng-model="TJSON"></asp:TextBox>
+                            <table id="tTags" class="GridView">
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th style="font-size: 8px; word-break: break-word; min-width: 28px;">Repuestos</th>
+                                    <th class="px">ID</th>
+                                    <th style="width: 100%;">Nombre</th>
+                                    <th></th>
+                                </tr>
+                                <tr ng-repeat="row in tags">
+                                    <td style="text-align: center"><a class="btn btn-default btn-xs" href="javascript:void(0)" ng-show="$index!=0 && tags[$index].value" ng-click="onUp($index)"><i class="fa fa-arrow-circle-up"></i></a></td>
+                                    <td style="text-align: center"><a class="btn btn-default btn-xs" href="javascript:void(0)" ng-show="$index!=tags.length-1 && tags[$index+1].value" ng-click="onDown($index)"><i class="fa fa-arrow-circle-down"></i></a></td>
+                                    <td style="text-align: center"><input type="checkbox" ng-change="onChangeKey()" ng-model="row.repuesto" /></td>
+                                    <td><input type="text" ng-change="onChangeKey()" ng-model="row.key" /></td>
+                                    <td><input type="text" ng-change="onChangeKey()" ng-disabled="row.key.length==0" ng-model="row.value" /></td>
+                                    <td style="text-align: center"><a class="btn btn-xs btn-danger" href="javascript:void(0)" dc="1" ng-show="row.key" ng-click="onDelete(row)"><i class="fa fa-trash-o"></i></a></td>
+                                </tr>
+                            </table>
+                        </div>
+                  </td>
               </tr>
           </asp:PlaceHolder>
         <asp:PlaceHolder runat="server" ID="PProblemasMotorola" Visible="false">

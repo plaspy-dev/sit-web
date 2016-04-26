@@ -115,7 +115,7 @@ function addDialog(szPanel, szDialog, showclosebutton, ancho) {
             showclosebutton = false;
         if (typeof ancho === "undefined")
             ancho = "auto";
-        $(szDialog).show().removeClass("hide");
+        $(szDialog).show().removeClass("hidet").removeClass("hide");
         g_OpenDialog = szDialog; // guardamos el dialogo abierto para validacion.
         $(szDialog).dialog({
             modal: true,
@@ -271,8 +271,8 @@ function inicio() {
     });
 
     // todos los eliminar
-    $('input[src*="eliminar.gif"]').each(function(i) {
-        if (this.eliminar == undefined) {
+    $('input[src*="eliminar.gif"],.btn-danger').each(function(i) {
+        if (this.eliminar == undefined && $(this).attr("dc")!="1") {
             this.eliminar = $(this).attr("onclick");
             $(this).unbind('click').attr("onclick", "").click(function () {
                 if (confirm('¿Esta seguro de eliminar este elemento?')) {

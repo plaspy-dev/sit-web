@@ -1,0 +1,31 @@
+﻿.GridView tr:first-child td:first-child
+,.GridView tr:first-child td:last-child {
+    /* ui-widget-header */
+    border: 1px solid #ccc; 
+    background-image: url(../img/mini-hero-bg.png);
+    /*background: #1d5987 url(images/ui-bg_gloss-wave_55_000066_500x100.png) 50% 50% repeat-x; color: #ffffff; font-weight: bold;*/
+    font-weight: bold;
+    color: #000 !important;
+    border-bottom: 2px #FF6600 solid;
+}
+
+.GridView tr:first-child td:first-child {
+    width: 1px;
+    white-space: nowrap;
+}
+
+.form-control {
+    display: inline-block;
+    width: auto;
+    vertical-align: middle;
+}
+.form-inline {
+    text-align: center;
+}
+.btn-submit {
+    background-color: #FF6600;
+    color: #FFF;
+}
+.fa-question-circle {
+    color: #FF6600;
+}

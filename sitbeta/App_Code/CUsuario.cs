@@ -89,6 +89,7 @@ public class CUsuario : Usuario
     {
         Digitadores = 2,
         Tecnicos = 3,
+        TecnicoCAV= 4229
     };
 
     protected List<Horario> horario = null;
@@ -313,19 +314,26 @@ public class CUsuario : Usuario
         return signature==null ? false : signature.Value;
     }
 
-    public static string GetCACUsuario(string id)
-    {
+    public static string GetIdCACUsuario(string id) {
+
         if (string.IsNullOrEmpty(id))
             return "";
-        string nombre = (string)Cache.Get("uc_" + id);
-        if (string.IsNullOrEmpty(nombre))
+        string idCAC = (string)Cache.Get("uc_" + id);
+        if (string.IsNullOrEmpty(idCAC))
         {
             using (CConector conector = new CConector())
-                nombre = conector.QueryString("SELECT descripcion FROM usuarios WHERE id=" + id);
-            nombre = Shared.Get(nombre.Split(',')[0]).Nombre;
-            Cache.Set("uc_" + id, nombre);
+                idCAC = conector.QueryString("SELECT descripcion FROM usuarios WHERE id=" + id).Split(',')[0];
+            Cache.Set("uc_" + id, idCAC);
         }
-        return nombre;
+        return idCAC;
+    }
+
+    public static string GetCACUsuario(string id)
+    {
+        string idCAC= GetIdCACUsuario(id);
+        if (string.IsNullOrEmpty(idCAC))
+            return "";
+        return Shared.Get(idCAC.Split(',')[0]).Nombre;
     }
 
     public static string GetNombre(string id) {

@@ -6,10 +6,13 @@
 <head id="Head1" runat="server">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>SIT</title>
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("bootstrap.min.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("font-awesome.min.css")%>" />
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery-ui-1.11.1.css")%>" />
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.11.1.min.js")%>"></script>
+    <!--<script type="text/javascript" src="<%=SITVersion.JSPath("bootstrap.min.js")%>"></script>-->
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.inputmask.bundle.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-timepicker-addon-1.4.5.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.ui.datepicker-es.js")%>"></script>
@@ -61,6 +64,7 @@
                 $("#dalerta")
                     .show()
                     .removeClass("hide")
+                    .removeClass("hidet")
                     .dialog({
                         modal: true,
                         autoOpen: true,
@@ -149,11 +153,11 @@
                         <td valign="top" width="100%"><asp:ContentPlaceHolder id="c" runat="server"></asp:ContentPlaceHolder></td>
                         <td valign="top" align="right">
                             <asp:PlaceHolder runat="server" ID="PPropiedades" Visible="false">
-                                <a id="apropiedades" href="#" style="-ms-writing-mode: tb-rl;-webkit-writing-mode: vertical-rl;-moz-writing-mode: vertical-rl;-ms-writing-mode: vertical-rl;writing-mode: tb-rl;" class="hide">Propiedades</a>
+                                <a id="apropiedades" href="#" style="-ms-writing-mode: tb-rl;-webkit-writing-mode: vertical-rl;-moz-writing-mode: vertical-rl;-ms-writing-mode: vertical-rl;writing-mode: tb-rl;" class="hidet">Propiedades</a>
                                 <table>
                                     <tr>
                                         <td>
-                                            <div id="dpropiedades" class="ui-tabs ui-widget ui-widget-content ui-corner-all hide">
+                                            <div id="dpropiedades" class="ui-tabs ui-widget ui-widget-content ui-corner-all hidet">
                                                 <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px; text-align: left;">
                                                     <a href="#" id="aHPropieades">Propiedades</a>
                                                 </div>
@@ -189,13 +193,13 @@
           Desarrollado por <a href="http://www.sdg.com.co" target="_blank">Software Developers Group Ltda</a>.</div>    
           <asp:UpdatePanel ID="UpdatePanel1" runat="server" UpdateMode="Always" runat="server">
     <ContentTemplate>
-    <div class="hide" id="dalerta" title="Alerta" class="hide" >
+    <div class="hidet" id="dalerta" title="Alerta">
         <asp:label runat="server" Id="LAlerta" Text="Mensaje de prueba"></asp:label>
     </div>
     </ContentTemplate>
     </asp:UpdatePanel>
     <asp:Repeater runat="server" ID="RDevol" Visible="false">
-        <HeaderTemplate><ul id="mdevoluciones" class="submenu hide"></HeaderTemplate>
+        <HeaderTemplate><ul id="mdevoluciones" class="submenu hidet"></HeaderTemplate>
         <FooterTemplate></ul></FooterTemplate>
         <ItemTemplate>
             <li>

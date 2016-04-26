@@ -104,6 +104,12 @@
                         <td><asp:TextBox runat="server" ID="TValor" CssClass="dinero"></asp:TextBox></td>
                     </tr>
                     <tr>
+                        <td>Id UNOE</td>
+                        <td>
+                            <asp:TextBox runat="server" CssClass="entero" ID="TIdUNOE"></asp:TextBox>
+                        </td>
+                    </tr>
+                    <tr>
                         <td>Modelos</td>
                         <td>
                         <asp:ListBox ID="LModelos" runat="server" DataSourceID="SModelos" CssClass="amc" SelectionMode="Multiple" Height="20px"

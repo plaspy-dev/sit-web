@@ -40,7 +40,15 @@ public partial class ESB
         [Description("Motorola Parts Hold")]
         MotorolaPartsHold,
         [Description("Motorola Update Test")]
-        MotorolaUpdateCaseTest
+        MotorolaUpdateCaseTest,
+        [Description("UNOE Entrada")]
+        UNOEEntrada,
+        [Description("UNOE Salida")]
+        UNOESalida,
+        [Description("UNOE Requisición")]
+        UNOERequisicion,
+        [Description("UNOE Pedidos")]
+        UNOEPedidos
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -143,6 +151,12 @@ public partial class ESB
                         break;
                     case NombreWebService.MotorolaPartsHold:
                         query["resultado"] = MotorolaPartsHold(conector, ods, query, contenido);
+                        break;
+                    case NombreWebService.UNOEEntrada:
+                        query["resultado"] = UNOEEntrada(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.UNOESalida:
+                        query["resultado"] = UNOESalida(conector, ods, contenido, query);
                         break;
                     default:
                         return null;

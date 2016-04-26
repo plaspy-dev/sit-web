@@ -254,7 +254,7 @@
                             <div id="accordion">
                                 <h3><a href="#">Archivo<asp:RequiredFieldValidator ControlToValidate="FUpload" ErrorMessage="Por favor seleccione un archivo." 
 	                                    ID="R4" ValidationGroup="file" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></a></h3>
-                                <div class="hide">
+                                <div class="hidet">
                                     <asp:FileUpload runat="server" ID="FUpload" />
                                     <asp:Button runat="server" ID="BUpload" Text="Subir" ValidationGroup="file" OnClick="BUpload_Click" />
                                     <asp:Button runat="server" ID="BDescargar" CausesValidation="false" Visible="false" Text="Descargar" OnClick="BDescargar_Click"></asp:Button>
@@ -282,7 +282,7 @@
                         </td>
                     </tr>
                 </table>
-                <div id="dCampos" title="Campos" class="hide">
+                <div id="dCampos" title="Campos" class="hidet">
                     <div style="overflow-y: scroll; height: 400px;">
                         <asp:Repeater runat="server" ID="R">
                             <HeaderTemplate><table id="tvariable" class="tgrid" style="width:100%">

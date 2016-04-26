@@ -30,6 +30,11 @@ public partial class sit_planillas : System.Web.UI.Page
 #endif
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
+        CUsuario usuario = (CUsuario)Usuario.GetInstance();
+
+        SResultados.SelectParameters["usuario"].DefaultValue = usuario.GetID();
+        SResultados.SelectParameters["cacprincipal"].DefaultValue = usuario.GetCaCPrincipal();
+
         if (!IsPostBack) {
 
             TInicio.Text = Query.GetFromMySQLDate(DateTime.Now.AddHours(-8), true);
@@ -99,9 +104,9 @@ public partial class sit_planillas : System.Web.UI.Page
             }
             if (todos)
                 estadofinal = "0";
+            
             SResultados.SelectCommand = consulta.FinalQuery.Replace("@estadofinal", estadofinal).Replace("@cingreso", cingreso);
             LMensaje.Text = consulta.FinalQuery;
-            SResultados.SelectParameters["usuario"].DefaultValue = Usuario.GetInstance().GetID();
         }
         // los valores de los cacs
         if (ViewState["cacs"] != null)
@@ -235,7 +240,7 @@ public partial class sit_planillas : System.Web.UI.Page
         SResultados.SelectCommand = consulta.FinalQuery.Replace("@estadofinal", estadofinal).Replace("@cingreso", cingreso);
         GResultados.Visible = true;
 
-        string prequery= consulta.Atributos["preQuery"];
+        string prequery = consulta.Atributos.ContainsKey("preQuery") ? consulta.Atributos["preQuery"] : null;
         if (!string.IsNullOrEmpty(prequery))
         {
             prequery = prequery.Replace("@desde", Query.GetValor(TInicio.Text))

@@ -21,6 +21,7 @@ public class Repuesto
     public Decimal Valor  { get; set; }
     public int? Grupo { get; set; }
     public bool Inventario { get; set; }
+    public string IdUnoE { get; set; }
 
 	public Repuesto()
 	{
@@ -50,6 +51,22 @@ public class Repuesto
         return item;
     }
 
+    public static Repuesto GetUNOE(string id) {
+
+        if (string.IsNullOrEmpty(id))
+            return new Repuesto();
+        string idSIT= (string)Cache.Get("riue_" + id);
+        if (idSIT == null) {
+            using (CConector conector = new CConector()) {
+
+                idSIT= conector.QueryString("SELECT id FROM items WHERE idUNOE=" + Query.GetValor(id));
+                if(idSIT!=null)
+                    Cache.Set("riue_" + id, idSIT);
+            }
+        }
+        return Get(idSIT);
+    }
+
     public static Repuesto Get(string id)
     {
         if (string.IsNullOrEmpty(id))
@@ -71,20 +88,24 @@ public class Repuesto
                 query += "ubicacion";
                 query += "grupo";
                 query += "omitirinventario";
+                query += "idUNOE";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
-                if (reader != null && reader.Read())
+                if (reader != null)
                 {
-                    item.Nombre = reader["nombre"].ToString();
-                    item.Id = reader["id"].ToString();
-                    item.Descripcion = reader["descripcion"].ToString();
-                    item.Codigo = reader["codigo"].ToString();
-                    item.Valor = Convert.ToDecimal(reader["valor"]);
-                    item.Ubicacion = reader["ubicacion"].ToString();
-                    item.Inventario = reader["omitirinventario"].ToString() != "1";
-                    try { item.Grupo = Convert.ToInt32(reader["grupo"]); } catch { }
+                    if(reader.Read()) {
+                        item.Nombre = reader["nombre"].ToString();
+                        item.Id = reader["id"].ToString();
+                        item.Descripcion = reader["descripcion"].ToString();
+                        item.Codigo = reader["codigo"].ToString();
+                        item.Valor = Convert.ToDecimal(reader["valor"]);
+                        item.Ubicacion = reader["ubicacion"].ToString();
+                        item.Inventario = reader["omitirinventario"].ToString() != "1";
+                        item.IdUnoE = reader["idUNOE"].ToString();
+                        try { item.Grupo = Convert.ToInt32(reader["grupo"]); } catch { }
+                        Cache.Set("ri_" + id, item);
+                    }
                 }
-                Cache.Set("ri_" + id, item);
             }
         }
         return item;

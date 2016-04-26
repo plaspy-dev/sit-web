@@ -7,6 +7,7 @@ using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Data;
+using Newtonsoft.Json;
 
 public partial class almacen_ods : System.Web.UI.Page
 {
@@ -22,13 +23,25 @@ public partial class almacen_ods : System.Web.UI.Page
                 return;
 
             TODS.Text = Request.QueryString["ods"];
+            string tipoSalida = "RV";
+
             using (CConector conector = new CConector()) {
 
-                Query query = new Query("telefono");
+                Query query = new Query("ods");
+
+                query += "datos";
+
+                MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read()) {
+                    if ((Convert.ToInt32(reader["datos"]) & 1) == 1)
+                        tipoSalida = "RG";
+                }
+
+                query = new Query("telefono");
 
                 query += "modelo";
 
-                MySqlDataReader reader= conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
+                reader= conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                 if (reader != null && reader.Read())
                 {
                     Shared modelo = Shared.Get(reader["modelo"].ToString());
@@ -68,14 +81,19 @@ public partial class almacen_ods : System.Web.UI.Page
                     if (estadof.Length > 0 && estadof[0].Length > 0) {
                         estado = Shared.Get(estadof[0]);
                         ViewState["estadof"] = 1;
+                        if(estado.Id== "689" || estado.Id== "690" || estado.Id=="4940" || estado.Id== "5422") // Solucionado en Garantia,Cambio de Servicio,Facturado,No Reproduce Falla
+                            tipoSalida = "RG";
+                        else tipoSalida = "RV";
                         // BAceptar.Enabled = usuario.CanAdmin();
                     } else {
                         estado = Shared.Get(reader["estado"].ToString());
+                        if (estado.Id == "4296") // presupuesto
+                            tipoSalida = "RV";
                     }
                     if(estado!=null && !string.IsNullOrEmpty(estado.Id))
                         LEstado.Text = estado.Nombre;
                 }
-
+                ViewState["TipoSalida"] = tipoSalida;
                 PD.Visible = true;
 
                 ((ing)Master).SetParametros("?ods=" + TODS.Text);
@@ -100,39 +118,70 @@ public partial class almacen_ods : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             string ods = (string)ViewState["ods"];
             List<string> entregadopor = new List<string>();
+            Dictionary<string, string> salidas = new Dictionary<string, string>();
+            Dictionary<string, Dictionary<string, string>> entradas = new Dictionary<string, Dictionary<string, string>>();
 
             for (int i = 0; i < GRepuestos.Rows.Count; i++)
             {
                 Query query = new Query("solicitud_items");
 
+                string id = GRepuestos.DataKeys[i].Values["id"].ToString();
+                string repuestoId = GRepuestos.DataKeys[i].Values["repuesto"].ToString();
+
                 CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("C");
                 CheckBox checkLegalizacion = (CheckBox)GRepuestos.Rows[i].FindControl("L");
-                CheckBox checkCambio = (CheckBox)GRepuestos.Rows[i].FindControl("A");
                 DropDownList drop = (DropDownList)GRepuestos.Rows[i].FindControl("D");
+
                 bool update = false;
                 bool copy = false;
+                Repuesto repuesto= Repuesto.Get(repuestoId);
 
                 entregadopor.Add(GRepuestos.DataKeys[i].Values["entregadopor"].ToString());
 
                 if (check.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString()))
                 {
                     query["entregadopor"] = usuario.Id;
+                    query["almacen"] = usuario.GetCaCPrincipal();
                     query["entrega"] = "SYSDATE()";
                     update = true;
-                }
-                else if (!check.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString()))
-                {
+
+                    // verificamos que el CAC tenga almacenes en UNOE
+                    Shared cac = Shared.Get(usuario.GetCaCPrincipal());
+                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
+                        salidas[id] = repuesto.IdUnoE;
+
+                } else if (!check.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString())) {
                     query["entregadopor"] = "";
                     query["entrega"] = "";
+                    query["almacen"] = "";
                     update = true;
+
+                    Shared cac = Shared.Get(CUsuario.GetIdCACUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
+
+                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE)) {
+                        if (!entradas.ContainsKey(cac.Id))
+                            entradas[cac.Id] = new Dictionary<string, string>();
+                        entradas[cac.Id][id]=repuesto.IdUnoE;
+                    }
                 }
-                if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString() || (checkCambio.Enabled && checkCambio.Checked)) {
+                if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString()) {
                     query["motivodevolucion"] = drop.SelectedValue;
                     query["devuelto"] = string.IsNullOrEmpty(drop.SelectedValue) ? "" : "SYSDATE()";
                     query["removido"] = "SYSDATE()";
                     Shared motivo= Shared.Get(drop.SelectedValue);
-                    copy= motivo.parametro1 == 1 && checkCambio.Enabled && checkCambio.Checked;
+                    copy= motivo.parametro1 == 1;
                     update = true;
+
+                    Shared cac = Shared.Get(CUsuario.GetIdCACUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
+                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
+                    {
+                        string cacID = cac.Id;
+                        if (motivo.parametro1 == 1) 
+                            cacID = "0";
+                        if (!entradas.ContainsKey(cacID))
+                            entradas[cacID] = new Dictionary<string, string>();
+                        entradas[cacID][id] = repuesto.IdUnoE;
+                    }
                 }
                 if (checkLegalizacion.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["legalizado"].ToString())) {
                     query["legalizado"] = "SYSDATE()";
@@ -144,11 +193,7 @@ public partial class almacen_ods : System.Web.UI.Page
 
                 if (update)
                 {
-                    if (conector.QueryMod(query.GetUpdate("ods={0} AND repuesto={1} AND removido={2}"
-                        , Query.GetValor(ods)
-                        , Query.GetValor(GRepuestos.DataKeys[i].Values["repuesto"])
-                        , Query.GetValor(GRepuestos.DataKeys[i].Values["removido"])
-                        )) == -1) {
+                    if (conector.QueryMod(query.GetUpdate("id={0}", Query.GetValor(id))) == -1) {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
@@ -159,17 +204,27 @@ public partial class almacen_ods : System.Web.UI.Page
                     query = new Query("solicitud_items");
 
                     query["ods"] = ods;
-                    query["repuesto"] = GRepuestos.DataKeys[i].Values["repuesto"];
+                    query["repuesto"] = repuestoId;
                     query["removido"] = "0000-00-00 00:00:00";
                     query["fecha"] = "SYSDATE()";
-                    query["entregadopor"] = usuario.Id;
-                    query["entrega"] = "SYSDATE()";
                     query["solicitante"] = GRepuestos.DataKeys[i].Values["solicitante"];
 
                     if (conector.QueryMod(query.GetInsert()) == -1) {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
+                }
+            }
+
+            if(salidas.Count>0)
+                ESB.InsertWebService(conector, ods
+                    , JsonConvert.SerializeObject(new ESB.ListRepuesto(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"]=="RG" ? ESB.ListRepuesto.TipoSalida.RG : ESB.ListRepuesto.TipoSalida.RV, salidas), ESB.JSONFormating)
+                    , ESB.NombreWebService.UNOESalida);
+
+            if (entradas.Count > 0)
+            {
+                foreach (var entrada in entradas) {
+                    ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new ESB.ListRepuesto(entrada.Key, entrada.Value), ESB.JSONFormating), ESB.NombreWebService.UNOEEntrada);
                 }
             }
 
@@ -211,20 +266,12 @@ public partial class almacen_ods : System.Web.UI.Page
         using (CConector conector = new CConector()) {
             Query query = new Query("solicitud_items");
 
-            if (conector.QueryMod(query.GetDelete("ods={0} AND repuesto={1} AND removido={2}", Query.GetValor(ViewState["ods"]), Query.GetValor(e.Keys["repuesto"]), Query.GetValor(e.Keys["removido"]))) == -1)
+            if (conector.QueryMod(query.GetDelete("id={0}", Query.GetValor(e.Keys["id"]))) == -1)
             {
                 LMensaje.Text = conector.LastError;
                 return;
             }
             GRepuestos.DataBind();
         }
-    }
-
-    protected void D_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        DropDownList drop = (DropDownList)sender;
-        CheckBox check= (CheckBox) drop.Parent.FindControl("A");
-        Shared motivo = Shared.Get(drop.SelectedValue);
-        check.Enabled = motivo.parametro1 == 1 && string.IsNullOrEmpty((string)ViewState["reparacion"]);
     }
 }

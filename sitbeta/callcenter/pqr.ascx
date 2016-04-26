@@ -1,6 +1,6 @@
 ﻿<%@ Control Language="C#" AutoEventWireup="true" CodeFile="pqr.ascx.cs" Inherits="callcenter_pqr" %>
 <asp:Panel runat="server" ID="PPQR" Visible="false">
-    <div id="dPQR" class="hide" title="ODS <%= ViewState["ods"].ToString() %> - Escalamiento">
+    <div id="dPQR" class="hidet" title="ODS <%= ViewState["ods"].ToString() %> - Escalamiento">
         <table>
             <tr>
                 <td>Nombre titular<asp:RequiredFieldValidator ControlToValidate="TTitular" ErrorMessage="Por favor ingrese un titular." ValidationGroup="pqr" ID="RequiredFieldValidator9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>

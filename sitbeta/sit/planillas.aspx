@@ -67,13 +67,13 @@
             <td><asp:Label runat="server" AssociatedControlID="TFin" Text="Fin"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TFin" ErrorMessage="Por favor ingrese una fecha final." 
 	                ID="RFin" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RegularExpressionValidator2" ControlToValidate="TFin" ErrorMessage="Por favor ingrese una fecha valida" Display="Dynamic" SetFocusOnError="true" 
                     ValidationExpression="^(((0[1-9]|[12]\d|3[01])\/(0[13578]|1[02])\/((19|[2-9]\d)\d{2}))|((0[1-9]|[12]\d|30)\/(0[13456789]|1[012])\/((19|[2-9]\d)\d{2}))|((0[1-9]|1\d|2[0-8])\/02\/((19|[2-9]\d)\d{2}))|(29\/02\/((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00)))) (0[0-9]|1\d|2[0-3]):([0-5]\d)$" runat="server" >*</asp:RegularExpressionValidator></td>
-            <td><asp:Label runat="server" ID="LCAC" AssociatedControlID="DCAC" Text="CAC" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC." 
+            <td><asp:Label runat="server" ID="LCAC" AssociatedControlID="DCAC" Text="CAC" CssClass="hidet"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC." 
 	            ID="RCAC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-            <td><asp:Label runat="server" ID="LMarca" AssociatedControlID="DMarca" Text="Marca" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DMarca" ErrorMessage="Por favor seleccione una marca." 
+            <td><asp:Label runat="server" ID="LMarca" AssociatedControlID="DMarca" Text="Marca" CssClass="hidet"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DMarca" ErrorMessage="Por favor seleccione una marca." 
 	            ID="RMarca" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-            <td><asp:Label runat="server" ID="LDigitador" AssociatedControlID="DDigitador" Text="Digitador" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DDigitador" ErrorMessage="Por favor seleccione un digitador." 
+            <td><asp:Label runat="server" ID="LDigitador" AssociatedControlID="DDigitador" Text="Digitador" CssClass="hidet"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DDigitador" ErrorMessage="Por favor seleccione un digitador." 
 	                ID="RDigitador" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-            <td><asp:Label runat="server" ID="LGuia" Text="Guía" AssociatedControlID="TGuia" CssClass="hide"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TGuia" ErrorMessage="Por favor ingrese una guía." 
+            <td><asp:Label runat="server" ID="LGuia" Text="Guía" AssociatedControlID="TGuia" CssClass="hidet"></asp:Label><asp:RequiredFieldValidator ControlToValidate="TGuia" ErrorMessage="Por favor ingrese una guía." 
 	            ID="RGuia" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td><asp:Label runat="server" ID="LCIngreso" AssociatedControlID="LBCIngreso" Text="Condición ingreso"></asp:Label><asp:RequiredFieldValidator ControlToValidate="LBCIngreso" ErrorMessage="Por favor seleccione una condición." 
 	            ID="RCIngreso" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
@@ -87,7 +87,7 @@
                 </asp:DropDownList></td>
             <td><asp:TextBox runat="server" ID="TInicio" CssClass="fechahora"></asp:TextBox></td>
             <td><asp:TextBox runat="server" ID="TFin" CssClass="fechahora"></asp:TextBox></td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc hide"
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc hidet"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -96,7 +96,7 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
                 </asp:SqlDataSource></td>
-            <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="amc hide"
+            <td><asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="amc hidet"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -105,7 +105,7 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
                 </asp:SqlDataSource></td>
-            <td><asp:DropDownList ID="DDigitador" runat="server" DataSourceID="SDigitador" CssClass="amc hide"
+            <td><asp:DropDownList ID="DDigitador" runat="server" DataSourceID="SDigitador" CssClass="amc hidet"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
                 </asp:DropDownList>
@@ -114,7 +114,7 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT nombre,id FROM usuarios WHERE grupo IN (2,150) AND estado IS NULL ORDER BY nombre;">
                 </asp:SqlDataSource></td>
-            <td><asp:TextBox runat="server" ID="TGuia" CssClass="hide"></asp:TextBox></td>
+            <td><asp:TextBox runat="server" ID="TGuia" CssClass="hidet"></asp:TextBox></td>
             <td><asp:ListBox ID="LBCIngreso" runat="server" DataSourceID="SCIngreso" CssClass="amc" SelectionMode="Multiple" Height="20px"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                 </asp:ListBox>
@@ -168,6 +168,7 @@
             <asp:ControlParameter ControlID="DDigitador" PropertyName="SelectedValue" Name="digitador" Type="Int32" />
             <asp:ControlParameter ControlID="TGuia" PropertyName="Text" Name="guia" DefaultValue="0" />
             <asp:Parameter Name="usuario" DefaultValue="0" />
+            <asp:Parameter Name="cacprincipal" DefaultValue="0" />
         </SelectParameters>
     </asp:SqlDataSource>
 </asp:Content>

@@ -121,7 +121,7 @@ public partial class administrador_consulta : System.Web.UI.Page
                 if (consulta.Atributos.ContainsKey("estadofinal"))
                     estadoFinal = consulta.Atributos["estadofinal"];
 
-                string[] estados = consulta.Atributos["estadofinal"].Split(',');
+                string[] estados = estadoFinal.Split(',');
                 LEstados.DataBind();
                 foreach (ListItem item in LEstados.Items)
                 {
@@ -223,7 +223,7 @@ public partial class administrador_consulta : System.Web.UI.Page
                     if (item.Selected)
                     {
                         ninguno = false;
-                        marca += "," + item.Value;
+                        marca += "," + item.Text;
                     }
                     else todos = false;
                 }
@@ -240,7 +240,7 @@ public partial class administrador_consulta : System.Web.UI.Page
                 foreach (ListItem item in LMarcas.Items)
                 {
                     if (item.Selected)
-                        marca += "," + item.Value;
+                        marca += "," + item.Text;
                 }
                 if (marca != "0")
                     consulta.Atributos["marcas"] = marca;
@@ -257,7 +257,7 @@ public partial class administrador_consulta : System.Web.UI.Page
                     if (item.Selected)
                     {
                         ninguno = false;
-                        estadosFinales += "," + item.Value;
+                        estadosFinales += "," + item.Text;
                     } else todos = false;
                 }
                 if (todos)

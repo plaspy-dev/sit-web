@@ -113,7 +113,7 @@
                     </asp:UpdatePanel>
                 </div>
                 <asp:PlaceHolder runat="server" ID="PTabsContenido" Visible="false">
-                <div class="hide" id="tmodelo">
+                <div class="hidet" id="tmodelo">
                     <asp:UpdatePanel runat="server" ID="o" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -215,7 +215,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div class="hide" id="tsintoma">
+                <div class="hidet" id="tsintoma">
                     <asp:UpdatePanel runat="server" ID="s" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table style="border-collapse: collapse;">
@@ -296,7 +296,7 @@
                     </asp:UpdatePanel>
                 </div>
                 
-                <div class="hide" id="tfallas">
+                <div class="hidet" id="tfallas">
                     <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -351,7 +351,7 @@
                     </asp:UpdatePanel>
                 </div>
                 
-                <div class="hide" id="tcodigos">
+                <div class="hidet" id="tcodigos">
                     <asp:UpdatePanel runat="server" ID="c" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table style="border-collapse: collapse;">
@@ -461,7 +461,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div class="hide" id="testadosf">
+                <div class="hidet" id="testadosf">
                     <asp:UpdatePanel runat="server" ID="e" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -540,7 +540,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div class="hide" id="trepuestos">
+                <div class="hidet" id="trepuestos">
                     <asp:UpdatePanel runat="server" ID="r" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -647,7 +647,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div class="hide" id="trepuestos2">
+                <div class="hidet" id="trepuestos2">
                     <asp:UpdatePanel runat="server" ID="U2" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -742,7 +742,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div class="hide" id="tcolores">
+                <div class="hidet" id="tcolores">
                     <asp:UpdatePanel runat="server" ID="l" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>
@@ -800,7 +800,7 @@
                         </ContentTemplate>
                     </asp:UpdatePanel>
                 </div>
-                <div class="hide" id="timeis">
+                <div class="hidet" id="timeis">
                     <asp:UpdatePanel runat="server" ID="i" UpdateMode="Conditional">
                         <ContentTemplate>
                             <table>

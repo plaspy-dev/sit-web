@@ -6,7 +6,7 @@
     </asp:Panel>
 </asp:Panel>
 <div id="dPCorreccion">
-<div id="dCorreccion" title="Rechazar corrección" class="hide">
+<div id="dCorreccion" title="Rechazar corrección" class="hidet">
 <table style="width: 100%">
     <tr>
         <td>Motivo<asp:RequiredFieldValidator ControlToValidate="TMotivo" ErrorMessage="Por favor ingrese un motivo." 

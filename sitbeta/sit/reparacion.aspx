@@ -394,7 +394,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="(SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre 
                                         FROM usuarios 
-                                        WHERE (@usuario=0 OR @usuario=id) AND grupo=3 AND estado IS NULL
+                                        WHERE (@usuario=0 OR @usuario=id) AND grupo IN (3,4229) AND estado IS NULL
                                     ) UNION (SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) FROM usuarios WHERE @usuario=0 AND id=16602) -- agregamos al fabricante
                                     ORDER BY nombre;">
                                     <SelectParameters>
@@ -485,7 +485,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td colspan="3" class="tdr"><asp:Label runat="server" ID="LEntregados"></asp:Label><asp:Button runat="server" ID="BDevolver" Text="Devolver" style="float:right;" CausesValidation="false" />
 
                     <asp:Panel runat="server" ID="PDevolver" Visible="false">
-                        <div id="dDevolucion" title="Devolución" class="hide">
+                        <div id="dDevolucion" title="Devolución" class="hidet">
                             <div style="overflow: scroll; max-height: 400px; max-width: 650px;">
                             <table>
                                 <tr>
@@ -570,7 +570,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                         </tr>
                     </table>
                     <asp:Panel runat="server" ID="PRepuestos" Visible="false">
-                        <div id="dRepuestos" title="Repuestos" class="hide">
+                        <div id="dRepuestos" title="Repuestos" class="hidet">
                             <div style="overflow: scroll; max-height: 400px; max-width: 600px;">
                             <table>
                                 <tr>
@@ -628,7 +628,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             </asp:UpdatePanel>
         </td>
     </tr>
-    <tr class="hide altrow" id="parametro">
+    <tr class="hidet altrow" id="parametro">
         <td class="tdl">
         <asp:UpdatePanel runat="server" ID="ULP" UpdateMode="Conditional">
                 <ContentTemplate><asp:Label runat="server" Text="Parámetro" ID="LParametro"></asp:Label><asp:RequiredFieldValidator ControlToValidate="DParametro" ErrorMessage="Por favor seleccione un parámetro." ID="RParametro" 
@@ -669,7 +669,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             </asp:UpdatePanel>
         </td>
     </tr>
-    <tr class="hide altrow" id="parametroEstadoI">
+    <tr class="hidet altrow" id="parametroEstadoI">
         <td class="tdl"">
             <asp:UpdatePanel runat="server" ID="UPEI" UpdateMode="Conditional">
                 <ContentTemplate>
@@ -767,7 +767,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:CheckBox runat="server" Text="Máximo dos repuestos" Visible="false" ID="C2R" Checked="true" />
         </td>
         <td colspan="2" align="right">
-            <asp:TextBox runat="server" ID="TDOA" CssClass="hide" Visible="false"></asp:TextBox>
+            <asp:TextBox runat="server" ID="TDOA" CssClass="hidet" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
                 Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 
                 ID="BCancelar" Text="Cancelar" CausesValidation="false" 

@@ -91,3 +91,19 @@ table  {
   tr:first-child td:last-child{
 	border-width:0px 0px 1px 1px;
 }
+
+.form-control {
+    display: inline-block;
+    width: auto;
+    vertical-align: middle;
+}
+.form-inline {
+    text-align: center;
+}
+.btn-submit {
+    background-color: #da291c;
+    color: #FFF;
+}
+.fa-question-circle {
+    color: #da291c;
+}

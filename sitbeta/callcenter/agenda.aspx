@@ -157,7 +157,7 @@
 <div id='calendar'></div>
 <asp:UpdatePanel runat="server" UpdateMode="Conditional" ID="UDomicilio">
 <ContentTemplate>
-<asp:Panel runat="server" CssClass="hide" >
+<asp:Panel runat="server" CssClass="hidet" >
     <asp:TextBox runat="server" ID="TId"></asp:TextBox>
     <asp:Button runat="server" ID="BVer" Text="Ver" onclick="BVer_Click" />
 </asp:Panel>

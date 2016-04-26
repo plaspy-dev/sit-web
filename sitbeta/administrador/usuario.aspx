@@ -230,7 +230,7 @@
                 <asp:CheckBox runat="server" ID="CTodosLosDias" Checked="true" Text="Todos los días y a toda hora" />
                 <asp:Repeater runat="server" ID="RHorario">
                     <HeaderTemplate>
-                        <table id="tdia" class="hide" width="100%">
+                        <table id="tdia" class="hidet" width="100%">
                             <tr>
                                 <td colspan="4"><hr /></td>
                             </tr>

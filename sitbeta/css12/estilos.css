@@ -214,6 +214,9 @@ table .tablecollapse {
 {
     border-right: 1px solid #ccc; 
 }
+.GridView {
+    border-collapse: collapse;
+}
 .GridView th, .GridHeader th 
 {
     width: 1px;
@@ -395,4 +398,21 @@ textarea {
     right: 1px;
     padding-top: 8px;
     position: absolute;
+}
+
+/* Bootstrap */
+td, th {
+    padding: 1px;
+}
+a.btn-danger {
+    color: #fff;
+}
+.menu {
+    margin-top: 12px;
+}
+.btn-xs {
+    padding: 3px 5px;
+}
+.hidet {
+    display: none;
 }

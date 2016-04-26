@@ -4,6 +4,9 @@
 
 | Component / Componente | Author / Autor | Original notice / Aviso original | Source / Origen | File / Archivo | SHA-256 |
 | --- | --- | --- | --- | --- | --- |
+| AngularJS | Google and AngularJS contributors | MIT, source header / encabezado | https://code.angularjs.org/ | `sitbeta/js12/angular-1.5.3.min.js` | `71183b2715e566a325bf8083c6cfb77a0a3bee01978f453168b4f5c5ae699a47` |
+| Font Awesome | Dave Gandy | CSS MIT, fonts SIL OFL 1.1 / fuentes SIL OFL 1.1 | https://fontawesome.com/v4/license/ | `sitbeta/css12/font-awesome.css` | `082b0736a3408950e50fd65a090921003fe83d89ec6e3084549a01d5dfa9e854` |
+| Font Awesome | Dave Gandy | CSS MIT, fonts SIL OFL 1.1 / fuentes SIL OFL 1.1 | https://fontawesome.com/v4/license/ | `sitbeta/css12/font-awesome.min.css` | `ddd92f10ad162c7449eff0acaf40598c05b1111739587edb75e5326b6697c5d5` |
 | FullCalendar | Adam Shaw | Original archive header / encabezado archivado | https://github.com/fullcalendar/fullcalendar | `sitbeta/js12/fullcalendar/fullcalendar.css` | `a6c0e24c9f321b4296c2b32470e25378b7bdedb059a86329501d374208fafaf1` |
 | FullCalendar | Adam Shaw | Original archive header / encabezado archivado | https://github.com/fullcalendar/fullcalendar | `sitbeta/js12/fullcalendar/fullcalendar.js` | `55dac03e518f639c27e4a4480a46a795799f283d357871b56e28b5afc1e88694` |
 | FullCalendar | Adam Shaw | Original archive header / encabezado archivado | https://github.com/fullcalendar/fullcalendar | `sitbeta/js12/fullcalendar/fullcalendar.min.js` | `a54d278cd556f38200d80b22e039b22261910d8858223a62592944739f26b3e0` |
