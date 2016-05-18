@@ -1,4 +1,5 @@
-﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
+﻿
+<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
 <%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
@@ -36,6 +37,14 @@ input[type="text"],textarea
 }
 .archivo {
     padding-right: 10px;
+}
+.cingreso td {
+    white-space: nowrap;
+    font-size: 10px;
+}
+.cingreso tr:first-child td:first-child label {
+    max-width: 80px;
+    white-space: normal;
 }
 #<%= UCiudad.ClientID %> 
 {
@@ -539,7 +548,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="2" class="tdl tdr">
-            <asp:CheckBoxList runat="server" ID="CCI" DataSourceID="SCondicionIngreso" DataTextField="nombre" DataValueField="id" CssClass="tgrid" Width="100%">
+            <asp:CheckBoxList runat="server" ID="CCI" DataSourceID="SCondicionIngreso" RepeatColumns="2" DataTextField="nombre" DataValueField="id" CssClass="tgrid cingreso" Width="100%">
             </asp:CheckBoxList>
             <asp:SqlDataSource ID="SCondicionIngreso" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 

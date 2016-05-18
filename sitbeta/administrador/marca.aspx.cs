@@ -197,6 +197,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["szParametro1"] = TRPrestamo.Text;
             query["szParametro2"] = TReferencia2.Text;
             query["szParametro3"] = TNumeroParte.Text;
+            query["szParametro4"] = TIdUNOE.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -236,6 +237,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TModelo.Text = 
         TReferencia.Text = 
         TRPrestamo.Text=
+        TIdUNOE.Text =
         TValor.Text = "";
         DGrupo.SelectedIndex= 0;
         COculto.Checked = false;
@@ -252,6 +254,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TNumeroParte.Text = info.szParametro3;
         DGrupo.SelectedValue = info.parametro2.HasValue ? info.parametro2.ToString() : "";
         TRPrestamo.Text = info.szParametro1;
+        TIdUNOE.Text = info.szParametro4;
         TValor.Text = info.Extra;
         COculto.Checked = info.szReservado == "-2";
         BAceptarM.Enabled = Usuario.GetInstance().CanUpdate();
@@ -275,6 +278,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["extra"] = TDescripcion2.Text;
             query["szReservado"] = LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
+            query["szParametro3"] = TSintomaFabricante.Text;
 
             string codigos = "0";
             foreach (ListItem item in CCodigos.Items) {
@@ -359,6 +363,7 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         GSintomas.SelectedIndex = -1;
         ViewState["sintoma"] = null;
+        TSintomaFabricante.Text= 
         TSintoma.Text =
             TDescripcion2.Text =
             TDescripcion.Text = "";
@@ -375,6 +380,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TSintoma.Text = info.Nombre;
         TDescripcion.Text = info.Descripcion;
         TDescripcion2.Text = info.Extra;
+        TSintomaFabricante.Text = info.szParametro3;
         TSintoma.Focus();
 
         string[] codigos= info.szParametro1.Split(',');
@@ -645,6 +651,7 @@ public partial class administrador_marca : System.Web.UI.Page
 
             query["nombre"] = DCModelo.SelectedValue;
             query["descripcion"] = TColor.Text;
+            query["szParametro1"] = TReferenciaColor.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -683,6 +690,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["color"] = null;
         DCModelo.SelectedIndex = 0;
         TColor.Text = "";
+        TReferenciaColor.Text = "";
         BAceptarL.Enabled = Usuario.GetInstance().CanInsert();
     }
     protected void GColores_SelectedIndexChanged(object sender, EventArgs e)
@@ -692,6 +700,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["color"] = info.Id;
         Utilidades.SelectInDropDown(DCModelo, info.Nombre);
         TColor.Text = info.Descripcion;
+        TReferenciaColor.Text = info.szParametro1;
         BAceptarL.Enabled = Usuario.GetInstance().CanUpdate();
     }
     // imeis

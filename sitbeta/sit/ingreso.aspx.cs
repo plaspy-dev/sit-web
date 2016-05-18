@@ -996,6 +996,17 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
+                if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint)) {
+
+                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca) {
+
+                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate)) {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                }
+
                 if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
                 {    
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && TCompra.Text.Length>0) // solo los que entran en garantia

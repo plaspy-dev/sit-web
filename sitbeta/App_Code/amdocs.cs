@@ -25,7 +25,7 @@ public class amdocs : System.Web.Services.WebService {
         , string ContactPhoneNumber, List<string> CaseTypeLevels, string Notes, DateTime CreationDate, string AgentId, string Market
         , string AffiliateId, List<FlexibleAttributeVO> FlexibleAttributes, List<AdditionalAttributeVO> AdditionalAttributes)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CreateRepairCaseOld");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  CreateRepairCaseOld");
 
         return new amdocs2().CreateRepairCase(CaseId, Priority, Status, ProductLine, ContactFirstName, ContactLastName, ContactPhoneNumber, CaseTypeLevels
             , Notes, CreationDate, AgentId, Market, AffiliateId, FlexibleAttributes, AdditionalAttributes);
@@ -35,14 +35,14 @@ public class amdocs : System.Web.Services.WebService {
     public void UpdateTicket(string CaseId, string ExternalTicketId, string SystemName, string OldStatusDescription, string CaseStatus, string AgentId, DateTime UpdateDate
         , string Market, string AffiliateId, List<FlexibleAttributeVO> FlexibleAttribute)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  UpdateTicketOld");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  UpdateTicketOld");
         new amdocs2().UpdateTicket(CaseId, ExternalTicketId, SystemName, OldStatusDescription, CaseStatus, AgentId, UpdateDate, Market, AffiliateId, FlexibleAttribute);
     }
 
     [WebMethod]
     public void AddNotesToTicket(string CaseId,string ExternalTicketId,string SystemName,string Notes,string AgentId,string Market,string AffiliateId)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  AddNotesToTicketOld");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  AddNotesToTicketOld");
         // ExternalTicketId --> omitido es el mismo caseid
         // SystemName --> omitido es el nombre de SIT
 
@@ -53,14 +53,14 @@ public class amdocs : System.Web.Services.WebService {
     public void CloseTicket(string CaseId,string ExternalTicketId,string SystemName,string OldStatus,string NewStatus,string Notes,string ResolutionCode1
         ,string ResolutionCode2,string AgentId,List<string> CaseTypeLevels,string Market,string AffiliateId,DateTime CloseDate)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CloseTicketOld");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  CloseTicketOld");
         new amdocs2().CloseTicket(CaseId, ExternalTicketId, SystemName, OldStatus, NewStatus, Notes, ResolutionCode1, ResolutionCode2, AgentId, CaseTypeLevels, Market, AffiliateId, CloseDate);
     }
 
     [WebMethod]
     public ResponseCheckResource CheckResource(string TypeDevice, string Value)
     {
-        Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResourceOld");
+        // Logs.WriteLog(DateTime.Now.ToString() + ":  CheckResourceOld");
         return new amdocs2().CheckResource(TypeDevice, Value);
     }
 }

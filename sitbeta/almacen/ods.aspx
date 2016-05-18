@@ -53,7 +53,7 @@
         </tr>
         <tr>
             <td>Estado</td>
-            <td class="nw"><asp:Label runat="server" ID="LEstado"></asp:Label></td>
+            <td class="nw"><asp:Label runat="server" Font-Bold="true" ID="LEstado"></asp:Label></td>
         </tr>
         <tr>
             <td colspan="5" class="tdHeader"><div>Repuestos solicitados</div></td>

@@ -48,7 +48,11 @@ public partial class ESB
         [Description("UNOE Requisición")]
         UNOERequisicion,
         [Description("UNOE Pedidos")]
-        UNOEPedidos
+        UNOEPedidos,
+        [Description("Huawei Update")]
+        HuaweiUpdate,
+        [Description("Huawei Check")]
+        HuaweiCheck,
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -157,6 +161,15 @@ public partial class ESB
                         break;
                     case NombreWebService.UNOESalida:
                         query["resultado"] = UNOESalida(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.UNOERequisicion:
+                        query["resultado"] = UNOERequisicion(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.HuaweiUpdate:
+                        query["resultado"] = HuaweiUpdate(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.HuaweiCheck:
+                        query["resultado"] = HuaweiCheck(conector, ods, contenido, query);
                         break;
                     default:
                         return null;

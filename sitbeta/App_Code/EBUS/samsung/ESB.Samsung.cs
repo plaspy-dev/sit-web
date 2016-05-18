@@ -10,14 +10,6 @@ using SDG.EBUS.Samsung;
 public partial class ESB
 {
     private static Regex regexNumberPhone = new Regex("^(\\d)\\1*$");
-    private static Regex regexSN = new Regex("SN:(\\w+)", RegexOptions.IgnoreCase);
-    public static string ExtractSN(string valor)
-    {
-        Match match = regexSN.Match(valor);
-        if (match.Success)
-            return match.Groups[1].Value;
-        return null;
-    }
 
     public static string SamsungProcess(Conector conector, string ods, string nuevoEstado, Query query, bool update)
     {
@@ -290,7 +282,7 @@ public partial class ESB
         if (reader != null && reader.Read())
         {
             info.ModelCode = Shared.Get(reader["modelo"].ToString()).Nombre;
-            info.Serial = ExtractSN(reader["propiedades"].ToString());
+            info.Serial = Shared.ExtractSN(reader["propiedades"].ToString());
             info.IMEI = Shared.ExtractIMEI(reader["esn"].ToString());
 
             if (reader["compra"] != DBNull.Value)

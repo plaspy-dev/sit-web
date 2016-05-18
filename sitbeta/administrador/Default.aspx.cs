@@ -115,8 +115,9 @@ public partial class administrador_Default : System.Web.UI.Page
                     GResultado.GetGridColumn("Código").Visible = true;
                     break;
                 case (int)Shared.Tipos.Problemas:
-                    PProblemasMotorola.Visible = true;
+                    PProblemasFabricante.Visible = true;
                     GResultado.GetGridColumn("Código Motorola").Visible = true;
+                    GResultado.GetGridColumn("Código Huawei").Visible = true;
                     DProblemaMotorola.DataSource = Shared.Get(Shared.Tipos.MotorolaCodigoProblema);
                     DProblemaMotorola.DataBind();
                     break;
@@ -280,8 +281,11 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["szParametro3"] = TPasswordMotorola.Text;
                 query["szParametro4"] = TCACUNOE.Text;
             }
-            if (PProblemasMotorola.Visible)
+            if (PProblemasFabricante.Visible)
+            {
                 query["extra"] = DProblemaMotorola.SelectedValue;
+                query["szParametro1"] = TCodigoHuawei.Text;
+            }
             if (PAmdocs.Visible)
                 query["szParametro2"] = DAmdocs.SelectedValue;
             if (PEstadoSamsung.Visible)
@@ -346,6 +350,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 break;
             case (int)Shared.Tipos.Problemas:
                 Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
+                TCodigoHuawei.Text = GResultado.GetGridCellText("Código Huawei", GResultado.SelectedIndex);
                 break;
             case (int)Shared.Tipos.MotivoDevolucionRepuestos:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;

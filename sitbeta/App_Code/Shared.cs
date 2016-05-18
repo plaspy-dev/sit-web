@@ -65,6 +65,9 @@ public class Shared
         DomicilioMensajero = 10002,
     };
 
+    private static Regex regexIMEI = new Regex("IMEI:?(.)(\\d{15})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static Regex regexSN = new Regex("(?:S\\/?N):(\\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     public const string CAC_ABIERTO="6599";
     public const string CAC_INTERNO = "199";
     public const string EstadoIntermedioPrespuesto = "4296";
@@ -413,8 +416,14 @@ public class Shared
         return lista.IndexOf(lista.Find(x => x.Id == id.ToString()));
     }
 
-    private static Regex regexIMEI = new Regex("IMEI:?(.)(\\d{15})", RegexOptions.IgnoreCase);
-    
+    public static string ExtractSN(string valor, int maxlength=-1)
+    {
+        Match match = regexSN.Match(valor);
+        if (match.Success)
+            return maxlength==-1 ? match.Groups[1].Value : match.Groups[1].Value.Substring(0, maxlength);
+        return null;
+    }
+
     public static string ExtractIMEI(string valor) {
         Match match = regexIMEI.Match(valor);
         if (match.Success)

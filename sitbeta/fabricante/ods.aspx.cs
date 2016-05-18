@@ -18,6 +18,7 @@ public partial class fabricante_ods : System.Web.UI.Page
         if (!IsPostBack)
         {
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+            PObservacionesUsuario.Visible = usuario.CanInsert();
             RF.Visible = usuario.CanPrint();
             if (!string.IsNullOrEmpty(Utilidades.QueryString(this, "ods")))
             {
@@ -80,14 +81,13 @@ public partial class fabricante_ods : System.Web.UI.Page
             LFallaT.Text = "";
             PFallaT.Visible = false;
 
-            MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,shared.nombre AS ciudad,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso,ods.observaciones FROM ods LEFT JOIN shared ON (shared.id=ods.ciudad) WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
+            MySqlDataReader reader = conector.Query(parser.ParseQuery("SELECT ods.numero,CASE WHEN ods.datos&16 THEN 'Para validación DOA' WHEN ods.datos&8 THEN 'Para validación DOA' WHEN ods.datos&2 THEN 'Para validación de garantía' WHEN ods.datos&1 THEN 'Fuera de garantía' END AS condicion_ingreso,ods.observacionUsuario FROM ods WHERE ods.numero=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
 
                 LODS.Text = reader["numero"].ToString();
-                LCiudad.Text = reader["ciudad"].ToString();
                 LCondicionIngreso.Text = reader["condicion_ingreso"].ToString();
-                // LComentariosUsuario.Text = reader["observaciones"].ToString();
+                LObservacionesUsuario.Text = reader["observacionUsuario"].ToString();
 
                 P2.Visible = true;
             }
@@ -135,11 +135,11 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LRevision.Text = revision = Query.GetFromMySQLDate(reader["elaboracion"]);
             }
 
-
-            reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.szReservado AS codigo,empleados.entregadopor FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.descripcion AS ciudad,shared.szReservado AS codigo,empleados.entregadopor FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LCAC.Text = reader["sucursal"].ToString();
+                LCiudad.Text = reader["ciudad"].ToString();
                 codigo = reader["codigo"].ToString();
                 entregadopor = reader["entregadopor"].ToString();
             }

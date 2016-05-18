@@ -8,7 +8,7 @@
     #tmarcas>ul 
     {
         font-size: 11px;
-        min-width: 880px;
+        min-width: 1020px;
      }
      .chklist 
      {
@@ -17,6 +17,7 @@
          overflow: auto;
      }
 </style>
+<script type="text/javascript" src="<%=SITVersion.JSPath("angular-1.5.3.min.js")%>"></script>
 <script type="text/javascript">
     $(function() {
         $("#tmarcas").tabs();
@@ -29,7 +30,75 @@
             var patt = new RegExp("^" + $("#<%= TIMEI2.ClientID %>").val().split("*").join(".*") + "$", "gi");
             $("#resultado").text(patt.exec($("#<%= TProbarIMEI2.ClientID %>").val())==null ? "No valido" : "Valido");
         }).change();
+        try { angular.bootstrap(document.getElementById("dtags"), ['SIT']); } catch (e) { }
     });
+
+
+    var myApp = angular.module('SIT', []);
+    myApp.controller('Tags', ['$scope', function ($scope) {
+        $scope.tags = [];
+
+        $scope.init = function (jsonctrl) {
+            $scope.tags = [];
+            $scope.TJSON = $("#" + jsonctrl).val();
+            try {
+                var elements = JSON.parse($scope.TJSON);
+                for (var i in elements) {
+                    $scope.tags.push({ key: elements[i].i, value: elements[i].n });
+                }
+            } catch (e) { }
+            $scope.onChangeKey();
+        }
+
+        $scope.onDelete = function (row) {
+            if (confirm('¿Esta seguro de eliminar este elemento?')) {
+                var index = $scope.tags.indexOf(row);
+                if (index > -1)
+                    $scope.tags.splice(index, 1);
+                $scope.onChangeKey();
+            }
+        }
+
+        $scope.onDown = function (index) {
+            var temp = $scope.tags[index];
+            $scope.tags[index] = $scope.tags[index + 1];
+            $scope.tags[index + 1] = temp;
+            $scope.onChangeKey();
+        }
+
+        $scope.onUp = function (index) {
+
+            var temp = $scope.tags[index];
+            $scope.tags[index] = $scope.tags[index - 1];
+            $scope.tags[index - 1] = temp;
+            $scope.onChangeKey();
+        }
+
+        $scope.onChangeKey = function () {
+            var elements = [];
+            var emptyRow = -1;
+            for (var i = 0; i < $scope.tags.length; i++) { // get empty
+                if ($scope.tags[i].key && $scope.tags[i].value) {
+                    var info = { i: $scope.tags[i].key, n: $scope.tags[i].value };
+                    if ($scope.tags[i].repuesto)
+                        info.r = true;
+                    elements.push(info);
+                } else {
+                    if (emptyRow == -1) {
+                        emptyRow = i;
+                    } else {
+                        $scope.tags.splice(i, 1);
+                        i--;
+                    }
+                }
+            }
+            if (emptyRow == -1)
+                $scope.tags.push({ key: '', value: '' });
+            $scope.TJSON = $.isEmptyObject(elements) ? "" : JSON.stringify(elements);
+        }
+
+        $scope.onChangeKey();
+    }]);
 </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
@@ -37,7 +106,7 @@
     <tr>
         <td valign="top">
             <asp:ListBox ID="LMarcas" runat="server" DataSourceID="SMarcas" 
-                DataTextField="nombre" DataValueField="id" Height="320px" AutoPostBack="true" 
+                DataTextField="nombre" DataValueField="id" Height="420px" AutoPostBack="true" 
                 onselectedindexchanged="LMarcas_SelectedIndexChanged">
             </asp:ListBox>
             <asp:SqlDataSource ID="SMarcas" runat="server" 
@@ -132,7 +201,9 @@
                                 </tr>
                                 <tr>
                                     <td>Referencia Fabricante</td>
-                                    <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox></td>
+                                    <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox>
+                                        <span>Para SIT Web usar formato <b>DEVICE_CODE;BOARD_CODE</b></span>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Numero parte</td>
@@ -159,6 +230,33 @@
                                     <td></td>
                                     <td><asp:CheckBox runat="server" ID="COculto" Text="Oculto" /></td>
                                 </tr>
+                                  <tr>
+                                      <td colspan="2" class="GridHeader">UNOE</td>
+                                  </tr>
+                                  <tr>
+                                      <td colspan="2" class="tdr tdl tdb">
+                                          <div class="panel-body" id="dtags" ng-app="SIT" ng-controller="Tags as tags" ng-init="init('<%= TIdUNOE.ClientID %>', false)">
+                                                <asp:TextBox runat="server" ID="TIdUNOE" CssClass="hide" ng-model="TJSON"></asp:TextBox>
+                                                <table id="tTags" class="GridView">
+                                                    <tr>
+                                                        <th></th>
+                                                        <th></th>
+                                                        <th class="px">ID</th>
+                                                        <th style="width: 100%;">Nombre</th>
+                                                        <th></th>
+                                                    </tr>
+                                                    <tr ng-repeat="row in tags">
+                                                        <td style="text-align: center"><a class="btn btn-default btn-xs" href="javascript:void(0)" ng-show="$index!=0 && tags[$index].value" ng-click="onUp($index)"><i class="fa fa-arrow-circle-up"></i></a></td>
+                                                        <td style="text-align: center"><a class="btn btn-default btn-xs" href="javascript:void(0)" ng-show="$index!=tags.length-1 && tags[$index+1].value" ng-click="onDown($index)"><i class="fa fa-arrow-circle-down"></i></a></td>
+                                                        <td><input type="text" ng-change="onChangeKey()" ng-model="row.key" /></td>
+                                                        <td><input type="text" ng-change="onChangeKey()" ng-disabled="row.key.length==0" ng-model="row.value" /></td>
+                                                        <td style="text-align: center"><a class="btn btn-xs btn-danger" href="javascript:void(0)" dc="1" ng-show="row.key" ng-click="onDelete(row)"><i class="fa fa-trash-o"></i></a></td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                      </td>
+                                  </tr>
+
                                 <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="modelo" /></td>
                                 </tr>
@@ -188,7 +286,7 @@
                                     <asp:BoundField HeaderText="Referencia fabricante" DataField="szParametro2" SortExpression="szParametro2" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Grupo" DataField="grupo" SortExpression="grupo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Valor" DataField="valor" SortExpression="valor" DataFormatString="{0:C0}" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
-                                    <asp:TemplateField HeaderText="Oculto" SortExpression="oculto">
+                                    <asp:TemplateField HeaderText="Oculto" SortExpression="oculto" ItemStyle-HorizontalAlign="Right">
                                         <ItemTemplate>
                                             <asp:CheckBox runat="server" ID="C" Checked='<%# Eval("oculto").ToString()=="1" %>' Enabled="false" />
                                         </ItemTemplate>
@@ -231,6 +329,10 @@
                                 <tr>
                                     <td>Descripcion 2</td>
                                     <td><asp:TextBox runat="server" ID="TDescripcion2"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Codigo fabricante</td>
+                                    <td><asp:TextBox runat="server" ID="TSintomaFabricante"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td colspan="2" class="GridHeader">Códigos de reparación</td>
@@ -279,6 +381,7 @@
                                     <asp:BoundField HeaderText="Sintoma" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción 2" DataField="extra" SortExpression="extra" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Código Fabricante" DataField="szParametro3" SortExpression="szParametro3" ItemStyle-Wrap="false" />
                                 </Columns>
                             </asp:GridView>
                                 <asp:SqlDataSource ID="SSintomas" runat="server" 
@@ -286,7 +389,7 @@
                                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
                                     SelectCommand="SELECT id, nombre,descripcion 
-                                        ,extra
+                                        ,extra,szParametro3
                                         FROM shared WHERE nReservado=7 AND szReservado=@marca AND (szReservado!=-1 OR szReservado IS NULL) ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
@@ -759,6 +862,10 @@
                                     <td><asp:TextBox runat="server" ID="TColor"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td>Referencia fabricante</td>
+                                    <td><asp:TextBox runat="server" ID="TReferenciaColor"></asp:TextBox></td>
+                                </tr>
+                                <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="colores" /></td>
                                 </tr>
                                 <tr>
@@ -781,6 +888,7 @@
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Color" DataField="color" SortExpression="color" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Referencia" DataField="szParametro1" SortExpression="szParametro1" ItemStyle-Wrap="false" />
                                 </Columns>
                             </asp:GridView>
                                 <asp:SqlDataSource ID="SColores" runat="server" 
@@ -790,6 +898,7 @@
                                     SelectCommand="SELECT shared.id
                                         ,modelo.nombre AS modelo
                                         ,shared.descripcion AS color
+                                        ,shared.szParametro1
                                         FROM shared 
                                         LEFT JOIN shared AS modelo ON (modelo.id=shared.nombre)
                                         WHERE shared.nReservado=30 AND shared.parametro1=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY modelo">

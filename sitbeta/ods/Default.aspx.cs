@@ -28,7 +28,7 @@ public partial class ods_Default : System.Web.UI.Page
                 using(CConector conector= new CConector()) {
                     List<MiscelaneosEx> datos = new List<MiscelaneosEx>();
                     if (TODS.Text.Length == 15) // es un IMEI
-                        ods= conector.QueryString("SELECT telefono.id FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE esn={0} AND fechas.salidafinal IS NULL ORDER BY fechas.ingreso DESC LIMIT 1", Query.GetValor(ods));
+                        ods= conector.QueryString("SELECT telefono.id FROM telefono LEFT JOIN fechas ON (fechas.id=telefono.id) WHERE esn={0} AND fechas.salidafinal IS NULL ORDER BY fechas.ingreso DESC LIMIT 1", Query.GetValor("IMEI:" + ods));
                     
                     Query query = new Query("ods");
                     query += "observacionUsuario";
@@ -38,7 +38,7 @@ public partial class ods_Default : System.Web.UI.Page
                     if (reader != null && reader.Read()) {
 
                         datos.Add(new MiscelaneosEx("Orden de servicio", ods, 1));
-                        datos.Add(new MiscelaneosEx("Observaciones", reader["observacionUsuario"].ToString(), 13));
+                        // datos.Add(new MiscelaneosEx("Observaciones", reader["observacionUsuario"].ToString(), 13));
                         datos.Add(new MiscelaneosEx("Condición de ingreso", reader["datos"].ToString(), 5));
                         PN.Visible = true;
 

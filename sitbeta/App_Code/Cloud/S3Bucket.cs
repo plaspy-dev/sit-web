@@ -14,6 +14,7 @@ public class S3Bucket
 {
     public static AmazonS3Client amazonS3Client = new AmazonS3Client(ConfigurationManager.AppSettings["AWS:User"], ConfigurationManager.AppSettings["AWS:Password"], RegionEndpoint.USEast1);
     public static readonly string BucketName = ConfigurationManager.AppSettings["AWS:S3Bucket"];
+    public const string CarpetaBrowser = "browser";
     public const string CarpetaFotosReparacion= "fotos";
     public const string CarpetaAlmacen = "fabricante";
     public const string CarpetaCasosClaro = "Casos";

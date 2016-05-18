@@ -243,6 +243,7 @@ public partial class sit_envio : System.Web.UI.Page
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
+                                ViewState["modelo"] = reader["modelo"].ToString();
                                 LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
                             }
 
@@ -794,6 +795,19 @@ public partial class sit_envio : System.Web.UI.Page
                         LMensaje.Text = conector.LastError;
                         return;
                     }*/
+                }
+            }
+
+            if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+            {
+                Shared modelo = Shared.Get((string)ViewState["modelo"]);
+                if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
+                {
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
                 }
             }
 

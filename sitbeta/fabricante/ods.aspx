@@ -22,10 +22,12 @@
     <asp:Panel ID="P1" runat="server" DefaultButton="Buscar">
     <table width="100%" border="0">
       <tr>
-        <td align="right">ODS</td>
+        <td align="right"><asp:Label runat="server" ID="LO" style="padding: 8px 10px 1px; font-size: 14px;" Text="ODS" Font-Bold="true" AssociatedControlID="TODS"></asp:Label></td>
         <td align="left">
-            <asp:TextBox ID="TODS" CssClass="entero" runat="server"></asp:TextBox>
-            <asp:Button ID="Buscar" runat="server" onclick="Buscar_Click" Text="Buscar" />
+            <asp:TextBox ID="TODS" CssClass="entero form-control" runat="server"></asp:TextBox>
+        </td>
+        <td><asp:Button ID="Buscar" CssClass="btn btn-submit" runat="server" onclick="Buscar_Click" Text="Buscar" /></td>
+        <td style="width: 100%">
             <asp:RequiredFieldValidator ID="R1" runat="server" 
                 ErrorMessage="Por favor ingrese un número de ODS." ControlToValidate="TODS" 
                 Display="Dynamic" SetFocusOnError="True"></asp:RequiredFieldValidator>
@@ -189,6 +191,12 @@
                     <asp:Label ID="LNIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
+            <asp:PlaceHolder runat="server" ID="PObservacionesUsuario">
+            <tr>
+                <td>Observaciones</td>
+                <td colspan="3"><asp:Label runat="server" ID="LObservacionesUsuario" Font-Bold="true"></asp:Label></td>
+            </tr>
+            </asp:PlaceHolder>
             <asp:PlaceHolder ID="PEnvio" runat="server">
             <tr>
                 <td colspan="2" class="tdHeader" align="center"><div>Envío</div></td>

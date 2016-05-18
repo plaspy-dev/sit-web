@@ -26,7 +26,9 @@
                 try {
                     var elements = JSON.parse($scope.TJSON);
                     for (var i in elements) {
-                        $scope.tags.push({ key: elements[i].i, value: elements[i].n, repuesto: elements[i].r });
+                        if (elements[i].t)
+                            $scope.TSolicitante = elements[i].n;
+                        else $scope.tags.push({ key: elements[i].i, value: elements[i].n, repuesto: elements[i].r });
                     }
                 } catch (e) { }
                 $scope.onChangeKey();
@@ -74,6 +76,8 @@
                         }
                     }
                 }
+                if ($scope.TSolicitante)
+                    elements.push({ n: $scope.TSolicitante, t: 1 });
                 if (emptyRow==-1)
                     $scope.tags.push({ key: '', value: '' });
                 $scope.TJSON = $.isEmptyObject(elements) ? "" : JSON.stringify(elements);
@@ -221,6 +225,13 @@
                             <asp:TextBox runat="server" ID="TCACUNOE" CssClass="hide" ng-model="TJSON"></asp:TextBox>
                             <table id="tTags" class="GridView">
                                 <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>Solicitante</td>
+                                    <td><asp:TextBox runat="server" ng-model="TSolicitante" ng-change="onChangeKey()" ID="TSolicitante"></asp:TextBox></td>
+                                </tr>
+                                <tr>
                                     <th></th>
                                     <th></th>
                                     <th style="font-size: 8px; word-break: break-word; min-width: 28px;">Repuestos</th>
@@ -241,13 +252,19 @@
                   </td>
               </tr>
           </asp:PlaceHolder>
-        <asp:PlaceHolder runat="server" ID="PProblemasMotorola" Visible="false">
+        <asp:PlaceHolder runat="server" ID="PProblemasFabricante" Visible="false">
             <tr>
                 <td class="nowrap">Código SIT Web</td>
                 <td>
                     <asp:DropDownList runat="server" ID="DProblemaMotorola" CssClass="amc" AppendDataBoundItems="true" DataTextField="Descripcion" DataValueField="Nombre">
                         <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
                     </asp:DropDownList>
+                </td>
+            </tr>
+            <tr>
+                <td class="nowrap">Código SIT Web</td>
+                <td>
+                    <asp:TextBox runat="server" ID="TCodigoHuawei"></asp:TextBox>
                 </td>
             </tr>
         </asp:PlaceHolder>
@@ -305,6 +322,7 @@
                     <asp:BoundField DataField="parametroadicional" HeaderText="Parámetro Adicional" SortExpression="parametroadicional" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="szReservado" HeaderText="Código" SortExpression="szReservado" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField HeaderText="Estado Amdocs" SortExpression="szParametro2" DataField="szParametro2" Visible="false" ItemStyle-Wrap="false" />
+                    <asp:BoundField HeaderText="Código Huawei" SortExpression="szParametro1" DataField="szParametro1" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField SortExpression="estadosamsung" DataField="estadosamsung" HeaderText="Estado Samsung" Visible="false" />
                     <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
@@ -344,6 +362,7 @@
                         ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional
                         ,parametro1.nombre AS parametro1nombre
                         ,shared.szParametro2
+                        ,shared.szParametro1
                         ,CONCAT(parametro2.szReservado,'-',parametro2.nombre,': ', parametro2.descripcion) AS estadosamsung
                         FROM shared 
                         LEFT JOIN shared AS parametro1 ON (parametro1.id=shared.parametro1)

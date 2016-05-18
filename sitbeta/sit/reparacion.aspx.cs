@@ -18,6 +18,7 @@ using System.Web.Configuration;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
 using SDG.EBUS.Motorola;
+using Newtonsoft.Json;
 
 public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
@@ -457,6 +458,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "fechaEstado";
                             query += "doa";
                             query += "precios";
+                            query += "unoe";
                             DWT.AddTime();
 
                             EstadoI estadoi = new EstadoI();
@@ -495,6 +497,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     DEstado_SelectedIndexChanged(sender, e);
                                     if (estado.Length > 1)
                                         TPropiedades.Text = estado[1];
+                                    if (DEstado.SelectedValue == UNOEUtils.EstadoFinalCambioDeServicio)
+                                    {
+                                        ViewState["ImeiCambioServicio"] = Shared.ExtractIMEI(TPropiedades.Text);
+                                        ViewState["unoe"] = reader["unoe"].ToString();
+                                    }
                                 } else {
                                     Utilidades.SelectInDropDown(DEstado, reader["estado"], Shared.Get(reader["estado"].ToString()).Nombre);
                                     DEstado_SelectedIndexChanged(sender, e);
@@ -1131,18 +1138,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             Query query = new Query("ods");
             string id = ViewState["ods"].ToString();
 
-            string szCentro = TCentro.Text;
-            string szUsuario = TUsuario.Text;
+            string szCentro = TCentro.Text.Trim();
+            string szUsuario = TUsuario.Text.Trim();
 
             if (!usuario.CanUpdate())
             {
                 if (LConsolidadasCentro.Text.Length != 0)
-                    szCentro = LConsolidadasCentro.Text + "\r\n" + szCentro;
+                    szCentro = LConsolidadasCentro.Text.Trim() + "\r\n" + szCentro;
                 if (LConsolidadasUsuario.Text.Length != 0)
-                    szUsuario = LConsolidadasUsuario.Text + "\r\n" + szUsuario;
+                    szUsuario = LConsolidadasUsuario.Text.Trim() + "\r\n" + szUsuario;
             }
-            query["observacionFinal"] = szCentro.ToUpper();
-            query["observacionUsuario"] = szUsuario.ToUpper();
+            query["observacionFinal"] = szCentro.ToUpper().Trim();
+            query["observacionUsuario"] = szUsuario.ToUpper().Trim();
 
             if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
                 LMensaje.Text = conector.LastError;
@@ -1249,6 +1256,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         {
                             int key = random.Next();
 
+                            // List<RepuestoUNOE> solicitudes = new List<RepuestoUNOE>();
                             // agregamos los repuestos nuevamente
                             Query solicitud = new Query("solicitud_items");
 
@@ -1261,7 +1269,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             {
                                 if (((CheckBox)GRepuestos.Rows[i].FindControl("CR")).Checked)
                                 {
-                                    solicitud["repuesto"] = GRepuestos.DataKeys[i].Values["id"].ToString();
+                                    string idRepuesto = GRepuestos.DataKeys[i].Values["id"].ToString();
+                                    Repuesto repuesto = Repuesto.Get(idRepuesto);
+                                    solicitud["repuesto"] = repuesto.Id;
+                                    // solicitudes.Add(new RepuestoUNOE(repuesto.Id, repuesto.IdUnoE));
 
                                     if (conector.QueryMod(solicitud.GetInsertUpdate()) == -1)
                                     {
@@ -1270,6 +1281,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     }
                                 }
                             }
+
+                            /*ESB.InsertWebService(conector, id
+                                , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), HMarca.Value, solicitudes), ESB.JSONFormating)
+                                , ESB.NombreWebService.UNOESalida);*/
 
                             // eliminamos los repuestos que se han removido en los pendientes
                             solicitud = new Query("solicitud_items");
@@ -1383,7 +1398,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     query["fecha"] = "SYSDATE()";
                     query["digitador"] = usuario.Id;
                     query["motivo"] = DMotivo.SelectedValue;
-                    query["observaciones"] = TObsEstadoI.Text;
+                    query["observaciones"] = TObsEstadoI.Text.Trim();
 
                     if (conector.QueryMod(query.GetInsert()) == -1) {
 
@@ -1470,6 +1485,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
+
             if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
             {
                 string estadoSamsung = fechaReparacion.Length>0 ? "ST035;HL005" : "";
@@ -1509,6 +1525,47 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     }
                 }
             }
+
+            if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+            {
+                Shared modelo = Shared.Get(HModelo.Value);
+                if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca) {
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+            }
+
+            // Ya se ha entregado un telefono
+            if (!string.IsNullOrEmpty((string)ViewState["unoe"])) {
+                string antiguoIMEI = (string)ViewState["ImeiCambioServicio"];
+                if (!string.IsNullOrEmpty((antiguoIMEI)))
+                {
+                    if (antiguoIMEI != Shared.ExtractIMEI(TPropiedades.Text))
+                    { // cambio el IMEI es necesario hacer una devolucion
+                        ESB.InsertWebService(conector, id
+                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, antiguoIMEI) }), ESB.JSONFormating)
+                            , ESB.NombreWebService.UNOEEntrada);
+                    }
+                }
+            }
+
+            Shared cac = Shared.Get(usuario.GetCaCPrincipal());
+            if (!string.IsNullOrEmpty(cac.szParametro4))
+            {
+                if (DEstado.SelectedValue == UNOEUtils.EstadoFinalCambioDeServicio && (string)ViewState["ImeiCambioServicio"]!= Shared.ExtractIMEI(TPropiedades.Text)) { // es un cambio de servicio
+                    Shared newmodel = Shared.Get(UCModelo.IdModelo);
+                    if (!string.IsNullOrEmpty(newmodel.szParametro4))
+                    {
+                        ESB.InsertWebService(conector, id
+                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoSalida.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(UCModelo.IdModelo, null, Shared.ExtractIMEI(TPropiedades.Text)) }), ESB.JSONFormating)
+                            , ESB.NombreWebService.UNOESalida);
+                    }
+                }
+            }
+
 
             if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
             {

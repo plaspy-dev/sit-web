@@ -23,7 +23,7 @@ public partial class almacen_ods : System.Web.UI.Page
                 return;
 
             TODS.Text = Request.QueryString["ods"];
-            string tipoSalida = "RV";
+            string tipoSalida = "RG";
 
             using (CConector conector = new CConector()) {
 
@@ -33,8 +33,8 @@ public partial class almacen_ods : System.Web.UI.Page
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODS.Text)));
                 if (reader != null && reader.Read()) {
-                    if ((Convert.ToInt32(reader["datos"]) & 1) == 1)
-                        tipoSalida = "RG";
+                    if ((Convert.ToInt32(reader["datos"]) & 1) == 1) // Fuera de garantia.
+                        tipoSalida = "RV";
                 }
 
                 query = new Query("telefono");
@@ -118,8 +118,8 @@ public partial class almacen_ods : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             string ods = (string)ViewState["ods"];
             List<string> entregadopor = new List<string>();
-            Dictionary<string, string> salidas = new Dictionary<string, string>();
-            Dictionary<string, Dictionary<string, string>> entradas = new Dictionary<string, Dictionary<string, string>>();
+            List<RepuestoUNOE> salidas = new List<RepuestoUNOE>();
+            Dictionary<string, List<RepuestoUNOE>> entradas = new Dictionary<string, List<RepuestoUNOE>>();
 
             for (int i = 0; i < GRepuestos.Rows.Count; i++)
             {
@@ -148,7 +148,7 @@ public partial class almacen_ods : System.Web.UI.Page
                     // verificamos que el CAC tenga almacenes en UNOE
                     Shared cac = Shared.Get(usuario.GetCaCPrincipal());
                     if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
-                        salidas[id] = repuesto.IdUnoE;
+                        salidas.Add(new RepuestoUNOE(id, repuesto.IdUnoE));
 
                 } else if (!check.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString())) {
                     query["entregadopor"] = "";
@@ -160,8 +160,8 @@ public partial class almacen_ods : System.Web.UI.Page
 
                     if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE)) {
                         if (!entradas.ContainsKey(cac.Id))
-                            entradas[cac.Id] = new Dictionary<string, string>();
-                        entradas[cac.Id][id]=repuesto.IdUnoE;
+                            entradas[cac.Id] = new List<RepuestoUNOE>();
+                        entradas[cac.Id].Add(new RepuestoUNOE(id, repuesto.IdUnoE));
                     }
                 }
                 if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString()) {
@@ -179,8 +179,8 @@ public partial class almacen_ods : System.Web.UI.Page
                         if (motivo.parametro1 == 1) 
                             cacID = "0";
                         if (!entradas.ContainsKey(cacID))
-                            entradas[cacID] = new Dictionary<string, string>();
-                        entradas[cacID][id] = repuesto.IdUnoE;
+                            entradas[cacID] = new List<RepuestoUNOE>();
+                        entradas[cacID].Add(new RepuestoUNOE(id, repuesto.IdUnoE));
                     }
                 }
                 if (checkLegalizacion.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["legalizado"].ToString())) {
@@ -218,13 +218,13 @@ public partial class almacen_ods : System.Web.UI.Page
 
             if(salidas.Count>0)
                 ESB.InsertWebService(conector, ods
-                    , JsonConvert.SerializeObject(new ESB.ListRepuesto(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"]=="RG" ? ESB.ListRepuesto.TipoSalida.RG : ESB.ListRepuesto.TipoSalida.RV, salidas), ESB.JSONFormating)
+                    , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"]=="RG" ? SolicitudUNOE.TipoSalida.RG : SolicitudUNOE.TipoSalida.RV, salidas), ESB.JSONFormating)
                     , ESB.NombreWebService.UNOESalida);
 
             if (entradas.Count > 0)
             {
                 foreach (var entrada in entradas) {
-                    ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new ESB.ListRepuesto(entrada.Key, entrada.Value), ESB.JSONFormating), ESB.NombreWebService.UNOEEntrada);
+                    ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(entrada.Key, entrada.Value), ESB.JSONFormating), ESB.NombreWebService.UNOEEntrada);
                 }
             }
 

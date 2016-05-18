@@ -8,8 +8,8 @@
     <title>SIT</title>
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("bootstrap.min.css")%>" />
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("font-awesome.min.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery-ui-1.11.1.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.11.1.min.js")%>"></script>
     <!--<script type="text/javascript" src="<%=SITVersion.JSPath("bootstrap.min.js")%>"></script>-->
