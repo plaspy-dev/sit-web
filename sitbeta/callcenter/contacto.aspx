@@ -56,7 +56,7 @@
             </asp:Panel>
         </asp:Panel>
         <br />
-        <table cellspacing="0">
+        <table cellspacing="0" class="GridView">
             <tr>
                 <td colspan="4" align="right">
                     <asp:HyperLink runat="server" ID="HI" NavigateUrl="~/ODS/Ingreso" Target="_blank" Text="Ingreso"></asp:HyperLink>
@@ -67,7 +67,7 @@
             <tr>
                 <td colspan="4" class="tdHeader" align="center"><div>Usuario</div></td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl" width="1">Nombre</td>
                 <td width="50%">
                     <asp:Label ID="LNombre" runat="server" Font-Bold="True"></asp:Label>
@@ -77,7 +77,7 @@
                     <asp:Label ID="LMIN" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl">Dirección</td>
                 <td>
                     <asp:Label ID="LDireccion" runat="server" Font-Bold="True"></asp:Label>
@@ -87,7 +87,7 @@
                     <asp:Label ID="LTelefono" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl">Ciudad</td>
                 <td>
                     <asp:Label ID="LCiudad" runat="server" Font-Bold="True"></asp:Label>
@@ -101,7 +101,7 @@
                 <td colspan="2" class="tdHeader" width="50%" align="center"><div>Ingreso</div></td>
                 <td colspan="2" class="tdHeader" width="50%" align="center"><div>Teléfono</div></td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl nowrap">Fecha de ingreso</td>
                 <td>
                     <asp:Label ID="LIngreso" runat="server" Font-Bold="True"></asp:Label>
@@ -111,7 +111,7 @@
                     <asp:Label ID="LMarca" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl">CAC</td>
                 <td>
                     <asp:Label ID="LCAC" runat="server" Font-Bold="True"></asp:Label>
@@ -121,7 +121,7 @@
                     <asp:Label ID="LModelo" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl">CAC Actual</td>
                 <td><asp:Label runat="server" ID="LCACActual" Font-Bold="true"></asp:Label></td>
                 <td class="tdl">IMEI</td>
@@ -129,7 +129,7 @@
                     <asp:Label ID="LIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td nowrap="nowrap" class="tdl">Condición de ingreso</td>
                 <td>
                     <asp:Label ID="LCondicionIngreso" runat="server" Font-Bold="True"></asp:Label>
@@ -142,31 +142,31 @@
             <tr>
                 <td colspan="4" class="tdHeader" align="center"><div>Reparación</div></td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl nowrap">Falla usuario</td>
                 <td class="tdr" colspan="3">
                     <asp:Label ID="LFallas" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl">Comentarios adicionales</td>
                 <td class="tdr" colspan="3">
                     <asp:Label ID="LComentariosUsuario" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl">Diagnostico técnico</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LSintomas" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl" nowrap="nowrap">Descripción de la reparación</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LReparacion" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl">Repuestos</td>
                 <td colspan="3" class="tdr">
                     <asp:Repeater ID="RRepuestos" runat="server">
@@ -187,13 +187,13 @@
                     </asp:Repeater>
                 </td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl">Observaciones</td>
                 <td class="tdr" colspan="3"><b>
                     <asp:Literal ID="LObservacionesReparacion" runat="server"></asp:Literal>
                     </b></td>
             </tr>
-            <tr class="row">
+            <tr>
                 <td class="tdl">Estado final</td>
                 <td><b>
                     <asp:Literal ID="LEstadoFinal" runat="server"></asp:Literal>
@@ -201,7 +201,7 @@
                 <td>Valor reparación</td>
                 <td class="tdr" align="right"><asp:Label runat="server" id="LTotal" Font-Bold="true"></asp:Label></td>
             </tr>
-            <tr class="altrow">
+            <tr>
                 <td class="tdl tdb">Nuevo Modelo</td>
                 <td class="tdb">
                     <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>

@@ -99,6 +99,12 @@ public partial class ESB
                 info.f470_id_un_movto = "4050";
                 info.f470_id_item_ext1 = repuesto.Extension1;
                 info.f470_id_item_ext2 = repuesto.Extension2;
+
+                if (info.f470_id_item_ext1 == null)
+                    info.f470_id_item_ext1 = "";
+                if (info.f470_id_item_ext2 == null)
+                    info.f470_id_item_ext2 = "";
+
                 info.f470_id_lote = "";
                 info.f470_ubicacion = "B001"; // esta ubicacion seria una generica que vamos a usar o puede depender del CAV. esto lo consulta Tatiana
 
@@ -149,7 +155,7 @@ public partial class ESB
         {
             Output_SA output= new Output_SA();
             output.estado = -2;
-            output.mensaje = JsonConvert.SerializeObject(repuesto);
+            output.mensaje = JsonConvert.SerializeObject(repuesto, JSONFormating);
             resultados.Add(output);
             query["nResultado"] = "-2";
         }

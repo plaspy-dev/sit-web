@@ -182,19 +182,25 @@
                 <td class="tdr" colspan="3"><asp:Label ID="LEstadoFinal" runat="server" Font-Bold="true"></asp:Label></td>
             </tr>
             <tr>
-                <td class="tdl tdb">Nuevo Modelo</td>
-                <td class="tdb">
+                <td class="tdl">Nuevo Modelo</td>
+                <td>
                     <asp:Label ID="LNModelo" runat="server" Font-Bold="True"></asp:Label>
                 </td>
-                <td class="tdb" nowrap="nowrap">Nuevo IMEI</td>
-                <td class="tdr tdb">
+                <td nowrap="nowrap">Nuevo IMEI</td>
+                <td class="tdr">
                     <asp:Label ID="LNIMEI" runat="server" Font-Bold="True"></asp:Label>
                 </td>
             </tr>
             <asp:PlaceHolder runat="server" ID="PObservacionesUsuario">
             <tr>
-                <td>Observaciones</td>
-                <td colspan="3"><asp:Label runat="server" ID="LObservacionesUsuario" Font-Bold="true"></asp:Label></td>
+                <td class="tdl">Observaciones</td>
+                <td colspan="3" class="tdr"><asp:Label runat="server" ID="LObservacionesUsuario" Font-Bold="true"></asp:Label></td>
+            </tr>
+            <tr>
+                <td class="tdl">Prestamo</td>
+                <td><asp:Label runat="server" ID="LMotivoPrestamo" Font-Bold="true"></asp:Label>
+                <asp:Label runat="server" ID="LModeloPretamo" Font-Bold="true"></asp:Label></td>
+                <td colspan="2" class="tdr"><asp:Label runat="server" ID="LIMEIPrestamo" Font-Bold="true"></asp:Label></td>
             </tr>
             </asp:PlaceHolder>
             <asp:PlaceHolder ID="PEnvio" runat="server">

@@ -105,7 +105,19 @@ public partial class fabricante_ods : System.Web.UI.Page
                 return;
             }
 
-            reader = conector.Query(parser.ParseQuery("SELECT modelo.nombre AS modelo,marca.id AS marcaId,marca.nombre AS marca,telefono.esn AS imei,telefono.numero AS MIN,telefono.compra FROM telefono LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1) WHERE telefono.id=" + Query.GetValor(TODS.Text), TODS.Text));
+            Query query = new Query("telefono");
+
+            query["modelo"] = "modelo.nombre";
+            query["marcaId"] = "marca.id";
+            query["marca"] = "marca.nombre";
+            query["imei"] = "telefono.esn";
+            query["MIN"] = "telefono.numero";
+            query["compra"] = "telefono.compra";
+            query += "prestamo_motivo";
+            query += "prestamo_imei";
+            query += "prestamo_modelo";
+
+            reader = conector.Query(parser.ParseQuery(query.GetSelect("telefono.id = " + Query.GetValor(TODS.Text), "LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1)"), TODS.Text));
             if (reader != null && reader.Read())
             {
                 if (!usuario.CanAccessMark(reader["marcaId"].ToString()))
@@ -122,6 +134,10 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LIMEI.Text = reader["imei"].ToString().Substring(5);
                 LMIN.Text = reader["MIN"].ToString();
                 LFCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
+
+                LMotivoPrestamo.Text= Shared.Get(reader["prestamo_motivo"].ToString()).Nombre;
+                LIMEIPrestamo.Text= reader["prestamo_imei"].ToString();
+                LModeloPretamo.Text= Shared.Get(reader["prestamo_modelo"].ToString()).Nombre;
             }
 
             reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));

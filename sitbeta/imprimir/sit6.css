@@ -93,10 +93,12 @@ label {
 	background-color: #fff;
 }
 .exclusivo {
+	width: 33%;
+	height: 48px;
 	position: absolute; 
 	background:url('exclusivo.png'); 
 	font-size: 15px; 
-	padding: 20px 10px; 
+	padding: 20px 1px; 
 	text-align: center; 
 	color: #cccccc;
 }
@@ -105,4 +107,7 @@ label {
 	max-width: 33%;
 	position: absolute;
     padding-left: 40px;
+}
+.tverificacion td {
+	white-space: nowrap;
 }

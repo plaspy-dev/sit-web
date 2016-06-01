@@ -14,6 +14,7 @@ using System.Net.Security;
 using System.IO;
 using System.Text;
 using System.Security.Cryptography.X509Certificates;
+using System.Data.SqlClient;
 
 public class HuaweiUtils
 {
@@ -26,6 +27,7 @@ public class HuaweiUtils
     public static string IdMarca = "4448";
     public static string CodigoReparacionTarjeta = "301";
     public const int RemarkMaxLen = 400;
+    public const string CodigoReparacionActualizacionSoftware = "105";
     /*
         689	Solucionado en Garantia
         690	Cambio de Servicio
@@ -88,6 +90,84 @@ public class HuaweiUtils
         {
             return myStreamReader.ReadToEnd();
         }
+    }
+
+    public static bool GetItemCodeByIMEI(string imei, out string newitemcode, out string boarditemcode) {
+
+        newitemcode = null;
+        boarditemcode = null;
+
+        if (string.IsNullOrEmpty(imei))
+            return false;
+
+        using (CConectorMS conector = new CConectorMS())
+        {
+            Query query = new Query("t479_cm_movto_seriales");
+
+            // query += "f350_id_co";
+            // query += "f350_id_tipo_docto";
+            // query += "f350_consec_docto";
+            // query += "f350_fecha";
+            query += "TOP 1 f120_id";
+            query += "f121_id_ext1_detalle";
+            query += "f121_id_ext2_detalle";
+            // query += "f120_descripcion";
+            // query += "f117_descripcion";
+            query += "f119_descripcion";
+
+            SqlDataReader reader = conector.Query(query.GetSelect("f417_id={0} ORDER BY f350_fecha", @"inner join dbo.t470_cm_movto_invent on f470_rowid = f479_rowid_movto_inv
+inner join dbo.t350_co_docto_contable on f470_rowid_docto = f350_rowid
+inner join t417_cm_seriales on f417_rowid = f479_rowid_serial
+inner join [dbo].[t121_mc_items_extensiones] on [f121_rowid] = f417_rowid_item_ext
+inner join [dbo].[t120_mc_items] on [f120_rowid] = [f121_rowid_item]
+LEFT JOIN OrganizationExample21.dbo.t117_mc_extensiones1_detalle AS ext1 
+				ON [t121_mc_items_extensiones].f121_id_extension1 = ext1.f117_id_extension1 
+				AND [t121_mc_items_extensiones].f121_id_ext1_detalle = ext1.f117_id 
+LEFT JOIN OrganizationExample21.dbo.t119_mc_extensiones2_detalle AS ext2 
+	ON [t121_mc_items_extensiones].f121_id_ext2_detalle = ext2.f119_id 
+	AND [t121_mc_items_extensiones].f121_id_extension2 = ext2.f119_id_extension2 
+", Query.GetValor(imei)));
+            if (reader != null && reader.Read())
+            {
+                Shared modelo = Shared.GetModeloUNOE(reader["f120_id"].ToString());
+                string[] codigos = modelo.szParametro3.Split(';'); // Es un cambio de telefono y // DEVICE_CODE;BOARD_CODE;HOST_CODE
+
+                if (!string.IsNullOrEmpty(modelo.Id))
+                {
+                    try {
+                        // 001 Equipos
+                        // 002 Transceiver
+                        // 003 Board
+                        string colorName = reader["f117_descripcion"].ToString().ToLower().Trim();
+                        Shared color = Shared.GetColores(modelo.Id).Find(x => x.Descripcion.ToLower().Trim() == colorName);
+                        string []colorCodes = null;
+                        if (color != null)
+                            colorCodes = color.szParametro1.Split(';');
+
+                        switch (reader["f121_id_ext1_detalle"].ToString().Trim())
+                        {
+                            case "001": // Equipos
+                                boarditemcode = null; // ???
+                                newitemcode = codigos[2];
+                                if (colorCodes != null && colorCodes.Length > 1 && !string.IsNullOrEmpty(colorCodes[1]))
+                                    newitemcode = colorCodes[1];
+                                break;
+                            case "002": // Transceiver, es el equipo
+                                newitemcode = codigos[0];
+                                if (colorCodes != null && colorCodes.Length > 0 && !string.IsNullOrEmpty(colorCodes[0]))
+                                    newitemcode = colorCodes[0];
+                                break;
+                            case "003": // Board
+                                boarditemcode =
+                                newitemcode = codigos[1];
+                                return true;
+                        }
+                        return true;
+                    } catch { }
+                }
+            }
+        }
+        return false;
     }
 }
 

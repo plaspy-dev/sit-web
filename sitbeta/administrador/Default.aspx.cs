@@ -97,6 +97,8 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Tipo de Repuesto", (int)Shared.Tipos.TipoRepuestos, parent);
             Add("Tipo de servicio", (int)Shared.Tipos.TipoServicio, parent);
             Add("Tipo de SS", (int)Shared.Tipos.TipoSeedStock, parent);
+            Add("Verificación obligatoria", (int)Shared.Tipos.VerificacionObligatoria, parent);
+            Add("Verificación opcional", (int)Shared.Tipos.VerificacionOpcional, parent);
 
             if (HTipo.Value.Length == 0)
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
@@ -129,6 +131,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     break;
                 case (int)Shared.Tipos.EstadoFinal:
                     DataControlField modelos = GResultado.GetGridColumn("Necesita1");
+                    DataControlField verificacion = GResultado.GetGridColumn("Necesita2");
                     GResultado.GetGridColumn("Parámetro Adicional").Visible =
                     GResultado.GetGridColumn("Estado Amdocs").Visible =
                     // GResultado.GetGridColumn("Estado Samsung").Visible= 
@@ -138,7 +141,11 @@ public partial class administrador_Default : System.Web.UI.Page
                     PAmdocs.Visible= 
                     CNecesita.Visible = true;
                     modelos.HeaderText =
-                    CNecesita.Text = "Necesita modelo";
+                    CNecesita.Text = "Requiere modelo";
+                    verificacion.Visible=
+                    CNecesita2.Visible = true;
+                    verificacion.HeaderText = 
+                    CNecesita2.Text = "Requiere verificación";
                     DAmdocs.DataSource = AmdocsStatus.GetEstados();
                     DAmdocs.DataBind();
                     break;
@@ -246,7 +253,7 @@ public partial class administrador_Default : System.Web.UI.Page
             if (CNecesita2.Visible && CNecesita.Visible)
             {
                 int total = 0;
-                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoIntermedio)
+                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoIntermedio || Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoFinal)
                 {
                     if (CNecesita.Checked)
                         total += 1;

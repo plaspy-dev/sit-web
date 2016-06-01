@@ -6,6 +6,7 @@
 <%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
 <%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
+<%@ Register Src="~/sit/reparacionh/verificacion.ascx" TagPrefix="uc1" TagName="Verificacion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
@@ -102,7 +103,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             var label = $(this).parent().parent().find(".lv");
             if (label.length == 0) // porque agregan un span con disabled
                 label = $(this).parent().parent().parent().find(".lv");
-            total += parseInt(label.text().replace("$", "").replace(".", ""));
+            total += parseInt(label.text().replace("$", "").replace(/\./g, ""));
         });
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
@@ -777,4 +778,12 @@ input[type="text"],textarea { text-transform: uppercase; }
     </asp:PlaceHolder>
 </table>
 <uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
+<asp:UpdatePanel runat="server" ID="UV" UpdateMode="Conditional">
+    <ContentTemplate>
+        <uc1:Verificacion runat="server" ID="UCVerificacion" />
+    </ContentTemplate>
+    <Triggers>
+        <asp:AsyncPostBackTrigger ControlID="DEstado" />
+    </Triggers>
+</asp:UpdatePanel>
 </asp:Content>

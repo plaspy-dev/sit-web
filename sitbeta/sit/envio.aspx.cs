@@ -798,7 +798,8 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }
 
-            if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+            // Huawei no se actualiza cuando se modifica la ODS por aca.
+            /*if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
             {
                 Shared modelo = Shared.Get((string)ViewState["modelo"]);
                 if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
@@ -809,7 +810,7 @@ public partial class sit_envio : System.Web.UI.Page
                         return;
                     }
                 }
-            }
+            }*/
 
             if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
             {

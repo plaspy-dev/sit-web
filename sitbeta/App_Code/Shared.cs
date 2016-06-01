@@ -61,6 +61,8 @@ public class Shared
         Consultas=48,
         MotivoDevolucionRepuestos=49,
         AlmacenUNOE=50,
+        VerificacionObligatoria=51,
+        VerificacionOpcional=52,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };
@@ -119,6 +121,35 @@ public class Shared
     public static void RemoveConfiguracion(string nombre)
     {
         Cache.Remove("shc_" + nombre);
+    }
+
+    public static List<Shared> GetColores(string modeloId) {
+
+        return Get(Tipos.Colores).Where(x => x.Nombre == modeloId).ToList();
+    }
+
+    public static Shared GetModeloUNOE(string id) {
+
+        Shared item = (Shared)Cache.Get("shmuno_" + id);
+        if (item == null) {
+
+            item = new Shared();
+            Query query = new Query("shared");
+
+            query += "id";
+
+            using (CConector conector = new CConector()) {
+
+                MySqlDataReader reader= conector.Query(query.GetSelect("nReservado=13 AND (szReservado IS NULL OR szReservado!=-1) AND szParametro4 LIKE '%{{\"i\":\"{0}\"%'", null, id));
+                if (reader != null) {
+                    if (reader.Read()) {
+                        item = Shared.Get(reader["id"].ToString());
+                    }
+                    Cache.Set("shmuno_" + id, item);
+                }
+            }
+        }
+        return item;
     }
 
     public static Shared GetConfiguracion(string nombre) {

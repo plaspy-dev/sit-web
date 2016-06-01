@@ -459,6 +459,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "doa";
                             query += "precios";
                             query += "unoe";
+                            query += "verificaciono";
+                            query += "verificacionm";
+
                             DWT.AddTime();
 
                             EstadoI estadoi = new EstadoI();
@@ -480,6 +483,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     TDOA.Visible = false;
                                     BAceptar.OnClientClick = "";
                                 }
+
+                                UCVerificacion.VerificacionesObligatorias = reader["verificacionm"].ToString();
+                                UCVerificacion.VerificacionesOpcionales = reader["verificaciono"].ToString();
 
                                 ViewState["precioPendiente"] = Reparacion.SetPrecios(reader["pendiente"].ToString(), reader["precios"].ToString());
 
@@ -846,7 +852,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         Shared estado = Shared.Get(DEstado.SelectedValue);
         DParametro.Visible =
             UCModelo.Visible =
-            estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
+            estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1;
 
         return true;
     }
@@ -877,7 +883,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             DTVRevision.MaximunValue = DateTime.Now;
 
         Shared estado = Shared.Get(DEstado.SelectedValue);
-        RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1; // es un estado final que exige cambio modelo y parametro.
+        RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1; // es un estado final que exige cambio modelo y parametro.
         RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
 
         CheckFotoValidator();
@@ -1061,6 +1067,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 return;
             }
 
+            if (!UCVerificacion.IsValid()) {
+
+                LMensaje.Text = "Por favor realice todas las validaciones.";
+                return;
+            }
+
             if (!UCCorreccion.IsValid())
             {
                 LMensaje.Text = "Por favor seleccione un tipo de correción.";
@@ -1229,6 +1241,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     query["PropiedadesEx"] = DEstado.SelectedValue + "?" + TPropiedades.Text;
                     if (CUpdatePrices.Checked)
                         query["precios"] = "";
+                    query["verificacionm"]= UCVerificacion.VerificacionesObligatorias;
+                    query["verificaciono"] = UCVerificacion.VerificacionesOpcionales;
                 } else {
                     query["estado"] = DEstado.SelectedValue;
                     query["pendiente"] = TPropiedades.Text;
@@ -1315,6 +1329,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 query["pendiente"] = "";
                 query["digitadorEstado"] = "";
                 query["fechaEstado"] = "";
+                query["verificacionm"] = "";
+                query["verificaciono"] = "";
             }
             query["nuevo_modelo"]= UCModelo.IdModelo;
             query["parametroefinal"]= DParametro.SelectedValue;
@@ -1706,7 +1722,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         // es un estado final
         DParametro.Visible =
             UCModelo.Visible= 
-            estado.nReservado == (int)Shared.Tipos.EstadoFinal && estado.parametro1 == 1;
+            estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1;
         RMotivo.Visible= RObsMotivo.Visible= 
         DMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2;
 
@@ -1747,6 +1763,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             Shared marca = Shared.Get(HMarca.Value);
             propiedades= marca.Descripcion.Replace("?","");
         }
+
+        UCVerificacion.InternalVisible = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&2)==2;
+
         // verificamos si la marca tiene parametros adiciones
         try
         {

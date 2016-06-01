@@ -1,8 +1,9 @@
 ﻿<%@ Page Title="Enlaces" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="Browser.aspx.cs" Inherits="archivo_Browser" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-    <script type="text/javascript" src="<%= ResolveUrl("~/archivo/dropzone.js") %>"></script>
     <link rel="stylesheet" href="<%= ResolveUrl("~/archivo/dropzone.css")%>" />
+    <script type="text/javascript" src="<%= ResolveUrl("~/archivo/dropzone.js") %>"></script>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.updatepanel.js")%>"></script>
     <style type="text/css">
         #<%= GFiles.ClientID %> .fa {
             padding-top: 2px;
@@ -28,9 +29,17 @@
                     $buttons.removeClass("disabled");
                 else $buttons.addClass("disabled");
             }).change();
+
             $(window).resize(function () {
-                $("#<%= US.ClientID %>").css("max-height", $(window).height() - $("#<%= US.ClientID %>").position().top - 100);
+                var height = $(document).height();
+                if ($(window).height() > height)
+                    height = $(window).height();
+                $("#<%= US.ClientID %>").css("max-height", height - $("#<%= US.ClientID %>").position().top - 100);
             }).resize();
+
+            $("#<%= US.ClientID %>").panelUpdated(function () {
+                $(window).resize();
+            });
 
             $("#<%= GU.ClientID %> tr th").parent().addClass("not");
             var $tablerows = $("#<%= GU.ClientID %> tr:not(.not)");
@@ -85,7 +94,7 @@
             Dropzone.autoDiscover = false;
             $(".dropzone").dropzone({
                 url: '<%= ResolveClientUrl("~/File/Upload") + "?r="+ HttpUtility.UrlEncode(ViewState["root"].ToString()) %>',
-                maxFilesize: 1024, // MB
+                maxFilesize: 2048, // MB
                 enqueueForUpload: true,
                 dictDefaultMessage: "Arrastre sus archivos para subir",
                 dictFallbackMessage: "Su navegador no soporta arrastrar archivos.",
@@ -180,7 +189,7 @@
                             </Columns>
                         </asp:GridView>
                     </td>
-                    <td>
+                    <td style="vertical-align: top;">
                         <asp:UpdatePanel runat="server" ID="US" UpdateMode="Conditional">
                             <ContentTemplate>
                                 <asp:PlaceHolder runat="server" ID="PS" Visible="false">

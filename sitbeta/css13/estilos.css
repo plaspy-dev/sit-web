@@ -113,6 +113,7 @@ table .tablecollapse {
     padding:2px 2px 2px 20px;
     background:red url(../img/ajax-loader.gif) no-repeat 2px;
     display:none;
+    z-index: 99;
 }
 .cxc 
 {
@@ -445,4 +446,8 @@ label {
 
 .ui-state-default a, .ui-state-default a:link, .ui-state-default a:visited {
     color: #B40303 !important;
+}
+
+.checkboxlist label {
+    border: dashed 1px transparent;
 }

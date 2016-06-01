@@ -65,6 +65,7 @@ public partial class archivo_Browser : System.Web.UI.Page
                         }
                     }
 
+                    Server.ScriptTimeout = 60 * 60 * 48; // dos dias
                     using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaBrowser + directory }))
                     {
                         Response.ContentType = "application/octet-stream"; // buscamos el logo jpg

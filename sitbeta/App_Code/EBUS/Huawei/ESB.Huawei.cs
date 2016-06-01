@@ -36,8 +36,12 @@ public partial class ESB
         if (reader != null && reader.Read())
         {
             int datos= Convert.ToInt32(reader["datos"]);
-            if((datos&1)==1) // Fuera de garantia
-                info.WARRANTYDETAIL = "OOW"; 
+            if ((datos & 1) == 1) // Fuera de garantia
+                info.WARRANTYDETAIL = "OW";
+            else if ((datos & 8) == 8 || (datos & 16) == 16)
+                info.WARRANTYDETAIL = "DOA";
+            else if((datos&32)==32)
+                info.WARRANTYDETAIL = "AIW";
             else info.WARRANTYDETAIL = "W"; // W garantia y OOW fuera de garantia
             info.INVOICECODE= reader["factura"].ToString();
         }
@@ -82,8 +86,8 @@ public partial class ESB
             info.SN = Shared.ExtractSN(reader["propiedades"].ToString());
             modelo = Shared.Get(reader["modelo"].ToString());
             color = Shared.Get(reader["color"].ToString());
-            info.PRODUCTMODEL = modelo.Nombre;
-            info.ITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2.Split(';')[0].Trim() : color.szParametro1.Trim();
+            info.PRODUCTMODEL = modelo.szParametro2;
+            info.ITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro3.Split(';')[0].Trim() : color.szParametro1.Split(';')[0].Trim();
         }
 
         query = new Query("fechas");
@@ -97,8 +101,10 @@ public partial class ESB
         {
             info.ACCEPTDATE= Query.GetMySQLDateFormat((DateTime)reader["ingreso"], true);
             try {
+                info.TAKEDATE =
                 info.FINISHDATE = Query.GetMySQLDateFormat((DateTime)reader["reparacion"], true);
-                info.TAKEDATE = Query.GetMySQLDateFormat((DateTime)reader["salidafinal"], true);
+                // La de entrega es la misma de reparacion.
+                // info.TAKEDATE = Query.GetMySQLDateFormat((DateTime)reader["salidafinal"], true);
             } catch { }
         }
 
@@ -130,16 +136,18 @@ public partial class ESB
             string estado = reader["propiedadesEx"].ToString();
             if (!string.IsNullOrEmpty(estado) && estado.Contains("?")) {
                 estado= estado.Split('?')[0];
-                if (HuaweiUtils.EstadosFinalesGarantia.Contains(estado)) {
-                    info.WARRANTYDETAIL = "W"; // W garantia y OOW fuera de garantia
-                } else info.WARRANTYDETAIL = "OOW";
+                if (info.WARRANTYDETAIL == "W") { // Solo para los que ingresaron en garantia
+                    if (HuaweiUtils.EstadosFinalesGarantia.Contains(estado)) {
+                        info.WARRANTYDETAIL = "W"; // W garantia y OOW fuera de garantia
+                    } else info.WARRANTYDETAIL = "OW";
+                }
             }
             
             if (!string.IsNullOrEmpty(info.NEWPSID)) { // es un cambio de telefono
 
                 nuevoModelo = Shared.Get(reader["nuevo_modelo"].ToString());
                 info.BOARDITEMCODE = info.ITEMCODE;
-                info.NEWITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? nuevoModelo.szParametro2.Split(';')[0].Trim() : color.szParametro1.Trim();
+                info.NEWITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? nuevoModelo.szParametro3.Split(';')[0].Trim() : color.szParametro1.Split(';')[0].Trim();
             }
 
             int problema = Convert.ToInt32(reader["problema"]);
@@ -177,37 +185,37 @@ public partial class ESB
             while (reader.Read())
             {
                 Shared sintoma = Shared.Get(reader["csintoma"].ToString());
-                string reparacion = Shared.Get(reader["creparacion"].ToString()).Nombre;
-                if (reparacion == HuaweiUtils.CodigoReparacionTarjeta) {// es un cambio de board
-                    string []codigos= nuevoModelo.szParametro2.Split(';');
+                Shared reparacion = Shared.Get(reader["creparacion"].ToString());
+                if (reparacion.Nombre == HuaweiUtils.CodigoReparacionTarjeta) {// es un cambio de board
+                    string []codigos= nuevoModelo.szParametro3.Split(';');
                     if (codigos.Length > 1 && !string.IsNullOrEmpty(codigos[1]))
                     {
-                        info.REPAIRWAY = reparacion;
-                        info.NEWITEMCODE = codigos[1].Trim();
-                        info.BOARDITEMCODE = info.NEWITEMCODE;
+                        info.REPAIRWAY = reparacion.Extra;
+                        info.NEWITEMCODE = 
+                        info.BOARDITEMCODE = codigos[1].Trim();
                     }
                 }
                 switch (pos) {
                     case 0:
-                        info.FAULT1 = sintoma.Nombre;
+                        info.FAULT1 = sintoma.szParametro3;
                         info.SPARECODE1 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
                         info.SPARENUM1 = string.IsNullOrEmpty(info.SPARECODE1) ? "" : "1";
-                        info.REPAIRWAY = reparacion;
+                        info.REPAIRWAY = reparacion.Extra;
                         break;
                     case 1:
-                        info.FAULT2 = sintoma.Nombre;
+                        info.FAULT2 = sintoma.szParametro3;
                         info.SPARECODE2 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
                         info.SPARENUM2 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
                         break;
                     case 2:
-                        info.FAULT3 = sintoma.Nombre;
+                        info.FAULT3 = sintoma.szParametro3;
                         info.SPARECODE3 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
                         info.SPARENUM3 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
                         break;
                     default:
                         if (!string.IsNullOrEmpty(info.FAULTOTHERS))
                             info.FAULTOTHERS += ",";
-                        info.FAULTOTHERS = sintoma.Nombre;
+                        info.FAULTOTHERS = sintoma.szParametro3;
                         break;
                 }
                 pos++;
@@ -220,6 +228,33 @@ public partial class ESB
             info.BUYPHONEMOBILE = "0000142";
         if (string.IsNullOrEmpty(info.BUYPHONETEL))
             info.BUYPHONETEL = "0000142";
+
+        // Verificamos si el IMEI de salida es el mismo de entrada entonces es un facturado, reportar como actualizacion de software
+        if (info.PSID == info.NEWPSID) {
+            // Dejamos el sintoma uno
+            // info.FAULT1 = 
+            info.SPARECODE1 =
+            info.SPARENUM1 =
+            info.FAULT2 =
+            info.SPARECODE2 =
+            info.SPARENUM2 =
+            info.FAULT3 =
+            info.SPARECODE3 =
+            info.SPARENUM3 =
+            info.FAULTOTHERS =
+            info.NEWPSID =
+            info.BOARDITEMCODE =
+            info.NEWITEMCODE = null;
+
+            // Ahora la reparacion es actualizacion de software
+            info.REPAIRWAY = HuaweiUtils.CodigoReparacionActualizacionSoftware;
+        } else if (string.IsNullOrEmpty(info.NEWPSID)) {
+            string newitemcode, boarditemcode;
+            if (HuaweiUtils.GetItemCodeByIMEI(info.NEWPSID, out newitemcode, out boarditemcode)) {
+                /*info.NEWITEMCODE = newitemcode;
+                info.BOARDITEMCODE = boarditemcode;*/
+            }
+        }
 
         // Verificamos que no se valla ningun campo en null
         Type type = info.GetType();

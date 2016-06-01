@@ -107,7 +107,7 @@ function removeDiacritics(str) {
     });
 }
 
-function addDialog(szPanel, szDialog, showclosebutton, ancho) {
+function addDialog(szPanel, szDialog, showclosebutton, ancho, options) {
 
     if ($(szDialog + " :submit").length || $(szDialog + " :button").length) {
 
@@ -117,13 +117,16 @@ function addDialog(szPanel, szDialog, showclosebutton, ancho) {
             ancho = "auto";
         $(szDialog).show().removeClass("hidet").removeClass("hide");
         g_OpenDialog = szDialog; // guardamos el dialogo abierto para validacion.
-        $(szDialog).dialog({
+        var opt = {
             modal: true,
             autoOpen: true,
             width: ancho,
             closeOnEscape: showclosebutton,
-            open: function(event, ui) { if (!showclosebutton) $(".ui-dialog-titlebar-close").hide(); setTimeout("$('" + szDialog + " :input:first').focus();", 100); }
-        });
+            open: function (event, ui) { if (!showclosebutton) $(".ui-dialog-titlebar-close").hide(); setTimeout("$('" + szDialog + " :input:first').focus();", 100); }
+        };
+        if (options)
+            opt = $.extend(opt, options);
+        $(szDialog).dialog(opt);
         if (szPanel != null) {
             $(".ui-widget-overlay").appendTo($(szPanel));
             $(szDialog).parent().appendTo($(szPanel));
@@ -542,6 +545,7 @@ var CheckBoxList = (function() {
 
     function init(checkboxlist) {
 
+        $(checkboxlist).addClass("checkboxlist");
         var checkboxs = $(checkboxlist + " input:checkbox");
         checkboxs.focus(function() {
             setActiveCheckBox($("label[for='" + $(this).attr('id') + "']"));

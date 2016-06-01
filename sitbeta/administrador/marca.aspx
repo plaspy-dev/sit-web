@@ -201,13 +201,11 @@
                                 </tr>
                                 <tr>
                                     <td>Referencia Fabricante</td>
-                                    <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox>
-                                        <span>Para SIT Web usar formato <b>DEVICE_CODE;BOARD_CODE</b></span>
-                                    </td>
+                                    <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Numero parte</td>
-                                    <td><asp:TextBox runat="server" ID="TNumeroParte"></asp:TextBox></td>
+                                    <td><asp:TextBox runat="server" ID="TNumeroParte"></asp:TextBox><span>Para SIT Web usar formato <b>DEVICE_CODE;BOARD_CODE;HOST_CODE</b></span></td>
                                 </tr>
                                 <tr>
                                     <td>Grupo</td>
@@ -864,6 +862,7 @@
                                 <tr>
                                     <td>Referencia fabricante</td>
                                     <td><asp:TextBox runat="server" ID="TReferenciaColor"></asp:TextBox></td>
+                                    <td>Para SIT Web usar formato DEVICE_CODE;HOST_CODE</td>
                                 </tr>
                                 <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="colores" /></td>
