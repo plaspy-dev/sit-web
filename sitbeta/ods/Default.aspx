@@ -12,14 +12,17 @@
         <link rel="Stylesheet" type="text/css" href="<%= ResolveClientUrl("~/ods/estilocolombia.css")%>" />
     <%} %>
     <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
+    <script src='https://www.google.com/recaptcha/api.js'></script>
     <script type="text/javascript">
         $(function () {
-            var $i = $("<a href='#' title='" + ayuda + "'><i style='font-size: 1.5em' class='fa fa-question-circle'></i></a>");
-            $("#rd tr td:contains('Estado actual ')").append($i);
-            $i.click(function () {
-                alert(ayuda);
-                return false;
-            });
+            if (typeof (ayuda) != "undefined") {
+                var $i = $("<a href='#' title='" + ayuda + "'><i style='font-size: 1.5em' class='fa fa-question-circle'></i></a>");
+                $("#rd tr td:contains('Estado actual ')").append($i);
+                $i.click(function () {
+                    alert(ayuda);
+                    return false;
+                });
+            }
         });
     </script>
 </head>
@@ -31,16 +34,18 @@
             <div class="form-group">
                 <asp:Label runat="server" ID="L" AssociatedControlID="TODS" Text="ODS o IMEI"></asp:Label>
                 <asp:TextBox runat="server" ID="TODS" CssClass="form-control"></asp:TextBox>
-                <asp:Button runat="server" ID="BBuscar" Text="Buscar" OnClick="BBuscar_Click" CssClass="form-control btn btn-submit" />
-            </div>
-            <br />
+                <div style="text-align: center">
+                <div class="g-recaptcha" style="padding: 5px; display: inline-block" data-sitekey="<%= ConfigurationManager.AppSettings["RecapchaSiteKey"] %>"></div>
+                </div>
+            <div>
+                <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
             <asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese un numero de ODS o IMEI." 
 	            ID="R" runat="server" Display="Dynamic" SetFocusOnError="true"></asp:RequiredFieldValidator>
             <asp:RegularExpressionValidator ControlToValidate="TODS" ValidationExpression="^[0-9]+$" ID="REntero" runat="server" 
-	                ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True"></asp:RegularExpressionValidator>
-            <br />
-            <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
-        </asp:Panel>
+	                ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True"></asp:RegularExpressionValidator></div>
+                <asp:Button runat="server" ID="BBuscar" Text="Buscar" OnClick="BBuscar_Click" CssClass="form-control btn btn-submit" />
+            </div>
+        </asp:Panel><br />
         <asp:Repeater runat="server" ID="RDatos">
             <HeaderTemplate><table id="rd" class="table table-bordered table-condensed GridView"></HeaderTemplate>
             <FooterTemplate></table></FooterTemplate>

@@ -36,6 +36,7 @@ public class HuaweiUtils
         6884	Accesorio Facturado
      */
     public static List<string> EstadosFinalesGarantia = new List<string>() { "689", "690", "4940", "5422", "6884" };
+    public static List<string> EstadosFinalesFacturado = new List<string>() { "4940", "6884" };
 
     public static Regex cleanXML = new Regex("(<\\?xml.*?>| xmlns:xs.=\\\".+\\\")", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     public static Regex cleanXMLReponse = new Regex("<SOAP-ENV:Body>(.*)<\\/SOAP-ENV:Body>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
@@ -160,9 +161,9 @@ LEFT JOIN OrganizationExample21.dbo.t119_mc_extensiones2_detalle AS ext2
                             case "003": // Board
                                 boarditemcode =
                                 newitemcode = codigos[1];
-                                return true;
+                                return !string.IsNullOrEmpty(newitemcode);
                         }
-                        return true;
+                        return !string.IsNullOrEmpty(newitemcode);
                     } catch { }
                 }
             }

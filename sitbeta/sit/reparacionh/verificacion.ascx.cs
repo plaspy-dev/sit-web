@@ -45,7 +45,7 @@ public partial class sit_reparacionh_verificacion : System.Web.UI.UserControl
 
     public bool IsValid()
     {
-        if (!Visible)
+        if (!InternalVisible)
             return true;
         for (int i = 0; i < CCheckM.Items.Count; i++)
             if (!CCheckM.Items[i].Selected)

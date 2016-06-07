@@ -83,10 +83,10 @@ public partial class fabricante_informes : System.Web.UI.Page
         DateTime hasta = Convert.ToDateTime(THasta.Text);
 
         TimeSpan span = hasta - desde;
-        if (span.TotalDays > 60)
+        if (span.TotalDays > 30)
         {
             THasta.Focus();
-            LMensaje.Text = "Por favor ingrese un rango de fechas menor a 60 días";
+            LMensaje.Text = "Por favor ingrese un rango de fechas menor a 30 días";
             LMensaje.ForeColor = System.Drawing.Color.Red;
             GResultados.Visible = false;
             LTotal.Text = "";

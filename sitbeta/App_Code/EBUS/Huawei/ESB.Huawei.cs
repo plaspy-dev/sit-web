@@ -141,6 +141,8 @@ public partial class ESB
                         info.WARRANTYDETAIL = "W"; // W garantia y OOW fuera de garantia
                     } else info.WARRANTYDETAIL = "OW";
                 }
+                if (HuaweiUtils.EstadosFinalesFacturado.Contains(estado))
+                    info.REMARK = "Penalized";
             }
             
             if (!string.IsNullOrEmpty(info.NEWPSID)) { // es un cambio de telefono
@@ -248,12 +250,16 @@ public partial class ESB
 
             // Ahora la reparacion es actualizacion de software
             info.REPAIRWAY = HuaweiUtils.CodigoReparacionActualizacionSoftware;
+            info.REMARK = "Penalized";
         } else if (string.IsNullOrEmpty(info.NEWPSID)) {
             string newitemcode, boarditemcode;
-            if (HuaweiUtils.GetItemCodeByIMEI(info.NEWPSID, out newitemcode, out boarditemcode)) {
-                /*info.NEWITEMCODE = newitemcode;
-                info.BOARDITEMCODE = boarditemcode;*/
-            }
+            try {
+                if (HuaweiUtils.GetItemCodeByIMEI(info.NEWPSID, out newitemcode, out boarditemcode))
+                {
+                    /*info.NEWITEMCODE = newitemcode;
+                    info.BOARDITEMCODE = boarditemcode;*/
+                }
+            } catch { }
         }
 
         // Verificamos que no se valla ningun campo en null

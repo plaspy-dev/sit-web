@@ -996,7 +996,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
-                if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint)) {
+                /*if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint)) {
 
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca) {
 
@@ -1005,7 +1005,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             return;
                         }
                     }
-                }
+                }*/
 
                 if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
                 {    

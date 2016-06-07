@@ -1544,12 +1544,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
             {
-                Shared modelo = Shared.Get(HModelo.Value);
-                if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca) {
-                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
+                if (fechaReparacion.Length > 0) {// actualizamos motorola 
+                    Shared modelo = Shared.Get(HModelo.Value);
+                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
                     {
-                        LMensaje.Text = conector.LastError;
-                        return;
+                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
                     }
                 }
             }
@@ -1764,7 +1767,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             propiedades= marca.Descripcion.Replace("?","");
         }
 
+        Shared modelo = Shared.Get(HModelo.Value);
         UCVerificacion.InternalVisible = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&2)==2;
+        if (modelo.Descripcion.ToLower().Contains("modem ") || modelo.Descripcion.ToLower().Contains("planta "))
+            UCVerificacion.InternalVisible = false; // No lo activamos para plantas o nombre
 
         // verificamos si la marca tiene parametros adiciones
         try
