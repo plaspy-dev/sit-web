@@ -276,6 +276,12 @@
                 </td>
             </tr>
             </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PParametro2" Visible="false">
+                <tr>
+                    <td>Fotos requeridas</td>
+                    <td><asp:TextBox runat="server" ID="TParametro2" CssClass="entero"></asp:TextBox></td>
+                </tr>
+            </asp:PlaceHolder>
           <tr>
             <td></td>
             <td><asp:CheckBox runat="server" ID="CNecesita" Visible="false" Text="Necesita" /></td>
@@ -350,6 +356,7 @@
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:BoundField SortExpression="extra" DataField="extra" HeaderText="Código Motorola" Visible="false" />
+                    <asp:BoundField SortExpression="parametro2" DataField="parametro2" HeaderText="Fotos Requeridas" ItemStyle-HorizontalAlign="Right" Visible="false" />
                 </Columns>
             </asp:GridView>
             <asp:SqlDataSource ID="SResultados" runat="server" 
@@ -363,6 +370,7 @@
                         ,parametro1.nombre AS parametro1nombre
                         ,shared.szParametro2
                         ,shared.szParametro1
+                        ,shared.parametro2
                         ,CONCAT(parametro2.szReservado,'-',parametro2.nombre,': ', parametro2.descripcion) AS estadosamsung
                         FROM shared 
                         LEFT JOIN shared AS parametro1 ON (parametro1.id=shared.parametro1)

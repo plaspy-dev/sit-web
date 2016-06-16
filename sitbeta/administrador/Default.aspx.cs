@@ -91,6 +91,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Parámetros facturados", (int)Shared.Tipos.ParametrosFacturados, parent);
             Add("Problemas", (int)Shared.Tipos.Problemas, parent);
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
+            Add("Resultado calidad", (int)Shared.Tipos.ResultadoCalidad, parent);
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
             Add("Tipo de clientes", (int)Shared.Tipos.TipoCliente, parent);
@@ -104,6 +105,18 @@ public partial class administrador_Default : System.Web.UI.Page
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
 
             switch(Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.ResultadoCalidad:
+                    DataControlField comentarios = GResultado.GetGridColumn("Necesita1");
+                    comentarios.Visible =
+                    CNecesita.Visible = true;
+                    comentarios.HeaderText = "Comentarios";
+                    CNecesita.Text = "Requiere comentarios";
+                    break;
+                case (int)Shared.Tipos.EstadoInspeccionFisica:
+                    PParametro2.Visible = true;
+                    DataControlField codigo = GResultado.GetGridColumn("Fotos Requeridas");
+                    codigo.Visible = true;
+                    break;
                 case (int)Shared.Tipos.MotivoDevolucionRepuestos:
                     DataControlField necesita = GResultado.GetGridColumn("Necesita1");
                     necesita.Visible =
@@ -293,6 +306,8 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["extra"] = DProblemaMotorola.SelectedValue;
                 query["szParametro1"] = TCodigoHuawei.Text;
             }
+            if (PParametro2.Visible)
+                query["parametro2"] = TParametro2.Text;
             if (PAmdocs.Visible)
                 query["szParametro2"] = DAmdocs.SelectedValue;
             if (PEstadoSamsung.Visible)
@@ -314,6 +329,10 @@ public partial class administrador_Default : System.Web.UI.Page
 
             if (HId.Value.Length == 0)
             {
+                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoInspeccionFisica) {
+                    query["parametro1"] = conector.QueryString("SELECT MAX(parametro1)+1 FROM shared WHERE nReservado=9");
+                }
+
                 query["nReservado"] = HTipo.Value;
                 szQuery = query.GetInsert();
                 mensaje = TNombre.Text + " ingresado";
@@ -352,6 +371,12 @@ public partial class administrador_Default : System.Web.UI.Page
             TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
 
         switch(Convert.ToInt32(HTipo.Value)) {
+            case (int)Shared.Tipos.ResultadoCalidad:
+                CNecesita.Checked = info.parametro1==1;
+                break;
+            case (int)Shared.Tipos.EstadoInspeccionFisica:
+                TParametro2.Text = info.parametro2==null ? "" : info.parametro2.ToString();
+                break;
             case (int)Shared.Tipos.Ciudades:
                 TszReservado.Text= GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
                 break;

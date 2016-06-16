@@ -34,11 +34,16 @@
             <div class="form-group">
                 <asp:Label runat="server" ID="L" AssociatedControlID="TODS" Text="ODS o IMEI"></asp:Label>
                 <asp:TextBox runat="server" ID="TODS" CssClass="form-control"></asp:TextBox>
-                <div style="text-align: center">
-                <div class="g-recaptcha" style="padding: 5px; display: inline-block" data-sitekey="<%= ConfigurationManager.AppSettings["RecapchaSiteKey"] %>"></div>
-                </div>
-            <div>
+                <hr style="margin: 10px;" />
+                <asp:Panel runat="server" ID="PC"  style="text-align: center">
+                <asp:Image runat="server" ID="ICaptcha" ImageUrl="~/ODS/Captcha" /><br />
+                Introduzca el texto de la imagen superior<br />
+                <asp:TextBox runat="server" ID="TCaptcha" CssClass="form-control"></asp:TextBox>
+                </asp:Panel>
+            <div>&nbsp;
                 <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
+                <asp:RequiredFieldValidator ControlToValidate="TCaptcha" ErrorMessage="Por favor realice la validación del Captcha." 
+	                ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true"></asp:RequiredFieldValidator>
             <asp:RequiredFieldValidator ControlToValidate="TODS" ErrorMessage="Por favor ingrese un numero de ODS o IMEI." 
 	            ID="R" runat="server" Display="Dynamic" SetFocusOnError="true"></asp:RequiredFieldValidator>
             <asp:RegularExpressionValidator ControlToValidate="TODS" ValidationExpression="^[0-9]+$" ID="REntero" runat="server" 

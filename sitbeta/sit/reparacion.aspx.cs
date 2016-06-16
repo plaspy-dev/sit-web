@@ -1768,9 +1768,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
 
         Shared modelo = Shared.Get(HModelo.Value);
+        LVerifacion.Visible= 
         UCVerificacion.InternalVisible = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&2)==2;
         if (modelo.Descripcion.ToLower().Contains("modem ") || modelo.Descripcion.ToLower().Contains("planta "))
-            UCVerificacion.InternalVisible = false; // No lo activamos para plantas o nombre
+            LVerifacion.Visible = UCVerificacion.InternalVisible = false; // No lo activamos para plantas o nombre
 
         // verificamos si la marca tiene parametros adiciones
         try

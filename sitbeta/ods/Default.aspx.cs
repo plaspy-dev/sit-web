@@ -24,14 +24,16 @@ public partial class ods_Default : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
-
             string ods = TODS.Text = Utilidades.QueryString(this, "ods");
-
             if (!string.IsNullOrEmpty(ods)) {
                 ods= ods.Trim();
                 TODS.Text = ods;
             }
         }
+        string captcha = Guid.NewGuid().ToString();
+        ICaptcha.ImageUrl = "~/ODS/Captcha/" + captcha;
+        ViewState["oldcaptcha"] = ViewState["captcha"];
+        ViewState["captcha"] = captcha;
     }
 
     protected void ShowODS() {
@@ -366,12 +368,39 @@ public partial class ods_Default : System.Web.UI.Page
         if (!IsValid)
             return;
 
-        if (!ValidateRecapcha())
+        if (PC.Visible)
         {
-            LMensaje.Text = "Por favor realice la validación del Captcha.";
-            return;
-        }
+            string sessionid = (string)ViewState["oldcaptcha"];
+            string captchavalue = (string)Session[sessionid];
+            if (!string.IsNullOrEmpty(captchavalue))
+                Session.Remove(captchavalue);
+            if (string.IsNullOrEmpty(sessionid) || string.IsNullOrEmpty(captchavalue) || captchavalue.ToLower() != TCaptcha.Text.ToLower())
+            {
+                RDatos.DataSource = null;
+                RDatos.DataBind();
+                PN.Visible = false;
+                TCaptcha.Text = "";
+                TCaptcha.Focus();
+                LMensaje.Text = "Por favor realice la validación del Captcha.";
+                return;
+            }
 
+            TCaptcha.Text = "";
+            PC.Visible = false;
+            R5.Visible = false;
+            Session["captchacount"] = 0;
+        } else {
+            int count = 0;
+            if (Session["captchacount"] != null)
+                count= (int)Session["captchacount"];
+            count++;
+            Session["captchacount"] = count;
+            if (count > 5)
+            {
+                PC.Visible = true;
+                R5.Visible = true;
+            }
+        }
         ShowODS();
         // Response.Redirect("~/ODS/" + TODS.Text + "?f=" + Request.QueryString["f"]);
     }

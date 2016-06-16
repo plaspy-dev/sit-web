@@ -1,93 +1,176 @@
 ﻿<%@ Page Title="Consultor" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="consultor.aspx.cs" Inherits="sit_consultor" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("patternLock.css")%>" />
+    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("consultor.css")%>" />
+    <script type="text/javascript" src="<%=SITVersion.JSPath("patternLock.js")%>"></script>
+    <script type="text/javascript">
+        $(function () {
+            var patterLock = new PatternLock("#patternContainer", {
+                enableSetPattern : true,
+                onDraw: function (pattern) {
+                    $("#<%=TPatron.ClientID %>").val(pattern);
+                }
+            });
+            var $counter = $(".counter");
+            var totalc= <%= TFalla.MaxLength %>;
+            $('#<%= TFalla.ClientID %>').keyup(function() {                
+                var $this = $(this);
+                var maxlength = totalc; // $this.attr('maxlength');
+                var text = $this.val();
+                if (text.length > maxlength) {
+                    // truncate excess text (in the case of a paste)
+                    $this.val(text.substring(0,maxlength));
+                    e.preventDefault();
+                }
+                
+                var remaining= totalc-$this.val().length;
+                $counter.text("Quedan " + remaining + " caracteres");
+            }).attr("maxlength", totalc);
+            patterLock.setPattern($("#<%=TPatron.ClientID %>").val());
+            <% if (!BAceptar.Enabled) {%>patterLock.disable();<%} %>
+        });
+    </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-    <table style="border-collapse: collapse;">
+    <table>
         <tr>
-            <td>CAV</td>
-            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
-                        DataTextField="nombre" DataValueField="id">
-                    </asp:DropDownList>
-                <asp:SqlDataSource ID="SCAC" runat="server" 
-                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
-                </asp:SqlDataSource>
+            <td style="vertical-align:top;">
+                <table style="border-collapse: collapse;" class="GridC">
+                    <tr>
+                        <td>CAV</td>
+                        <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
+                                    DataTextField="nombre" DataValueField="id">
+                                </asp:DropDownList>
+                            <asp:SqlDataSource ID="SCAC" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                            </asp:SqlDataSource>
+                        </td>
+                        <asp:PlaceHolder runat="server" ID="PM" Visible="false">
+                        <td>ODS</td>
+                        <td><asp:HyperLink runat="server" ID="HODS" NavigateUrl="~/ODS/Ingreso?ods=" Target="_blank"></asp:HyperLink></td>
+                        </asp:PlaceHolder>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="tdHeader">Datos de Usuario</td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Documento<asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REntero" runat="server" 
+	                                                ErrorMessage="Por favor ingrese un documento sin puntos, ni guiones." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator>
+                            <asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]{6,}$" ID="R8" runat="server" 
+	                                                ErrorMessage="Por favor ingrese un documento de mínimo 6 digitos." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator>
+                            <asp:RequiredFieldValidator ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento." 
+	                            ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                        </td>
+                        <td><asp:TextBox runat="server" ID="TDocumento"></asp:TextBox></td>
+                        <td></td>
+                        <td class="tdr"></td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Servicio<asp:RequiredFieldValidator ControlToValidate="DServicio" ErrorMessage="Por favor seleccione un servicio."
+	                    ID="RS" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td>
+                            <asp:DropDownList ID="DServicio" runat="server" DataSourceID="SServicio" CssClass="amc" Width="100%" 
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:SqlDataSource ID="SServicio" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=43 AND nombre NOT LIKE '%infor%' AND szReservado IS NULL ORDER BY nombre">
+                            </asp:SqlDataSource>
+                        </td>
+                        <td>Tipo<asp:RequiredFieldValidator ControlToValidate="DTipo" ErrorMessage="Por favor seleccione un tipo de cliente." 
+	                        ID="R9" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td class="tdr"><asp:DropDownList ID="DTipo" runat="server" DataSourceID="STipo" CssClass="anchomaxcombo" 
+                                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                </asp:DropDownList>
+                            <asp:SqlDataSource ID="STipo" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=44 AND szReservado IS NULL ORDER BY nombre">
+                            </asp:SqlDataSource></td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Nombres<asp:RequiredFieldValidator ControlToValidate="TNombres" ErrorMessage="Por favor ingrese un nombre." 
+	                        ID="R6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td><asp:TextBox runat="server" ID="TNombres"></asp:TextBox></td>
+                        <td>Apellidos</td>
+                        <td class="tdr"><asp:TextBox runat="server" ID="TApellidos"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">MIN<asp:RegularExpressionValidator ControlToValidate="TMIN" ValidationExpression="^[0-9]+$" ID="R1" runat="server" 
+	                                                ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+                        <td><asp:TextBox runat="server" ID="TMIN"></asp:TextBox></td>
+                        <td>Dirección</td>
+                        <td class="tdr"><asp:TextBox runat="server" ID="TDireccion"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="tdHeader">Información de Contacto</td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Teléfono de contacto<asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="R2" runat="server" 
+	                                                ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+                        <td><asp:TextBox runat="server" CssClass="entero" ID="TTelefono"></asp:TextBox></td>
+                        <td>Teléfono de contacto 2<asp:RegularExpressionValidator ControlToValidate="TMovil" ValidationExpression="^[0-9]+$" ID="R3" runat="server" 
+	                                                 ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
+                        <td class="tdr"><asp:TextBox runat="server" CssClass="entero" ID="TMovil"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Correo Electrónico<asp:RegularExpressionValidator ID="R4" ControlToValidate="TCorreo" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" runat="server" Display="Dynamic" SetFocusOnError="true" ErrorMessage="Por favor ingrese una dirección de correo electrónico valida.">*</asp:RegularExpressionValidator></td>
+                        <td class="tdr" colspan="3"><asp:TextBox runat="server" Width="99%" ID="TCorreo"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="tdHeader" style="position: relative"><span class="counter">Quedan 500 caracteres</span>Falla Relacionada</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="tdl tdr"><asp:TextBox runat="server" skey="1" MaxLength="500" Height="95px" placeholder="Comentarios adicionales de usuario, indique si este equipo o IMEI ha ingresado en más de una ocasión a Servicio Técnico." ID="TFalla" Width="99%" TextMode="MultiLine"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">
+                            <asp:HyperLink runat="server" ID="HArchivo" Text="Soporte"></asp:HyperLink>
+                            <asp:RegularExpressionValidator ControlToValidate="FArchivo" ID="RA" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
+                        </td>
+                        <td><asp:FileUpload runat="server" ID="FArchivo" /></td>
+                        <td></td>
+                        <td class="tdr"></td>
+                    </tr>
+                    <tr>
+                        <td class="tdb tdr tdl" colspan="4" style="height: 2.9em"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label> <asp:ValidationSummary runat="server" ID="V" />&nbsp;</td>
+                    </tr>
+                </table>
             </td>
-            <asp:PlaceHolder runat="server" ID="PM" Visible="false">
-            <td>ODS</td>
-            <td><asp:HyperLink runat="server" ID="HODS" NavigateUrl="~/ODS/Ingreso?ods=" Target="_blank"></asp:HyperLink></td>
-            </asp:PlaceHolder>
-        </tr>
-        <tr>
-            <td colspan="4" class="tdHeader">Datos de usuario</td>
-        </tr>
-        <tr>
-            <td class="tdl">Documento<asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]+$" ID="REntero" runat="server" 
-	                                    ErrorMessage="Por favor ingrese un documento sin puntos, ni guiones." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator>
-                <asp:RegularExpressionValidator ControlToValidate="TDocumento" ValidationExpression="^[0-9]{6,}$" ID="R8" runat="server" 
-	                                    ErrorMessage="Por favor ingrese un documento de mínimo 6 digitos." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator>
-                <asp:RequiredFieldValidator ControlToValidate="TDocumento" ErrorMessage="Por favor ingrese un documento." 
-	                ID="R5" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            <td style="vertical-align:top;">
+                <table class="GridC">
+                    <tr style="border: none; height: 1.9em;">
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="tdHeader">Seguridad</td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Código de seguridad</td>
+                        <td class="tdr"><asp:TextBox runat="server" ID="TContrasena"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="tdHeader">Patrón de Bloqueo</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="tdl tdr tdb"><div id="patternContainer"></div><asp:TextBox runat="server" ID="TPatron" CssClass="hide"></asp:TextBox></td>
+                    </tr>
+                </table>
             </td>
-            <td><asp:TextBox runat="server" ID="TDocumento"></asp:TextBox></td>
-            <td>Tipo</td>
-            <td class="tdr"><asp:RadioButtonList runat="server" ID="RTipo" RepeatColumns="2">
-                <asp:ListItem Text="Final" Value="" Selected="True"></asp:ListItem>
-                <asp:ListItem Text="Distribuidor" Value="1"></asp:ListItem>
-                </asp:RadioButtonList></td>
-        </tr>
-        <tr class="altrow">
-            <td class="tdl">Nombres<asp:RequiredFieldValidator ControlToValidate="TNombres" ErrorMessage="Por favor ingrese un nombre." 
-	            ID="R6" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-            <td><asp:TextBox runat="server" ID="TNombres"></asp:TextBox></td>
-            <td>Apellidos</td>
-            <td class="tdr"><asp:TextBox runat="server" ID="TApellidos"></asp:TextBox></td>
         </tr>
         <tr>
-            <td class="tdl">MIN<asp:RegularExpressionValidator ControlToValidate="TMIN" ValidationExpression="^[0-9]+$" ID="R1" runat="server" 
-	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-            <td><asp:TextBox runat="server" ID="TMIN"></asp:TextBox></td>
-            <td>Dirección</td>
-            <td class="tdr"><asp:TextBox runat="server" ID="TDireccion"></asp:TextBox></td>
-        </tr>
-        <tr>
-            <td colspan="4" class="tdHeader">Información de contacto</td>
-        </tr>
-        <tr class="altrow">
-            <td class="tdl">Teléfono fijo<asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="R2" runat="server" 
-	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-            <td><asp:TextBox runat="server" ID="TTelefono"></asp:TextBox></td>
-            <td>Teléfono móvil<asp:RegularExpressionValidator ControlToValidate="TMovil" ValidationExpression="^[0-9]+$" ID="R3" runat="server" 
-	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-            <td class="tdr"><asp:TextBox runat="server" ID="TMovil"></asp:TextBox></td>
-        </tr>
-        <tr>
-            <td class="tdl">Correo electrónico<asp:RegularExpressionValidator ID="R4" ControlToValidate="TCorreo" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" runat="server" Display="Dynamic" SetFocusOnError="true" ErrorMessage="Por favor ingrese una dirección de correo electrónico valida.">*</asp:RegularExpressionValidator></td>
-            <td class="tdr" colspan="3"><asp:TextBox runat="server" Width="99%" ID="TCorreo"></asp:TextBox></td>
-        </tr>
-        <tr class="altrow">
-            <td colspan="4" class="tdl tdr">Falla relacionada</td>
-        </tr>
-        <tr>
-            <td colspan="4" class="tdl tdr"><asp:TextBox runat="server" ID="TFalla" Width="99%" TextMode="MultiLine"></asp:TextBox></td>
-        </tr>
-        <tr class="altrow">
-            <td>
-                <asp:HyperLink runat="server" ID="HArchivo" Text="Soporte"></asp:HyperLink>
-                <asp:RegularExpressionValidator ControlToValidate="FArchivo" ID="RA" SetFocusOnError="true" ValidationExpression="^.+\.((jpg)|(JPG)|(jpeg)|(JPEG))$" Display="Dynamic" runat="server" ErrorMessage="Por favor seleccione un archivo de imagen con formato jpg.">*</asp:RegularExpressionValidator>
-            </td>
-            <td><asp:FileUpload runat="server" ID="FArchivo" /></td>
-        </tr>
-        <tr class="altrow">
-            <td colspan="4"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label> <asp:ValidationSummary runat="server" ID="V" /></td>
-        </tr>
-        <tr>
-            <td colspan="4" align="right">
+            <td align="right">
                 <asp:Button runat="server" ID="BAceptar" Text="Aceptar" OnClick="BAceptar_Click" />
                 <asp:Button runat="server" ID="BCancelar" Text="Cancelar" CausesValidation="false" OnClick="BCancelar_Click" />
             </td>
+            <td></td>
         </tr>
     </table>
 </asp:Content>

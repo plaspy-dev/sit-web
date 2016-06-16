@@ -16,6 +16,7 @@ public class S3Bucket
     public static readonly string BucketName = ConfigurationManager.AppSettings["AWS:S3Bucket"];
     public const string CarpetaBrowser = "browser";
     public const string CarpetaFotosReparacion= "fotos";
+    public const string CarpetaFotosIngreso = "ingreso";
     public const string CarpetaAlmacen = "fabricante";
     public const string CarpetaCasosClaro = "Casos";
     public const string CarpetaSistemas = "sistemas";

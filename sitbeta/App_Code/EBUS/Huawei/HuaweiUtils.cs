@@ -26,6 +26,7 @@ public class HuaweiUtils
     public static string OverrideMainBoard = ConfigurationManager.AppSettings["Huawei:OverrideMainBoard"];
     public static string IdMarca = "4448";
     public static string CodigoReparacionTarjeta = "301";
+    public static string CodigoCambioEquipo = "118A";
     public const int RemarkMaxLen = 400;
     public const string CodigoReparacionActualizacionSoftware = "105";
     /*

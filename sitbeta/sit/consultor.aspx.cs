@@ -40,7 +40,10 @@ public partial class sit_consultor : System.Web.UI.Page
                 query += "falla";
                 query += "creacion";
                 query += "usuario";
+                query += "servicio";
                 query += "ods";
+                query += "contrasena";
+                query += "patron";
 
                 using (CConector conector = new CConector())
                 {
@@ -54,7 +57,8 @@ public partial class sit_consultor : System.Web.UI.Page
 
                         DCAC.SelectedValue= reader["cav"].ToString();
                         TDocumento.Text= reader["documento"].ToString();
-                        RTipo.SelectedValue= reader["tipo"].ToString();
+                        Utilidades.SelectInDropDown(DTipo, reader["tipo"]);
+                        Utilidades.SelectInDropDown(DServicio, reader["servicio"]);
                         TNombres.Text= reader["nombres"].ToString();
                         TApellidos.Text= reader["apellidos"].ToString();
                         TMIN.Text= reader["min"].ToString();
@@ -65,6 +69,8 @@ public partial class sit_consultor : System.Web.UI.Page
                         TFalla.Text= reader["falla"].ToString();
                         HODS.Text = reader["ods"].ToString();
                         HODS.NavigateUrl += reader["ods"].ToString();
+                        TContrasena.Text = reader["contrasena"].ToString();
+                        TPatron.Text = reader["patron"].ToString();
                         if (usuario.GetPermisosRaiz("~/sit/ingreso.aspx") > 0)
                             HODS.NavigateUrl = "";
 
@@ -96,7 +102,7 @@ public partial class sit_consultor : System.Web.UI.Page
 
             query["cav"] = DCAC.SelectedValue;
             query["documento"] = TDocumento.Text;
-            query["tipo"] = RTipo.SelectedValue;
+            query["tipo"] = DTipo.SelectedValue;
             query["nombres"] = TNombres.Text;
             query["apellidos"] = TApellidos.Text;
             query["min"] = TMIN.Text;
@@ -105,6 +111,9 @@ public partial class sit_consultor : System.Web.UI.Page
             query["movil"] = TMovil.Text;
             query["email"] = TCorreo.Text;
             query["falla"] = TFalla.Text;
+            query["servicio"] = DServicio.SelectedValue;
+            query["contrasena"] = TContrasena.Text;
+            query["patron"] = TPatron.Text;
 
             if (string.IsNullOrEmpty(id))
             {

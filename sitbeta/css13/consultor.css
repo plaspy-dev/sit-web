@@ -1,0 +1,67 @@
+﻿#patternContainer .patt-wrap {
+    z-index: 10;
+}
+#patternContainer .patt-circ.hovered {
+    background-color: #cde2f2;
+    border: none;
+}
+#patternContainer .patt-circ.hovered .patt-dots {
+    display: none;
+}
+#patternContainer .patt-circ.dir {
+    background-image: url('images/icon-arrow.png');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+#patternContainer .patt-circ.e {
+    -webkit-transform: rotate(0);
+    transform: rotate(0);
+}
+#patternContainer .patt-circ.s-e {
+    -webkit-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+#patternContainer .patt-circ.s {
+    -webkit-transform: rotate(90deg);
+    transform: rotate(90deg);
+}
+#patternContainer .patt-circ.s-w {
+    -webkit-transform: rotate(135deg);
+    transform: rotate(135deg);
+}
+#patternContainer .patt-circ.w {
+    -webkit-transform: rotate(180deg);
+    transform: rotate(180deg);
+}
+#patternContainer .patt-circ.n-w {
+    -webkit-transform: rotate(225deg);
+    transform: rotate(225deg);
+}
+#patternContainer .patt-circ.n {
+    -webkit-transform: rotate(270deg);
+    transform: rotate(270deg);
+}
+#patternContainer .patt-circ.n-e {
+    -webkit-transform: rotate(315deg);
+    transform: rotate(315deg);
+}
+.tdHeader {
+    font-size: 14px;
+    /*font-weight: normal;*/
+    text-align: center;
+    padding: 1px !important;
+}
+.GriView,.GriView td,.GridC,.GridC td {
+    padding: 2px 1px;
+}
+.counter {
+    /*float: right;*/
+    font-size: 10px;
+    font-weight: normal;
+    padding-top: 8px;
+    padding-right: 11px;
+    position: absolute;
+    width: 100%;
+    text-align: right;
+    display: block;
+}

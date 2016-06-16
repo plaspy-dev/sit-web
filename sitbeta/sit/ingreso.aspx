@@ -1,5 +1,4 @@
-﻿
-<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
+﻿<%@ Page Title="Ingreso" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ingreso.aspx.cs" Inherits="sit_ingreso" %>
 <%@ Register src="~/sit/correccion/tipo.ascx" TagName="correcciones" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Modelo.ascx" TagName="Modelo" TagPrefix="uc1" %>
 <%@ Register Src="~/sit/Alerta.ascx" TagName="Alerta" TagPrefix="uc1" %>
@@ -58,6 +57,7 @@ input[type="text"],textarea
 @"<!--[if lte IE 8]><style type='text/css'>.amc { width: 150px; }</style><![endif]-->"
 %>
 <script type="text/javascript">
+    var maxSizeFile=<%= MaxFileSize %>;
     var dropBateria = null;
     var dropMemoria = null;
 
@@ -90,6 +90,33 @@ input[type="text"],textarea
             if ($("label[for='" + $(this).attr('id') + "']").text().toLowerCase().indexOf('fuera') != -1)
                 enableValidator($("#<%= RFactura.ClientID %>")[0], $(this).is(":checked"));
         });
+    }
+
+    function cvFoto_ServerValidate(sender, args) {
+        args.IsValid = false;
+        var requiredphotos = 0;
+        $(".ec").each(function () {
+            if (inspeccion[$(this).val()]) {
+                if(inspeccion[$(this).val()]>requiredphotos)
+                    requiredphotos= inspeccion[$(this).val()];
+            }
+        });
+
+        sender.errormessage="Por favor seleccione por lo menos " + requiredphotos + " archivos";
+        var inputFoto=$("#<%= FFoto.ClientID %>")[0];
+        if (inputFoto.files.length >= requiredphotos) {
+            for (var i = 0; i < inputFoto.files.length; i++) {
+                /*if (!inputFoto.files[i].name.startsWith('<%= ViewState["ods"] %>')) // tiene que iniciar con el numero de ods
+                    return;*/
+                if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") 
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg")
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("zip"))
+                    return;
+                if (inputFoto.files[i].size > maxSizeFile)
+                    return;
+            }
+            args.IsValid = true;
+        }
     }
 
     $(function() {
@@ -571,7 +598,7 @@ input[type="text"],textarea
                         </tr>
                         <tr class="altrow">
                             <td>
-                                <asp:DropDownList ID="DI" runat="server" DataSourceID="SValor" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:DropDownList ID="DI" runat="server" DataSourceID="SValor" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" CssClass="ec">
                                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                 </asp:DropDownList>
                                 <asp:SqlDataSource ID="SValor" runat="server" 
@@ -614,6 +641,34 @@ input[type="text"],textarea
             </asp:SqlDataSource>
         </td>
     </tr>
+    <tr>
+        <td colspan="6" class="GridHeader">Registro fotográfico</td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdl tdr">
+            <asp:UpdatePanel runat="server" ID="URF" UpdateMode="Conditional" Visible="false">
+                <ContentTemplate>
+                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
+                        <ItemTemplate>
+                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                        </FooterTemplate>
+                    </asp:DataList>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PSubirImagenes">
+    <tr>
+        <td class="tdl">Archivos<asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 1 archivos." 
+                        ClientValidationFunction="cvFoto_ServerValidate" OnServerValidate="CVFoto_ServerValidate"
+                        Display="Dynamic" SetFocusOnError="true" ControlToValidate="FFoto" ValidateEmptyText="true">*</asp:CustomValidator></td>
+        <td colspan="5" class="tdr"><asp:FileUpload runat="server" ID="FFoto" AllowMultiple="true" /></td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
         <td colspan="6" class="inconsistencia tdr" id="inconsistencias">
              <asp:UpdatePanel ID="UI" runat="server" UpdateMode="Conditional">

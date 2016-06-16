@@ -113,6 +113,7 @@ public class Consulta
                         foreach (XmlNode tablas in child.ChildNodes)
                         {
                             string sintaxis = "";
+                            string sintaxis2 = "";
                             foreach (XmlNode vars in tablas.ChildNodes)
                             {
                                 switch (vars.Name.ToLower())
@@ -120,7 +121,7 @@ public class Consulta
                                     case "titulo":
                                         break;
                                     case "sintaxis":
-                                        sintaxis = vars.InnerText;
+                                        sintaxis = vars.InnerText.Trim();
                                         break;
                                     default:
                                         Variable info = new Variable("$" + tablas.Name + "." + vars.Name, sintaxis, vars.ChildNodes);
@@ -221,6 +222,9 @@ public class Consulta
         int pos=campo.IndexOf('$');
         if (pos==-1) // no es una variable
             return SDG.Componentes.Query.GetValor(campo);
+        campo = campo.Trim();
+        if (campo.StartsWith("$(") && campo.EndsWith(")"))
+            return campo.Trim().Substring(2, campo.Length-3);
         foreach (Variable var in variables)
         {
             if (campo.Contains(var.Nombre))
@@ -238,7 +242,7 @@ public class Consulta
                     }
                 } else campo = campo.Replace(var.Nombre, var.Metodo.Replace("%0", "0").Replace("%%d", cuenta));
 
-                if (!joins.Contains(var.ParentJoin.Replace("%%d", cuenta)))
+                if (!string.IsNullOrEmpty(var.ParentJoin) && !joins.Contains(var.ParentJoin.Replace("%%d", cuenta)))
                     joins.Add(var.ParentJoin.Replace("%%d", cuenta));
                 if (var.Join != null && !joins.Contains(var.Join.Replace("%%d", cuenta).Replace("%0", indice)))
                     joins.Add(var.Join.Replace("%%d", cuenta).Replace("%0", indice));

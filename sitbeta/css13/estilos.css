@@ -187,16 +187,15 @@ table .tablecollapse {
 {
     margin: 10px auto;
     border: 1px #ccc solid;
-    background-color: #fff;
     color: #000;
     font-weight: bold;
+    background-image: url(../img/mini-hero-bg.png);
+    background-color: #f0f0f0;
+    background-repeat: repeat;
     border-bottom: 2px #B40303 solid;
 }
 .tdHeader>div 
 {
-    background-color: #f0f0f0;
-    background-image: url(../img/mini-hero-bg.png);
-    background-repeat: repeat;
     border: 3px #fff solid;
 }
 .tda,.tdb
@@ -218,22 +217,22 @@ table .tablecollapse {
 .GridView {
     border-collapse: collapse;
 }
-.GridView th, .GridHeader th 
+.GridView > th, .GridHeader th 
 {
     width: 1px;
     text-align: left;
 }
-.GridView tr:nth-child(odd),.GridRow
+.GridView > tbody > tr:nth-child(odd),.GridRow
 {
     border: 1px solid #ccc;
     background: #FFFFFF;
 }
-.GridView tr:nth-child(even), .GridAltRow 
+.GridView > tbody > tr:nth-child(even), .GridAltRow 
 {
     border: 1px solid #ccc; 
     background: #f0f0f0;
 }
-.GridView tr:hover, .GridRow:hover,.GridAltRow:hover
+.GridView > tbody > tr:hover, .GridRow:hover,.GridAltRow:hover
 {
     border: 1px solid #ccc; 
     background: #D1E2F2;

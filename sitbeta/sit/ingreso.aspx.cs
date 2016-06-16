@@ -18,9 +18,13 @@ using SDG.EBUS.Motorola;
 using SDG.EBUS.Samsung;
 using Google.Apis.Storage.v1;
 using Google.Apis.Storage.v1.Data;
+using Amazon.S3.Model;
+using Amazon.S3.Transfer;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
+    public const int MaxFileSize = 1024 * 1024;
+
     protected void Page_Load(object sender, EventArgs e)
     {
         DWT.Start();
@@ -93,6 +97,14 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
             }
 
+            string varinspeccion = "var inspeccion={};";
+            foreach (Shared inspeccion in Shared.Get(Shared.Tipos.EstadoInspeccionFisica)) {
+                if(inspeccion.parametro2!=null)
+                    varinspeccion += string.Format("inspeccion[{0}]={1};", inspeccion.parametro1, inspeccion.parametro2);
+            }
+            JavaScriptUtil.RegisterScriptBlock(Page, "inspeccion", varinspeccion);
+            // ClientScript.RegisterStartupScript(typeof(string), "inspeccion", varinspeccion, true);
+
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());
             DCAC.Enabled = usuario.CanUpdate() /*|| DateTime.Now.DayOfWeek == DayOfWeek.Sunday*/ || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO;
             Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
@@ -144,6 +156,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                         {
                             DWT.AddTime();
 
+                            PSubirImagenes.Visible = usuario.CanUpdate();
+                            CVFoto.Visible = !usuario.CanUpdate();
+                            URF.Visible = true;
                             DTVCompra.Visible = false;
                             DTVFecha.Enabled = !usuario.CanUpdate();
                             BAceptar.Enabled = usuario.CanUpdate();
@@ -338,7 +353,6 @@ public partial class sit_ingreso : System.Web.UI.Page
                             reader = conector.Query(query.GetSelect("ods={0}", null, Query.GetValor(TODS.Text)));
                             if (reader != null && reader.Read())
                             {
-
                                 PCasoClaro.Visible = true;
                                 ListItem item = new ListItem(reader["nombre"].ToString(), reader["id"].ToString());
                                 item.Selected = true;
@@ -357,7 +371,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                             if (!usuario.CanUpdate())
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion);
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion, DFotos);
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                             }
@@ -433,6 +447,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 }
                             }
                             catch { }
+                            DWT.AddTime();
+                            ReloadPhotos();
                             DWT.AddTime();
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
                         }
@@ -1051,6 +1067,27 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             conector.Commit();
 
+            if (PSubirImagenes.Visible)
+            {
+                for (int i = 0; i < Request.Files.Count; i++)
+                {
+                    try
+                    {
+                        if (Request.Files[i].ContentLength <= 0)
+                            continue;
+                        TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
+                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosIngreso
+                            , GetPhotoName(id, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName)
+                            ));
+                    }
+                    catch (Exception ex)
+                    {
+                        LMensaje.Text = "<br/>Error subiendo la foto" + (i + 1) + ": " + ex.Message;
+                        return;
+                    }
+                }
+            }
+
             string url = Request.Url.AbsolutePath;
 
             if (string.IsNullOrEmpty((string)ViewState["ods"]))
@@ -1328,6 +1365,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         query += "creacion";
         query += "usuario";
         query += "ods";
+        query += "servicio";
 
         using (CConector conector = new CConector())
         {
@@ -1338,11 +1376,13 @@ public partial class sit_ingreso : System.Web.UI.Page
                 TNombre.Text= reader["nombres"].ToString() + " " + reader["apellidos"].ToString();
                 TMin.Text= reader["min"].ToString();
                 TDireccion.Text= reader["direccion"].ToString();
-                TTelefono.Text = reader["movil"].ToString();
+                TTelefono.Text = reader["telefono"].ToString();
                 if (string.IsNullOrEmpty(TTelefono.Text))
                     TTelefono.Text= reader["telefono"].ToString();
                 TEmail.Text= reader["email"].ToString();
                 TComentarios.Text= reader["falla"].ToString();
+                Utilidades.SelectInDropDown(DServicio, reader["servicio"]);
+                Utilidades.SelectInDropDown(DTipo, reader["tipo"]);
 
                 if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + DCasoClaro.SelectedValue + ".jpg") != null)
                 // if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))
@@ -1405,5 +1445,128 @@ public partial class sit_ingreso : System.Web.UI.Page
                     TTelefono.Text = flexible.FlexAttriValue;
             }
         }
+    }
+
+    protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        args.IsValid = false;
+        int totalPictures = 0;
+
+        List<Shared> inspeccion= Shared.Get(Shared.Tipos.EstadoInspeccionFisica);
+
+        for (int i = 0; i < DI.Items.Count; i++)
+        {
+            DropDownList drop = (DropDownList)DI.Items[i].FindControl("DI");
+            try {
+                Shared inspeccionfoto = inspeccion.Find(x => x.parametro1.ToString() == drop.SelectedValue);
+                if (inspeccionfoto.parametro2.Value> totalPictures)
+                    totalPictures= inspeccionfoto.parametro2.Value;
+            } catch { }
+        }
+        CVFoto.ErrorMessage = string.Format("Por favor seleccione por lo menos {0} archivos.", totalPictures);
+
+        if (Request.Files.Count >= totalPictures)
+        {
+            for (int i = 0; i < Request.Files.Count; i++)
+            {
+                if (Request.Files[i].ContentLength > MaxFileSize)
+                    return;
+                /*if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))
+                    return;*/
+                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
+                    return;
+            }
+            args.IsValid = true;
+        }
+    }
+
+    int ReloadPhotos()
+    {
+
+        if (TODS.Text.Length < 5)
+        {
+            DFotos.DataSource = null;
+            DFotos.DataBind();
+            return 0;
+        }
+
+        List<Miscelaneos> fotos = new List<Miscelaneos>();
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text);
+        foreach (string file in archivos)
+        {
+            string szFile = Path.GetFileName(file);
+            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/Ingreso/" + szFile));
+        }
+        DFotos.DataSource = fotos;
+        DFotos.DataBind();
+        return fotos.Count;
+    }
+
+    string GetPhotoName(string ods, int numero, string extension)
+    {
+        if (numero == 0)
+            return ods + extension;
+        return ods + "-" + (numero + 1) + extension;
+    }
+
+    public int GetPosition(string archivo)
+    {
+        Regex regex = new Regex("\\d+-(\\d+)\\.(jpg|zip)", RegexOptions.IgnoreCase);
+        Match match = regex.Match(archivo);
+        int posicion = 0;
+        if (match.Success)
+        {
+            posicion = Convert.ToInt32(match.Groups[1].Value) - 1;
+        }
+        return posicion;
+    }
+
+    protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
+    {
+        string archivo = DFotos.DataKeys[e.Item.ItemIndex].ToString();
+        int posicion = GetPosition(archivo);
+
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text).OrderBy(x => GetPosition(x)).ToList();
+        for (int i = posicion; i < archivos.Count; i++)
+        {
+            try
+            {
+                DeleteObjectRequest request = new DeleteObjectRequest
+                {
+                    BucketName = S3Bucket.BucketName,
+                    Key = archivos[i]
+                };
+                S3Bucket.amazonS3Client.DeleteObject(request);
+            }
+            catch (Exception ex)
+            {
+                LMensaje.Text = "No se pudo eliminar el archivo: " + GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
+                return;
+            }
+
+            if (i == archivos.Count - 1)
+                break;
+
+            try
+            {
+                CopyObjectRequest copiar = new CopyObjectRequest()
+                {
+                    SourceBucket = S3Bucket.BucketName,
+                    DestinationBucket = S3Bucket.BucketName,
+                    SourceKey = archivos[i + 1],
+                    DestinationKey = S3Bucket.CarpetaFotosIngreso + "/" + GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i + 1]))
+                };
+                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
+            }
+            catch (Exception ex)
+            {
+                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i + 1]);
+                return;
+            }
+        }
+
+        ReloadPhotos();
     }
 }

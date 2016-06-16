@@ -64,7 +64,7 @@ public partial class sit_reparacionh_verificacion : System.Web.UI.UserControl
     {
         if (!Page.ClientScript.IsClientScriptIncludeRegistered("verificacion"))
         {
-            Page.ClientScript.RegisterClientScriptInclude("verificacion", ResolveUrl("~/sit/reparacionh/verificacion.js"));
+            Page.ClientScript.RegisterClientScriptInclude("verificacion", ResolveUrl("~/sit/reparacionh/verificacion1.js"));
             Page.ClientScript.RegisterClientScriptBlock(typeof(string), "verificacion", "$inicio(function() { CheckBoxList.init('#" + CCheckM.ClientID + "');CheckBoxList.init('#" + CCheckO.ClientID + "'); });", true);
         }
 

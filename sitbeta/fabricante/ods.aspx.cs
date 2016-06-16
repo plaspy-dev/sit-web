@@ -414,6 +414,9 @@ public partial class fabricante_ods : System.Web.UI.Page
                 {
                     DFotos.DataSource = null;
                     DFotos.DataBind();
+
+                    DFIngreso.DataSource=null;
+                    DFIngreso.DataBind();
                 }
 
                 List<Miscelaneos> fotos = new List<Miscelaneos>();
@@ -425,6 +428,16 @@ public partial class fabricante_ods : System.Web.UI.Page
                 }
                 DFotos.DataSource = fotos;
                 DFotos.DataBind();
+
+                fotos = new List<Miscelaneos>();
+                archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text);
+                foreach (string file in archivos)
+                {
+                    string szFile = Path.GetFileName(file);
+                    fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/Ingreso/" + szFile));
+                }
+                DFIngreso.DataSource = fotos;
+                DFIngreso.DataBind();
             }
         }
     }

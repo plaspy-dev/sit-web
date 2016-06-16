@@ -767,7 +767,17 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /><br />
             <asp:CheckBox runat="server" Text="Máximo dos repuestos" Visible="false" ID="C2R" Checked="true" />
         </td>
-        <td colspan="2" align="right">
+        <td style="vertical-align: top;">
+            <asp:UpdatePanel runat="server" ID="ULV" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:LinkButton runat="server" ID="LVerifacion" Text="Verificación" Visible="false" OnClientClick="return showVerificationDialog();"></asp:LinkButton>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                </Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td align="right">
             <asp:TextBox runat="server" ID="TDOA" CssClass="hidet" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
                 Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 

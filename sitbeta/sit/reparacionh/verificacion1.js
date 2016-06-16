@@ -1,4 +1,9 @@
 ﻿var $defaultButton = null;
+function showVerificationDialog() {
+    $("#BCCAceptar").hide();
+    addDialog('#dPCheck', '#dCheck', true);
+    return false;
+}
 $inicio(function () {
     var $defaultButton = $("#corbut");
     if ($defaultButton.length == 0)
@@ -34,9 +39,10 @@ $inicio(function () {
     $("#verbut").click(function () {
         // primero validemos la pagina antes de mostrar el dialogo.
         if (Page_ClientValidate("")) {
-            if ($('#dCheck').length)
+            if ($('#dCheck').length) {
+                $("#BCCAceptar").show();
                 addDialog('#dPCheck', '#dCheck', true);
-            else $defaultButton.click();
+            } else $defaultButton.click();
         }
         return false;
     });

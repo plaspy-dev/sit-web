@@ -188,14 +188,17 @@ public partial class ESB
             {
                 Shared sintoma = Shared.Get(reader["csintoma"].ToString());
                 Shared reparacion = Shared.Get(reader["creparacion"].ToString());
-                if (reparacion.Nombre == HuaweiUtils.CodigoReparacionTarjeta) {// es un cambio de board
-                    string []codigos= nuevoModelo.szParametro3.Split(';');
+                if (reparacion.Nombre == HuaweiUtils.CodigoReparacionTarjeta)
+                {// es un cambio de board
+                    string[] codigos = nuevoModelo.szParametro3.Split(';');
                     if (codigos.Length > 1 && !string.IsNullOrEmpty(codigos[1]))
                     {
                         info.REPAIRWAY = reparacion.Extra;
-                        info.NEWITEMCODE = 
+                        info.NEWITEMCODE =
                         info.BOARDITEMCODE = codigos[1].Trim();
                     }
+                } else if (reparacion.Nombre == HuaweiUtils.CodigoCambioEquipo) {
+                    info.REPAIRWAY = reparacion.Extra;
                 }
                 switch (pos) {
                     case 0:
@@ -245,6 +248,7 @@ public partial class ESB
             info.SPARENUM3 =
             info.FAULTOTHERS =
             info.NEWPSID =
+            info.NEWSN= 
             info.BOARDITEMCODE =
             info.NEWITEMCODE = null;
 

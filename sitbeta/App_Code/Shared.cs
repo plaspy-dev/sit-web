@@ -63,6 +63,7 @@ public class Shared
         AlmacenUNOE=50,
         VerificacionObligatoria=51,
         VerificacionOpcional=52,
+        ResultadoCalidad=53,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };
