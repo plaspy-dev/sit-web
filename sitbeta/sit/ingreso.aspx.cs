@@ -1023,7 +1023,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }*/
 
-                if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
+                /*if (!string.IsNullOrEmpty(SamsungUtils.SamsungEndPoint))
                 {    
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && TCompra.Text.Length>0) // solo los que entran en garantia
                     {
@@ -1047,7 +1047,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             }
                         }
                     }
-                }
+                }*/
 
 
                 if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
@@ -1346,7 +1346,9 @@ public partial class sit_ingreso : System.Web.UI.Page
 
     protected void DCasoClaro_SelectedIndexChanged(object sender, EventArgs e)
     {
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
         HArchivo.Visible = false;
+        HCasoClaro.Visible = false;
 
         Query query = new Query("consultor");
 
@@ -1390,6 +1392,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                     HArchivo.NavigateUrl = "~/Imagen/Casos/" + DCasoClaro.SelectedValue + ".jpg";
                     HArchivo.Visible = true;
                 }
+
+                HCasoClaro.Visible = usuario.GetPermisosRaiz("~/sit/consultor.aspx") > 0;
+                HCasoClaro.NavigateUrl = "~/ODS/Consultor/" + reader["id"].ToString();
             }
         }
     }
@@ -1469,6 +1474,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         {
             for (int i = 0; i < Request.Files.Count; i++)
             {
+                if (Request.Files[i].ContentLength == 0)
+                    continue;
                 if (Request.Files[i].ContentLength > MaxFileSize)
                     return;
                 /*if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))

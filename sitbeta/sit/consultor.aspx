@@ -3,7 +3,6 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("patternLock.css")%>" />
     <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("consultor.css")%>" />
-    <script type="text/javascript" src="<%=SITVersion.JSPath("patternLock.js")%>"></script>
     <script type="text/javascript">
         $(function () {
             var patterLock = new PatternLock("#patternContainer", {
@@ -114,10 +113,10 @@
                     <tr>
                         <td class="tdl">Teléfono de contacto<asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="R2" runat="server" 
 	                                                ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-                        <td><asp:TextBox runat="server" CssClass="entero" ID="TTelefono"></asp:TextBox></td>
+                        <td><asp:TextBox runat="server" CssClass="likenumero" ID="TTelefono"></asp:TextBox></td>
                         <td>Teléfono de contacto 2<asp:RegularExpressionValidator ControlToValidate="TMovil" ValidationExpression="^[0-9]+$" ID="R3" runat="server" 
 	                                                 ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
-                        <td class="tdr"><asp:TextBox runat="server" CssClass="entero" ID="TMovil"></asp:TextBox></td>
+                        <td class="tdr"><asp:TextBox runat="server" CssClass="likenumero" ID="TMovil"></asp:TextBox></td>
                     </tr>
                     <tr>
                         <td class="tdl">Correo Electrónico<asp:RegularExpressionValidator ID="R4" ControlToValidate="TCorreo" ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" runat="server" Display="Dynamic" SetFocusOnError="true" ErrorMessage="Por favor ingrese una dirección de correo electrónico valida.">*</asp:RegularExpressionValidator></td>
@@ -173,5 +172,6 @@
             <td></td>
         </tr>
     </table>
+    <script type="text/javascript" src="<%=SITVersion.JSPath("patternLock.js")%>"></script>
 </asp:Content>
 

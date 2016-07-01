@@ -19,13 +19,14 @@ using Amazon.S3.Model;
 using Amazon.S3.Transfer;
 using SDG.EBUS.Motorola;
 using Newtonsoft.Json;
+using SDG.EBUS.Samsung;
 
 public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
     public const int MaxRepuestos = 2;
     public const int MaxLenPropiedades = 84;
     public const int MaxFileSize = 1024 * 1024;
-    public const int MaxRepairLines = 20;
+    public const int MaxRepairLines = 30;
     public static Random random = new Random();
 
     [Serializable]
@@ -272,6 +273,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
                             if (reader["samsungTicket"] != DBNull.Value)
                                 ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
+                            TSamsungTicket.Text= reader["samsungTicket"].ToString();
+                            if (TSamsungTicket.Text.Length > 0)
+                                TSamsungTicket.ReadOnly = !usuario.CanUpdate();
 
                             ((ing)Master).SetODS(TODS.Text);
 
@@ -354,6 +358,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "numero";
                             query += "color";
                             query += "modelo_reparacion";
+                            query += "compra";
 
                             DWT.AddTime();
 
@@ -366,6 +371,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 HModelo.Value = reader["modelo"].ToString();
 
                                 Shared modelo = Shared.Get(HModelo.Value);
+
+                                LSamsung.Visible=
+                                TSamsungTicket.Visible = modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && !string.IsNullOrEmpty(reader["compra"].ToString());
+
                                 LModelo.Text = modelo.Nombre;
 
                                 UCForceModelo.IdModelo = reader["modelo_reparacion"].ToString();
@@ -410,6 +419,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "verificadopor";
                             DWT.AddTime();
 
+                            string cacId = null;
+
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
@@ -425,23 +436,16 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["digitador"] = reader["digitadorf"].ToString();
                                 UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
 
-                                if (BAceptar.Enabled)
-                                {
-                                    BAceptar.Enabled = usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString();
-                                    if (!BAceptar.Enabled)
-                                    {
-                                        foreach (string cac in usuario["cac"].Split(','))
-                                        {
-                                            if (cac == reader["sucursal"].ToString())
-                                            {
-                                                BAceptar.Enabled = true;
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
+                                cacId= reader["sucursal"].ToString();
                             }
 
+                            DWT.AddTime();
+
+                            LEstadoEnvio.Text = EstadoODS.GetCurrentCaC(conector, TODS.Text, ref cacId);
+                            if (BAceptar.Enabled && !usuario.CanUpdate())
+                            {
+                                BAceptar.Enabled = usuario.GetCaCPrincipal() == cacId || usuario["cac"].Split(',').Contains(cacId);
+                            }
 
                             DWT.AddTime();
 
@@ -608,12 +612,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "devuelto";
                             query += "solicitud_devolucion";
 
+                            string entregados = "";
+
                             reader = conector.Query(query.GetSelect("ods={0} AND entrega IS NOT NULL", null, Query.GetValor(TODS.Text)));
                             if (reader != null) {
                                 while (reader.Read()) {
                                     Repuesto repuesto = Repuesto.Get(reader["repuesto"].ToString());
-                                    if (LEntregados.Text.Length>0)
+                                    if (LEntregados.Text.Length > 0)
+                                    {
+                                        entregados += ",";
                                         LEntregados.Text += ",";
+                                    }
+                                    entregados += repuesto.Id;
                                     string clase = "";
                                     string texto = "";
                                     if (reader["solicitud_devolucion"] != DBNull.Value) {
@@ -636,6 +646,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                         , clase);
                                 }
                             }
+                            ViewState["entregados"] = entregados;
                             GDevolucion.DataBind();
                             BDevolver.Visible = 
                             PDevolver.Visible = GDevolucion.Rows.Count>0 && (TReparacion.Text.Length==0 || usuario.CanUpdate());
@@ -938,6 +949,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
     protected void BAceptar_Click(object sender, EventArgs e)
     {
+        GR_DataBind(GetReparacion().Where(x => x.Eliminado == false).ToList());
         using (CConector conector = new CConector())
         {
             LMensaje.Text = "";
@@ -1162,8 +1174,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             query["observacionFinal"] = szCentro.ToUpper().Trim();
             query["observacionUsuario"] = szUsuario.ToUpper().Trim();
+            query["samsungTicket"] = TSamsungTicket.Text;
 
-            if(conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
+            if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
                 LMensaje.Text = conector.LastError;
                 return;
             }
@@ -1879,6 +1892,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         if (!IsValid)
             return;
 
+        string entregados = (string)ViewState["entregados"];
+        if (!string.IsNullOrEmpty(entregados)) {
+            List<string> Entregados = entregados.Split(',').ToList();
+            for (int i = 0; i < GRepuestos.Rows.Count; i++) {
+                if (Entregados.Contains(GRepuestos.DataKeys[i].Values["id"].ToString())) {
+                    CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("CR");
+                    check.Checked = true;
+                }
+            }
+        }
+
         // primero verificamos los repuestos obligatorios.
         List<Shared> obligatorios = Shared.Get(Shared.Tipos.RepuestosObligatorios).Where(x => x.Nombre == HModelo.Value).ToList();
         for (int i = 0; i < GRepuestos.Rows.Count; i++)
@@ -2019,6 +2043,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         if(Request.Files.Count>=fotos) {
             for (int i = 0; i < Request.Files.Count; i++ )
             {
+                if (Request.Files[i].ContentLength == 0)
+                    continue;
                 if (Request.Files[i].ContentLength > MaxFileSize)
                     return;
                 if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))

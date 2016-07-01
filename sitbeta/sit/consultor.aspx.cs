@@ -14,6 +14,15 @@ public partial class sit_consultor : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        if (UsuarioEquipo.IsIE8orLower(Request.UserAgent))
+        {
+            if (!Page.ClientScript.IsClientScriptIncludeRegistered("consultor"))
+            {
+                Page.ClientScript.RegisterClientScriptInclude("consultor", SITVersion.JSPath("ie8/sylvester.js"));
+                Page.ClientScript.RegisterClientScriptInclude("consultor1", SITVersion.JSPath("ie8/cssSandpaper.js"));
+            }
+        }
+
         if (!IsPostBack) {
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales);

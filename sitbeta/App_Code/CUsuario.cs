@@ -314,26 +314,32 @@ public class CUsuario : Usuario
         return signature==null ? false : signature.Value;
     }
 
-    public static string GetIdCACUsuario(string id) {
-
+    public static string GetIdCACsUsuario(string id)
+    {
         if (string.IsNullOrEmpty(id))
             return "";
         string idCAC = (string)Cache.Get("uc_" + id);
         if (string.IsNullOrEmpty(idCAC))
         {
             using (CConector conector = new CConector())
-                idCAC = conector.QueryString("SELECT descripcion FROM usuarios WHERE id=" + id).Split(',')[0];
+                idCAC = conector.QueryString("SELECT descripcion FROM usuarios WHERE id=" + id);
             Cache.Set("uc_" + id, idCAC);
         }
         return idCAC;
     }
 
+    public static string GetIdCACPrincipalUsuario(string id) {
+
+        string cac = GetIdCACsUsuario(id);
+        return cac==null ? cac : cac.Split(',')[0];
+    }
+
     public static string GetCACUsuario(string id)
     {
-        string idCAC= GetIdCACUsuario(id);
+        string idCAC= GetIdCACPrincipalUsuario(id);
         if (string.IsNullOrEmpty(idCAC))
             return "";
-        return Shared.Get(idCAC.Split(',')[0]).Nombre;
+        return Shared.Get(idCAC).Nombre;
     }
 
     public static string GetNombre(string id) {

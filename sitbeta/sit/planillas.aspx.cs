@@ -338,7 +338,6 @@ public partial class sit_planillas : System.Web.UI.Page
         LDigitador.Text = LDigitador.Text + ": ";
         PrintEventArgs print = (PrintEventArgs)e;
 
-        GResultados.AllowPaging = false;
         string[] parametros = DConsulta.SelectedValue.Split(',');
         List<Consulta> consultas = Consulta.GetConsultas().Where(x => x.Id == parametros[0]).ToList();
         if (consultas.Count == 0)
@@ -389,6 +388,7 @@ public partial class sit_planillas : System.Web.UI.Page
             if (print.Contenido.Contains(string.Format("SUM({0})", i)))
             {
                 decimal valor= 0;
+                GResultados.AllowPaging = false;
                 foreach (GridViewRow row in GResultados.Rows) {
                     try
                     {

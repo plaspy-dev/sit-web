@@ -230,17 +230,22 @@ public partial class ing : System.Web.UI.MasterPage
         evento.Contenido = evento.Contenido.Replace("../css/", SITVersion.CssPath(""))
                         .Replace("../js/", SITVersion.JSPath(""));
 
-        evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"]==null);
-        // agregamos el script para imprimir
 #if DEBUG
 //        evento.Contenido= evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {}</script></body>");
 #else
         // evento.Contenido = evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {if(window.print) {window.print();}window.close();}</script></body>");
         evento.Contenido = evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () { if (window.print) { window.print(); setTimeout(function () { window.close(); }, 1); } }</script></body>");
 #endif
-        Response.Clear();
+
+        // evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"]==null);
+        // agregamos el script para imprimir
+
+        Response.ContentType = "text/html"; // buscamos el logo jpg
+        RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null);
+
+        /*Response.Clear();
         Response.Write(evento.Contenido);
-        Response.End();
+        Response.End();*/
     }
 
     protected void LGuardar_Click(object sender, EventArgs e)
@@ -267,15 +272,17 @@ public partial class ing : System.Web.UI.MasterPage
             .Replace("../js/", Utilidades.GetURLFullPath(Page, SITVersion.JSPath("")))
             ;
         evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
-        evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
+        // evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
 
         Response.Clear();
         
         Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(Page.Title) + ".xls");
         Response.ContentType = "application/vnd.ms-excel";
-
         Response.ContentEncoding = Encoding.GetEncoding("utf-8");
-        Response.Write(evento.Contenido);
-        Response.End();
+
+        RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null);
+        
+        /*Response.Write(evento.Contenido);
+        Response.End();*/
     }
 }

@@ -42,7 +42,10 @@ $inicio(function () {
             if ($('#dCheck').length) {
                 $("#BCCAceptar").show();
                 addDialog('#dPCheck', '#dCheck', true);
-            } else $defaultButton.click();
+            } else {
+                $(this).hide();
+                $defaultButton.click();
+            }
         }
         return false;
     });

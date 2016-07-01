@@ -301,8 +301,16 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
         <td colspan="2">
-            <asp:HyperLink runat="server" ID="HCasoClaro" NavigateUrl="~/ODS/Consultor" Visible="false" Target="_blank" Text="Ver caso"></asp:HyperLink>
-            <asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
+            <asp:UpdatePanel ID="UCL" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:HyperLink runat="server" ID="HCasoClaro" NavigateUrl="~/ODS/Consultor" Visible="false" Target="_blank" Text="Ver caso"></asp:HyperLink>
+                    &nbsp;<asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
         </td>
     </tr>
 </asp:PlaceHolder>

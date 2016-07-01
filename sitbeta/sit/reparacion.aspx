@@ -218,6 +218,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
             <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
         </td>
+        <td width=1><asp:Label runat="server" ID="LEstadoEnvio" style="position:absolute; margin-top:-0.8em"></asp:Label></td>
         <td width=1></td>
         <td align="right">
             <asp:Label runat="server" Font-Bold="true" ID="LModelo"></asp:Label>
@@ -227,7 +228,7 @@ input[type="text"],textarea { text-transform: uppercase; }
     </tr>
     <asp:PlaceHolder runat="server" ID="PD" Visible="false">
     <tr>
-        <td colspan="4">&nbsp;
+        <td colspan="5">&nbsp;
             <asp:UpdatePanel runat="server" ID="UReparacion" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:CustomValidator ID="CReparacion" runat="server" ControlToValidate="" ErrorMessage="Por favor ingrese por lo menos un sintoma." 
@@ -241,7 +242,7 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:HiddenField runat="server" ID="HMarca" /><asp:HiddenField runat="server" ID="HModelo" /></td>
     </tr>
     <tr>
-        <td colspan="4">
+        <td colspan="5">
             <asp:UpdatePanel runat="server" UpdateMode="Conditional" ID="UP">
                 <ContentTemplate>
                     <asp:GridView ID="GR" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontró reparación" DataKeyNames="Id" 
@@ -357,7 +358,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td colspan="4" align="right">Total: <asp:Label runat="server" ID="LTotal"></asp:Label></td>
+        <td colspan="5" align="right">Total: <asp:Label runat="server" ID="LTotal"></asp:Label></td>
     </tr>
     <tr>
         <td>Revisión
@@ -381,6 +382,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td>Reparación<asp:RequiredFieldValidator ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha de reparación." ID="RReparacion" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVReparacion" ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
+        <td><asp:Label runat="server" ID="LSamsung" Text="Ticket Samsung"></asp:Label></td>
     </tr>
     <tr>
         <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
@@ -403,14 +405,15 @@ input[type="text"],textarea { text-transform: uppercase; }
                                     </SelectParameters>
                 </asp:SqlDataSource></td>
         <td><asp:TextBox runat="server" ID="TReparacion" CssClass="fechahora"></asp:TextBox></td>
+        <td><asp:TextBox runat="server" ID="TSamsungTicket"></asp:TextBox></td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PEstadoI" Visible="false">
     <tr>
-        <td colspan="4" class="tdHeader"><div>Estado intermedio</div></td>
+        <td colspan="5" class="tdHeader"><div>Estado intermedio</div></td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PEstadoIHistorial" Visible="false">
     <tr class="altrow">
-        <td colspan="4" class="tdr tdl">
+        <td colspan="5" class="tdr tdl">
             <asp:GridView ID="GEI" runat="server" AutoGenerateColumns="False" DataSourceID="SEI" EmptyDataText="No se encontraron estados" DataKeyNames="id" Width="100%" OnRowDeleting="GEI_RowDeleting">
                 <RowStyle CssClass="GridRow" Font-Size="9px"></RowStyle>
                 <FooterStyle CssClass="GridFooter"></FooterStyle>
@@ -452,15 +455,15 @@ input[type="text"],textarea { text-transform: uppercase; }
     <asp:PlaceHolder runat="server" ID="PEstadoIAntiguo" Visible="false">
     <tr>
         <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
-        <td class="tdr" colspan="3"><asp:Literal runat="server" ID="LPropiedades"></asp:Literal></td>
+        <td class="tdr" colspan="4"><asp:Literal runat="server" ID="LPropiedades"></asp:Literal></td>
     </tr>
     <tr class="altrow">
-        <td colspan="4" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
+        <td colspan="5" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
     </tr>
     </asp:PlaceHolder>
     </asp:PlaceHolder>
     <tr>
-        <td colspan="4" class="tdHeader"><div>Estado<asp:CustomValidator ID="CVEstado" runat="server" ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado final." 
+        <td colspan="5" class="tdHeader"><div>Estado<asp:CustomValidator ID="CVEstado" runat="server" ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado final." 
                     ClientValidationFunction="onValidate_DEstado" OnServerValidate="OnValidate_DEstado"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator><asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." ID="REstado" 
 	                            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:UpdatePanel runat="server" ID="UVIMEI" UpdateMode="Conditional">
@@ -483,7 +486,7 @@ input[type="text"],textarea { text-transform: uppercase; }
     <asp:PlaceHolder runat="server" ID="PEntregados" Visible="false">
     <tr>
         <td class="tdl">Repuestos entregados</td>
-        <td colspan="3" class="tdr"><asp:Label runat="server" ID="LEntregados"></asp:Label><asp:Button runat="server" ID="BDevolver" Text="Devolver" style="float:right;" CausesValidation="false" />
+        <td colspan="4" class="tdr"><asp:Label runat="server" ID="LEntregados"></asp:Label><asp:Button runat="server" ID="BDevolver" Text="Devolver" style="float:right;" CausesValidation="false" />
 
                     <asp:Panel runat="server" ID="PDevolver" Visible="false">
                         <div id="dDevolucion" title="Devolución" class="hidet">
@@ -557,7 +560,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                                 <asp:ControlParameter Name="modelo" ControlID="HModelo" PropertyName="Value" />
                             </SelectParameters>
                 </asp:SqlDataSource></td>
-        <td class="tdr" colspan="3" valign="top">
+        <td class="tdr" colspan="4" valign="top">
             <asp:UpdatePanel runat="server" ID="UPropiedades" UpdateMode="Conditional">
                 <ContentTemplate>
                     <table width="100%" cellpadding=1 cellspacing=1>
@@ -659,7 +662,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
         <td>Nuevo modelo<asp:RequiredFieldValidator ControlToValidate="UCModelo$TModeloID" ErrorMessage="Por favor ingrese un nuevo modelo." ID="RModelo" 
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td class="tdr">
+        <td>
             <asp:UpdatePanel runat="server" ID="UModelo" UpdateMode="Conditional">
                 <ContentTemplate>
                     <uc1:Modelo ID="UCModelo" runat="server" CssClass="modelo" />
@@ -669,6 +672,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                 </Triggers>
             </asp:UpdatePanel>
         </td>
+        <td class="tdr"></td>
     </tr>
     <tr class="hidet altrow" id="parametroEstadoI">
         <td class="tdl"">
@@ -686,15 +690,15 @@ input[type="text"],textarea { text-transform: uppercase; }
                 <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
             </asp:UpdatePanel>
         </td>
-        <td colspan="3" class="tdr"">
+        <td colspan="4" class="tdr"">
             <asp:TextBox runat="server" ID="TObsEstadoI" Width="99%"></asp:TextBox>
         </td>
     </tr>
     <tr>
-        <td colspan="6" class="tdHeader"><div>Imágenes</div></td>
+        <td colspan="5" class="tdHeader"><div>Imágenes</div></td>
     </tr>
     <tr>
-        <td colspan="6" class="tdr tdl">
+        <td colspan="5" class="tdr tdl">
             <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
@@ -725,16 +729,16 @@ input[type="text"],textarea { text-transform: uppercase; }
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td colspan="5" class="tdr nowrap">
+        <td colspan="4" class="tdr nowrap">
             <asp:FileUpload runat="server" ID="FFoto" AllowMultiple="true" />
         </td>
     </tr>
     </asp:PlaceHolder>
     <tr>
-        <td colspan="4" class="tdHeader"><div>Observaciones</div></td>
+        <td colspan="5" class="tdHeader"><div>Observaciones</div></td>
     </tr>
     <tr>
-        <td colspan="4" class="tdl tdr tdb">
+        <td colspan="5" class="tdl tdr tdb">
             <table width="100%">
                 <tr>
                     <td valign="top">Consolidadas usuario</td>
@@ -756,13 +760,13 @@ input[type="text"],textarea { text-transform: uppercase; }
         </td>
     </tr>
     <tr>
-        <td colspan="4">
+        <td colspan="5">
             <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>
             <asp:ValidationSummary runat="server" />
         </td>
     </tr>
     <tr>
-        <td colspan="2">
+        <td colspan="3">
             <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="2" Visible="false" />
             <asp:CheckBox runat="server" Text="Usar matriz de sintomas" Visible="false" ID="CM" AutoPostBack="true" Checked="true" OnCheckedChanged="CM_CheckedChanged" /><br />
             <asp:CheckBox runat="server" Text="Máximo dos repuestos" Visible="false" ID="C2R" Checked="true" />

@@ -92,6 +92,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Problemas", (int)Shared.Tipos.Problemas, parent);
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
             Add("Resultado calidad", (int)Shared.Tipos.ResultadoCalidad, parent);
+            Add("Resultado cobro", (int)Shared.Tipos.ResultadoCobro, parent);
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
             Add("Tipo de clientes", (int)Shared.Tipos.TipoCliente, parent);

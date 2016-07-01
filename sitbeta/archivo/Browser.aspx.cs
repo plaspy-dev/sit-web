@@ -71,8 +71,22 @@ public partial class archivo_Browser : System.Web.UI.Page
                         Response.ContentType = "application/octet-stream"; // buscamos el logo jpg
                         Response.AddHeader("Last-Modified", response.LastModified.ToUniversalTime().ToString("r"));
                         Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlPathEncode(Path.GetFileName(directory)));
+                        Response.Buffer = false;
+                        Response.BufferOutput = false;
                         Response.Flush();
-                        response.ResponseStream.CopyTo(Response.OutputStream);
+
+                        const int BlockSize = 4 * 1024 * 1024;
+                        byte[] buffer = new byte[BlockSize];
+                        int bytesRead;
+                        while ((bytesRead = response.ResponseStream.Read(buffer, 0, BlockSize)) > 0)
+                        {
+                            Response.OutputStream.Write(buffer, 0, bytesRead);
+                            Response.OutputStream.Flush();
+                            Response.Flush();
+                            if (!Response.IsClientConnected)
+                                break;
+                        }
+                        // response.ResponseStream.CopyTo(Response.OutputStream);
                         Response.End();
                         return;
                     }

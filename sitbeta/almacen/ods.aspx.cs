@@ -8,6 +8,7 @@ using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Data;
 using Newtonsoft.Json;
+using System.Drawing;
 
 public partial class almacen_ods : System.Web.UI.Page
 {
@@ -27,8 +28,10 @@ public partial class almacen_ods : System.Web.UI.Page
 
             using (CConector conector = new CConector()) {
 
+                string cacId = null;
+                string tecnicoCAC = null;
                 Query query = new Query("ods");
-
+                
                 query += "datos";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODS.Text)));
@@ -54,10 +57,13 @@ public partial class almacen_ods : System.Web.UI.Page
                 query = new Query("empleados");
 
                 query += "tecnico";
+                query += "sucursal";
 
                 reader= conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                 if (reader != null && reader.Read()) {
                     LTecnico.Text = CUsuario.GetNombre(reader["tecnico"].ToString());
+                    cacId = reader["sucursal"].ToString();
+                    tecnicoCAC = CUsuario.GetIdCACsUsuario(reader["tecnico"].ToString());
                 }
 
                 query = new Query("fechas");
@@ -95,6 +101,20 @@ public partial class almacen_ods : System.Web.UI.Page
                 }
                 ViewState["TipoSalida"] = tipoSalida;
                 PD.Visible = true;
+
+                LODS.Text = EstadoODS.GetCurrentCaC(conector, TODS.Text, ref cacId);
+                LODS.ForeColor = Color.Black;
+                LODS.Style["position"] = "absolute";
+                LODS.Style["margin-top"] = "-0.8em";
+
+                if (BAceptar.Enabled && !usuario.CanUpdate()) {
+                    BAceptar.Enabled = (usuario.GetCaCPrincipal() == cacId || usuario["cac"].Split(',').Contains(cacId));
+                    if (BAceptar.Enabled) { // Verificamos que el tecnico pertenesca al CAC.
+                        BAceptar.Enabled = !string.IsNullOrEmpty(tecnicoCAC) && tecnicoCAC.Split(',').Contains(cacId);
+                        if (!BAceptar.Enabled)
+                            LODS.Text = "Técnico no pertenece al CAC";
+                    }
+                }
 
                 ((ing)Master).SetParametros("?ods=" + TODS.Text);
                 ((ing)Master).SetModificacion(TODS.Text);
@@ -156,7 +176,7 @@ public partial class almacen_ods : System.Web.UI.Page
                     query["almacen"] = "";
                     update = true;
 
-                    Shared cac = Shared.Get(CUsuario.GetIdCACUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
+                    Shared cac = Shared.Get(CUsuario.GetIdCACPrincipalUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
 
                     if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE)) {
                         if (!entradas.ContainsKey(cac.Id))
@@ -172,7 +192,7 @@ public partial class almacen_ods : System.Web.UI.Page
                     copy= motivo.parametro1 == 1;
                     update = true;
 
-                    Shared cac = Shared.Get(CUsuario.GetIdCACUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
+                    Shared cac = Shared.Get(CUsuario.GetIdCACPrincipalUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
                     if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
                     {
                         string cacID = cac.Id;
