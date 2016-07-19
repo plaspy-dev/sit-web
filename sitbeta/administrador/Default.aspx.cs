@@ -80,6 +80,8 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Garantía", (int)Shared.Tipos.Garantia, parent);
             Add("Grupo teléfonos", (int)Shared.Tipos.GrupoTelefono, parent);
             Add("Grupo repuestos", (int)Shared.Tipos.GrupoRepuesto, parent);
+            Add("Guía estado", (int)Shared.Tipos.EstadoGuia, parent);
+            Add("Guía proceso", (int)Shared.Tipos.ProcesoGuia, parent);
             Add("Inconsistencias", (int)Shared.Tipos.Inconsistencias, parent);
             Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);
             Add("Memoria", (int)Shared.Tipos.Memoria, parent);

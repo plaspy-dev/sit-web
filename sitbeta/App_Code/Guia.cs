@@ -1,0 +1,109 @@
+﻿using System;
+using System.Globalization;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using SDG.Componentes;
+using Servientrega;
+using SDG.SIT;
+using Newtonsoft.Json;
+
+/// <summary>
+/// Summary description for Guia
+/// </summary>
+public class Guia
+{
+    public static CultureInfo cultureen = new CultureInfo("en");
+    public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };
+
+    public Guia() {}
+
+    public static InformacionGuiaMov GetGuia(Conector conector, string guia)
+    {
+        if (!IsGuia(guia))
+            return null;
+
+        InformacionGuiaMov info= (InformacionGuiaMov)Cache.Get("guia_" + guia);
+        if (info == null) {
+            string resultado = conector.QueryString("SELECT resultado FROM guia WHERE numero={0}", guia);
+            try { info = JsonConvert.DeserializeObject<InformacionGuiaMov>(resultado); } catch { }
+            if (info == null)
+                info = new InformacionGuiaMov();
+            // info=Serializar.DesSerializeBinary<InformacionGuiaMov>(resultado);
+            Cache.Set("guia_" + guia, info);
+        }
+        return info==null || string.IsNullOrEmpty(info.NumGui) ? null : info;
+    }
+
+    public static void Clean(string guia) {
+
+        Cache.Remove("guia_" + guia);
+    }
+
+    public static bool IsGuia(string guia) {
+        if (string.IsNullOrEmpty(guia) || guia.Length<3)
+            return false;
+        foreach (char i in guia) {
+            if (!Char.IsDigit(i))
+                return false;
+        }
+        return true;
+    }
+
+    public static DateTime? ParseDate(string date) {
+        try { return DateTime.Parse(date, cultureen); } catch { }
+        return null;
+    }
+    
+    public static bool UpdateGuia(Conector conector, InformacionGuiaMov info) {
+
+        if (info.IdEstAct == 0)
+        { // no existe
+            return false;
+        }
+
+        InformacionMov movimiento = null;
+        DateTime? fechaestado = ParseDate(info.FecEst);
+        if (fechaestado == null)
+            return false;
+
+        try { movimiento = info.Mov.Last(); } catch { return false; }
+
+        Query guia = new Query("guia");
+
+        guia["numero"] = info.NumGui;
+        guia["fechaestado"] = Query.GetMySQLDateFormat(fechaestado.Value, true);
+        guia["estado"] = info.IdEstAct;
+        guia["proceso"] = movimiento.IdProc;
+        // guia["resultado"] = Serializar.SerializeBinary(info);
+        guia["resultado"] = JsonConvert.SerializeObject(info, JSONFormating);
+
+        if (conector.QueryMod(guia.GetInsert(true)) == -1)
+            return false;
+
+        Clean(info.NumGui);
+
+        UpdateEstado(conector, Shared.Tipos.EstadoGuia, info.IdEstAct.ToString(), info.EstAct);
+        UpdateEstado(conector, Shared.Tipos.ProcesoGuia, movimiento.IdProc.ToString(), movimiento.NomMov);
+
+        return true;
+    }
+
+    public static void UpdateEstado(Conector conector, Shared.Tipos tipo, string name, string description) {
+
+        List<Shared> Estados = Shared.Get(tipo);
+
+        if (!Estados.Exists(x => x.Nombre == name))
+        {
+            Query shared = new Query("shared");
+
+            shared["nombre"] = name;
+            shared["descripcion"] = description;
+            shared["nReservado"] = (int)tipo;
+
+            conector.QueryMod(shared.GetInsert());
+
+            Shared.Remove(tipo);
+        }
+    }
+}

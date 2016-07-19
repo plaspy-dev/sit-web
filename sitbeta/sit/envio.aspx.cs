@@ -12,6 +12,7 @@ using MySql.Data.MySqlClient;
 using System.Text;
 using System.Diagnostics;
 using SDG.EBUS.Motorola;
+using Servientrega;
 
 public partial class sit_envio : System.Web.UI.Page
 {
@@ -232,10 +233,8 @@ public partial class sit_envio : System.Web.UI.Page
                                     else LDisponible.Text = "Disponible: " + TRegreso.Text;
                                 }
 
-                                if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
-                                    HGuiaD.NavigateUrl = string.Format(URLServientrega,TGuiaDevol.Text);
-                                if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
-                                    HGuiaE.NavigateUrl = string.Format(URLServientrega, TGuiaEnvio.Text);
+                                UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD);
+                                UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE);
                             }
                             DWT.AddTime();
                             query = new Query("telefono");
@@ -347,6 +346,25 @@ public partial class sit_envio : System.Web.UI.Page
         DWT.Stop();
     }
 
+    protected static void UpdateGuiaText(Conector conector, string guia, HyperLink link) {
+
+        if (!Guia.IsGuia(guia))
+            return;
+        link.NavigateUrl = string.Format(URLServientrega, guia);
+        InformacionGuiaMov info = Guia.GetGuia(conector, guia);
+        if (info != null)
+        {
+            DateTime? date = Guia.ParseDate(info.FecEst);
+            string texto = "";
+            if (date != null)
+                texto += date.ToString() + "\n";
+            texto += info.EstAct + "\n";
+            texto += info.Mov.Last().NomMov;
+            link.ToolTip = texto;
+            // link.Text = texto;
+        }
+    }
+
     protected bool RestoreState(Conector conector) {
 
         PD.Visible = true;
@@ -359,16 +377,15 @@ public partial class sit_envio : System.Web.UI.Page
         BAceptar.Enabled = false;
         Shared.DisableAllControls(Page.Master.FindControl("c").Controls, UCNuevaCorreccion, TODS); // volvemos a desactivar los campos porque enablefields activa algunos
 
-        if (TGuiaDevol.Text.Length > 2 && Char.IsNumber(TGuiaDevol.Text[0]) && char.IsNumber(TGuiaDevol.Text[1]))
-            HGuiaD.NavigateUrl = string.Format(URLServientrega, TGuiaDevol.Text);
-        if (TGuiaEnvio.Text.Length > 2 && Char.IsNumber(TGuiaEnvio.Text[0]) && char.IsNumber(TGuiaEnvio.Text[1]))
-            HGuiaE.NavigateUrl = string.Format(URLServientrega, TGuiaEnvio.Text);
+        UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD);
+        UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE);
+
         return true;
     }
 
     protected void EnableFields() {
 
-        Usuario usuario = Usuario.GetInstance();
+        CUsuario usuario = (CUsuario)Usuario.GetInstance();
         Shared cac = (Shared)ViewState["cac"];
         bool reparado = ViewState["reparacion"] != DBNull.Value;
         if (cac == null)
@@ -399,27 +416,28 @@ public partial class sit_envio : System.Web.UI.Page
         BAgregar.Visible = usuario.CanUpdate() && TEntrega.Text.Length == 0;
 
         // verificamos la fecha de reparacion
-        DEntregadoPor.Enabled=
-            TEntrega.Enabled=
+        DEntregadoPor.Enabled =
+            TEntrega.Enabled =
             TFactura.Enabled =
             TValor.Enabled =
             TFactura2.Enabled =
-            TValor2.Enabled =
-            DRetorno.Enabled =
+            TValor2.Enabled = reparado || usuario.CanUpdate();
+
+        DRetorno.Enabled =
             DDevueltoPor.Enabled =
             TGuiaDevol.Enabled =
             TDevolucion.Enabled =
-            TRegreso.Enabled =
-            reparado || usuario.CanUpdate();
+            TRegreso.Enabled = reparado || usuario.CanUpdate() || usuario.GetCaCPrincipal()==cac.Id;
 
-        REntregadoPor.Visible=
-            REntrega.Visible=
-            RRetorno.Visible =
+        REntregadoPor.Visible =
+            REntrega.Visible = reparado;
+
+        RRetorno.Visible =
             RDevueltoPor.Visible =
             RGuiaDevol.Visible =
             RDevolucion.Visible =
             RRegreso.Visible =
-            reparado;
+            reparado || usuario.GetCaCPrincipal()==cac.Id;
 
         RFactura.Visible = RValor.Visible = false;
 
@@ -877,7 +895,7 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }
 
-            if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
+            /*if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
             {
                 Shared cac = (Shared)ViewState["cac"];
                 string estadoSamsung = "";
@@ -890,7 +908,7 @@ public partial class sit_envio : System.Web.UI.Page
                     LMensaje.Text = conector.LastError;
                     return;
                 }
-            }
+            }*/
 
             if (!string.IsNullOrEmpty((string)ViewState["digitador"]))
             {
@@ -1229,7 +1247,7 @@ public partial class sit_envio : System.Web.UI.Page
             List<ArchivoPlano.CustomShippingType> estadosMotorolaWS = new List<ArchivoPlano.CustomShippingType>();
             Shared cac = (Shared)ViewState["cac"];
             bool bEsCAC= !string.IsNullOrEmpty(cac.szReservado);
-            string SamsungState = "";
+            // string SamsungState = "";
 
             if(DDestino.Enabled)
                 query["ciudad"] = DDestino.SelectedValue;
@@ -1274,7 +1292,7 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     estadosMotorola.Add(ArchivoPlano.EstadoArchivosPlanos.ItemsReturntoCustomerRegional);
                     estadosMotorolaWS.Add(ArchivoPlano.CustomShippingType.ReturnToRegional);
-                    SamsungState = "ST040;HG005";
+                    // SamsungState = "ST040;HG005";
                 }
                 query["llegadaf"] = Query.GetMySQLDateFormat(TDevolucion.Text);
             }
@@ -1348,12 +1366,12 @@ public partial class sit_envio : System.Web.UI.Page
                         }
                     }
                 }
-                if (!string.IsNullOrEmpty(odss[i].samsungTicket) && !string.IsNullOrEmpty(SamsungState)) {
+                /*if (!string.IsNullOrEmpty(odss[i].samsungTicket) && !string.IsNullOrEmpty(SamsungState)) {
                     if (!ESB.InsertWebService(conector, odss[i].ODS, SamsungState, ESB.NombreWebService.SamsungUpdate)) {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
-                }
+                }*/
             }
 
             conector.Commit();

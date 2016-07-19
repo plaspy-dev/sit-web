@@ -65,6 +65,8 @@ public class Shared
         VerificacionOpcional=52,
         ResultadoCalidad=53,
         ResultadoCobro=54,
+        EstadoGuia=55,
+        ProcesoGuia=56,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

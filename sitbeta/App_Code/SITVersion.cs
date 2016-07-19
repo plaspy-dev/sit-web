@@ -9,7 +9,7 @@ using SDG.Componentes;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.5";
+    public const string Number = "1.51";
     public const int VERSION_FILES = 14;
 
     public static string CssPath(string file)

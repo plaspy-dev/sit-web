@@ -420,6 +420,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             DWT.AddTime();
 
                             string cacId = null;
+                            string cacIdOriginal = null;
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
@@ -432,11 +433,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 { // el tecnico esta en la lista, no puede tener el por defecto.
                                     RTecnicoValido.InitialValue = reader["tecnico"].ToString(); // este es el tecnico inicial
                                 }
+                                cacIdOriginal= cacId = reader["sucursal"].ToString();
 
                                 ViewState["digitador"] = reader["digitadorf"].ToString();
-                                UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
-
-                                cacId= reader["sucursal"].ToString();
                             }
 
                             DWT.AddTime();
@@ -446,6 +445,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             {
                                 BAceptar.Enabled = usuario.GetCaCPrincipal() == cacId || usuario["cac"].Split(',').Contains(cacId);
                             }
+                            UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate()
+                                    && (usuario.GetCaCPrincipal() == cacId || usuario["cac"].Split(',').Contains(cacId)
+                                    || usuario.GetCaCPrincipal() == cacIdOriginal || usuario["cac"].Split(',').Contains(cacIdOriginal)
+                                    );
 
                             DWT.AddTime();
 
@@ -1515,7 +1518,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
 
 
-            if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
+            /*if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
             {
                 string estadoSamsung = fechaReparacion.Length>0 ? "ST035;HL005" : "";
                 if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio)
@@ -1526,7 +1529,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     LMensaje.Text = conector.LastError;
                     return;
                 }
-            }
+            }*/
 
             if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"]))
             {
