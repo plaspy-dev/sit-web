@@ -241,7 +241,7 @@ public partial class ing : System.Web.UI.MasterPage
         // agregamos el script para imprimir
 
         Response.ContentType = "text/html"; // buscamos el logo jpg
-        RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null);
+        RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, false);
 
         /*Response.Clear();
         Response.Write(evento.Contenido);
@@ -257,6 +257,15 @@ public partial class ing : System.Web.UI.MasterPage
         if (!archivo.StartsWith("~/"))
             archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
         else archivo = Server.MapPath(archivo);
+
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+
+        bool xml = false;
+        if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs")>0 && File.Exists(archivo.Replace(".html", ".xml"))) {
+            xml = true;
+            archivo = archivo.Replace(".html", ".xml");
+        }
+
         using (StreamReader reader = new StreamReader(archivo))
         {
             evento.Contenido = reader.ReadToEnd();
@@ -280,8 +289,11 @@ public partial class ing : System.Web.UI.MasterPage
         Response.ContentType = "application/vnd.ms-excel";
         Response.ContentEncoding = Encoding.GetEncoding("utf-8");
 
-        RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null);
-        
+        if (xml)
+            RenderPage.RenderXML(Response, Page.Controls, evento.Contenido.ToString()); 
+        else RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, false);
+        // RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, true);
+
         /*Response.Write(evento.Contenido);
         Response.End();*/
     }

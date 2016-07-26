@@ -1,14 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Amazon.S3.Model;
+using Amazon.S3.Transfer;
 using MySql.Data.MySqlClient;
 using SDG.Componentes;
+using SDG.EBUS.Samsung;
 
 public partial class sit_calidad : System.Web.UI.Page
 {
+    public const int MaxFileSize = 1024 * 1024;
+
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)
@@ -28,6 +35,7 @@ public partial class sit_calidad : System.Web.UI.Page
                 Query query = new Query("telefono");
 
                 query += "modelo";
+                query += "compra";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(TODS.Text)));
                 if (reader != null && reader.Read())
@@ -35,12 +43,36 @@ public partial class sit_calidad : System.Web.UI.Page
                     Shared modelo = Shared.Get(reader["modelo"].ToString());
                     Shared marca = Shared.Get(modelo.parametro1.ToString());
                     LTelefono.Text = marca.Nombre + " - " + modelo.Nombre;
-                }
-                else
-                {
+
+                    RFoto.Visible = !usuario.CanUpdate();
+
+                    RFoto.ErrorMessage =
+                    CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + "1" + " imágenes con el número de la ODS y con formato JPG o ZIP (Max: 1MB).";
+                    CVFoto.Attributes["nf"] = "1";
+                    RFoto.Enabled =
+                    LSamsung.Visible =
+                    TSamsungTicket.Visible = modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && !string.IsNullOrEmpty(reader["compra"].ToString());
+                } else {
                     LODS.Text = "No se encontro la ODS " + TODS.Text;
                     return;
                 }
+
+                RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
+
+                query = new Query("ods");
+
+                query += "samsungTicket";
+
+                reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read())
+                {
+                    ViewState["samsungTicket"] = TSamsungTicket.Text = reader["samsungTicket"].ToString();
+                    if (TSamsungTicket.Text.Length > 0) {
+                        RFoto.Enabled = true;
+                        TSamsungTicket.ReadOnly = !usuario.CanUpdate();
+                    }
+                }
+
                 query = new Query("empleados");
 
                 query += "tecnico";
@@ -114,6 +146,11 @@ public partial class sit_calidad : System.Web.UI.Page
 
     protected void BBuscar_Click(object sender, ImageClickEventArgs e)
     {
+        TODS_TextChanged(sender, e);
+    }
+
+    protected void TODS_TextChanged(object sender, EventArgs e)
+    {
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
     }
 
@@ -141,35 +178,92 @@ public partial class sit_calidad : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             string ods = (string)ViewState["ods"];
             string id = (string)ViewState["id"];
+            bool updatedODS = false;
 
             Query query = new Query("calidad");
 
-            query["resultado"] = DResultado.SelectedValue;
-            query["observaciones"] = TComentarios.Text;
-
-            if (string.IsNullOrEmpty(id))
+            if (DResultado.SelectedValue != "")
             {
-                query["ods"] = ods;
-                query["fecha"] = "SYSDATE()";
-                query["usuario"] = usuario.Id;
+                query["resultado"] = DResultado.SelectedValue;
+                query["observaciones"] = TComentarios.Text;
 
-                int res = conector.QueryMod(query.GetInsert(), true);
-                if (res == -1) {
-                    LMensaje.Text = conector.LastError;
-                    return;
+                if (string.IsNullOrEmpty(id))
+                {
+                    query["ods"] = ods;
+                    query["fecha"] = "SYSDATE()";
+                    query["usuario"] = usuario.Id;
+
+                    int res = conector.QueryMod(query.GetInsert(), true);
+                    if (res == -1)
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                    id = res.ToString();
                 }
-                id = res.ToString();
-            } else {
-                if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1) {
+                else
+                {
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+
+                if (conector.InsertModificacionWeb(id) == -1)
+                {
                     LMensaje.Text = conector.LastError;
                     return;
                 }
             }
 
-            if (conector.InsertModificacionWeb(id) == -1)
+            if (TSamsungTicket.Visible && !TSamsungTicket.ReadOnly && TSamsungTicket.Text!=(string)ViewState["samsungTicket"])
             {
-                LMensaje.Text = conector.LastError;
-                return;
+                updatedODS = true;
+                query = new Query("ods");
+
+                query["samsungTicket"] = TSamsungTicket.Text;
+
+                if (conector.QueryMod(query.GetUpdate("numero={0}", Query.GetValor(ods))) == -1)
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+
+            if (PSubirImagenes.Visible)
+            {
+                for (int i = 0; i < Request.Files.Count; i++)
+                {
+                    try
+                    {
+                        if (Request.Files[i].ContentLength <= 0)
+                            continue;
+                        updatedODS = true;
+                        TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
+                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion
+                            , RepairPhoto.GetPhotoName(ods, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName)
+                            ));
+                    }
+                    catch (Exception ex)
+                    {
+                        LMensaje.Text = "<br/>Error subiendo la foto" + (i + 1) + ": " + ex.Message;
+                        return;
+                    }
+                }
+            }
+
+            if (updatedODS)
+            {
+                query = new Query("empleados");
+
+                query["digitadorf"] = usuario.Id;
+
+                if (conector.QueryMod(query.GetUpdate("id={0}", Query.GetValor(ods))) == -1)
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
             }
 
             conector.Commit();
@@ -181,5 +275,77 @@ public partial class sit_calidad : System.Web.UI.Page
     protected void GResultados_SelectedIndexChanged(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text +"&id=" + GResultados.SelectedDataKey.Values["id"].ToString());
+    }
+
+    protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
+    {
+        string archivo = DFotos.DataKeys[e.Item.ItemIndex].ToString();
+        int posicion = RepairPhoto.GetPosition(archivo);
+
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text).OrderBy(x => RepairPhoto.GetPosition(x)).ToList();
+        for (int i = posicion; i < archivos.Count; i++)
+        {
+            try
+            {
+                DeleteObjectRequest request = new DeleteObjectRequest
+                {
+                    BucketName = S3Bucket.BucketName,
+                    Key = archivos[i]
+                };
+                S3Bucket.amazonS3Client.DeleteObject(request);
+            }
+            catch (Exception ex)
+            {
+                LMensaje.Text = "No se pudo eliminar el archivo: " + RepairPhoto.GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
+                return;
+            }
+
+            if (i == archivos.Count - 1)
+                break;
+
+            try
+            {
+                CopyObjectRequest copiar = new CopyObjectRequest()
+                {
+                    SourceBucket = S3Bucket.BucketName,
+                    DestinationBucket = S3Bucket.BucketName,
+                    SourceKey = archivos[i + 1],
+                    DestinationKey = S3Bucket.CarpetaFotosReparacion + "/" + RepairPhoto.GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i + 1]))
+                };
+                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
+            }
+            catch (Exception ex)
+            {
+                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i + 1]);
+                return;
+            }
+        }
+
+        RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
+    }
+
+    protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        args.IsValid = false;
+        if (CVFoto.Attributes["nf"] == null)
+            return;
+        int fotos = Convert.ToInt32(CVFoto.Attributes["nf"]);
+        if (Request.Files.Count >= fotos)
+        {
+            for (int i = 0; i < Request.Files.Count; i++)
+            {
+                if (Request.Files[i].ContentLength == 0)
+                    continue;
+                if (Request.Files[i].ContentLength > MaxFileSize)
+                    return;
+                if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))
+                    return;
+                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
+                    return;
+            }
+            args.IsValid = true;
+        }
     }
 }

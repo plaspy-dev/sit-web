@@ -1,12 +1,37 @@
 ﻿<%@ Page Title="Control calidad" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="calidad.aspx.cs" Inherits="sit_calidad" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+    <style type="text/css">
+        #UI {
+            display: inline-block;
+        }
+    </style>
+    <script type="text/javascript">
+        function cvFoto_ServerValidate(sender, args) {
+            args.IsValid = false;
+            var fotos= parseInt($(sender).attr("nf"));
+            var inputFoto=$("#<%= FFoto.ClientID %>")[0];
+            if (inputFoto.files.length >= fotos) {
+                for (var i = 0; i < inputFoto.files.length; i++) {
+                    if (!inputFoto.files[i].name.startsWith('<%= ViewState["ods"] %>')) // tiene que iniciar con el numero de ods
+                        return;
+                    if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") 
+                        && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg")
+                        && !inputFoto.files[i].name.toLowerCase().endsWith("zip"))
+                        return;
+                    if (inputFoto.files[i].size > maxSizeFile)
+                        return;
+                }
+                args.IsValid = true;
+            }
+        }
+    </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <table style="width: 100%">
         <tr>
             <td class="px">ODS</td>
-            <td class="nw px"><asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
+            <td class="nw px"><asp:TextBox runat="server" OnTextChanged="TODS_TextChanged" AutoPostBack="true" ID="TODS" CssClass="entero"></asp:TextBox>
                 <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Click" ValidationGroup="ods" />
             </td>
             <td class="px nw"><asp:Label runat="server" ID="LODS" ForeColor="Red"></asp:Label></td>
@@ -67,8 +92,46 @@
         <tr>
             <td>&nbsp;</td>
         </tr>
+    <tr>
+        <td colspan="5" class="tdHeader"><div>Imágenes</div></td>
+    </tr>
+    <tr>
+        <td colspan="5" class="tdr tdl">
+            <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
+                        <ItemTemplate>
+                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                        </FooterTemplate>
+                    </asp:DataList>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </td>
+    </tr>
+    <asp:PlaceHolder runat="server" ID="PSubirImagenes">
+    <tr>
+        <td class="tdl tdb">Archivo
+            <asp:UpdatePanel runat="server" ID="UI" ClientIDMode="Static" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:RequiredFieldValidator ControlToValidate="FFoto" ErrorMessage="Por favor seleccione un archivo." ID="RFoto" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                    <asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 2 archivos." 
+                        ClientValidationFunction="cvFoto_ServerValidate" OnServerValidate="CVFoto_ServerValidate"
+                        Display="Dynamic" SetFocusOnError="true" ControlToValidate="FFoto">*</asp:CustomValidator>
+                </ContentTemplate>
+                <Triggers></Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="4" class="tdb tdr nowrap">
+            <asp:FileUpload runat="server" ID="FFoto" AllowMultiple="true" />
+        </td>
+    </tr>
+    </asp:PlaceHolder>
         <tr>
-            <td>Resultado<asp:RequiredFieldValidator ControlToValidate="DResultado" ErrorMessage="Por favor seleccione un resultado." 
+            <td>Resultado<asp:RequiredFieldValidator ControlToValidate="DResultado" Enabled="false" ErrorMessage="Por favor seleccione un resultado." 
 	            ID="R1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td><asp:DropDownList ID="DResultado" runat="server" DataSourceID="SResultado" CssClass="anchomaxcombo" 
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
@@ -79,11 +142,11 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=53 AND szReservado IS NULL ORDER BY nombre">
                 </asp:SqlDataSource></td>
-            <td></td>
-            <td></td>
+            <td class="nw"><asp:Label runat="server" ID="LSamsung" Text="Ticket Samsung"></asp:Label></td>
+            <td><asp:TextBox runat="server" ID="TSamsungTicket"></asp:TextBox></td>
         </tr>
         <tr>
-            <td>Comentarios</td>
+            <td style="vertical-align: top;">Comentarios</td>
             <td colspan="3"><asp:TextBox runat="server" ID="TComentarios" TextMode="MultiLine" Width="100%"></asp:TextBox></td>
         </tr>
         <tr>
