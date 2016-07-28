@@ -49,7 +49,7 @@ public partial class sit_calidad : System.Web.UI.Page
                     RFoto.ErrorMessage =
                     CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + "1" + " imágenes con el número de la ODS y con formato JPG o ZIP (Max: 1MB).";
                     CVFoto.Attributes["nf"] = "1";
-                    RFoto.Enabled =
+                    // RFoto.Enabled =
                     LSamsung.Visible =
                     TSamsungTicket.Visible = modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && !string.IsNullOrEmpty(reader["compra"].ToString());
                 } else {
@@ -67,10 +67,11 @@ public partial class sit_calidad : System.Web.UI.Page
                 if (reader != null && reader.Read())
                 {
                     ViewState["samsungTicket"] = TSamsungTicket.Text = reader["samsungTicket"].ToString();
-                    if (TSamsungTicket.Text.Length > 0) {
+                    if (TSamsungTicket.Text.Length > 0)
+                    {
                         RFoto.Enabled = true;
                         TSamsungTicket.ReadOnly = !usuario.CanUpdate();
-                    }
+                    } else RFoto.Enabled = false;
                 }
 
                 query = new Query("empleados");
