@@ -16,6 +16,9 @@
          max-width: 500px;
          overflow: auto;
      }
+     .chklist label {
+	    display: inline;
+    }
 </style>
 <script type="text/javascript" src="<%=SITVersion.JSPath("angular-1.5.3.min.js")%>"></script>
 <script type="text/javascript">
@@ -333,6 +336,10 @@
                                     <td><asp:TextBox runat="server" ID="TSintomaFabricante"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td></td>
+                                    <td><asp:CheckBox runat="server" ID="CSintomaBarra" Text="Usar en Barra" /></td>
+                                </tr>
+                                <tr>
                                     <td colspan="2" class="GridHeader">Códigos de reparación</td>
                                 </tr>
                                 <tr>
@@ -380,6 +387,11 @@
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción 2" DataField="extra" SortExpression="extra" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Código Fabricante" DataField="szParametro3" SortExpression="szParametro3" ItemStyle-Wrap="false" />
+                                    <asp:TemplateField HeaderText="Barra" SortExpression="parametro2">
+                                        <ItemTemplate>
+                                            <asp:CheckBox runat="server" ID="C" Checked='<%# Eval("parametro2")!=DBNull.Value %>' />
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                 </Columns>
                             </asp:GridView>
                                 <asp:SqlDataSource ID="SSintomas" runat="server" 
@@ -387,7 +399,7 @@
                                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
                                     SelectCommand="SELECT id, nombre,descripcion 
-                                        ,extra,szParametro3
+                                        ,extra,szParametro3,parametro2
                                         FROM shared WHERE nReservado=7 AND szReservado=@marca AND (szReservado!=-1 OR szReservado IS NULL) ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
@@ -409,6 +421,10 @@
                                 <tr>
                                     <td>Descripción</td>
                                     <td><asp:TextBox runat="server" ID="TDFalla"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td><asp:CheckBox runat="server" ID="CFallaBarra" Text="Usar en Barra" /></td>
                                 </tr>
                                 <tr>
                                     <td colspan="2"><asp:ValidationSummary ID="V5" runat="server" ValidationGroup="falla" /></td>
@@ -435,6 +451,11 @@
                                     <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                                     <asp:BoundField HeaderText="Código" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
+                                    <asp:TemplateField HeaderText="Barra" SortExpression="parametro2">
+                                        <ItemTemplate>
+                                            <asp:CheckBox runat="server" ID="C" Checked='<%# Eval("parametro2")!=DBNull.Value %>' />
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                 </Columns>
                             </asp:GridView>
                                 <asp:SqlDataSource ID="SFalla" runat="server" 
@@ -442,7 +463,7 @@
                                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                     DeleteCommand="UPDATE shared SET szReservado=-1 WHERE id=@id"
                                     SelectCommand="SELECT id, nombre,descripcion
-                                        ,CONCAT(shared.nombre, ' - ', shared.descripcion) AS completo
+                                        ,CONCAT(shared.nombre, ' - ', shared.descripcion) AS completo,parametro2
                                         FROM shared WHERE nReservado=39 AND parametro1=@marca AND (szReservado!=-1 OR szReservado IS NULL) ORDER BY nombre">
                                     <SelectParameters>
                                         <asp:ControlParameter ControlID="LMarcas" Name="marca" PropertyName="SelectedValue" />
@@ -472,6 +493,10 @@
                                 <tr>
                                     <td>Nivel</td>
                                     <td><asp:TextBox runat="server" ID="TCNivel" CssClass="entero"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td><asp:CheckBox runat="server" ID="CReparacionBarra" Text="Usar en Barra" /></td>
                                 </tr>
                                 <tr>
                                     <td colspan="2" class="GridHeader">Estados finales</td>
@@ -539,6 +564,11 @@
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Nivel de reparación" DataField="nivel" SortExpression="nivel" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:BoundField HeaderText="Código de servicio" DataField="extra" SortExpression="extra" ItemStyle-Wrap="false" />
+                                    <asp:TemplateField HeaderText="Barra" SortExpression="parametro2">
+                                        <ItemTemplate>
+                                            <asp:CheckBox runat="server" ID="C" Checked='<%# Eval("parametro2")!=DBNull.Value %>' />
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                 </Columns>
                             </asp:GridView>
                                 <asp:SqlDataSource ID="SCodigos" runat="server" 
@@ -552,6 +582,7 @@
                                         ,shared.nombre
                                         ,shared.extra
                                         ,estadof.nombre AS estadof
+                                        ,shared.parametro2
                                         FROM shared 
                                         LEFT JOIN shared AS estadof ON (estadof.id=shared.parametro2)
                                         WHERE shared.nReservado=8 AND shared.szReservado=@marca AND (shared.szReservado!=-1 OR shared.szReservado IS NULL) ORDER BY nombre">

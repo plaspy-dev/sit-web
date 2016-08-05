@@ -51,15 +51,15 @@ input[type="text"],textarea
     display: inline;
     padding-top: 4px;
 }
-#<%= UCAC.ClientID %>, #<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+#<%= UVColor.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
 @"<!--[if lte IE 8]><style type='text/css'>.amc { width: 150px; }</style><![endif]-->"
 %>
 <script type="text/javascript">
     var maxSizeFile=<%= MaxFileSize %>;
-    var dropBateria = null;
-    var dropMemoria = null;
+    var dropBateria = $();
+    var dropMemoria = $();
 
     function onValidate_Problemas(sender, args) {
         args.IsValid = false;
@@ -118,6 +118,12 @@ input[type="text"],textarea
             args.IsValid = true;
         }
     }
+    
+    function updateDateTimeValidators() {
+        try { $("#<%= DTVFecha.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+        try { $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+        try { $("#<%= DTVEntrega.ClientID %>")[0].minimunValue = getMaximunDateTime($("#<%= TFecha.ClientID %>").val()); } catch (e) { }
+    }
 
     $(function() {
         $("#<%= TDocumento.ClientID %>").autocomplete({
@@ -151,9 +157,7 @@ input[type="text"],textarea
         CheckBoxList.init("#<%= CP.ClientID %>");
         CheckBoxList.init("#<%= CCI.ClientID %>");
 
-        setInterval(function() {
-            try { $("#<%= DTVFecha.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
-        }, 5000);
+        setInterval(updateDateTimeValidators, 5000);
         $("#<%= TObservaciones.ClientID %>,#<%= TComentarios.ClientID %>")
             .autoGrow();
 
@@ -206,6 +210,7 @@ input[type="text"],textarea
             if (typeof (motorolaURL) !== 'undefined')
                 setTimeout(function () { window.location=motorolaURL; }, 4000);
         }
+        $("#<%= TFecha.ClientID %>").change(updateDateTimeValidators);
     });
     $inicio(function () {
         $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
@@ -220,6 +225,15 @@ input[type="text"],textarea
         $("#<%= TFactura.ClientID %>").change(function() {
             enableValidator($("#<%= RValor.ClientID %>")[0], $(this).val().length != 0);
         }).change();
+        $("#<%=TEntrega.ClientID%>").change(function() {
+            $("#<%=RE.ClientID%>").enableValidator($(this).val().length>0);
+        }).change();
+        $("#<%= DEstado.ClientID %>").change(function() {
+            $("#<%=RSintoma.ClientID%>").enableValidator($(this).val().length>0);
+        }).change();
+        $("#<%=RF.ClientID%>").enableValidator(!!$("#<%= DS.ClientID %>").val());
+        $("#<%=RR.ClientID%>").enableValidator(!!$("#<%= DS.ClientID %>").val());
+
         checkBuyDate();
 
         if(typeof(maskIMEI)==="function")
@@ -228,6 +242,8 @@ input[type="text"],textarea
             maskFactura();
         if (typeof (maskProp) === "function")
             maskProp();
+        $("#sFalla").toggle($("#<%= DF.ClientID %>").length>0);
+        try { updateDateTimeValidators(); } catch (e) {}
     });
 </script>
 </asp:Content>
@@ -261,7 +277,6 @@ input[type="text"],textarea
                     </asp:SqlDataSource>
                 </ContentTemplate>
                 <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                     <asp:PostBackTrigger ControlID="DAmdocsCase" />
                 </Triggers>
@@ -294,7 +309,6 @@ input[type="text"],textarea
                     </asp:SqlDataSource>
                 </ContentTemplate>
                 <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                     <asp:PostBackTrigger ControlID="DCasoClaro" />
                 </Triggers>
@@ -307,7 +321,6 @@ input[type="text"],textarea
                     &nbsp;<asp:HyperLink runat="server" ID="HArchivo" Visible="false" Text="Soporte" CssClass="archivo"></asp:HyperLink>
                 </ContentTemplate>
                 <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>
@@ -329,30 +342,29 @@ input[type="text"],textarea
                             runat="server" >*</asp:RegularExpressionValidator>
         </td>
         <td width=1><asp:TextBox runat="server" ID="TFecha" CssClass="fechahora"></asp:TextBox></td>
-        <td width=1>CAC</td>
+        <td width=1>CAC<asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC." 
+	        ID="RC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td style="white-space:nowrap">
-            <asp:UpdatePanel runat="server" ID="UCAC" UpdateMode="Conditional">
-                <ContentTemplate>
-                    <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
-                        DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
-                    onselectedindexchanged="DCAC_SelectedIndexChanged">
-                    </asp:DropDownList>
-                </ContentTemplate>
-                <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
-                </Triggers>
-            </asp:UpdatePanel>
+            <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
+                DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
+            onselectedindexchanged="DCAC_SelectedIndexChanged">
+            </asp:DropDownList>
             <asp:SqlDataSource ID="SCAC" runat="server" 
                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                SelectCommand="SELECT id, nombre FROM shared 
+                WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) 
+                AND (@all=1 OR FIND_IN_SET(id, '@cacs')!=0)
+                ORDER BY nombre">
+                <SelectParameters>
+                    <asp:Parameter Name="all" DefaultValue="0" />
+                </SelectParameters>
             </asp:SqlDataSource>
             <asp:UpdatePanel ID="UCiudad" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:Label runat="server" ID="LCiudad"></asp:Label>
                 </ContentTemplate>
                 <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>
@@ -576,10 +588,25 @@ input[type="text"],textarea
                 </asp:SqlDataSource></td>
     </tr>
     <tr>
+        <td colspan="6" class="tdHeader"><div>Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
+                                        ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas" ID="CV2"
+                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
+    </tr>
+    <tr>
+        <td colspan="6" class="tdb tdr tdl">
+            <asp:CheckBoxList runat="server" ID="CP" DataSourceID="SProblema" DataTextField="nombre" DataValueField="id" RepeatColumns="5" CssClass="tgrid" Width="100%">
+            </asp:CheckBoxList>
+            <asp:SqlDataSource ID="SProblema" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT szReservado AS id, nombre FROM shared WHERE nReservado=12 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                </asp:SqlDataSource></td>
+    </tr>
+    <tr>
         <td colspan="2" class="tdHeader"><div>Condición ingreso<asp:CustomValidator runat="server" ID="CV1" ErrorMessage="Por favor seleccione por lo menos una condición de ingreso." 
                                         ClientValidationFunction="onValidate_CIngreso" OnServerValidate="OnValidate_CIngreso"
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
-        <td colspan="4" class="tdHeader"><div>Inspección física</div></td>
+        <td colspan="4" class="tdHeader"><asp:Label runat="server" ID="LIF" Text="Inspección física"></asp:Label></td>
     </tr>
     <tr>
         <td colspan="2" class="tdl tdr">
@@ -624,6 +651,121 @@ input[type="text"],textarea
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=10 AND szReservado IS NULL ORDER BY descripcion">
             </asp:SqlDataSource>
+            <asp:PlaceHolder runat="server" ID="PReparacion" Visible="false">
+                <table style="width: 100%;">
+                    <tr>
+                        <td>Sintoma<asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
+	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td>
+                            <asp:UpdatePanel runat="server" ID="US" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="DS" runat="server" DataSourceID="SSintoma" CssClass="amc sintoma" AppendDataBoundItems="true" AutoPostBack="true" 
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:SqlDataSource ID="SSintoma" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre FROM shared WHERE nReservado=7 AND szReservado=@marca AND parametro2 IS NOT NULL ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" DefaultValue="-7" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                    <asp:HiddenField runat="server" ID="HMarca" />
+                                </ContentTemplate>
+                                <Triggers>
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo" />
+                                </Triggers>
+                            </asp:UpdatePanel>
+                        </td>
+                        <td><span id="sFalla" class="hidet">Falla<asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
+	                                        ID="RF" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></span></td>
+                        <td>
+                            <asp:UpdatePanel runat="server" ID="IF" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="DF" runat="server" DataSourceID="SFalla" CssClass="amc falla"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:SqlDataSource ID="SFalla" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,CONCAT(shared.nombre, ' - ', shared.descripcion) AS nombre FROM shared AS sintoma
+                                                    LEFT JOIN shared ON (shared.nReservado=39 AND shared.parametro1=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro2)!=0)
+                                                    WHERE 
+                                                    sintoma.id=@sintoma
+                                                    AND shared.id IS NOT NULL
+                                                    AND shared.parametro2 IS NOT NULL
+                                                    ) ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" DefaultValue="-7" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" DefaultValue="-7" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ContentTemplate>
+                                <Triggers>
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo" />
+                                    <asp:AsyncPostBackTrigger ControlID="DS" />
+                                </Triggers>
+                            </asp:UpdatePanel>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Código<asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RR" CssClass="vreparacion" Enabled="false"
+	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td>
+                            <asp:UpdatePanel runat="server" ID="UCR" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:DropDownList ID="DR" runat="server" DataSourceID="SReparacion" CssClass="amc reparacion"
+                                        DataTextField="nombre" DataValueField="id">
+                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:SqlDataSource ID="SReparacion" runat="server" 
+                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT shared.id,IFNULL(CONCAT(shared.nombre, ' - ',SUBSTRING_INDEX(shared.descripcion,'?', 1)),'') AS nombre 
+                                                        FROM shared AS sintoma
+                                                        LEFT JOIN shared ON (shared.nReservado=8 AND shared.szReservado=@marca AND FIND_IN_SET(shared.id, sintoma.szParametro1)!=0)
+                                                        WHERE 
+                                                        sintoma.id=@sintoma
+                                                        AND shared.parametro2 IS NOT NULL
+                                                        AND shared.id IS NOT NULL) ORDER BY nombre">
+                                        <SelectParameters>
+                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" DefaultValue="-7" />
+                                            <asp:ControlParameter ControlID="DS" PropertyName="SelectedValue" Name="sintoma" DefaultValue="-7" />
+                                        </SelectParameters>
+                                    </asp:SqlDataSource>
+                                </ContentTemplate>
+                                <Triggers>
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo" />
+                                    <asp:AsyncPostBackTrigger ControlID="DS" />
+                                </Triggers>
+                            </asp:UpdatePanel>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="tdHeader">Entrega</td>
+                    </tr>
+                    <tr>
+                        <td class="nw">Estado final<asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." 
+	                        ID="RE" Enabled="false" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td>
+                            <asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="amc" 
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:SqlDataSource ID="SEstado" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=57 AND szReservado IS NULL ORDER BY nombre">
+                            </asp:SqlDataSource>
+                        </td>
+                        <td>Entrega<sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
+                            Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
+                        <td><asp:TextBox runat="server" ID="TEntrega" CssClass="fechahora"></asp:TextBox></td>
+                    </tr>
+                </table>
+            </asp:PlaceHolder>
         </td>
     </tr>
     <tr>
@@ -631,6 +773,7 @@ input[type="text"],textarea
                     runat="server" Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha de compra." 
 	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
         <td class="tdb"><asp:TextBox runat="server" ID="TCompra" CssClass="fecha"></asp:TextBox></td>
+        <asp:PlaceHolder runat="server" ID="PIF">
         <td class="tdb tdl" nowrap="nowrap">Serial Batería<asp:RegularExpressionValidator ID="RSerialBateria" ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería valido." 
 		        Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería." 
 	            ID="RBateria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
@@ -648,7 +791,14 @@ input[type="text"],textarea
                 SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=26 AND szReservado IS NULL AND nombre!='no' ORDER BY nombre">
             </asp:SqlDataSource>
         </td>
+        </asp:PlaceHolder>
+        <asp:PlaceHolder runat="server" ID="PRB" Visible="false">
+            <td class="tdb tdl tdr" colspan="4">
+                <asp:Button runat="server" CssClass="pull-right" Visible="false" Text="Ingresar a ST" ID="BIngresoST" CausesValidation="false" OnClick="BIngresoST_Click" />
+            </td>
+        </asp:PlaceHolder>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PRegistroFotografico">
     <tr>
         <td colspan="6" class="GridHeader">Registro fotográfico</td>
     </tr>
@@ -669,6 +819,7 @@ input[type="text"],textarea
             </asp:UpdatePanel>
         </td>
     </tr>
+    </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PSubirImagenes">
     <tr>
         <td class="tdl">Archivos<asp:CustomValidator runat="server" ID="CVFoto" ErrorMessage="Por favor seleccione por lo menos 1 archivos." 
@@ -705,26 +856,10 @@ input[type="text"],textarea
                     </asp:PlaceHolder>
                 </ContentTemplate>
                 <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>   
         </td>
-    </tr>
-    <tr>
-        <td colspan="6" class="tdHeader"><div>Problema<asp:CustomValidator runat="server" ErrorMessage="Por favor seleccione por lo menos un problema." 
-                                        ClientValidationFunction="onValidate_Problemas" OnServerValidate="OnValidate_Problemas" ID="CV2"
-                    Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator></div></td>
-    </tr>
-    <tr>
-        <td colspan="6" class="tdb tdr tdl">
-            <asp:CheckBoxList runat="server" ID="CP" DataSourceID="SProblema" DataTextField="nombre" DataValueField="id" RepeatColumns="5" CssClass="tgrid" Width="100%">
-            </asp:CheckBoxList>
-            <asp:SqlDataSource ID="SProblema" runat="server" 
-                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT szReservado AS id, nombre FROM shared WHERE nReservado=12 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
-                </asp:SqlDataSource></td>
     </tr>
     <tr>
         <td colspan="6" class="inconsistencia tdr" id="factura">
@@ -799,12 +934,12 @@ input[type="text"],textarea
                     </asp:PlaceHolder>
                 </ContentTemplate>
                 <Triggers>
-                    <asp:AsyncPostBackTrigger ControlID="DCAC" />
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
                 </Triggers>
             </asp:UpdatePanel>
         </td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PDomicilio">
     <tr>
         <td>Domicilio</td>
         <td><asp:DropDownList ID="DDomicilio" runat="server">
@@ -829,6 +964,7 @@ input[type="text"],textarea
         <td></td>
         <td></td>
     </tr>
+    </asp:PlaceHolder>
     <tr class="altrow">
         <td valign="top">Observaciones</td>
         <td colspan="5"><asp:TextBox runat="server" ID="TObservaciones" TextMode="MultiLine" Rows="1" Width="98%"></asp:TextBox></td>

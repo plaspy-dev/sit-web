@@ -73,6 +73,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Días no hábiles", (int)Shared.Tipos.DiasFestivos, parent);
             Add("Domicilio Observaciones", (int)Shared.Tipos.DomicilioObservaciones, parent);
             Add("Domicilio Status", (int)Shared.Tipos.DomicilioStatus, parent);
+            Add("Estado barra", (int)Shared.Tipos.EstadoBarra, parent);
             Add("Estado Final", (int)Shared.Tipos.EstadoFinal, parent);
             Add("Estados Inspección física", (int)Shared.Tipos.EstadoInspeccionFisica, parent);
             Add("Estados Intermedios", (int)Shared.Tipos.EstadoIntermedio, parent);
@@ -213,6 +214,10 @@ public partial class administrador_Default : System.Web.UI.Page
                     SCAC.SelectParameters["nReservado"].DefaultValue = ((int)Shared.Tipos.Sucursales).ToString();
                     break;
                 case (int)Shared.Tipos.Sucursales:
+                    DataControlField columna= GResultado.GetGridColumn("Parametro1");
+                    columna.Visible = true;
+                    columna.HeaderText = "CAC Origen";
+
                     GResultado.GetGridColumn("Código").Visible =
                         GResultado.GetGridColumn("Oculto").Visible =
                     DCiudad.Visible =
@@ -303,6 +308,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["szParametro2"] = TIdAmdocs.Text;
                 query["szParametro3"] = TPasswordMotorola.Text;
                 query["szParametro4"] = TCACUNOE.Text;
+                query["parametro1"] = DCACOrigen.SelectedValue;
             }
             if (PProblemasFabricante.Visible)
             {
@@ -423,6 +429,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 TIdAmdocs.Text = info.szParametro2;
                 TPasswordMotorola.Text = info.szParametro3;
                 TCACUNOE.Text = info.szParametro4;
+                Utilidades.SelectInDropDown(DCACOrigen, info.parametro1);
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
                 Conector.SelectInComboText(DModelo, GResultado.GetGridCellText("Nombre", GResultado.SelectedIndex));

@@ -67,6 +67,7 @@ public class Shared
         ResultadoCobro=54,
         EstadoGuia=55,
         ProcesoGuia=56,
+        EstadoBarra=57,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

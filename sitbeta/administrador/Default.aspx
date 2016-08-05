@@ -217,6 +217,20 @@
                   <td><asp:TextBox runat="server" ID="TPasswordMotorola"></asp:TextBox></td>
               </tr>
               <tr>
+                  <td class="nowrap">CAC Origen</td>
+                  <td>
+                      <asp:DropDownList ID="DCACOrigen" runat="server" DataSourceID="SCACOrigen" CssClass="anchomaxcombo" 
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                          <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SCACOrigen" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado!=-1 AND extra IS NULL AND parametro1 IS NULL ORDER BY nombre">
+                    </asp:SqlDataSource>
+                  </td>
+              </tr>
+              <tr>
                   <td colspan="2" class="GridHeader">UNOE</td>
               </tr>
               <tr>

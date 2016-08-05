@@ -430,10 +430,17 @@ var hasStorage = (function() {
 
 /* funciones comunes de SIT */
 function enableValidator(elemento, estado) {
-    try {
-        ValidatorEnable(elemento, estado);
-    } catch (e) { }
+    $(elemento).enableValidator(estado);
 }
+
+$.fn.enableValidator = function (enable) {
+    return this.each(function () {
+        var focusOnError = this.focusOnError;
+        this.focusOnError = "";
+        try { ValidatorEnable(this, enable); } catch (e) { }
+        this.focusOnError = focusOnError;
+    });
+};
 function luhnChk(luhn) {
     if (luhn == "000000000000000")
         return true;

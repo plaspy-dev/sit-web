@@ -163,11 +163,13 @@ public partial class ing : System.Web.UI.MasterPage
         LGuardar.Visible = LImprimir.Visible = !string.IsNullOrEmpty((string)ViewState["printfile"]) && CUsuario.GetUsuario().CanPrint();
     }
 
-    public void SetODS(string ods) {
+    public void SetODS(string ods, bool express=false) {
 
         PPropiedades.Visible = 
         UCModSIT.Visible = !string.IsNullOrEmpty(ods);
         HImprimir.NavigateUrl = "~/ODS/Imprimir/" + ods;
+        if (express)
+            HImprimir.NavigateUrl += "?e=1";
         HImprimir.Visible = Usuario.GetInstance().CanPrint();
         SetParametros("?ods=" + ods);
     }

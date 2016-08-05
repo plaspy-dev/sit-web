@@ -124,6 +124,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["nombre"] = TFalla.Text;
             query["descripcion"] = TDFalla.Text;
             query["parametro1"] = LMarcas.SelectedValue;
+            query["parametro2"] = CFallaBarra.Checked ? "1" : "";
 
             if (string.IsNullOrEmpty(id))
             {
@@ -160,6 +161,7 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         GFalla.SelectedIndex = -1;
         ViewState["falla"] = null;
+        CFallaBarra.Checked = false;
         TFalla.Text =
         TDFalla.Text ="";
         BAceptarF.Enabled = Usuario.GetInstance().CanInsert();
@@ -171,6 +173,7 @@ public partial class administrador_marca : System.Web.UI.Page
         ViewState["falla"] = info.Id;
         TFalla.Text = info.Nombre;
         TDFalla.Text = info.Descripcion;
+        CFallaBarra.Checked = info.parametro2 != null;
         BAceptarF.Enabled = Usuario.GetInstance().CanUpdate();
         TFalla.Focus();
     }
@@ -278,6 +281,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["extra"] = TDescripcion2.Text;
             query["szReservado"] = LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
+            query["parametro2"] = CSintomaBarra.Checked ? "1" : "";
             query["szParametro3"] = TSintomaFabricante.Text;
 
             string codigos = "0";
@@ -363,6 +367,7 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         GSintomas.SelectedIndex = -1;
         ViewState["sintoma"] = null;
+        CSintomaBarra.Checked = false;
         TSintomaFabricante.Text= 
         TSintoma.Text =
             TDescripcion2.Text =
@@ -381,6 +386,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TDescripcion.Text = info.Descripcion;
         TDescripcion2.Text = info.Extra;
         TSintomaFabricante.Text = info.szParametro3;
+        CSintomaBarra.Checked = info.parametro2 != null;
         TSintoma.Focus();
 
         string[] codigos= info.szParametro1.Split(',');
@@ -413,6 +419,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["extra"] = TCCodigo.Text;
             query["szReservado"] = LMarcas.SelectedValue;
             query["parametro1"] = LMarcas.SelectedValue;
+            query["parametro2"] = CReparacionBarra.Checked ? "1" : "";
 
             string estados = "0";
             foreach (ListItem item in CEstadosFinales.Items)
@@ -465,6 +472,7 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         GCodigos.SelectedIndex = -1;
         ViewState["codigo"] = null;
+        CReparacionBarra.Checked = false;
         TCodigo.Text = 
         TCDescripcion.Text = 
         TCCodigo.Text = 
@@ -485,6 +493,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TCDescripcion.Text = info.Descripcion.Split('?')[0];
         TCCodigo.Text = info.Extra;
         TCNivel.Text = "";
+        CReparacionBarra.Checked = info.parametro2 != null;
         try { TCNivel.Text = info.Descripcion.Split('?')[1]; } catch { }
 
         string[] estados = info.szParametro2.Split(',');

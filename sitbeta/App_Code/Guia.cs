@@ -7,6 +7,7 @@ using SDG.Componentes;
 using Servientrega;
 using SDG.SIT;
 using Newtonsoft.Json;
+using MySql.Data.MySqlClient;
 
 /// <summary>
 /// Summary description for Guia
@@ -55,7 +56,7 @@ public class Guia
         return null;
     }
     
-    public static bool UpdateGuia(Conector conector, InformacionGuiaMov info) {
+    public static bool UpdateGuia(Conector conector, InformacionGuiaMov info, object ciudad=null) {
 
         if (info.IdEstAct == 0)
         { // no existe
@@ -75,7 +76,6 @@ public class Guia
         guia["fechaestado"] = Query.GetMySQLDateFormat(fechaestado.Value, true);
         guia["estado"] = info.IdEstAct;
         guia["proceso"] = movimiento.IdProc;
-        // guia["resultado"] = Serializar.SerializeBinary(info);
         guia["resultado"] = JsonConvert.SerializeObject(info, JSONFormating);
 
         if (conector.QueryMod(guia.GetInsert(true)) == -1)
@@ -85,6 +85,39 @@ public class Guia
 
         UpdateEstado(conector, Shared.Tipos.EstadoGuia, info.IdEstAct.ToString(), info.EstAct);
         UpdateEstado(conector, Shared.Tipos.ProcesoGuia, movimiento.IdProc.ToString(), movimiento.NomMov);
+
+        if (ciudad != null && ciudad == DBNull.Value) {// Es una regional
+
+            List<string> odss = new List<string>();
+            Query query = new Query("movimiento");
+
+            query += "id";
+
+            MySqlDataReader reader= conector.Query(query.GetSelect("guiaf={0}", null, Query.GetValor(info.NumGui)));
+            if (reader != null) {
+                while (reader.Read()) {
+                    odss.Add(reader["id"].ToString());
+                }
+            }
+
+            if (odss.Count > 0) {
+
+                string szOdss = string.Join(",", odss);
+                query = new Query("empleados");
+
+                query["entregadopor"] = info.IdEstAct == 3 ? CUsuario.UsuarioServientrega : "";
+
+                if (conector.QueryMod(query.GetUpdate("id IN ({0})", szOdss)) == -1)
+                    return false;
+
+                query = new Query("fechas");
+
+                query["salidaFinal"] = info.IdEstAct == 3 ? Query.GetMySQLDateFormat(fechaestado.Value, true) : null;
+
+                if (conector.QueryMod(query.GetUpdate("id IN ({0})", szOdss)) == -1)
+                    return false;
+            }
+        }
 
         return true;
     }
