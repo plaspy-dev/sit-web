@@ -11,6 +11,7 @@ using System.IO;
 using System.Text;
 using System.Configuration;
 using Newtonsoft.Json;
+using System.Globalization;
 
 public partial class ods_Default : System.Web.UI.Page
 {
@@ -58,7 +59,7 @@ public partial class ods_Default : System.Web.UI.Page
             {
 
                 datos.Add(new MiscelaneosEx("Orden de servicio", ods, 1));
-                // datos.Add(new MiscelaneosEx("Observaciones", reader["observacionUsuario"].ToString(), 13));
+                datos.Add(new MiscelaneosEx("Observaciones", reader["observacionUsuario"].ToString(), 13));
                 datos.Add(new MiscelaneosEx("Condición de ingreso", reader["datos"].ToString(), 5));
                 PN.Visible = true;
 
@@ -66,6 +67,8 @@ public partial class ods_Default : System.Web.UI.Page
                 string mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
                 string entrega = "", revision = "", salidaLaborario = "", envio = "", devolucion = "", llegada = "", guiad = "", recepcion = "";
                 string entregadopor = "", estadointermedio = "", estadofinal = "";
+                string pendientes = "";
+                string precios = "";
                 Shared cac = null;
 
                 reader = conector.Query("SELECT salidafinal,reparacion,elaboracion,ingreso FROM fechas WHERE id=" + Query.GetValor(ods));
@@ -87,6 +90,7 @@ public partial class ods_Default : System.Web.UI.Page
                 {
                     cac = Shared.Get(reader["sucursal"].ToString());
                     entregadopor = reader["entregadopor"].ToString();
+                    datos.Add(new MiscelaneosEx("CAV", cac.Nombre, 1));
                 }
 
                 reader = conector.Query("SELECT modelo,esn FROM telefono WHERE id=" + Query.GetValor(ods));
@@ -104,12 +108,16 @@ public partial class ods_Default : System.Web.UI.Page
                 descripcion["estado"] = "descripcion.estado";
                 descripcion["estadof"] = "SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)";
                 descripcion += "doa";
+                descripcion["pendiente"] = "descripcion.pendiente";
+                descripcion += "precios";
 
                 reader = conector.Query(descripcion.GetSelect("descripcion.id=" + Query.GetValor(ods)));
                 if (reader != null && reader.Read())
                 {
                     estadofinal = reader["estadof"].ToString();
                     estadointermedio = reader["estado"].ToString();
+                    pendientes = reader["pendiente"].ToString();
+                    precios = reader["precios"].ToString();
 
                     if (reader["doa"] != DBNull.Value)
                         datos.Add(new MiscelaneosEx("Aplica DOA", reader["doa"].ToString() == "1" ? "Si" : "No", 10));
@@ -150,12 +158,12 @@ public partial class ods_Default : System.Web.UI.Page
                     {
                         estado = "Archivado el " + entrega;
                         entrega = "";
-                        mensajeayuda = "Equipo en Bodega de Caducados, el usuario debe cancelar bodegaje.";
+                        mensajeayuda = "Equipo y/o accesorio verificado por servicio técnico, trasladado a bodega de custodia por vencimiento de tiempo, el usuario debe cancelar bodegaje.";
                     }
                     else
                     {
                         estado = "Teléfono entregado el " + entrega;
-                        mensajeayuda = "Equipo y/o accesorio ya fue  entregado al usuario.";
+                        mensajeayuda = "Equipo y/o accesorio verificado por servicio técnico, ya fue  entregado al usuario.";
                     }
                 }
                 else
@@ -168,7 +176,7 @@ public partial class ods_Default : System.Web.UI.Page
                     else
                     {
                         estado = "Procesado, revisado el " + salidaLaborario;
-                        mensajeayuda = "Equipo y/o accesorio en espera para ser reclamado por el usuario.";
+                        mensajeayuda = "Equipo y/o accesorio verificado por servicio técnico, en espera para ser reclamado por el usuario.";
                         PN.Visible = false;
                     }
 
@@ -183,7 +191,7 @@ public partial class ods_Default : System.Web.UI.Page
                             {
                                 PN.Visible = false;
                                 estado = "Enviado el " + devolucion + " con guía No. " + guiad;
-                                mensajeayuda = "Equipo y/o accesorio  procesado enviado al lugar de origen.\\nAplica solo para los equipos ingresados  por los distribuidores regionales.";
+                                mensajeayuda = "Equipo y/o accesorio  verificado por servicio técnico, enviado al lugar de ingreso.\\nAplica solo para los equipos ingresados  por los distribuidores regionales.";
                                 PN.Visible = false;
                             }
                             else if (llegada.Length != 0)
@@ -192,8 +200,7 @@ public partial class ods_Default : System.Web.UI.Page
                                 {
                                     if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
                                     {
-                                        estado = "Pendiente aprobación por el usuario.";
-                                        mensajeayuda = "Equipo y/o accesorio diagnosticado.\\nPendiente de aprobación por parte del usuario.\\nPor favor comunicarse al 000 0142";
+                                        try { datos.Add(SetPresupuesto(pendientes, precios, ref estado, ref mensajeayuda)); } catch { }
                                         PN.Visible = false;
                                     }
                                     else
@@ -216,12 +223,12 @@ public partial class ods_Default : System.Web.UI.Page
                             if (recepcion.Length != 0)
                             {
                                 estado = "Procesado, revisado el " + salidaLaborario;
-                                mensajeayuda = "Equipo y/o accesorio en espera para ser reclamado por el usuario.";
+                                mensajeayuda = "Equipo y/o accesorio verificado por servicio técnico, en espera para ser reclamado por el usuario.";
                             }
                             else if (devolucion.Length != 0)
                             { // se devolvio al CAC
                                 estado = "En tránsito (Revisado)";
-                                mensajeayuda = "Equipo y/o accesorios  procesado.\\nDevuelto y en tránsito al lugar de origen.";
+                                mensajeayuda = "Equipo y/o accesorio verificado por servicio técnico.\\n En centro logístico para retornar al lugar de ingreso.";
                                 PN.Visible = true;
                             }
                             else if (llegada.Length != 0)
@@ -230,8 +237,7 @@ public partial class ods_Default : System.Web.UI.Page
                                 {
                                     if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
                                     {
-                                        estado = "Pendiente aprobación por el usuario.";
-                                        mensajeayuda = "Equipo y/o accesorio diagnosticado.\\nPendiente de aprobación por parte del usuario.\\nPor favor comunicarse al 000 0142";
+                                        try { datos.Add(SetPresupuesto(pendientes, precios, ref estado, ref mensajeayuda)); } catch { }
                                         PN.Visible = false;
                                     }
                                     else
@@ -251,7 +257,7 @@ public partial class ods_Default : System.Web.UI.Page
                             else
                             { // enviado a
                                 estado = "En transito (Revisión)";
-                                mensajeayuda = "Equipo y/o accesorio enviado a un laboratorio de mayor nivel  para ser procesado.";
+                                mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico, enviado a un laboratorio de mayor nivel  para ser procesado.";
                                 PN.Visible = true;
                             }
                         }
@@ -266,7 +272,7 @@ public partial class ods_Default : System.Web.UI.Page
                             {
                                 PN.Visible = false;
                                 estado = "Enviado el " + devolucion + " con guía No. " + guiad;
-                                mensajeayuda = "Equipo y/o accesorio  procesado enviado al lugar de origen.\\nAplica solo para los equipos ingresados  por los distribuidores regionales.";
+                                mensajeayuda = "Equipo y/o accesorio  verificado por servicio técnico, enviado al lugar de ingreso.\\nAplica solo para los equipos ingresados  por los distribuidores regionales.";
                             }
                             else if (llegada.Length != 0)
                             { // llego a interno
@@ -276,8 +282,7 @@ public partial class ods_Default : System.Web.UI.Page
                                     {
                                         if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
                                         {
-                                            estado = "Pendiente aprobación por el usuario.";
-                                            mensajeayuda = "Equipo y/o accesorio diagnosticado.\\nPendiente de aprobación por parte del usuario.\\nPor favor comunicarse al 000 0142";
+                                            try { datos.Add(SetPresupuesto(pendientes, precios, ref estado, ref mensajeayuda)); } catch { }
                                             PN.Visible = false;
                                         }
                                         else
@@ -300,6 +305,12 @@ public partial class ods_Default : System.Web.UI.Page
                                     mensajeayuda = "Equipo y/o accesorio ingresado a servicio técnico.\\nSe encuentra en proceso de revisión.";
                                 }
                             }
+                        } else {
+                            if (estadointermedio == Shared.EstadoIntermedioPrespuesto && string.IsNullOrEmpty(estadofinal))
+                            {
+                                try { datos.Add(SetPresupuesto(pendientes, precios, ref estado, ref mensajeayuda)); } catch { }
+                                PN.Visible = false;
+                            }
                         }
                     }
                 }
@@ -317,7 +328,7 @@ public partial class ods_Default : System.Web.UI.Page
                                             ;", Query.GetValor(ods)) == "1")
                     {
                         estado = "En proceso domicilio";
-                        mensajeayuda = "Su equipo se encuentra en proceso de logística para ser entregado a domicilio.";
+                        mensajeayuda = "Equipo y/o accesorio verificado por servicio técnico, se encuentra en proceso de logística para ser entregado a domicilio.";
                         PN.Visible = false;
                     }
                 }
@@ -330,6 +341,39 @@ public partial class ods_Default : System.Web.UI.Page
             }
             LMensaje.Text = "No se encontro ninguna ODS o IMEI con el numero " + Query.GetValor(ods);
         }
+    }
+
+    public MiscelaneosEx SetPresupuesto(string pendientes, string precios, ref string estado, ref string mensajeayuda) {
+
+        estado = "Pendiente aprobación por el usuario.";
+        mensajeayuda = "Equipo y/o accesorio diagnosticado como  presupuesto.\\nPendiente aprobación por parte del usuario para continuar con la reparación.\\nPor favor comunicarse al 000 0143";
+
+        if (string.IsNullOrEmpty(pendientes)) 
+            throw new Exception("La ODS no tiene repuestos pendientes");
+
+        string[] repuestosPendientes = pendientes.Split(',');
+        string[] preciorepuestos = precios.Split(',');
+
+        string text = "";
+        decimal total = 0;
+
+        for (int i = 0; i < repuestosPendientes.Length; i++)
+        {
+            Repuesto repuesto = Repuesto.GetNombre(repuestosPendientes[i]);
+            decimal valor = 0;
+            try { valor = Convert.ToDecimal(preciorepuestos[i], CultureInfo.InvariantCulture); } catch { }
+            if (valor == 0)
+                valor = repuesto.Valor;
+            if (valor == 0)
+                throw new Exception("Price not found");
+            total += valor;
+            text += string.Format("{0}<b class='pull-right'>{1:C0}</b><br/>", repuesto.Descripcion.Split(';')[0], valor);
+        }
+        if(total==0)
+            throw new Exception("Price not found");
+        text += string.Format("<hr style='margin: 1px'/><b>Total</b><b class='pull-right'>{0:C0}</b><br/>", total);
+        
+        return new MiscelaneosEx("Repuestos", text, 11);
     }
 
     public bool ValidateRecapcha() {
@@ -367,6 +411,10 @@ public partial class ods_Default : System.Web.UI.Page
         LMensaje.Text = "";
         if (!IsValid)
             return;
+
+#if DEBUG
+        PC.Visible=false;
+#endif
 
         if (PC.Visible)
         {

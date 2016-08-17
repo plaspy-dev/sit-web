@@ -253,7 +253,7 @@ public partial class ing : System.Web.UI.MasterPage
 
     protected void LGuardar_Click(object sender, EventArgs e)
     {
-        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*5;
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*10;
         PrintEventArgs evento = new PrintEventArgs();
         string archivo = (string)ViewState["printfile"];
         if (string.IsNullOrEmpty(archivo))

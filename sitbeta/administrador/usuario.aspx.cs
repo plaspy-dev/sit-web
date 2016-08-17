@@ -320,6 +320,7 @@ public partial class administrador_usuario : System.Web.UI.Page
 
             CUsuario.RemoveNombre(id);
             CUsuario.CleanDevolucion(id);
+            CUsuario.CleanSignature(id);
             Cache.Remove("forceurl_" + id); // eliminamos la url obligatoria del usuario.
 
             query = new Query("chat_status");

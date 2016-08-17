@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Guía</title>
+	<meta charset="utf-8" />
+    <link rel="Stylesheet" type="text/css" href="guia.css" />
+</head>
+<body>
+    <div style="text-align: center">
+        <table class="table">
+            <tr>
+                <td rowspan="2"><img class="l" src="~/imagenes/logor.png" /></td>
+                <td colspan="3" class="c"><b>GUIA DE ENVIO LOGISTICA OrganizationExample21</b></td>
+            </tr>
+            <tr>
+                <td>Guía: <b>$guia.numero$</b></td>
+                <td colspan="2" class="r"><img src="~/Barcode/$guia.numero$.gif" width="140" height="27" border="0" /></td>
+            </tr>
+            <tr class="g">
+                <td colspan="4"></td>
+            </tr>
+            <tr>
+                <td>Desde</td>
+                <td class="nw"><b>$desde$</b></td>
+                <td>Destino</td>
+                <td class="nw"><b>$destino$</b></td>
+            </tr>
+            <tr>
+                <td>Mensajero</td>
+                <td></td>
+                <td>Cantidad</td>
+                <td class="r">$cantidad$</td>
+            </tr>
+            <tr>
+                <td>Envío</td>
+                <td class="r"><b>$envio$</b></td>
+                <td>Llegada</td>
+                <td class="r"><b>$llegada$</b></td>
+            </tr>
+            <tr class="g">
+                <td colspan="4"></td>
+            </tr>
+            <tr>
+                <td colspan="4" class="ct">Relación de envío equipos $marca$</td>
+            </tr>
+            <tr>
+                <td><b>ODS</b></td>
+                <td><b>Modelo</b></td>
+                <td colspan="2"><b>IMEI</b></td>
+            </tr>
+            $telefonos$
+            <tr>
+                <td class="nb"></td>
+                <td class="nb"></td>
+                <td class="nw">Valor Declarado</td>
+                <td class="r"><b>$valor$</b></td>
+            </tr>
+            <tr class="g">
+                <td colspan="4"></td>
+            </tr>
+            <tr>
+                <td colspan="3" rowspan="2" style="max-width: 400px;"><b>Nota:</b> Se le debe informar al usuario en el momento de ingreso y entrega,que OrganizationExample21 3 S.A. no se hace responsable por la perdida de informacion de ninguno de los equipos si esto llegase a suceder dentro del proceso de revision y/o reparacion. Se debe verificar el contenido de la caja e informar alguna diferencia a OrganizationExample21 al momento de recibirla.</td>
+                <td><img src="~/ODS/Firma/$enviadoporid$.jpg" class="f" /></td>
+            </tr>
+            <tr>
+                <td class="nw"><b>$enviadopor$</b></td>
+            </tr>
+            <tr>
+                
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

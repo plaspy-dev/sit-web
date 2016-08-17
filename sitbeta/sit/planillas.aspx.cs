@@ -17,11 +17,17 @@ using Amazon.S3.Model;
 using Google.Apis.Storage.v1;
 using Google.Apis.Storage.v1.Data;
 using Google.Apis.Download;
+using MySql.Data.MySqlClient;
 using SDG.Web.UI.WebControls;
+using System.Diagnostics;
+using System.Net;
+using System.Configuration;
+using SDG.EBUS.Samsung;
 
 public partial class sit_planillas : System.Web.UI.Page
 {
     public const string PrefixFolder = "archivo";
+    public static Regex regexGuia = new Regex("^[0-9]+$", RegexOptions.Compiled);
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -407,6 +413,140 @@ public partial class sit_planillas : System.Web.UI.Page
         }
     }
 
+
+    protected void WriteGuia(Dictionary<string, string> PDFFiles, TarOutputStream tarOutputStream, Conector conector, string ods, string guia, bool envio) {
+
+        if (!string.IsNullOrEmpty(guia))
+        {
+            string tarName = PrefixFolder + "/" + ods + "/" + guia + ".jpg";
+            bool esGuia = false;
+            if (regexGuia.IsMatch(guia))
+            {
+                Servientrega.InformacionGuiaMov info = Guia.GetGuia(conector, guia);
+                if (info != null && info.BytesImagen != null)
+                {
+                    esGuia = true;
+                    TarEntry entry = TarEntry.CreateTarEntry(tarName);
+
+                    entry.Size = info.BytesImagen.Length;
+
+                    // Add the entry to the tar stream, before writing the data.
+                    tarOutputStream.PutNextEntry(entry);
+                    tarOutputStream.Write(info.BytesImagen, 0, info.BytesImagen.Length);
+                    tarOutputStream.CloseEntry();
+                    if (!Response.IsClientConnected)
+                        return;
+                    Response.Flush();
+                }
+            }
+            if (!esGuia)
+            {
+                WritePDFGuia(PDFFiles, tarOutputStream, ods, guia, envio);
+            }
+        }
+    }
+
+#if DEBUG
+    // public const string Localhost = "http://localhost:57540";
+    public const string Localhost = "http://localhost";
+#else
+    public const string Localhost = "http://localhost";
+#endif
+
+    public void WritePDFODS(TarOutputStream tarOutputStream, string ods) {
+
+        try {
+            string url = Localhost + ResolveUrl("~/ODS/Imprimir/") + ods + "?pdf=1&uId=" + Usuario.GetInstance().Id;
+
+            HttpWebRequest httpWebRequest = (HttpWebRequest)HttpWebRequest.Create(url);
+
+            httpWebRequest.ContentType = "application/x-www-form-urlencoded";
+            httpWebRequest.Method = "GET";
+            //get response 
+            WebResponse webResponse = httpWebRequest.GetResponse();
+            //get result and release source 
+            using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
+            {
+                string htmlFile = Path.GetTempPath() + Guid.NewGuid().ToString();
+                string pdfFile = htmlFile + ".pdf";
+                htmlFile += ".html";
+
+                File.WriteAllText(htmlFile, myStreamReader.ReadToEnd());
+
+                Execute(ConfigurationManager.AppSettings["PDF:GeneratorProgram"], string.Format("{0} \"{1}\" \"{2}\"", ConfigurationManager.AppSettings["PDF:ParamsProgram"], htmlFile, pdfFile));
+
+                string tarName = PrefixFolder + "/" + ods + "/ODS.pdf";
+
+                TarEntry entry = TarEntry.CreateTarEntry(tarName);
+
+                byte[] BytesPDF = File.ReadAllBytes(pdfFile);
+
+                entry.Size = BytesPDF.Length;
+
+                // Add the entry to the tar stream, before writing the data.
+                tarOutputStream.PutNextEntry(entry);
+                tarOutputStream.Write(BytesPDF, 0, BytesPDF.Length);
+                tarOutputStream.CloseEntry();
+                if (!Response.IsClientConnected)
+                    return;
+                Response.Flush();
+
+                File.Delete(htmlFile);
+                File.Delete(pdfFile);
+            }
+        } catch { }
+    }
+
+    public void WritePDFGuia(Dictionary<string, string> PDFFiles, TarOutputStream tarOutputStream, string ods, string guia, bool envio) {
+
+        try {
+            string url = Localhost + ResolveUrl("~/ODS/Imprimir/Guia/") + guia + "?pdf=1&uId=" + Usuario.GetInstance().Id + "&fm=" + SamsungUtils.IdMarcaSamsung;
+            if (!envio)
+                url += "&devolucion=1";
+
+            string pdfFile = null;
+            try { pdfFile = PDFFiles[guia]; } catch { }
+            if (string.IsNullOrEmpty(pdfFile))
+            {
+                HttpWebRequest httpWebRequest = (HttpWebRequest)HttpWebRequest.Create(url);
+
+                httpWebRequest.ContentType = "application/x-www-form-urlencoded";
+                httpWebRequest.Method = "GET";
+                //get response 
+                WebResponse webResponse = httpWebRequest.GetResponse();
+                //get result and release source 
+                using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
+                {
+                    string htmlFile = Path.GetTempPath() + Guid.NewGuid().ToString();
+                    pdfFile = htmlFile + ".pdf";
+                    htmlFile += ".html";
+
+                    File.WriteAllText(htmlFile, myStreamReader.ReadToEnd());
+
+                    Execute(ConfigurationManager.AppSettings["PDF:GeneratorProgram"], string.Format("{0} \"{1}\" \"{2}\"", "-q --page-size A5", htmlFile, pdfFile));
+
+                    File.Delete(htmlFile);
+                }
+                PDFFiles[guia] = pdfFile;
+            }
+
+            string tarName = PrefixFolder + "/" + ods + "/" + guia + ".pdf";
+            TarEntry entry = TarEntry.CreateTarEntry(tarName);
+
+            byte[] BytesPDF = File.ReadAllBytes(pdfFile);
+
+            entry.Size = BytesPDF.Length;
+
+            // Add the entry to the tar stream, before writing the data.
+            tarOutputStream.PutNextEntry(entry);
+            tarOutputStream.Write(BytesPDF, 0, BytesPDF.Length);
+            tarOutputStream.CloseEntry();
+            if (!Response.IsClientConnected)
+                return;
+            Response.Flush();
+        } catch { }
+    }
+
     protected void BDFotos_Click(object sender, EventArgs e)
     {
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*1000;
@@ -437,80 +577,166 @@ public partial class sit_planillas : System.Web.UI.Page
         Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlPathEncode("archivo.tgz"));
         Response.Flush();
 
-        using (GZipOutputStream gzoStream = new GZipOutputStream(Response.OutputStream))
-        using (TarOutputStream tarOutputStream = new TarOutputStream(gzoStream))
+        Query query = new Query("movimiento");
+
+        query += "guia";
+        query += "guiaf";
+
+        Dictionary<string, string> PDFFiles = new Dictionary<string, string>();
+
+        try
         {
-            tarOutputStream.IsStreamOwner = false;
-
-            foreach (DataRow row in resultados.Table.Rows)
+            using (CConector conector = new CConector())
+            using (GZipOutputStream gzoStream = new GZipOutputStream(Response.OutputStream))
+            using (TarOutputStream tarOutputStream = new TarOutputStream(gzoStream))
             {
-                string ods =row[nOds].ToString();
+                tarOutputStream.IsStreamOwner = false;
 
-                List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
-                foreach (string filepath in archivos)
+                foreach (DataRow row in resultados.Table.Rows)
                 {
-                    string filename = Path.GetFileName(filepath);
-                    string tarName = PrefixFolder + "/" + ods + "/" + filename;
+                    string ods = row[nOds].ToString();
 
-                    // Create a tar entry named as appropriate. You can set the name to anything,
-                    // but avoid names starting with drive or UNC.
+                    // ODS
+                    WritePDFODS(tarOutputStream, ods);
 
-                    TarEntry entry = TarEntry.CreateTarEntry(tarName);
-                    using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaFotosReparacion + "/" + filename }))
+                    // Guia
+                    MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Query.GetValor(ods)));
+                    if (reader != null && reader.Read())
                     {
-                        // Must set size, otherwise TarOutputStream will fail when output exceeds.
-                        entry.Size = response.ContentLength;
-
-                        // Add the entry to the tar stream, before writing the data.
-                        tarOutputStream.PutNextEntry(entry);
-                        response.ResponseStream.CopyTo(tarOutputStream);
-
-                        tarOutputStream.CloseEntry();
-                        if (!Response.IsClientConnected)
-                            return;
-                        Response.Flush();
+                        string guiaf = reader["guiaf"].ToString();
+                        WriteGuia(PDFFiles, tarOutputStream, conector, ods, reader["guia"].ToString(), true);
+                        WriteGuia(PDFFiles, tarOutputStream, conector, ods, guiaf, false);
                     }
-                }
 
-                // agregamos la digitalizacion
-                try
-                {
-                    ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
-                    list.Prefix = GoogleBucket.PrefixDigitalizacion + ods;
-
-                    Objects files = list.Execute();
-                    if (files.Items != null && files.Items.Count > 0)
+                    // Fotos
+                    List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
+                    foreach (string filepath in archivos)
                     {
-                        foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
+                        string filename = Path.GetFileName(filepath);
+                        string tarName = PrefixFolder + "/" + ods + "/" + filename;
+
+                        // Create a tar entry named as appropriate. You can set the name to anything,
+                        // but avoid names starting with drive or UNC.
+
+                        TarEntry entry = TarEntry.CreateTarEntry(tarName);
+                        using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaFotosReparacion + "/" + filename }))
                         {
-                            string filename = Path.GetFileName(obj.Name);
-                            string tarName = PrefixFolder + "/" + ods + "/" + filename;
-
-                            // Create a tar entry named as appropriate. You can set the name to anything,
-                            // but avoid names starting with drive or UNC.
-
-                            TarEntry entry = TarEntry.CreateTarEntry(tarName);
-
                             // Must set size, otherwise TarOutputStream will fail when output exceeds.
-                            entry.Size = (long)obj.Size;
+                            entry.Size = response.ContentLength;
 
                             // Add the entry to the tar stream, before writing the data.
                             tarOutputStream.PutNextEntry(entry);
+                            response.ResponseStream.CopyTo(tarOutputStream);
 
-                            MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
-                            downloader.ChunkSize = 256 * 1024; // 256 Kb
-                            downloader.Download(obj.MediaLink, tarOutputStream);
                             tarOutputStream.CloseEntry();
-
                             if (!Response.IsClientConnected)
                                 return;
                             Response.Flush();
                         }
                     }
-                } catch (Exception ex) {
-                    Logs.Write(DateTime.Now + " Exception Google: " + ex.ToString());
+
+                    // agregamos la digitalizacion
+                    try
+                    {
+                        ObjectsResource.ListRequest list = new ObjectsResource.ListRequest(GoogleBucket.storageService, GoogleBucket.BucketName);
+                        list.Prefix = GoogleBucket.PrefixDigitalizacion + ods;
+
+                        Objects files = list.Execute();
+                        if (files.Items != null && files.Items.Count > 0)
+                        {
+                            foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
+                            {
+                                string filename = Path.GetFileName(obj.Name);
+                                string tarName = PrefixFolder + "/" + ods + "/" + filename;
+
+                                // Create a tar entry named as appropriate. You can set the name to anything,
+                                // but avoid names starting with drive or UNC.
+
+                                TarEntry entry = TarEntry.CreateTarEntry(tarName);
+
+                                // Must set size, otherwise TarOutputStream will fail when output exceeds.
+                                entry.Size = (long)obj.Size;
+
+                                // Add the entry to the tar stream, before writing the data.
+                                tarOutputStream.PutNextEntry(entry);
+
+                                MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
+                                downloader.ChunkSize = 256 * 1024; // 256 Kb
+                                downloader.Download(obj.MediaLink, tarOutputStream);
+                                tarOutputStream.CloseEntry();
+
+                                if (!Response.IsClientConnected)
+                                    return;
+                                Response.Flush();
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Logs.Write(DateTime.Now + " Exception Google: " + ex.ToString());
+                    }
                 }
             }
+        } catch (Exception ex) {
+        } finally {
+            foreach (var file in PDFFiles) {
+                File.Delete(file.Value);
+            }
         }
+    }
+
+    private static void ErrorDataHandler(object sendingProcess, DataReceivedEventArgs errLine)
+    {
+        if (errLine.Data == null)
+            return;
+        Logs.WriteLog(errLine.Data);
+    }
+
+    private static void OutputDataHandler(object sendingProcess, DataReceivedEventArgs outputLine)
+    {
+        if (outputLine.Data == null)
+            return;
+        Logs.WriteLog(outputLine.Data);
+    }
+
+    public static int Execute(string ExeName, string arguments)
+    {
+
+        // Console.WriteLine(ExeName + " " + arguments);
+        // return 0;
+        // Prepare the process to run
+        ProcessStartInfo start = new ProcessStartInfo();
+        // Enter in the command line arguments, everything you would enter after the executable name itself
+        start.Arguments = arguments;
+        // Enter the executable to run, including the complete path
+        start.FileName = ExeName;
+        start.UseShellExecute = false;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        // Do you want to show a console window?
+        start.WindowStyle = ProcessWindowStyle.Hidden;
+        start.CreateNoWindow = true;
+
+        int exitCode = -1;
+
+        // Run the external process & wait for it to finish
+        using (Process proc = Process.Start(start))
+        {
+            proc.ErrorDataReceived += ErrorDataHandler;
+            proc.OutputDataReceived += OutputDataHandler;
+
+            proc.BeginErrorReadLine();
+            proc.BeginOutputReadLine();
+
+            proc.WaitForExit();
+
+            // Retrieve the app's exit code
+            exitCode = proc.ExitCode;
+        }
+        if (exitCode != 0)
+        {
+            // Logs.WriteLog(DateTime.Now + " [PDF]: Error generando PDF");
+        }
+        return exitCode;
     }
 }

@@ -222,6 +222,10 @@ public class CUsuario : Usuario
         return lista;
     }
 
+    public static void CleanSignature(string idUser) {
+        Cache.Remove("uss_" + idUser);
+    }
+
     public static void CleanDevolucion(string idUser) {
 
         Cache.Remove("ud_" + idUser);
@@ -375,6 +379,69 @@ public class CUsuario : Usuario
 
         bool expirado=false;
         return ValidateUser(usuario, passwd, ref expirado);
+    }
+
+    public static CUsuario GetUsuario(string idUser) {
+
+        if (string.IsNullOrEmpty(idUser))
+            return null;
+
+        using (CConector conector = new CConector())
+        {
+            MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas,version,login FROM usuarios WHERE id=" + Query.GetValor(idUser));
+            if (reader != null && reader.Read()) {
+
+                string id = reader["id"].ToString();
+                int grupo = Convert.ToInt32(reader["grupo"]);
+
+                CUsuario pUsuario = new CUsuario(id, reader["nombre"].ToString(), grupo, reader["login"].ToString());
+                pUsuario["cac"] = reader["descripcion"].ToString();
+                pUsuario["estados"] = reader["estados"].ToString();
+                pUsuario["archivo"] = reader["archivo"].ToString();
+                pUsuario["marcas"] = reader["marcas"].ToString();
+                pUsuario.Version = reader["version"].ToString();
+
+                try { pUsuario.CuentaExpira = (DateTime)reader["vigencia"]; } catch { }
+                try { if (reader["expira"].ToString() != "0") pUsuario.ContrasenaExpira = ((DateTime)reader["ucambio"]).AddDays(Convert.ToInt32(reader["expira"])); } catch { }
+
+                if (grupo > 0)
+                {
+                    reader = conector.Query("SELECT url,permiso FROM permisoscc WHERE grupo=" + Query.GetValor(grupo.ToString()));
+                    if (reader != null)
+                    {
+                        while (reader.Read())
+                        {
+                            pUsuario.SetPermiso(reader["url"].ToString(), Convert.ToInt32(reader["permiso"]));
+                        }
+                    }
+                    // agregmos los permisos extras
+                    pUsuario.AddPermiso("__no__", "Contraseña", "~/contrasena.aspx", 1);
+                    if (pUsuario["archivo"] == "1")
+                        pUsuario.AddPermiso("__no__", "archivo", "~/sit/archivo.ashx", 1);
+                    if (pUsuario.GetPermisosRaiz("~/sit/ingreso.aspx") > 0) // agregamos a motorola
+                        pUsuario.AddPermiso("__no__", "archivo", "~/motorola/respuesta.aspx", 1);
+                }
+
+                Query query = new Query("usuariosh");
+
+                query += "dia";
+                query += "entrada";
+                query += "salida";
+
+                reader = conector.Query(query.GetSelect("usuario=" + Query.GetValor(pUsuario.GetID())));
+                if (reader != null)
+                {
+                    while (reader.Read())
+                    {
+                        if (pUsuario.horario == null)
+                            pUsuario.horario = new List<Horario>();
+                        pUsuario.horario.Add(new Horario(Convert.ToInt32(reader["dia"]), reader["entrada"].ToString(), reader["salida"].ToString()));
+                    }
+                }
+                return pUsuario;
+            }
+        }
+        return null;
     }
 
     public static Usuario ValidateUser(string usuario, string passwd, ref bool expirado)
