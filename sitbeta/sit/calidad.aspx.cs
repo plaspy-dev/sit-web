@@ -242,9 +242,15 @@ public partial class sit_calidad : System.Web.UI.Page
                             continue;
                         updatedODS = true;
                         TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
-                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion
-                            , RepairPhoto.GetPhotoName(ods, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName)
-                            ));
+                        TransferUtilityUploadRequest request = new TransferUtilityUploadRequest()
+                        {
+                            StorageClass = Amazon.S3.S3StorageClass.StandardInfrequentAccess,
+                            InputStream = Request.Files[i].InputStream,
+                            BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion,
+                            Key = RepairPhoto.GetPhotoName(ods, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
+                        };
+
+                        fileTransferUtility.Upload(request);
                     }
                     catch (Exception ex)
                     {

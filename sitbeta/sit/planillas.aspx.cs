@@ -23,6 +23,8 @@ using System.Diagnostics;
 using System.Net;
 using System.Configuration;
 using SDG.EBUS.Samsung;
+using TuesPechkin;
+using System.Drawing.Printing;
 
 public partial class sit_planillas : System.Web.UI.Page
 {
@@ -342,7 +344,7 @@ public partial class sit_planillas : System.Web.UI.Page
         LCAC.Text = LCAC.Text + ": ";
         LGuia.Text = LGuia.Text + ": ";
         LDigitador.Text = LDigitador.Text + ": ";
-        PrintEventArgs print = (PrintEventArgs)e;
+        SDG.Componentes.PrintEventArgs print = (SDG.Componentes.PrintEventArgs)e;
 
         string[] parametros = DConsulta.SelectedValue.Split(',');
         List<Consulta> consultas = Consulta.GetConsultas().Where(x => x.Id == parametros[0]).ToList();
@@ -467,32 +469,32 @@ public partial class sit_planillas : System.Web.UI.Page
             //get result and release source 
             using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
             {
-                string htmlFile = Path.GetTempPath() + Guid.NewGuid().ToString();
-                string pdfFile = htmlFile + ".pdf";
-                htmlFile += ".html";
+                HtmlToPdfDocument document = new HtmlToPdfDocument()
+                {
+                    GlobalSettings = {
+                    Orientation = GlobalSettings.PaperOrientation.Portrait,
+                    PaperSize= PaperKind.Letter
+                },
+                    Objects = {
+                    new ObjectSettings { HtmlText= myStreamReader.ReadToEnd() }
+                }
+                };
+                Byte[] bufferPDF = Consulta.PDFConverter.Convert(document);
 
-                File.WriteAllText(htmlFile, myStreamReader.ReadToEnd());
-
-                Execute(ConfigurationManager.AppSettings["PDF:GeneratorProgram"], string.Format("{0} \"{1}\" \"{2}\"", ConfigurationManager.AppSettings["PDF:ParamsProgram"], htmlFile, pdfFile));
 
                 string tarName = PrefixFolder + "/" + ods + "/ODS.pdf";
 
                 TarEntry entry = TarEntry.CreateTarEntry(tarName);
 
-                byte[] BytesPDF = File.ReadAllBytes(pdfFile);
-
-                entry.Size = BytesPDF.Length;
+                entry.Size = bufferPDF.Length;
 
                 // Add the entry to the tar stream, before writing the data.
                 tarOutputStream.PutNextEntry(entry);
-                tarOutputStream.Write(BytesPDF, 0, BytesPDF.Length);
+                tarOutputStream.Write(bufferPDF, 0, bufferPDF.Length);
                 tarOutputStream.CloseEntry();
                 if (!Response.IsClientConnected)
                     return;
                 Response.Flush();
-
-                File.Delete(htmlFile);
-                File.Delete(pdfFile);
             }
         } catch { }
     }
@@ -505,6 +507,7 @@ public partial class sit_planillas : System.Web.UI.Page
                 url += "&devolucion=1";
 
             string pdfFile = null;
+            byte[] BytesPDF = null;
             try { pdfFile = PDFFiles[guia]; } catch { }
             if (string.IsNullOrEmpty(pdfFile))
             {
@@ -517,23 +520,28 @@ public partial class sit_planillas : System.Web.UI.Page
                 //get result and release source 
                 using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
                 {
-                    string htmlFile = Path.GetTempPath() + Guid.NewGuid().ToString();
-                    pdfFile = htmlFile + ".pdf";
-                    htmlFile += ".html";
+                    pdfFile = Path.GetTempPath() + Guid.NewGuid().ToString() + ".pdf";
 
-                    File.WriteAllText(htmlFile, myStreamReader.ReadToEnd());
-
-                    Execute(ConfigurationManager.AppSettings["PDF:GeneratorProgram"], string.Format("{0} \"{1}\" \"{2}\"", "-q --page-size A5", htmlFile, pdfFile));
-
-                    File.Delete(htmlFile);
+                    HtmlToPdfDocument document = new HtmlToPdfDocument()
+                    {
+                        GlobalSettings = {
+                            Orientation = GlobalSettings.PaperOrientation.Portrait,
+                            PaperSize= PaperKind.A5
+                        },
+                        Objects = {
+                            new ObjectSettings { HtmlText= myStreamReader.ReadToEnd() }
+                        }
+                    };
+                    BytesPDF = Consulta.PDFConverter.Convert(document);
+                    File.WriteAllBytes(pdfFile, BytesPDF);
                 }
                 PDFFiles[guia] = pdfFile;
+            } else {
+                BytesPDF = File.ReadAllBytes(pdfFile);
             }
 
             string tarName = PrefixFolder + "/" + ods + "/" + guia + ".pdf";
             TarEntry entry = TarEntry.CreateTarEntry(tarName);
-
-            byte[] BytesPDF = File.ReadAllBytes(pdfFile);
 
             entry.Size = BytesPDF.Length;
 
@@ -683,60 +691,5 @@ public partial class sit_planillas : System.Web.UI.Page
                 File.Delete(file.Value);
             }
         }
-    }
-
-    private static void ErrorDataHandler(object sendingProcess, DataReceivedEventArgs errLine)
-    {
-        if (errLine.Data == null)
-            return;
-        Logs.WriteLog(errLine.Data);
-    }
-
-    private static void OutputDataHandler(object sendingProcess, DataReceivedEventArgs outputLine)
-    {
-        if (outputLine.Data == null)
-            return;
-        Logs.WriteLog(outputLine.Data);
-    }
-
-    public static int Execute(string ExeName, string arguments)
-    {
-
-        // Console.WriteLine(ExeName + " " + arguments);
-        // return 0;
-        // Prepare the process to run
-        ProcessStartInfo start = new ProcessStartInfo();
-        // Enter in the command line arguments, everything you would enter after the executable name itself
-        start.Arguments = arguments;
-        // Enter the executable to run, including the complete path
-        start.FileName = ExeName;
-        start.UseShellExecute = false;
-        start.RedirectStandardOutput = true;
-        start.RedirectStandardError = true;
-        // Do you want to show a console window?
-        start.WindowStyle = ProcessWindowStyle.Hidden;
-        start.CreateNoWindow = true;
-
-        int exitCode = -1;
-
-        // Run the external process & wait for it to finish
-        using (Process proc = Process.Start(start))
-        {
-            proc.ErrorDataReceived += ErrorDataHandler;
-            proc.OutputDataReceived += OutputDataHandler;
-
-            proc.BeginErrorReadLine();
-            proc.BeginOutputReadLine();
-
-            proc.WaitForExit();
-
-            // Retrieve the app's exit code
-            exitCode = proc.ExitCode;
-        }
-        if (exitCode != 0)
-        {
-            // Logs.WriteLog(DateTime.Now + " [PDF]: Error generando PDF");
-        }
-        return exitCode;
     }
 }

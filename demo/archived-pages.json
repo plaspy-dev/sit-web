@@ -1,0 +1,413 @@
+[
+  {
+    "path": "App_Code/EBUS/ESB.Amdocs.cs",
+    "sha256": "b15d26ab5034635186c0e7e8a5cdd9baadb8967985fe475246a2741480e8debd",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "b15d26ab5034635186c0e7e8a5cdd9baadb8967985fe475246a2741480e8debd",
+      "2e256b6d9e40c5ddc2f89337a1532746693cf07ef1b93bea3344f37a3a020809"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/ESB.cs",
+    "sha256": "4ac678c6098c0f948f1341e4368af71a64279d2e0fc289b7a409d57186aec5a8",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "4ac678c6098c0f948f1341e4368af71a64279d2e0fc289b7a409d57186aec5a8",
+      "27c6632d9279a745315a00980663ae4a2f73006dcea042084d31000a45a2e22c"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/Huawei/ESB.Huawei.cs",
+    "sha256": "25138cee62ddb1fe2dd8584e0e6a4c360ea4ede474b5469b40d06dd81b6a9a94",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "25138cee62ddb1fe2dd8584e0e6a4c360ea4ede474b5469b40d06dd81b6a9a94",
+      "db1c64c9c97521e74b59d320916ae3ebd999b298168dd7b555ccaa82a13c8c9c"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/Huawei/HuaweiCheck.cs",
+    "sha256": "9bc6240eca6fde5065ca34c615d7bb34efc3b0e437970d310a02c37f60933c62",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "9bc6240eca6fde5065ca34c615d7bb34efc3b0e437970d310a02c37f60933c62",
+      "025a35dd4b6c71efbb79f2108aba557f015347f153d76b4fe0cbd0a119ad3566"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/Huawei/HuaweiUtils.cs",
+    "sha256": "a777947da4fece086f2d0d444db23c610d3ed2d68b45c39077b1af7938381dc2",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "a777947da4fece086f2d0d444db23c610d3ed2d68b45c39077b1af7938381dc2",
+      "70f5a94284cfeeed7f38386c7c19a7efa780e57d7095df829eae4c15510f8924"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/UNOE/UNOEEntrada.cs",
+    "sha256": "b713028a936bbd8668fd524764f5ca15aaaa6486531538bdc76533fc1e1f7d16",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "b713028a936bbd8668fd524764f5ca15aaaa6486531538bdc76533fc1e1f7d16",
+      "50b50a8309ee93398e1312deadf2e830b735acf0daf2cd3e8670cc198cc05d0c"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/UNOE/UNOERequisicion.cs",
+    "sha256": "bc2cbbccb3ee78fee1b3d573e7c4ed428d4cc050fe13abb34edd330b54ab3824",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "bc2cbbccb3ee78fee1b3d573e7c4ed428d4cc050fe13abb34edd330b54ab3824",
+      "bde5bfd4c1387f2eca040be0943cefa39fe571dba3defd7db9df2e568a2f769f"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/UNOE/UNOESalida.cs",
+    "sha256": "edd5f36b74a98b4df7a322178f9910c206d51a82301f86945b47d4c547372853",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "edd5f36b74a98b4df7a322178f9910c206d51a82301f86945b47d4c547372853",
+      "43a77538c993d8ee37906a49d22b1adf658c894123c537cdce6a349a53dcbdcc"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/UNOE/UNOEUtils.cs",
+    "sha256": "0716a3aee8bdf9d910e1fb95964d939119b649a64b8e0d47d860c7641b313cb4",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "0716a3aee8bdf9d910e1fb95964d939119b649a64b8e0d47d860c7641b313cb4",
+      "ace2fadd616547f7b908bcc2f15dac8be5ac27c4dadd9d2b87649b43c7b60657"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/UNOE/UNOPedidos.cs",
+    "sha256": "ee65bd81c251af77fb44662743bfbb8b8a100c26fe543ba180f0eb7f9fb94acc",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "ee65bd81c251af77fb44662743bfbb8b8a100c26fe543ba180f0eb7f9fb94acc",
+      "050e33b4f2a9f89a29614854ea9d7645758762665a04722870d6ae41079d37de"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/ArchivoPlano.cs",
+    "sha256": "8295d089801b8310f117ebd16a0269b5673114b9778a9c3b07454de18023e4a8",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "8295d089801b8310f117ebd16a0269b5673114b9778a9c3b07454de18023e4a8",
+      "5ad839b84cf2fe1ce8d91c7b4caf5e923df3ce0a4baac173f3530fec3cb7e018"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/ESB.Motorola.cs",
+    "sha256": "2778292c7f2ca453fed2ca66a5b824421a154d49d9cd7abb4a493a064a599e99",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "2778292c7f2ca453fed2ca66a5b824421a154d49d9cd7abb4a493a064a599e99",
+      "1fc6c780ad4d45c5ac22b8fd3310cef68befd0f79b7e6c0b107be86d7d6021c1"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/ESB.MotorolaCreate.cs",
+    "sha256": "1c6b2cf4e04d808d3e819476f45ce4f2e9e59479c2ee5c0a287b6fd4d7413803",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "1c6b2cf4e04d808d3e819476f45ce4f2e9e59479c2ee5c0a287b6fd4d7413803",
+      "d5e697af800385b09f0ebd00c8b74537c7e254401decc8998c5442f06e642507"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/ESB.MotorolaPartsHold.cs",
+    "sha256": "52084affcee8a2e682bae9651755f514267a6d8a22b18b58e3f22efbde675a4b",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "52084affcee8a2e682bae9651755f514267a6d8a22b18b58e3f22efbde675a4b",
+      "eb185b3ae931512de81c8a8c29f484a715cef5cdff0f04b41d1a52c3e3e5dcdf"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/ESB.MotorolaShip.cs",
+    "sha256": "eb9a482f9e6929de51507ba442b0d9e27a2e15bc5e5e6d4990338c0859ef58ab",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "eb9a482f9e6929de51507ba442b0d9e27a2e15bc5e5e6d4990338c0859ef58ab",
+      "d0a82b91ea911dee8019c31c688132f64db1e3d330fcfcab952efb55ac55311c"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/MotorolaUtil.cs",
+    "sha256": "b73c8f4a51564540d763815f4d8b6e83a1d94f258296f2f37d5eaf4e021b9756",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "b73c8f4a51564540d763815f4d8b6e83a1d94f258296f2f37d5eaf4e021b9756",
+      "34cdc92cf4958b7cef37a14ccdefbdf829b378eee49fbc3be8b9125d8e427525"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/motorola/RepairMotorola.cs",
+    "sha256": "9cc0ae6ce620968c100f74adb97d26b5d49a1d7bc90f9c6c2f905f434476495d",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "9cc0ae6ce620968c100f74adb97d26b5d49a1d7bc90f9c6c2f905f434476495d",
+      "f1234a8240023136076f89f9f3348beace39063269aee4e1af8172c2c9e7a4b7"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/samsung/ESB.Samsung.cs",
+    "sha256": "95a20bb785d7b68ffdbb6999d60afc2d793eaef0a2f3f9dff692700dd61ade09",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "95a20bb785d7b68ffdbb6999d60afc2d793eaef0a2f3f9dff692700dd61ade09",
+      "52c560db1e8fdd505724210ff2934f4d3cbbc25013c94ea2acf238d80bdc15b3"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/samsung/Response.cs",
+    "sha256": "5834a8961f647bc15c31b04041d3358ab7c4848b5dada8b30d6fb0d977e0bbf9",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "5834a8961f647bc15c31b04041d3358ab7c4848b5dada8b30d6fb0d977e0bbf9",
+      "4aa2d4ef4722bf7d5696ef6fd960c473f6883ba1230c88a2570bf33372618c37"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/samsung/SamsungUtils.cs",
+    "sha256": "e022ad1f2d71fcb781bb77b6b3637f31869dcef9d41f3ab249596055eac4ec2e",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "e022ad1f2d71fcb781bb77b6b3637f31869dcef9d41f3ab249596055eac4ec2e",
+      "1aa31878cd5c744691fd583dce6b12ba0d96cf97a928df134519776dc7217d8c"
+    ]
+  },
+  {
+    "path": "App_Code/EBUS/samsung/saGSPNdev.cs",
+    "sha256": "aa9c59b0ea8d379ec98297c3df86c34f9fc94eb7e045cfaf2f283e4718d71284",
+    "motivo": "Código de integración archivado que depende de Digitalizacion",
+    "lineEndingsSha256": [
+      "aa9c59b0ea8d379ec98297c3df86c34f9fc94eb7e045cfaf2f283e4718d71284",
+      "600e4fb767db0dbe7aedcc9a992992b1e90ba0632f32ddb3b7df439f23c08ede"
+    ]
+  },
+  {
+    "path": "App_Code/Guia.cs",
+    "sha256": "ec47affb5632e215e58095d37e4a28208a42004f05a7f3f206fe818ca1463c78",
+    "motivo": "Guías de envío que requieren el proxy SOAP archivado",
+    "lineEndingsSha256": [
+      "ec47affb5632e215e58095d37e4a28208a42004f05a7f3f206fe818ca1463c78",
+      "9eccd202069a4b9e5b9f68fabcaf869fbc736230f624b53110a8d0053514a299"
+    ]
+  },
+  {
+    "path": "administrador/consulta.aspx",
+    "sha256": "668a3594f71d30fa7dd7d993f3337fcbe22ca3b423155d0c0389a69589935cb4",
+    "motivo": "Consulta configurada que depende de la sobrecarga archivada de SerializeXML",
+    "lineEndingsSha256": [
+      "668a3594f71d30fa7dd7d993f3337fcbe22ca3b423155d0c0389a69589935cb4",
+      "41f254adce0876a71e6d17fefd7f388b58e8c075aaa212bd5208f4d8881ed6ef"
+    ]
+  },
+  {
+    "path": "administrador/consulta.aspx.cs",
+    "sha256": "5bdf8e073ce32825bac16b7b92a36b4be4ae64e5e73f0d0e87e935c8647d68fb",
+    "motivo": "Consulta configurada que depende de la sobrecarga archivada de SerializeXML",
+    "lineEndingsSha256": [
+      "5bdf8e073ce32825bac16b7b92a36b4be4ae64e5e73f0d0e87e935c8647d68fb",
+      "9d38c79c915f3989040ddc0995d17c93f100532322de8bd284b88371a34bf37b"
+    ]
+  },
+  {
+    "path": "administrador/grupos.aspx",
+    "sha256": "9065969289811dd012f8178fea4b21a2f7823fdb64fdd7b8b780a30cea17dfca",
+    "motivo": "Selector de permisos que depende del indizador archivado de CUrls",
+    "lineEndingsSha256": [
+      "9065969289811dd012f8178fea4b21a2f7823fdb64fdd7b8b780a30cea17dfca",
+      "c42568424ff5de117061de7817f28820af2a9d76156e2f03bf52dfb4c07e41e1"
+    ]
+  },
+  {
+    "path": "administrador/grupos.aspx.cs",
+    "sha256": "adcf8a81268cca2e236ce77509075187f7eb02780eacd31a9effa85b71d71329",
+    "motivo": "Selector de permisos que depende del indizador archivado de CUrls",
+    "lineEndingsSha256": [
+      "adcf8a81268cca2e236ce77509075187f7eb02780eacd31a9effa85b71d71329",
+      "e72ff2137a9ed6ca4213e8f7089b0c088563173fbdca938f651e8c07c70b6235"
+    ]
+  },
+  {
+    "path": "almacen/ods.aspx",
+    "sha256": "915fa8bf172eaafa4671110501e4fde1b4165855163fbd53478d393319151bff",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "915fa8bf172eaafa4671110501e4fde1b4165855163fbd53478d393319151bff",
+      "e989f16792a715e4389a7cc1894a7730b4d57f850e41693503e96b755b6a536f"
+    ]
+  },
+  {
+    "path": "almacen/ods.aspx.cs",
+    "sha256": "5ed08a91028f3df0b7ea3aa875c39d1efbca2c6aca838e05a3556150915c9baf",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "5ed08a91028f3df0b7ea3aa875c39d1efbca2c6aca838e05a3556150915c9baf",
+      "4010602277ebb9f6d7ebc6fd9b1c876fbd1089bd127aab6f98e2dcd6099ccd9e"
+    ]
+  },
+  {
+    "path": "amdocs/casos.aspx",
+    "sha256": "8c71df95e40cc40cff44daa7f1334a0292638873e9aa4bbe70c58c2c9e058b4b",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "8c71df95e40cc40cff44daa7f1334a0292638873e9aa4bbe70c58c2c9e058b4b",
+      "aa10cd8533bd95093f1e83b67ef3bc77612f8bb5496259c60d18b38e34bfe975"
+    ]
+  },
+  {
+    "path": "amdocs/casos.aspx.cs",
+    "sha256": "ea5b43e78ef0ca9c61555fdc0c5065dbbc64863089cf1ec6385ed928d35b7e09",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "ea5b43e78ef0ca9c61555fdc0c5065dbbc64863089cf1ec6385ed928d35b7e09",
+      "4c4f1b65ad9cdb2685abea5de0f773efadce4288a75d6b7f33c3fb1da726c7b1"
+    ]
+  },
+  {
+    "path": "motorola/ingreso.aspx",
+    "sha256": "58346b8e9393e4251cad0ffa8a51235915a466e57e0310d61a4a9701cecafd33",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "58346b8e9393e4251cad0ffa8a51235915a466e57e0310d61a4a9701cecafd33",
+      "f026fc9114558fb551dafb2b0a8b83a201e993ff7dc94ad0b7107dfe6ff49603"
+    ]
+  },
+  {
+    "path": "motorola/ingreso.aspx.cs",
+    "sha256": "f8a71d881816bc9e79dba07ba6c76db411f2941f2a56504dc27cdfd0a5085176",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "f8a71d881816bc9e79dba07ba6c76db411f2941f2a56504dc27cdfd0a5085176",
+      "984d649e34a1e030bc669b63b58cc98c26387f80caf3c558844b90559932b383"
+    ]
+  },
+  {
+    "path": "sit/archivo.ashx",
+    "sha256": "3e92e583fe77f585fd2eedb3c5583c5a1098b7da2362df822fb7dc55113679e1",
+    "motivo": "Manejador que llama al servicio ESB archivado"
+  },
+  {
+    "path": "sit/archivoaws.ashx",
+    "sha256": "7d86c539e532ffa4932be96b6c003a0437c7d61dc4950e87d373dc6004cf9225",
+    "motivo": "Manejador que llama al servicio ESB archivado"
+  },
+  {
+    "path": "sit/calidad.aspx",
+    "sha256": "b900c812b3c42df78612a2aee7369cbb0bd80484c0cc913032b5bd828951a5a5",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "b900c812b3c42df78612a2aee7369cbb0bd80484c0cc913032b5bd828951a5a5",
+      "78f6a2495f6f67fac4b21773091fa1c297b2073edfdf4c7e52305619f36dfccc"
+    ]
+  },
+  {
+    "path": "sit/calidad.aspx.cs",
+    "sha256": "5caf93aed97283fc1c3cce12d93ead3c0926ee74e99bb9fa119dd83ce2724802",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "5caf93aed97283fc1c3cce12d93ead3c0926ee74e99bb9fa119dd83ce2724802",
+      "ea0afef54b9fbcefaa190fb5acdff683b45ac21cbe721c741d56c36d293ca88f"
+    ]
+  },
+  {
+    "path": "sit/envio.aspx",
+    "sha256": "3c54cdd44018834c31be0e086c78d44c7613b97fe1bd9f39722abbd009ed16c7",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "3c54cdd44018834c31be0e086c78d44c7613b97fe1bd9f39722abbd009ed16c7",
+      "f43f3705f9c504d51db0de2b11bdb969c07af2b1c231591332fbd6d26cca7eff"
+    ]
+  },
+  {
+    "path": "sit/envio.aspx.cs",
+    "sha256": "2aab0d181648c28dddef41e20ac518530f75a008f5f5c437dcc53fbb1016fba0",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "2aab0d181648c28dddef41e20ac518530f75a008f5f5c437dcc53fbb1016fba0",
+      "30e32d07aebbd9b03cd8c7aa50c46ffc320978dc72c175e5f94418a040f7538b"
+    ]
+  },
+  {
+    "path": "sit/ingreso.aspx",
+    "sha256": "629e99e35d988460e7bb42c2facdc8d7728e43e27815f216afe9ab57789a8fd4",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "629e99e35d988460e7bb42c2facdc8d7728e43e27815f216afe9ab57789a8fd4",
+      "207bd8b26c21dcd8521814c26f054efa8874d398f851db37dbbd2722d5d7c396"
+    ]
+  },
+  {
+    "path": "sit/ingreso.aspx.cs",
+    "sha256": "62cfe75a58a94c3f13067e654f8648c0da004fa5e6f7d6bb9230d756a2927f1f",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "62cfe75a58a94c3f13067e654f8648c0da004fa5e6f7d6bb9230d756a2927f1f",
+      "403a1de77c42ec25113256ed6e76d22a09d7f3b1d800176d312b38b76df56b2f"
+    ]
+  },
+  {
+    "path": "sit/planillas.aspx",
+    "sha256": "cef47530031ec2069fba07199d57ae84c20b7ab7870d59e26a08ad1cf5689437",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "cef47530031ec2069fba07199d57ae84c20b7ab7870d59e26a08ad1cf5689437",
+      "c05bd1b2143444285a86235d86ce6485c57176065f0f1837e15f0905a1cd9c30"
+    ]
+  },
+  {
+    "path": "sit/planillas.aspx.cs",
+    "sha256": "4ff4976c092e7ac5cf40a610d558b47aeac625034e01dc3993d0a00990c85524",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "4ff4976c092e7ac5cf40a610d558b47aeac625034e01dc3993d0a00990c85524",
+      "494ab7661ddcd3685aa3e439f39e218d7edeaa4bbb3c0a631592c4b615ee63e6"
+    ]
+  },
+  {
+    "path": "sit/reparacion.aspx",
+    "sha256": "0cafd1ddf7939351b01ba68d9cb7f34fe756f8a8062049bd08031b4b35624271",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "0cafd1ddf7939351b01ba68d9cb7f34fe756f8a8062049bd08031b4b35624271",
+      "1439c77aa1e1735d1bac3c3a7f4873b8af7284e0ba095650545f92819ba16c06"
+    ]
+  },
+  {
+    "path": "sit/reparacion.aspx.cs",
+    "sha256": "54728c0eeb307e7493e58057252c3034cf69dd92b98a2dc4c9c85189b8163608",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "54728c0eeb307e7493e58057252c3034cf69dd92b98a2dc4c9c85189b8163608",
+      "75c53c8914bc934d76d8e8dd9bbbf144a37f55b7bed0d7825fb8916d10efd220"
+    ]
+  },
+  {
+    "path": "webservices/checkbus.ashx",
+    "sha256": "b392c2842ce4cb09efd01afb2930ba86c4e8149387d34dba6d03e5b6b54d25d5",
+    "motivo": "Manejador que llama al servicio ESB archivado"
+  },
+  {
+    "path": "webservices/resultado.aspx",
+    "sha256": "03ee4459709b813d1cba857bb339c67421ee0ecc9ca7323a794bdf3e2aa6b880",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "03ee4459709b813d1cba857bb339c67421ee0ecc9ca7323a794bdf3e2aa6b880",
+      "c1b1729f55667ba3bec29c6d436ec710cb8e0461565094e13ab7c01df94d9c96"
+    ]
+  },
+  {
+    "path": "webservices/resultado.aspx.cs",
+    "sha256": "47ed964cbb3dd715eb9c96af2be3f3291e9b4f27f83ae7250250187a40c1a8a0",
+    "motivo": "Página que llama al servicio ESB archivado",
+    "lineEndingsSha256": [
+      "47ed964cbb3dd715eb9c96af2be3f3291e9b4f27f83ae7250250187a40c1a8a0",
+      "72c5d0f3bbf2da1034350f3d55489bc1c5fcfcc703bc3eb220e0e38a35835076"
+    ]
+  }
+]

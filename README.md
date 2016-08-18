@@ -44,11 +44,16 @@ The local documentation identifies the archived Web Forms entry point. Verificat
 
 ### Project structure
 
+- Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
+- Local test recipes and project documentation · `demo/`.
+
+- `THIRD-PARTY-LICENSES/` contains the original iTextSharp 5.4.4 AGPL license text.
+
 The retained site is in `sitbeta/`.
 
 ### History
 
-This snapshot records the changes retained for 2016-08-17.
+This snapshot records the changes retained for 2016-08-18.
 
 ### Contributing
 
@@ -104,11 +109,16 @@ La documentación identifica el punto de entrada archivado de Web Forms. La veri
 
 ### Estructura del proyecto
 
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
+- Recetas de prueba local y documentación del proyecto · `demo/`.
+
+- `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp 5.4.4.
+
 El sitio conservado está en `sitbeta/`.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2016-08-17.
+Este corte conserva los cambios registrados el 2016-08-18.
 
 ### Contribuir
 
@@ -127,3 +137,21 @@ El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conse
 Set `SIT_WEB_SESSION_KEY_2` in the IIS process before signing in. Use an independent session key for each installation.
 
 Define `SIT_WEB_SESSION_KEY_2` en el proceso de IIS antes de iniciar sesión. Usa una clave propia para cada instalación.
+
+## Recovered local build / Compilación local recuperada
+
+The recovered Web Forms site is in `sitbeta`. Run `pwsh -NoProfile -File demo/Build.ps1 -Output <new-directory>` on Windows with .NET Framework 4.8 and the .NET SDK. The build recompiles the recovered shared library and uses the sample Web.config in the copy.
+
+El sitio Web Forms recuperado se encuentra en `sitbeta`. Ejecuta `pwsh -NoProfile -File demo/Build.ps1 -Output <carpeta-nueva>` en Windows con .NET Framework 4.8 y el SDK de .NET. La compilación reconstruye la biblioteca propia cotejada y usa Web.config de ejemplo en la copia.
+
+The build restores iTextSharp 5.4.4 from NuGet and checks the archived binary hash. Set `SIT_ITEXTSHARP_PACKAGE` to a downloaded copy of the same package for an offline build.
+
+La compilación restaura iTextSharp 5.4.4 desde NuGet y coteja el hash del binario histórico. Para compilar sin Internet, indica en `SIT_ITEXTSHARP_PACKAGE` una copia descargada del mismo paquete.
+
+The local core restores the archived sign-in and page rendering helpers. It verifies the pinned PDF packages. Set `SIT_WKHTMLTOX_PACKAGE` to the matching 0.12.3.2 NuGet package for an offline build. `demo/archived-pages.json` lists routes and source units omitted from that temporary build because their integration contracts are missing. The trial authenticated a fictional operator and showed an order by document number through the IE8 compatibility route.
+
+El núcleo local recupera las funciones archivadas de ingreso y presentación de páginas. Coteja las versiones de los paquetes PDF. Para compilar sin Internet, indica el paquete NuGet 0.12.3.2 en `SIT_WKHTMLTOX_PACKAGE`. `demo/archived-pages.json` enumera las rutas y unidades excluidas de la compilación temporal porque faltan sus contratos de integración. El ensayo autenticó a un operador ficticio y mostró una orden por documento mediante la ruta compatible con IE8.
+
+The local site uses the archived styles, scripts and interface graphics from September 2016. The original private logo is excluded and its URL can return 404.
+
+El sitio local usa las hojas de estilo, scripts e imágenes de interfaz archivados en septiembre de 2016. Se excluye un logotipo privado y su URL puede devolver 404.

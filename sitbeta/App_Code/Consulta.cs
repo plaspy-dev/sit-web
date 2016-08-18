@@ -9,10 +9,17 @@ using SDG.Componentes;
 using System.Text.RegularExpressions;
 using System.Xml.Serialization;
 using System.ComponentModel;
+using TuesPechkin;
 
 [Serializable]
 public class Consulta
 {
+    public static IConverter PDFConverter =
+                new ThreadSafeConverter(
+                    new RemotingToolset<PdfToolset>(
+                        new WinAnyCPUEmbeddedDeployment(
+                            new TempFolderDeployment())));
+
     public enum Tipo {
         Planilla=1,
         Claim,

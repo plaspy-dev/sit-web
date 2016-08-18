@@ -153,7 +153,14 @@ public partial class sit_consultor : System.Web.UI.Page
                 try
                 {
                     TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
-                    fileTransferUtility.Upload(FArchivo.FileContent, S3Bucket.BucketName + "/" + S3Bucket.CarpetaCasosClaro, id + ".jpg");
+                    TransferUtilityUploadRequest request = new TransferUtilityUploadRequest()
+                    {
+                        StorageClass = Amazon.S3.S3StorageClass.StandardInfrequentAccess,
+                        InputStream = FArchivo.FileContent,
+                        BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaCasosClaro,
+                        Key = id + ".jpg"
+                    };
+                    fileTransferUtility.Upload(request);
                 }
                 catch (Exception ex)
                 {

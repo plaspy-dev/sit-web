@@ -1631,9 +1631,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         if (Request.Files[i].ContentLength <= 0)
                             continue;
                         TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
-                        fileTransferUtility.Upload(Request.Files[i].InputStream, S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion
-                            , RepairPhoto.GetPhotoName(id, i+DFotos.Items.Count,Path.GetExtension(Request.Files[i].FileName)
-                            ));
+                        TransferUtilityUploadRequest request = new TransferUtilityUploadRequest()
+                        {
+                            StorageClass = Amazon.S3.S3StorageClass.StandardInfrequentAccess,
+                            InputStream = Request.Files[i].InputStream,
+                            BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion,
+                            Key = RepairPhoto.GetPhotoName(id, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
+                        };
+                        fileTransferUtility.Upload(request);
                     }
                     catch (Exception ex)
                     {
