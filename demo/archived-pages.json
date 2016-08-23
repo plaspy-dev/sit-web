@@ -335,11 +335,11 @@
   },
   {
     "path": "sit/ingreso.aspx",
-    "sha256": "629e99e35d988460e7bb42c2facdc8d7728e43e27815f216afe9ab57789a8fd4",
+    "sha256": "881b6c02cfb5f1904f96d2db4cefabfbc95e38353a0809db60ccb3a0b04080cd",
     "motivo": "Página que llama al servicio ESB archivado",
     "lineEndingsSha256": [
-      "629e99e35d988460e7bb42c2facdc8d7728e43e27815f216afe9ab57789a8fd4",
-      "207bd8b26c21dcd8521814c26f054efa8874d398f851db37dbbd2722d5d7c396"
+      "881b6c02cfb5f1904f96d2db4cefabfbc95e38353a0809db60ccb3a0b04080cd",
+      "84ae61000f1aba9c5cc468a20555a8c85e87dc34278945e51965a0e7ab95ac16"
     ]
   },
   {
@@ -380,11 +380,11 @@
   },
   {
     "path": "sit/reparacion.aspx.cs",
-    "sha256": "54728c0eeb307e7493e58057252c3034cf69dd92b98a2dc4c9c85189b8163608",
+    "sha256": "aa5ee17356f56e0d673319106e96bf3626142f84311311f604bc851f63832683",
     "motivo": "Página que llama al servicio ESB archivado",
     "lineEndingsSha256": [
-      "54728c0eeb307e7493e58057252c3034cf69dd92b98a2dc4c9c85189b8163608",
-      "75c53c8914bc934d76d8e8dd9bbbf144a37f55b7bed0d7825fb8916d10efd220"
+      "aa5ee17356f56e0d673319106e96bf3626142f84311311f604bc851f63832683",
+      "715063dba98a1761f4a5ef7c27713d490fb564221b208ea59769eeea842bade8"
     ]
   },
   {

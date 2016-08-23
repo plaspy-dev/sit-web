@@ -45,6 +45,9 @@ input[type="text"],textarea
     max-width: 80px;
     white-space: normal;
 }
+#<%= UCAC.ClientID %> {
+    display: inline;
+}
 #<%= UCiudad.ClientID %> 
 {
     position: absolute;
@@ -345,21 +348,28 @@ input[type="text"],textarea
         <td width=1>CAC<asp:RequiredFieldValidator ControlToValidate="DCAC" ErrorMessage="Por favor seleccione un CAC." 
 	        ID="RC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td style="white-space:nowrap">
-            <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
-                DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
-            onselectedindexchanged="DCAC_SelectedIndexChanged">
-            </asp:DropDownList>
-            <asp:SqlDataSource ID="SCAC" runat="server" 
-                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                SelectCommand="SELECT id, nombre FROM shared 
-                WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) 
-                AND (@all=1 OR FIND_IN_SET(id, '@cacs')!=0)
-                ORDER BY nombre">
-                <SelectParameters>
-                    <asp:Parameter Name="all" DefaultValue="0" />
-                </SelectParameters>
-            </asp:SqlDataSource>
+            <asp:UpdatePanel runat="server" ID="UCAC" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
+                        DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
+                    onselectedindexchanged="DCAC_SelectedIndexChanged">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SCAC" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id, nombre FROM shared 
+                        WHERE nReservado=5 AND (szReservado IS NULL OR szReservado!=-1) AND (extra IS NULL OR extra!=-1) 
+                        AND (@all=1 OR FIND_IN_SET(id, '@cacs')!=0)
+                        ORDER BY nombre">
+                        <SelectParameters>
+                            <asp:Parameter Name="all" DefaultValue="0" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers>
+                    <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                </Triggers>
+            </asp:UpdatePanel>
             <asp:UpdatePanel ID="UCiudad" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:Label runat="server" ID="LCiudad"></asp:Label>

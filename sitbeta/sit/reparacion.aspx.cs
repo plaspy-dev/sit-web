@@ -977,7 +977,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             {
                 // revisamos que los codigos de reparacion no obliguen ningun estado final.
                 DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
-                Shared reparacion = Shared.Get(dreparacion.SelectedValue);
+                /*Shared reparacion = Shared.Get(dreparacion.SelectedValue);
                 if (reparacion.parametro2 != null)
                 {
                     if (DEstado.SelectedValue != reparacion.parametro2.ToString())
@@ -985,7 +985,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         LMensaje.Text = "Por favor seleccione el estado final '" + Shared.Get(reparacion.parametro2.ToString()).Nombre + "'.";
                         return;
                     }
-                }
+                }*/
                 // obligatorios por codigo de reparacion
                 if (dreparacion.SelectedValue.Length > 0) {
                     foreach (Shared obligatorio in obligatoriosCR.Where(x => x.Descripcion == dreparacion.SelectedValue))
