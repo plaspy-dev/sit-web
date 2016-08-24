@@ -262,6 +262,7 @@
             <asp:BoundField HeaderText="Ciudad" DataField="ciudad" SortExpression="ciudad" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Estado intermedio" DataField="estadointermedio" SortExpression="estadointermedio" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Estado final" DataField="estadofinal" SortExpression="estadofinal" ItemStyle-Wrap="false" />
+            <asp:BoundField HeaderText="Entrega" DataField="entrega" SortExpression="entrega" ItemStyle-Wrap="false" />
             <asp:TemplateField HeaderText="Domicilio" SortExpression="domicilio" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false">
                 <ItemTemplate>
                     <asp:LinkButton ID="LinkButton1" runat="server" CommandName="domicilio" CommandArgument='<%# Eval("id") %>' Text='<%# Eval("domicilio") %>'></asp:LinkButton>
@@ -300,6 +301,7 @@
                         ,EstadoIntermedio.nombre AS estadointermedio
                         ,estadofinal.nombre AS estadofinal
                         ,IF(movimiento.envio IS NOT NULL AND movimiento.llegada IS NULL,cacactual.nombre,'') AS cacactual
+                        ,fechas.salidafinal AS entrega
                         ,COUNT(s.id) AS total
                         FROM seguimiento_telefonico
                         LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
@@ -308,6 +310,7 @@
                         LEFT JOIN shared AS estado ON (estado.id=seguimiento_telefonico.estado) 
                         LEFT JOIN empleados ON (empleados.id=seguimiento_telefonico.ods)
                         LEFT JOIN ods ON (ods.numero=seguimiento_telefonico.ods)
+                        LEFT JOIN fechas ON (fechas.id=ods.numero)
                         LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
                         LEFT JOIN shared AS ciudad ON (ciudad.id=ods.ciudad)
                         LEFT JOIN seguimiento_telefonico AS s ON (s.ods=seguimiento_telefonico.ods)

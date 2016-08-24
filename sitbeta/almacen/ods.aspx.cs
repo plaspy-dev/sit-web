@@ -12,6 +12,8 @@ using System.Drawing;
 
 public partial class almacen_ods : System.Web.UI.Page
 {
+    public CConectorMS conectorms = new CConectorMS();
+
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack) {
@@ -103,6 +105,7 @@ public partial class almacen_ods : System.Web.UI.Page
                 PD.Visible = true;
 
                 LODS.Text = EstadoODS.GetCurrentCaC(conector, TODS.Text, ref cacId);
+                ViewState["CurrentCAC"] = cacId;
                 LODS.ForeColor = Color.Black;
                 LODS.Style["position"] = "absolute";
                 LODS.Style["margin-top"] = "-0.8em";
@@ -121,6 +124,11 @@ public partial class almacen_ods : System.Web.UI.Page
                 ViewState["ods"] = TODS.Text;
             }
         }
+    }
+
+    protected int GetDisponibleItem(object repuestoId)
+    {
+        return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }
 
     protected void BBuscar_Click(object sender, ImageClickEventArgs e)

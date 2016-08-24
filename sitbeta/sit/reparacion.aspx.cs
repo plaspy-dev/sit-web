@@ -28,6 +28,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public const int MaxFileSize = 1024 * 1024;
     public const int MaxRepairLines = 30;
     public static Random random = new Random();
+    public CConectorMS conectorms = new CConectorMS();
 
     [Serializable]
     public class EstadoI {
@@ -441,6 +442,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             DWT.AddTime();
 
                             LEstadoEnvio.Text = EstadoODS.GetCurrentCaC(conector, TODS.Text, ref cacId);
+                            ViewState["CurrentCAC"] = cacId;
                             if (BAceptar.Enabled && !usuario.CanUpdate())
                             {
                                 BAceptar.Enabled = usuario.GetCaCPrincipal() == cacId || usuario["cac"].Split(',').Contains(cacId);
@@ -1919,6 +1921,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         ViewState["precioPendiente"] = Reparacion.RebuildPrecios((List<Reparacion>)ViewState["precioPendiente"], (List<Reparacion>)ViewState["partes"], TPropiedades.Text);
         LRepuestos.Text = GetRepuestosPendientes();
+    }
+
+    protected int GetRepuestosDisponibles(object repuestoId) {
+        return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }
 
     protected void GRepuestos_RowDataBound(object sender, GridViewRowEventArgs e) {

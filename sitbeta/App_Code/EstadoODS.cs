@@ -14,7 +14,7 @@ public static class EstadoODS
 
     public static string GetCurrentCaC(MySqlDataReader reader, ref string cacId)
     {
-        string message = "";
+        string message = Shared.Get(cacId).Nombre;
         if (reader["envio"] != DBNull.Value)
         { // no tiene movimiento
             message = "Transito hacia " + Shared.Get(reader["ciudad"].ToString()).Nombre;
@@ -61,6 +61,6 @@ public static class EstadoODS
             return EstadoODS.GetCurrentCaC(reader, ref cacId);
         }
        
-        return null;
+        return Shared.Get(cacId).Nombre;
     }
 }

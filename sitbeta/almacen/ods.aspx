@@ -82,12 +82,18 @@
                                     Eanbled='<%# CUsuario.GetInstance().CanUpdate() || Eval("legalizado")==DBNull.Value %>' />
                             </ItemTemplate>
                         </asp:TemplateField>
+                        <asp:TemplateField ItemStyle-HorizontalAlign="Right">
+                            <HeaderTemplate><div class="minwidth" title="Disponibles">Disponibles</div></HeaderTemplate>
+                            <ItemTemplate>
+                                <%# GetDisponibleItem(Eval("repuesto")) %>
+                            </ItemTemplate>
+                        </asp:TemplateField>
                         <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
                         <asp:BoundField DataField="nombre" HeaderText="Código" SortExpression="nombre" />
                         <asp:BoundField DataField="codigo" HeaderText="Referencia" SortExpression="codigo" ItemStyle-Wrap="false" />
                         <asp:TemplateField HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%">
                             <ItemTemplate>
-                                <div class="d"><%# Eval("descripcion") %></div>
+                                <div class="d"><%# Eval("descripcion").ToString().Split(';')[0] %></div>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="tecnico" HeaderText="Técnico" SortExpression="tecnico" ItemStyle-Wrap="false" />

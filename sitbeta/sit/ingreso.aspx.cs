@@ -561,9 +561,9 @@ public partial class sit_ingreso : System.Web.UI.Page
         PPrestamo.Visible = !regional && !barra;
 
         PIF.Visible =
-        DI.Visible =
-        PRegistroFotografico.Visible = !barra;
-        PSubirImagenes.Visible = (string.IsNullOrEmpty((string)ViewState["ods"]) || usuario.CanUpdate()) && !barra;
+        DI.Visible = !barra;
+        // PRegistroFotografico.Visible = 
+        // PSubirImagenes.Visible = (string.IsNullOrEmpty((string)ViewState["ods"]) || usuario.CanUpdate()) && !barra;
 
         PRB.Visible= 
         PReparacion.Visible = barra;

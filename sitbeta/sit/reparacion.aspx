@@ -20,6 +20,13 @@ input[type="text"],textarea { text-transform: uppercase; }
 .re.sd { color: #ccc; }
 .re.dd { color: #ccc; text-decoration: line-through;  }
 .re.le { color: #00ff00; }
+.cr label {
+    max-width: 500px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-flex;
+    margin-right: 2px;
+}
 </style>
 <%=
 @"<!--[if lte IE 8]>
@@ -590,8 +597,11 @@ input[type="text"],textarea { text-transform: uppercase; }
                                             <Columns>
                                                 <asp:TemplateField HeaderText="Repuesto" ItemStyle-Wrap="false">
                                                     <ItemTemplate>
-                                                        <asp:CheckBox runat="server" ID="CR" Text='<%# Eval("nombre") %>' Checked="false" />
+                                                        <asp:CheckBox CssClass="cr" runat="server" ID="CR" Text='<%# Eval("nombre") %>' Checked="false" />
                                                     </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="D" ItemStyle-HorizontalAlign="Right">
+                                                    <ItemTemplate><%# GetRepuestosDisponibles(Eval("id")) %></ItemTemplate>
                                                 </asp:TemplateField>
                                             </Columns>
                                         </asp:GridView>

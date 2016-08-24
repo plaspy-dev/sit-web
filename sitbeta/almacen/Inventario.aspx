@@ -1,0 +1,151 @@
+﻿<%@ Page Title="Inventario" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="Inventario.aspx.cs" Inherits="almacen_Inventario" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+    <style type="text/css">
+        .dmw {
+            max-width: 200px;
+            overflow-x: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
+    <asp:UpdatePanel runat="server" ID="UD" UpdateMode="Conditional">
+        <ContentTemplate>
+    <table>
+        <tr>
+            <td>Almacen</td>
+            <td>Bodega</td>
+            <td>Marca</td>
+            <td>Tipo</td>
+            <td>Nombre</td>
+        </tr>
+        <tr>
+            <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DCAC_SelectedIndexChanged">
+                    <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SCAC" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado!=-1 AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                </asp:SqlDataSource></td>
+            <td>
+                <asp:DropDownList ID="DBodega" runat="server" CssClass="amc">
+                </asp:DropDownList>
+            </td>
+            <td>
+                <asp:DropDownList ID="DMarca" runat="server" DataSourceID="SMarca" CssClass="amc"
+                    DataTextField="nombre" DataValueField="nombre" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Todas)" Value="0"></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SMarca" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=6 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre">
+                </asp:SqlDataSource>
+            </td>
+            <td>
+                <asp:DropDownList runat="server" ID="DTipo" CssClass="amc">
+                    <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+                    <asp:ListItem Text="Repuestos" Value="INVR1435"></asp:ListItem>
+                    <asp:ListItem Text="Teléfonos" Value="INVS1435"></asp:ListItem>
+                </asp:DropDownList>
+            </td>
+            <td><asp:TextBox runat="server" ID="TItem"></asp:TextBox></td>
+            <td><asp:Button runat="server" ID="BActualizar" OnClick="BActualizar_Click" Text="Actualizar" /></td>
+        </tr>
+    </table>
+        </ContentTemplate>
+        <Triggers>
+            <asp:PostBackTrigger ControlID="BActualizar" />
+        </Triggers>
+    </asp:UpdatePanel>
+    <asp:GridView ID="GResultados" runat="server" CssClass="GridView" AutoGenerateColumns="False" DataSourceID="SResultados" EmptyDataText="No se encontraron repuestos" AllowSorting="true" AllowPaging="true" PageSize="50">
+        <PagerStyle CssClass="GridPager"></PagerStyle>
+        <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+        <Columns>
+            <asp:TemplateField HeaderText="Nombre" ItemStyle-Wrap="false">
+                <ItemTemplate><asp:Label runat="server" ID="N" Text='<%# GetItemName(Eval("item_id"),Eval("item_tipo")) %>'></asp:Label></ItemTemplate>
+            </asp:TemplateField>
+            <asp:TemplateField HeaderText="Descripción" ItemStyle-Wrap="false">
+                <ItemTemplate><div class="dmw"><asp:Label runat="server" ID="D" Text='<%# GetItemDescription(Eval("item_id"),Eval("item_tipo")) %>'></asp:Label></div></ItemTemplate>
+            </asp:TemplateField>
+            <asp:BoundField DataField="item_ext1_desc" HeaderText="Extensión 1" SortExpression="item_ext1_desc" ItemStyle-Wrap="false"/>
+            <asp:BoundField DataField="item_ext2_desc" HeaderText="Extensión 2" SortExpression="item_ext2_desc" ItemStyle-Wrap="false"/>
+            <asp:BoundField DataField="marca" HeaderText="Marca" SortExpression="marca" ItemStyle-Wrap="false"/>
+            <asp:TemplateField HeaderText="Tipo" ItemStyle-Wrap="false">
+                <ItemTemplate><asp:Label runat="server" ID="T" Text='<%# GetItemType(Eval("item_tipo")) %>'></asp:Label></ItemTemplate>
+            </asp:TemplateField>
+            <asp:BoundField DataField="bodega_id" HeaderText="Bodega" SortExpression="bodega_id" ItemStyle-Wrap="false"/>
+            <asp:BoundField DataField="cant_disponible" HeaderText="Cantidad" ItemStyle-HorizontalAlign="Right" SortExpression="cant_disponible" ItemStyle-Wrap="false"/>
+        </Columns>
+    </asp:GridView>
+    <asp:SqlDataSource ID="SResultados" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:UNOEConnectionString %>" 
+        ProviderName="<%$ ConnectionStrings:UNOEConnectionString.ProviderName %>" 
+        SelectCommand="SELECT
+			DISTINCT 
+			CAST(itm.f120_id AS VARCHAR(10)) AS item_id, 
+			itemext.f121_rowid AS item_rowid, 
+			ISNULL(ext1.f117_id, '') AS item_ext1, 
+			ISNULL(ext1.f117_descripcion, '') AS item_ext1_desc, 
+            ISNULL(ext2.f119_id, '') AS item_ext2, 
+			ISNULL(ext2.f119_descripcion, '') AS item_ext2_desc, 
+			CAST(cm.existencia AS NUMERIC(25, 0)) AS cant_disponible, 
+			bod.f150_id AS bodega_id, 
+			itm.f120_id_tipo_inv_serv AS item_tipo, 
+			marca.id_marca AS id_marca, 
+			marca.desc_marca AS marca, 
+			bod.f150_rowid AS rowid_bodega
+FROM            
+        OrganizationExample21.dbo.t120_mc_items AS itm 
+
+				INNER JOIN OrganizationExample21.dbo.t149_mc_tipo_inv_serv AS tipoitem 
+					ON itm.f120_id_cia = tipoitem.f149_id_cia 
+					AND itm.f120_id_tipo_inv_serv = tipoitem.f149_id 
+				INNER JOIN OrganizationExample21.dbo.t121_mc_items_extensiones AS itemext 
+					ON itm.f120_rowid = itemext.f121_rowid_item 
+				INNER JOIN (
+								SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia 
+								FROM OrganizationExample21.dbo.t401_cm_existencia_lote
+								where f401_cant_existencia_1 > 0
+								AND f401_id_ubicacion_aux = 'B001'
+								GROUP BY f401_rowid_bodega, f401_rowid_item_ext
+							) AS cm 
+					ON cm.f401_rowid_item_ext	= itemext.f121_rowid 
+				INNER JOIN OrganizationExample21.dbo.t150_mc_bodegas AS bod 
+					ON bod.f150_rowid = cm.f401_rowid_bodega 
+				LEFT OUTER JOIN OrganizationExample21.dbo.t117_mc_extensiones1_detalle AS ext1 
+					ON itemext.f121_id_extension1 = ext1.f117_id_extension1 
+					AND itemext.f121_id_ext1_detalle = ext1.f117_id 
+				LEFT OUTER JOIN OrganizationExample21.dbo.t119_mc_extensiones2_detalle AS ext2 
+					ON itemext.f121_id_ext2_detalle = ext2.f119_id 
+					AND itemext.f121_id_extension2 = ext2.f119_id_extension2
+				LEFT OUTER JOIN 
+					(
+						select 
+							f125_rowid_item,
+							f106_id as id_marca, 
+							f106_descripcion as desc_marca 
+						from OrganizationExample21.dbo.t125_mc_items_criterios
+						inner join OrganizationExample21.dbo.t106_mc_criterios_item_mayores
+							on f125_id_criterio_mayor = f106_id
+							and f106_id_plan = f125_id_plan
+						where f125_id_plan = 'MAR' 
+					) marca
+					ON marca.f125_rowid_item = f121_rowid_item
+            WHERE
+            ('@cacq'='0' OR bod.f150_id IN (@cac))
+            AND (@marca='0' OR marca.desc_marca=@marca)
+            AND (@tipo='0' OR itm.f120_id_tipo_inv_serv=@tipo)
+            AND (@itemname='-1' OR itm.f120_descripcion LIKE '%' + @itemname + '%')
+        ">
+        <SelectParameters>
+            <asp:ControlParameter ControlID="DMarca" PropertyName="SelectedValue" Name="marca" />
+            <asp:ControlParameter ControlID="DTipo" PropertyName="SelectedValue" Name="tipo" />
+            <asp:ControlParameter ControlID="TItem" PropertyName="Text" Name="itemname" DefaultValue="-1" />
+        </SelectParameters>
+    </asp:SqlDataSource>
+</asp:Content>
+
