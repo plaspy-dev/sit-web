@@ -53,7 +53,7 @@ The retained site is in `sitbeta/`.
 
 ### History
 
-This snapshot records the changes retained for 2016-08-24.
+This snapshot records the changes retained for 2016-09-08.
 
 ### Contributing
 
@@ -118,7 +118,7 @@ El sitio conservado está en `sitbeta/`.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2016-08-24.
+Este corte conserva los cambios registrados el 2016-09-08.
 
 ### Contribuir
 

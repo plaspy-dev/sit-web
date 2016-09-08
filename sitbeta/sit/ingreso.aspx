@@ -45,6 +45,7 @@ input[type="text"],textarea
     max-width: 80px;
     white-space: normal;
 }
+#<%= UVP.ClientID %>,
 #<%= UCAC.ClientID %> {
     display: inline;
 }
@@ -233,7 +234,8 @@ input[type="text"],textarea
         }).change();
         $("#<%= DEstado.ClientID %>").change(function() {
             $("#<%=RSintoma.ClientID%>").enableValidator($(this).val().length>0);
-        }).change();
+        });
+        $("#<%=RSintoma.ClientID%>").enableValidator($("#<%= DEstado.ClientID %>").length>0 && $("#<%= DEstado.ClientID %>").val().length>0);
         $("#<%=RF.ClientID%>").enableValidator(!!$("#<%= DS.ClientID %>").val());
         $("#<%=RR.ClientID%>").enableValidator(!!$("#<%= DS.ClientID %>").val());
 
@@ -246,6 +248,7 @@ input[type="text"],textarea
         if (typeof (maskProp) === "function")
             maskProp();
         $("#sFalla").toggle($("#<%= DF.ClientID %>").length>0);
+        $("#<%= RF.ClientID %>").enableValidator($("#<%= DF.ClientID %>").length>0 && $("#<%= DS.ClientID %>").val().length>0);
         try { updateDateTimeValidators(); } catch (e) {}
     });
 </script>
@@ -265,7 +268,7 @@ input[type="text"],textarea
                         DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DAmdocsCase_SelectedIndexChanged">
                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                     </asp:DropDownList>
-                    <asp:SqlDataSource ID="SAmdocsCase" runat="server" 
+                    <asp:SqlDataSource ID="SAmdocsCase" runat="server"
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                         SelectCommand="SELECT id,CONCAT(id,'-',IFNULL(nombre,''),' ',IFNULL(apellido,''),'. ',creacion) AS nombre 
@@ -368,6 +371,7 @@ input[type="text"],textarea
                 </ContentTemplate>
                 <Triggers>
                     <asp:AsyncPostBackTrigger ControlID="TDocumento" />
+                    <asp:PostBackTrigger ControlID="DCAC" />
                 </Triggers>
             </asp:UpdatePanel>
             <asp:UpdatePanel ID="UCiudad" runat="server" UpdateMode="Conditional">
@@ -664,9 +668,9 @@ input[type="text"],textarea
             <asp:PlaceHolder runat="server" ID="PReparacion" Visible="false">
                 <table style="width: 100%;">
                     <tr>
-                        <td>Sintoma<asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
+                        <td class="px">Sintoma<asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
 	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-                        <td>
+                        <td class="px">
                             <asp:UpdatePanel runat="server" ID="US" UpdateMode="Conditional">
                                 <ContentTemplate>
                                     <asp:DropDownList ID="DS" runat="server" DataSourceID="SSintoma" CssClass="amc sintoma" AppendDataBoundItems="true" AutoPostBack="true" 
@@ -684,12 +688,13 @@ input[type="text"],textarea
                                     <asp:HiddenField runat="server" ID="HMarca" />
                                 </ContentTemplate>
                                 <Triggers>
-                                    <asp:AsyncPostBackTrigger ControlID="UCModelo" />
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
                                 </Triggers>
                             </asp:UpdatePanel>
                         </td>
-                        <td><span id="sFalla" class="hidet">Falla<asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
-	                                        ID="RF" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></span></td>
+                        <td class="px"><span id="sFalla" class="hidet">Falla</span>
+                            <asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
+	                                        ID="RF" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                         <td>
                             <asp:UpdatePanel runat="server" ID="IF" UpdateMode="Conditional">
                                 <ContentTemplate>
@@ -714,7 +719,7 @@ input[type="text"],textarea
                                     </asp:SqlDataSource>
                                 </ContentTemplate>
                                 <Triggers>
-                                    <asp:AsyncPostBackTrigger ControlID="UCModelo" />
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
                                     <asp:AsyncPostBackTrigger ControlID="DS" />
                                 </Triggers>
                             </asp:UpdatePanel>
@@ -747,7 +752,7 @@ input[type="text"],textarea
                                     </asp:SqlDataSource>
                                 </ContentTemplate>
                                 <Triggers>
-                                    <asp:AsyncPostBackTrigger ControlID="UCModelo" />
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
                                     <asp:AsyncPostBackTrigger ControlID="DS" />
                                 </Triggers>
                             </asp:UpdatePanel>
@@ -757,22 +762,46 @@ input[type="text"],textarea
                         <td colspan="4" class="tdHeader">Entrega</td>
                     </tr>
                     <tr>
-                        <td class="nw">Estado final<asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." 
-	                        ID="RE" Enabled="false" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+                        <td class="nw">Estado final
+                            <asp:UpdatePanel runat="server" ID="UVP" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:RequiredFieldValidator ControlToValidate="DEstado" ErrorMessage="Por favor seleccione un estado." 
+	                                ID="RE" Enabled="false" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator 
+                                        ID="RFormatoPropiedades" ControlToValidate="TPEF" ErrorMessage="Por favor ingrese un valor valido." Display="Dynamic" SetFocusOnError="true" 
+                                        ValidationExpression="^ $" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TPEF" ErrorMessage="Por favor ingrese una propiedad." 
+                                                ID="RPEF" Enabled="false" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:CustomValidator ID="CIMEI" runat="server" ControlToValidate="TPEF" ErrorMessage="Por favor ingrese un IMEI valido." 
+                                                ClientValidationFunction="onValidate_IMEI" OnServerValidate="OnValidate_IMEI"
+                                        Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+                                </ContentTemplate>
+                                <Triggers>
+                                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                                </Triggers>
+                            </asp:UpdatePanel>
+                        </td>
                         <td>
                             <asp:DropDownList ID="DEstado" runat="server" DataSourceID="SEstado" CssClass="amc" 
-                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DEstado_SelectedIndexChanged">
                                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                             </asp:DropDownList>
                             <asp:SqlDataSource ID="SEstado" runat="server" 
                                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=57 AND szReservado IS NULL ORDER BY nombre">
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=14 AND szReservado IS NULL AND parametro1&4 ORDER BY nombre">
                             </asp:SqlDataSource>
                         </td>
-                        <td>Entrega<sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
-                            Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
-                        <td><asp:TextBox runat="server" ID="TEntrega" CssClass="fechahora"></asp:TextBox></td>
+                        <td colspan="2">
+                            <asp:UpdatePanel runat="server" ID="UPEF" UpdateMode="Conditional">
+                                <ContentTemplate>
+                                    <asp:TextBox runat="server" ID="TPEF" Width="100%"></asp:TextBox>
+                                </ContentTemplate>
+                                <Triggers>
+                                    <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                                    <asp:AsyncPostBackTrigger ControlID="UCModelo$TModelo" />
+                                </Triggers>
+                            </asp:UpdatePanel>
+                        </td>
                     </tr>
                 </table>
             </asp:PlaceHolder>
@@ -803,7 +832,10 @@ input[type="text"],textarea
         </td>
         </asp:PlaceHolder>
         <asp:PlaceHolder runat="server" ID="PRB" Visible="false">
-            <td class="tdb tdl tdr" colspan="4">
+            <td class="tdb tdl" style="padding-right: 25px;">Entrega<sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
+                Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
+            <td class="tdb"><asp:TextBox runat="server" ID="TEntrega" CssClass="fechahora"></asp:TextBox></td>
+            <td class="tdb tdr" colspan="2">
                 <asp:Button runat="server" CssClass="pull-right" Visible="false" Text="Ingresar a ST" ID="BIngresoST" CausesValidation="false" OnClick="BIngresoST_Click" />
             </td>
         </asp:PlaceHolder>

@@ -15,6 +15,9 @@ using System.Globalization;
 
 public partial class ods_Default : System.Web.UI.Page
 {
+    // Fuera de garantia, revision con costo
+    public static List<string> EstadosFueraGarantia = new List<string>() { "686", "5924" };
+
     public class MiscelaneosEx : Miscelaneos {
         public int Orden { get; set; }
         public MiscelaneosEx(string id, string nombre, int orden) : base(id, nombre) {
@@ -315,6 +318,12 @@ public partial class ods_Default : System.Web.UI.Page
                     }
                 }
 
+                if ((estadointermedio == Shared.EstadoIntermedioPrespuesto && !string.IsNullOrEmpty(estadofinal))
+                    || EstadosFueraGarantia.Contains(estadofinal))
+                { // Ha pasado por presupuesto
+                    try { datos.Add(GetFueraDeGarantia(conector, ods)); } catch { }
+                }
+
                 // No es un CAC verificamos el domicilio
                 if (!string.IsNullOrEmpty(cac.szReservado) && !cac.Nombre.ToLower().StartsWith("cps"))
                 {
@@ -337,10 +346,57 @@ public partial class ods_Default : System.Web.UI.Page
                 ClientScript.RegisterClientScriptBlock(typeof(string), "ayuda", string.Format("var ayuda='{0}'", mensajeayuda), true);
                 RDatos.DataSource = datos.OrderBy(x => x.Orden);
                 RDatos.DataBind();
+ 
+                // Cargamos las fotos
+                List<Miscelaneos> fotos = new List<Miscelaneos>();
+                List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text);
+                foreach (string file in archivos)
+                {
+                    string szFile = Path.GetFileName(file);
+                    fotos.Add(new Miscelaneos(szFile, ResolveClientUrl(string.Format("~/ODS/ArchivoAWS/Ingreso/{0}/{1}", Crypt.GetMD5(Crypt.EncriptarDES(szFile, S3Bucket.KeyPublicDES)), szFile))));
+                }
+                RF.DataSource = fotos;
+                RF.DataBind();
+                PP.Visible= fotos.Count > 0;
+
                 return;
             }
             LMensaje.Text = "No se encontro ninguna ODS o IMEI con el numero " + Query.GetValor(ods);
         }
+    }
+
+    public MiscelaneosEx GetFueraDeGarantia(Conector conector, string ods) {
+
+        string text = "";
+        decimal total = 0;
+
+        Query query = new Query("partes");
+
+        query += "numeroparte";
+        query += "precio";
+
+        MySqlDataReader reader= conector.Query(query.GetSelect("ods={0} AND numeroparte IS NOT NULL", null, Query.GetValor(ods)));
+        if (reader != null)
+        {
+            while (reader.Read())
+            {
+                Repuesto repuesto = Repuesto.Get(reader["numeroparte"].ToString());
+                decimal valor = 0;
+                try { valor = Convert.ToDecimal(reader["precio"]); } catch { }
+                if (valor == 0)
+                    valor = repuesto.Valor;
+                if (valor == 0)
+                    throw new Exception("Price not found");
+                total += valor;
+                text += string.Format("{0}<b class='pull-right'>{1:C0}</b><br/>", repuesto.Descripcion.Split(';')[0], valor);
+            }
+        }
+
+        if (total == 0)
+            throw new Exception("Price not found");
+        text += string.Format("<hr style='margin: 1px'/><b>Total</b><b class='pull-right'>{0:C0}</b><br/>", total);
+
+        return new MiscelaneosEx("Reparación", text, 11);
     }
 
     public MiscelaneosEx SetPresupuesto(string pendientes, string precios, ref string estado, ref string mensajeayuda) {
@@ -468,5 +524,13 @@ public partial class ods_Default : System.Web.UI.Page
             conector.QueryMod(query.GetInsert(true));
         }
         LMensaje.Text = "Dirección " + TEmail.Text + " Registrada correctamente";
+    }
+
+    protected void BL_Click(object sender, EventArgs e)
+    {
+        // System.Threading.Thread.Sleep(3000);
+        LL.Visible = false;
+        BL.Visible = false;
+        RF.Visible = true;
     }
 }

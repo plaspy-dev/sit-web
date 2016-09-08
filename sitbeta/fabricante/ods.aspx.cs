@@ -304,6 +304,25 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LDireccion.Text = reader["direccion"].ToString();
             }
 
+            if (usuario["archivo"] == "1")
+            {
+                List<Miscelaneos> digializacion = new List<Miscelaneos>();
+                query = new Query("digitalizacion");
+
+                query["archivo"] = "GROUP_CONCAT(archivo)";
+
+                string archivos = conector.QueryString(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
+                if (!string.IsNullOrEmpty(archivos))
+                {
+                    foreach (string file in archivos.Split(','))
+                    {
+                        digializacion.Add(new Miscelaneos(file, "~/ODS/Archivo/" + HttpUtility.UrlEncode(file)));
+                    }
+                }
+                DD.DataSource = digializacion;
+                DD.DataBind();
+                PD.Visible = true;
+            }
 
             if (LEntrega.Text.Length != 0)
             { // este telefono ya fue entregado

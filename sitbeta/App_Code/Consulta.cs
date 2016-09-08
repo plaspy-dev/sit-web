@@ -9,17 +9,11 @@ using SDG.Componentes;
 using System.Text.RegularExpressions;
 using System.Xml.Serialization;
 using System.ComponentModel;
-using TuesPechkin;
+using System.Configuration;
 
 [Serializable]
 public class Consulta
 {
-    public static IConverter PDFConverter =
-                new ThreadSafeConverter(
-                    new RemotingToolset<PdfToolset>(
-                        new WinAnyCPUEmbeddedDeployment(
-                            new TempFolderDeployment())));
-
     public enum Tipo {
         Planilla=1,
         Claim,
@@ -120,7 +114,6 @@ public class Consulta
                         foreach (XmlNode tablas in child.ChildNodes)
                         {
                             string sintaxis = "";
-                            string sintaxis2 = "";
                             foreach (XmlNode vars in tablas.ChildNodes)
                             {
                                 switch (vars.Name.ToLower())

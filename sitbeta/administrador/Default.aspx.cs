@@ -73,7 +73,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Días no hábiles", (int)Shared.Tipos.DiasFestivos, parent);
             Add("Domicilio Observaciones", (int)Shared.Tipos.DomicilioObservaciones, parent);
             Add("Domicilio Status", (int)Shared.Tipos.DomicilioStatus, parent);
-            Add("Estado barra", (int)Shared.Tipos.EstadoBarra, parent);
+            // Add("Estado barra", (int)Shared.Tipos.EstadoBarra, parent);
             Add("Estado Final", (int)Shared.Tipos.EstadoFinal, parent);
             Add("Estados Inspección física", (int)Shared.Tipos.EstadoInspeccionFisica, parent);
             Add("Estados Intermedios", (int)Shared.Tipos.EstadoIntermedio, parent);
@@ -96,6 +96,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
             Add("Resultado calidad", (int)Shared.Tipos.ResultadoCalidad, parent);
             Add("Resultado cobro", (int)Shared.Tipos.ResultadoCobro, parent);
+            Add("Solicitud reingreso", (int)Shared.Tipos.SolicitudReingreso, parent);
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
             Add("Tipo de clientes", (int)Shared.Tipos.TipoCliente, parent);
@@ -149,10 +150,12 @@ public partial class administrador_Default : System.Web.UI.Page
                 case (int)Shared.Tipos.EstadoFinal:
                     DataControlField modelos = GResultado.GetGridColumn("Necesita1");
                     DataControlField verificacion = GResultado.GetGridColumn("Necesita2");
+                    DataControlField barra = GResultado.GetGridColumn("Necesita3");
                     GResultado.GetGridColumn("Parámetro Adicional").Visible =
                     GResultado.GetGridColumn("Estado Amdocs").Visible =
                     // GResultado.GetGridColumn("Estado Samsung").Visible= 
                     // PEstadoSamsung.Visible = 
+                    barra.Visible = 
                     modelos.Visible =
                     PParametroAdicional.Visible =
                     PAmdocs.Visible= 
@@ -160,9 +163,12 @@ public partial class administrador_Default : System.Web.UI.Page
                     modelos.HeaderText =
                     CNecesita.Text = "Requiere modelo";
                     verificacion.Visible=
+                    CNecesita3.Visible=
                     CNecesita2.Visible = true;
                     verificacion.HeaderText = 
                     CNecesita2.Text = "Requiere verificación";
+                    barra.HeaderText =
+                        CNecesita3.Text = "Barra";
                     DAmdocs.DataSource = AmdocsStatus.GetEstados();
                     DAmdocs.DataBind();
                     break;
@@ -280,6 +286,8 @@ public partial class administrador_Default : System.Web.UI.Page
                         total += 1;
                     if (CNecesita2.Checked)
                         total += 2;
+                    if (CNecesita3.Checked)
+                        total +=4;
                     query["parametro1"] = total == 0 ? "" : total.ToString();
                 } else {
                     if (CNecesita.Checked)
@@ -398,12 +406,13 @@ public partial class administrador_Default : System.Web.UI.Page
                 break;
             case (int)Shared.Tipos.EstadoIntermedio:
             case (int)Shared.Tipos.EstadoFinal:
-                CNecesita.Checked= ((CheckBox) GResultado.SelectedRow.FindControl("CN1")).Checked;
                 Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
                 Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
                 if(PEstadoSamsung.Visible)
                     Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
-                CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN2")).Checked;
+                CNecesita.Checked = info.parametro1 != null && (info.parametro1.Value & 1) == 1;
+                CNecesita2.Checked = info.parametro1 != null && (info.parametro1.Value & 2) == 2;
+                CNecesita3.Checked = info.parametro1 != null && (info.parametro1.Value&4)==4;
                 if (PModelos.Visible) {
                     FillModelos();
                     bool todos= string.IsNullOrEmpty(info.szReservado);
@@ -465,5 +474,11 @@ public partial class administrador_Default : System.Web.UI.Page
                 }
             }
         }
+    }
+
+    protected int TryToInt(object value) {
+
+        try { return Convert.ToInt32(value); } catch { }
+        return 0;
     }
 }

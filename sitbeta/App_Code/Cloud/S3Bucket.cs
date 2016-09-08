@@ -23,6 +23,7 @@ public class S3Bucket
     public const string CarpetaFirmas = "firmas";
     public const string NombreArchivoSistemas = "check.zip";
     public const string ArchivoSistemas = CarpetaSistemas + "/" + NombreArchivoSistemas;
+    public const string KeyPublicDES = "1DemoOnl";
     
 
     public static GetObjectMetadataResponse GetMetaData(string file) {

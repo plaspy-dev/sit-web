@@ -21,9 +21,7 @@ using MySql.Data.MySqlClient;
 using SDG.Web.UI.WebControls;
 using System.Diagnostics;
 using System.Net;
-using System.Configuration;
 using SDG.EBUS.Samsung;
-using TuesPechkin;
 using System.Drawing.Printing;
 
 public partial class sit_planillas : System.Web.UI.Page
@@ -448,17 +446,10 @@ public partial class sit_planillas : System.Web.UI.Page
         }
     }
 
-#if DEBUG
-    // public const string Localhost = "http://localhost:57540";
-    public const string Localhost = "http://localhost";
-#else
-    public const string Localhost = "http://localhost";
-#endif
-
     public void WritePDFODS(TarOutputStream tarOutputStream, string ods) {
 
         try {
-            string url = Localhost + ResolveUrl("~/ODS/Imprimir/") + ods + "?pdf=1&uId=" + Usuario.GetInstance().Id;
+            string url = SITVersion.GetURLLocalhost() + ResolveUrl("~/ODS/Imprimir/") + ods + "?pdf=1&uId=" + Usuario.GetInstance().Id;
 
             HttpWebRequest httpWebRequest = (HttpWebRequest)HttpWebRequest.Create(url);
 
@@ -469,18 +460,11 @@ public partial class sit_planillas : System.Web.UI.Page
             //get result and release source 
             using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
             {
-                HtmlToPdfDocument document = new HtmlToPdfDocument()
-                {
-                    GlobalSettings = {
-                    Orientation = GlobalSettings.PaperOrientation.Portrait,
-                    PaperSize= PaperKind.Letter
-                },
-                    Objects = {
-                    new ObjectSettings { HtmlText= myStreamReader.ReadToEnd() }
-                }
-                };
-                Byte[] bufferPDF = Consulta.PDFConverter.Convert(document);
-
+                Stopwatch stopWatch = new Stopwatch();
+                stopWatch.Start();
+                Byte[] bufferPDF = PDFConverter.ConvertToPDF(myStreamReader.ReadToEnd());
+                stopWatch.Stop();
+                Logs.DefaultLogger.DebugFormat("PDFODSGenerated {0}ms", stopWatch.ElapsedMilliseconds);
 
                 string tarName = PrefixFolder + "/" + ods + "/ODS.pdf";
 
@@ -496,13 +480,15 @@ public partial class sit_planillas : System.Web.UI.Page
                     return;
                 Response.Flush();
             }
-        } catch { }
+        } catch (Exception ex) {
+            Logs.DefaultLogger.DebugFormat("PDFODS: {0}", ex.ToString());
+        }
     }
 
     public void WritePDFGuia(Dictionary<string, string> PDFFiles, TarOutputStream tarOutputStream, string ods, string guia, bool envio) {
 
         try {
-            string url = Localhost + ResolveUrl("~/ODS/Imprimir/Guia/") + guia + "?pdf=1&uId=" + Usuario.GetInstance().Id + "&fm=" + SamsungUtils.IdMarcaSamsung;
+            string url = SITVersion.GetURLLocalhost() + ResolveUrl("~/ODS/Imprimir/Guia/") + guia + "?pdf=1&uId=" + Usuario.GetInstance().Id + "&fm=" + SamsungUtils.IdMarcaSamsung;
             if (!envio)
                 url += "&devolucion=1";
 
@@ -521,18 +507,12 @@ public partial class sit_planillas : System.Web.UI.Page
                 using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
                 {
                     pdfFile = Path.GetTempPath() + Guid.NewGuid().ToString() + ".pdf";
+                    Stopwatch stopWatch = new Stopwatch();
+                    stopWatch.Start();
+                    BytesPDF = PDFConverter.ConvertToPDF(myStreamReader.ReadToEnd(), PaperKind.A5);
+                    stopWatch.Stop();
+                    Logs.DefaultLogger.DebugFormat("PDFGeneratedGuia {0}ms", stopWatch.ElapsedMilliseconds);
 
-                    HtmlToPdfDocument document = new HtmlToPdfDocument()
-                    {
-                        GlobalSettings = {
-                            Orientation = GlobalSettings.PaperOrientation.Portrait,
-                            PaperSize= PaperKind.A5
-                        },
-                        Objects = {
-                            new ObjectSettings { HtmlText= myStreamReader.ReadToEnd() }
-                        }
-                    };
-                    BytesPDF = Consulta.PDFConverter.Convert(document);
                     File.WriteAllBytes(pdfFile, BytesPDF);
                 }
                 PDFFiles[guia] = pdfFile;
@@ -552,12 +532,16 @@ public partial class sit_planillas : System.Web.UI.Page
             if (!Response.IsClientConnected)
                 return;
             Response.Flush();
-        } catch { }
+        } catch (Exception ex) {
+            Logs.DefaultLogger.DebugFormat("PDFGUia: {0}", ex.ToString());
+        }
     }
 
     protected void BDFotos_Click(object sender, EventArgs e)
     {
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*1000;
+        Stopwatch stopWatch = new Stopwatch();
+        stopWatch.Start();
 
         int nOds = -1;
         for (int i = 0; i < GResultados.Columns.Count; i++) {
@@ -578,6 +562,9 @@ public partial class sit_planillas : System.Web.UI.Page
             LMensaje.Text = "No se encontro ninguna ODS en la consulta";
             return;
         }
+
+        Logs.DefaultLogger.DebugFormat("Select {0}ms", stopWatch.ElapsedMilliseconds);
+        stopWatch.Restart();
 
         Response.Clear();
         Response.ContentType = "application/x-compressed";
@@ -607,17 +594,31 @@ public partial class sit_planillas : System.Web.UI.Page
                     // ODS
                     WritePDFODS(tarOutputStream, ods);
 
+                    Logs.DefaultLogger.DebugFormat("WritePDFODS {0}ms {1}", stopWatch.ElapsedMilliseconds, ods);
+                    stopWatch.Restart();
+
                     // Guia
                     MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Query.GetValor(ods)));
                     if (reader != null && reader.Read())
                     {
                         string guiaf = reader["guiaf"].ToString();
                         WriteGuia(PDFFiles, tarOutputStream, conector, ods, reader["guia"].ToString(), true);
+
+                        Logs.DefaultLogger.DebugFormat("Guia {0}ms", stopWatch.ElapsedMilliseconds);
+                        stopWatch.Restart();
+
                         WriteGuia(PDFFiles, tarOutputStream, conector, ods, guiaf, false);
+
+                        Logs.DefaultLogger.DebugFormat("Guiaf {0}ms", stopWatch.ElapsedMilliseconds);
+                        stopWatch.Restart();
                     }
 
                     // Fotos
                     List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
+
+                    Logs.DefaultLogger.DebugFormat("GetPhotos {0}ms", stopWatch.ElapsedMilliseconds);
+                    stopWatch.Restart();
+
                     foreach (string filepath in archivos)
                     {
                         string filename = Path.GetFileName(filepath);
@@ -640,6 +641,9 @@ public partial class sit_planillas : System.Web.UI.Page
                             if (!Response.IsClientConnected)
                                 return;
                             Response.Flush();
+
+                            Logs.DefaultLogger.DebugFormat("WritePhoto {0}ms", stopWatch.ElapsedMilliseconds);
+                            stopWatch.Restart();
                         }
                     }
 
@@ -650,6 +654,10 @@ public partial class sit_planillas : System.Web.UI.Page
                         list.Prefix = GoogleBucket.PrefixDigitalizacion + ods;
 
                         Objects files = list.Execute();
+
+                        Logs.DefaultLogger.DebugFormat("ListGoogleFiles {0}ms", stopWatch.ElapsedMilliseconds);
+                        stopWatch.Restart();
+
                         if (files.Items != null && files.Items.Count > 0)
                         {
                             foreach (Google.Apis.Storage.v1.Data.Object obj in files.Items)
@@ -676,6 +684,9 @@ public partial class sit_planillas : System.Web.UI.Page
                                 if (!Response.IsClientConnected)
                                     return;
                                 Response.Flush();
+
+                                Logs.DefaultLogger.DebugFormat("WritedGoogleFile {0}ms", stopWatch.ElapsedMilliseconds);
+                                stopWatch.Restart();
                             }
                         }
                     }
@@ -690,6 +701,8 @@ public partial class sit_planillas : System.Web.UI.Page
             foreach (var file in PDFFiles) {
                 File.Delete(file.Value);
             }
+            Logs.DefaultLogger.DebugFormat("DeletedTemporaryFiles {0}ms", stopWatch.ElapsedMilliseconds);
+            stopWatch.Restart();
         }
     }
 }

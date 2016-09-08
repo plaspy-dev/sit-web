@@ -657,6 +657,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             PDevolver.Visible = GDevolucion.Rows.Count>0 && (TReparacion.Text.Length==0 || usuario.CanUpdate());
                             PEntregados.Visible = LEntregados.Text.Length>0;
 
+                            query = new Query("consultor");
+
+                            query += "solicitud";
+
+                            reader= conector.Query(query.GetSelect("ods={0} AND solicitud IS NOT NULL", null, Query.GetValor(TODS.Text)));
+
+                            if (reader != null && reader.Read()) {
+                                PRA.Visible = true;
+                                LRA.Text = string.Format("Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre);
+                            }
+
                             DWT.AddTime();
                             UpdateReparacion(reparacion);
                             DWT.AddTime();
@@ -1759,7 +1770,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         if (propiedades == null)
             propiedades = "";
 
-        if (estado.Nombre.ToLower() == "cambio de servicio") {
+        if (estado.Nombre!=null && estado.Nombre.ToLower() == "cambio de servicio") {
             Shared marca = Shared.Get(HMarca.Value);
             propiedades= marca.Descripcion.Replace("?","");
         }
@@ -1827,10 +1838,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
     public void OnValidate_IMEI(object sender, ServerValidateEventArgs args)
     {
-        args.IsValid = true;
+        string imei = Shared.ExtractIMEI(args.Value);
+        args.IsValid = string.IsNullOrEmpty(imei) || Shared.LuhnChk(imei);
+        /*args.IsValid = true;
         int pos= args.Value.IndexOf("IMEI:");
         if (pos != -1)
-            args.IsValid = Shared.LuhnChk(args.Value.Substring(pos+5).Trim().Substring(0, 15));
+            args.IsValid = Shared.LuhnChk(args.Value.Substring(pos+5).Trim().Substring(0, 15));*/
     }
     public void OnValidate_Pendientes(object sender, ServerValidateEventArgs args) {
         

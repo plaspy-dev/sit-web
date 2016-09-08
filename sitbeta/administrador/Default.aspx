@@ -307,6 +307,11 @@
             <td></td>
           </tr>
           <tr>
+            <td></td>
+            <td><asp:CheckBox runat="server" ID="CNecesita3" Visible="false" Text="Necesita" /></td>
+            <td></td>
+          </tr>
+          <tr>
             <td>&nbsp;</td>
             <td align="right">
                 <asp:Button ID="BAceptar" runat="server" Text="Aceptar" 
@@ -344,24 +349,29 @@
                     <asp:BoundField HeaderText="Estado Amdocs" SortExpression="szParametro2" DataField="szParametro2" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField HeaderText="Código Huawei" SortExpression="szParametro1" DataField="szParametro1" Visible="false" ItemStyle-Wrap="false" />
                     <asp:BoundField SortExpression="estadosamsung" DataField="estadosamsung" HeaderText="Estado Samsung" Visible="false" />
-                    <asp:TemplateField Visible="false" HeaderText="Necesita1" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
+                    <asp:TemplateField Visible="false" HeaderText="Necesita1" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
-                            <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (Convert.ToInt32(Eval("parametro1"))&1)==1 %>' />
+                            <asp:CheckBox runat="server" ID="CN1" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (TryToInt(Eval("parametro1"))&1)==1 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField Visible="false" HeaderText="Necesita2" SortExpression="parametro1" ItemStyle-HorizontalAlign="Right">
+                    <asp:TemplateField Visible="false" HeaderText="Necesita2" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
-                            <asp:CheckBox runat="server" ID="CN2" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (Convert.ToInt32(Eval("parametro1"))&2)==2 %>' />
+                            <asp:CheckBox runat="server" ID="CN2" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (TryToInt(Eval("parametro1"))&2)==2 %>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField Visible="false" HeaderText="Necesita3" ItemStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:CheckBox runat="server" ID="C3" Enabled="false" Checked='<%# Eval("parametro1")!=DBNull.Value && (TryToInt(Eval("parametro1"))&4)==4 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField Visible="false" HeaderText="Requiere fecha de compra" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
-                            <asp:CheckBox runat="server" ID="CR" Enabled="false" Checked='<%# Eval("szReservado").ToString()=="2" || Eval("szReservado").ToString()=="3" %>' />
+                            <asp:CheckBox runat="server" ID="CR" Enabled="false" Checked='<%# Eval("szReservado")==DBNull.Value ? false : (TryToInt(Eval("szReservado"))&2)==2 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField Visible="false" HeaderText="Excluyente" ItemStyle-HorizontalAlign="Right">
                         <ItemTemplate>
-                            <asp:CheckBox runat="server" ID="CE" Enabled="false" Checked='<%# Eval("szReservado").ToString()=="1" || Eval("szReservado").ToString()=="3" %>' />
+                            <asp:CheckBox runat="server" ID="CE" Enabled="false" Checked='<%# Eval("szReservado")==DBNull.Value ? false : (TryToInt(Eval("szReservado"))&1)==1 %>' />
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField Visible="false" HeaderText="Oculto" SortExpression="extra" ItemStyle-HorizontalAlign="Right">

@@ -53,6 +53,7 @@ public partial class sit_consultor : System.Web.UI.Page
                 query += "ods";
                 query += "contrasena";
                 query += "patron";
+                query += "solicitud";
 
                 using (CConector conector = new CConector())
                 {
@@ -82,14 +83,18 @@ public partial class sit_consultor : System.Web.UI.Page
                         TPatron.Text = reader["patron"].ToString();
                         if (usuario.GetPermisosRaiz("~/sit/ingreso.aspx") > 0)
                             HODS.NavigateUrl = "";
+                        RReingreso.SelectedValue = reader["solicitud"].ToString() != "" ? "1" : "0";
+                        Utilidades.SelectInDropDown(DSolicitud, reader["solicitud"]);
 
                         if(usuario.CanUpdate())
                             ((ing)Master).SetModificacion(id);
 
                         FArchivo.Visible = usuario.CanUpdate();
+                        RGarantia.SelectedValue = "0";
                         if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + id + ".jpg") != null)
                         {
                             HArchivo.NavigateUrl = "~/Imagen/Casos/" + id + ".jpg";
+                            RGarantia.SelectedValue = "1";
                         }
                     }
                 }
@@ -100,6 +105,9 @@ public partial class sit_consultor : System.Web.UI.Page
 
     protected void BAceptar_Click(object sender, EventArgs e)
     {
+        RSol.Enabled = RReingreso.SelectedValue=="1";
+        RSop.Enabled = RGarantia.SelectedValue == "1";
+        Validate();
         if (!IsValid)
             return;
 
@@ -123,6 +131,7 @@ public partial class sit_consultor : System.Web.UI.Page
             query["servicio"] = DServicio.SelectedValue;
             query["contrasena"] = TContrasena.Text;
             query["patron"] = TPatron.Text;
+            query["solicitud"] = RReingreso.SelectedValue=="1" ? DSolicitud.SelectedValue : null;
 
             if (string.IsNullOrEmpty(id))
             {

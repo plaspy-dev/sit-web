@@ -93,6 +93,7 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
         {
             HttpContext.Current.Cache.Remove((string)entry.Key);
         }
+        GC.Collect();
         LMensaje.Text = "Cache eliminado exitosamente.";
     }
 

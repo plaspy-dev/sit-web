@@ -30,6 +30,10 @@ public class UnoE
         if (string.IsNullOrEmpty(repuesto.IdUnoE))
             return 0;
 
+        string cacs = GetCACSUNOE(cacId);
+        if (string.IsNullOrEmpty(cacs))
+            return 0;
+
         SqlDataReader reader= conector.Query(string.Format(@"SELECT
             SUM(CAST(cm.existencia AS NUMERIC(25, 0))) AS cant_disponible
 FROM
@@ -58,8 +62,7 @@ FROM
             WHERE
             bod.f150_id IN({0})
             AND itm.f120_id={1}
-            ",
-            GetCACSUNOE(cacId)
+            ", cacs
             , Query.GetValor(repuesto.IdUnoE)
             ));
 

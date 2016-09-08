@@ -11,6 +11,11 @@ public partial class almacen_Inventario : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+        SCAC.SelectCommand = SCAC.SelectCommand.Replace("@cacs", usuario["cac"]);
+        if (usuario.CanUpdate())
+            SCAC.SelectParameters["all"].DefaultValue = "1";
+
         if (IsPostBack) {
             if ((string)ViewState["cac"] != DCAC.SelectedValue)
                 UpdateBodegas();
@@ -20,7 +25,10 @@ public partial class almacen_Inventario : System.Web.UI.Page
             .Replace("@cacq", DCAC.SelectedValue == "0" ? "0" : "-1")
             .Replace("@cac", cacUNOE)
             ;
+
         if (!IsPostBack) {
+            if (!usuario.CanUpdate())
+                DCAC.Items.RemoveAt(0); // Eliminamos a todos de la lista
             BActualizar_Click(sender, e);
         }
     }
@@ -94,6 +102,9 @@ public partial class almacen_Inventario : System.Web.UI.Page
         DBodega.Items.Add(new ListItem("(Todas)", ""));
 
         Shared cac = Shared.Get(DCAC.SelectedValue);
+
+        if (string.IsNullOrEmpty(cac.szParametro4))
+            return;
 
         List<BodegaUNOE> bodegas = JsonConvert.DeserializeObject<List<BodegaUNOE>>(cac.szParametro4);
         if (bodegas == null || bodegas.Count == 0)

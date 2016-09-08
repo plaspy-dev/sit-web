@@ -1,4 +1,4 @@
-﻿.GridView tr:first-child td:first-child
+﻿.rf,.GridView tr:first-child td:first-child
 ,.GridView tr:first-child td:last-child {
     /* ui-widget-header */
     border: 1px solid #ccc; 
@@ -8,7 +8,14 @@
     color: #000 !important;
     border-bottom: 2px #FF6600 solid;
 }
-
+.rf {
+    border-bottom: 2px #FF6600 solid !important;
+}
+.rfa {
+    font-size: 12px;
+    font-weight: bold;
+    color: #000 !important;
+}
 .GridView tr:first-child td:first-child {
     width: 1px;
     white-space: nowrap;

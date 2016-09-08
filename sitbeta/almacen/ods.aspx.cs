@@ -20,7 +20,7 @@ public partial class almacen_ods : System.Web.UI.Page
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
             BAceptar.Enabled = usuario.CanInsert();
-            GRepuestos.Columns[2].Visible = usuario.CanDelete();
+            GRepuestos.Columns[3].Visible = usuario.CanDelete();
 
             if (string.IsNullOrEmpty(Request.QueryString["ods"]))
                 return;

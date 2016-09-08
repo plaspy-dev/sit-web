@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Inventario" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="Inventario.aspx.cs" Inherits="almacen_Inventario" %>
+﻿<%@ Page Title="Inventario" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="inventario.aspx.cs" Inherits="almacen_Inventario" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
     <style type="text/css">
@@ -28,7 +28,13 @@
                 <asp:SqlDataSource ID="SCAC" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=5 AND szReservado!=-1 AND (extra IS NULL OR extra!=-1) ORDER BY nombre">
+                    SelectCommand="SELECT id, nombre FROM shared 
+                    WHERE nReservado=5 AND szReservado!=-1 AND (extra IS NULL OR extra!=-1) 
+                    AND (@all=1 OR FIND_IN_SET(id, '@cacs')!=0)
+                    ORDER BY nombre">
+                    <SelectParameters>
+                        <asp:Parameter Name="all" DefaultValue="0" />
+                    </SelectParameters>
                 </asp:SqlDataSource></td>
             <td>
                 <asp:DropDownList ID="DBodega" runat="server" CssClass="amc">

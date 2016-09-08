@@ -249,6 +249,23 @@
                 </td>
             </tr>
             </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PD" Visible="false">
+            <tr>
+                <td colspan="4" class="tdHeader" align="center"><div>Digitalización</div></td>
+            </tr>
+            <tr>
+                <td colspan="4" class="tda">
+                    <asp:DataList runat="server" ID="DD" DataKeyField="Id" RepeatColumns="6" Width="100%">
+                        <ItemTemplate>
+                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label Visible='<%# DD.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                        </FooterTemplate>
+                    </asp:DataList>
+                </td>
+            </tr>
+            </asp:PlaceHolder>
             <asp:PlaceHolder runat="server" ID="RF">
             <tr>
                 <td colspan="4" class="tdHeader" align="center"><div>Registro Fotográfico (Ingreso)</div></td>

@@ -215,6 +215,9 @@ input[type="text"],textarea { text-transform: uppercase; }
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <asp:Panel runat="server" ID="PRA" Visible="false" CssClass="alert alert-warning">
+        <asp:Label runat="server" ID="LRA"></asp:Label>
+    </asp:Panel>
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">

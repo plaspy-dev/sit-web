@@ -9,8 +9,24 @@ using SDG.Componentes;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.541";
+    public const string Number = "1.545";
     public const int VERSION_FILES = 15;
+    public static bool IsDebug {
+        get {
+#if DEBUG
+            return true;
+#else 
+            return false;
+#endif
+        }
+    }
+
+    public static string GetURLLocalhost() {
+        if (HttpContext.Current.Request.Url.Host == "localhost" && !HttpContext.Current.Request.Url.IsDefaultPort) {
+            return "http://localhost:" + HttpContext.Current.Request.Url.Port;
+        }
+        return "http://localhost";
+    }
 
     public static string CssPath(string file)
     {
