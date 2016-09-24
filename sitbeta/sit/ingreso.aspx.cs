@@ -254,7 +254,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 ViewState["digitador"] = reader["digitador"].ToString();
 
                                 // Es barra
-                                PSubirImagenes.Visible = cac.parametro1 != null && (TEntrega.Text.Length == 0 || usuario.CanUpdate());
+                                PSubirImagenes.Visible = usuario.CanUpdate() || (cac.parametro1 != null && TEntrega.Text.Length == 0);
 
                                 UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
                             }
@@ -1351,8 +1351,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             {
                 if (DCAC.Enabled)
                 {
-                    DCAC.SelectedValue = info.CAC.Value.ToString();
-                    DCAC_SelectedIndexChanged(sender, e);
+                    if(DCAC.SelectedValue!=info.CAC.Value.ToString())
+                        ScriptManager.RegisterClientScriptBlock(UT, typeof(string), "selectcac", "$(function() { $('#" + DCAC.ClientID + "').val(" + info.CAC.Value.ToString() +").change(); });", true);
+                    /*DCAC.SelectedValue = info.CAC.Value.ToString();
+                    DCAC_SelectedIndexChanged(sender, e);*/
                 }  else if (DCAC.SelectedValue != info.CAC.ToString()) {
                     ScriptManager.RegisterClientScriptBlock(UT, typeof(string), "errorcac", "alert('Usuario " + info.Nombre + " no se encuentra habilitado para este CAC (" + Shared.Get(info.CAC.ToString()).Nombre + ").');", true);
                     TDocumento.Text = "";

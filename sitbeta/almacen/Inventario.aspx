@@ -77,6 +77,7 @@
             <asp:TemplateField HeaderText="Descripción" ItemStyle-Wrap="false">
                 <ItemTemplate><div class="dmw"><asp:Label runat="server" ID="D" Text='<%# GetItemDescription(Eval("item_id"),Eval("item_tipo")) %>'></asp:Label></div></ItemTemplate>
             </asp:TemplateField>
+            <asp:BoundField DataField="f120_descripcion" HeaderText="Descripción UNOE" SortExpression="f120_descripcion" />
             <asp:BoundField DataField="item_ext1_desc" HeaderText="Extensión 1" SortExpression="item_ext1_desc" ItemStyle-Wrap="false"/>
             <asp:BoundField DataField="item_ext2_desc" HeaderText="Extensión 2" SortExpression="item_ext2_desc" ItemStyle-Wrap="false"/>
             <asp:BoundField DataField="marca" HeaderText="Marca" SortExpression="marca" ItemStyle-Wrap="false"/>
@@ -94,6 +95,7 @@
 			DISTINCT 
 			CAST(itm.f120_id AS VARCHAR(10)) AS item_id, 
 			itemext.f121_rowid AS item_rowid, 
+            itm.f120_descripcion,
 			ISNULL(ext1.f117_id, '') AS item_ext1, 
 			ISNULL(ext1.f117_descripcion, '') AS item_ext1_desc, 
             ISNULL(ext2.f119_id, '') AS item_ext2, 
@@ -116,7 +118,7 @@ FROM
 								SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia 
 								FROM OrganizationExample21.dbo.t401_cm_existencia_lote
 								where f401_cant_existencia_1 > 0
-								AND f401_id_ubicacion_aux = 'B001'
+								AND f401_id_ubicacion_aux IN ('B001','M001')
 								GROUP BY f401_rowid_bodega, f401_rowid_item_ext
 							) AS cm 
 					ON cm.f401_rowid_item_ext	= itemext.f121_rowid 

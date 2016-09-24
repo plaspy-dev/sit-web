@@ -199,11 +199,11 @@
   },
   {
     "path": "App_Code/UnoE.cs",
-    "sha256": "91d44df1eaad71e2a08d4edeb48ab6c8ab2121802c2b84ee5c417b8658daf8db",
+    "sha256": "a5edcd926e821a3f80754aed92eee5adb6c5b90a9fc6cc5aba942dda21400a81",
     "motivo": "Consulta de inventario del conector archivado",
     "lineEndingsSha256": [
-      "91d44df1eaad71e2a08d4edeb48ab6c8ab2121802c2b84ee5c417b8658daf8db",
-      "2374706b8c13f98b00b487c55d8893b735ce9d17ff0680735a00c383fb8a6fad"
+      "a5edcd926e821a3f80754aed92eee5adb6c5b90a9fc6cc5aba942dda21400a81",
+      "abd00b1383a15a4ce89b00453b4ab6e63f1f77224d76cdb5e3d39e0c5b67bb3c"
     ]
   },
   {
@@ -244,20 +244,20 @@
   },
   {
     "path": "almacen/Inventario.aspx",
-    "sha256": "bbe0a850b62654accf1881ad708cf4dbaba9724d6fd98e8ffe8611ee39d61c99",
+    "sha256": "c69b9a30f68c1c0ff158df022f5d05fb0177818e3cee92478a5bf1a196fd43c7",
     "motivo": "Inventario que depende del modelo archivado de bodegas",
     "lineEndingsSha256": [
-      "bbe0a850b62654accf1881ad708cf4dbaba9724d6fd98e8ffe8611ee39d61c99",
-      "57a3ef282026c308a5669276fe4b41a8a1ac002602ee783ebc45f5706d001853"
+      "c69b9a30f68c1c0ff158df022f5d05fb0177818e3cee92478a5bf1a196fd43c7",
+      "998270352baaac215b392eaa68ddf6594bf4f0ab1e6904874b5654e14cabb68b"
     ]
   },
   {
     "path": "almacen/Inventario.aspx.cs",
-    "sha256": "ec4300e52bfc4a92bd28b6560b1bf409a876eb8858f28aa130977cde71805aee",
+    "sha256": "070e9bc4c02bcd364335bde6e8b833a47c677016259deab83f36479792b0f211",
     "motivo": "Inventario que depende del modelo archivado de bodegas",
     "lineEndingsSha256": [
-      "ec4300e52bfc4a92bd28b6560b1bf409a876eb8858f28aa130977cde71805aee",
-      "3694a5fa6cb1cc44214b7f8b2dd033ec3d9ac256a5ab92347ec6243c1b7d07a1"
+      "070e9bc4c02bcd364335bde6e8b833a47c677016259deab83f36479792b0f211",
+      "1d367ac6b717132906d5bcc73e57a2846a300619afd557b2e59e8d7db796f670"
     ]
   },
   {
@@ -371,20 +371,20 @@
   },
   {
     "path": "sit/ingreso.aspx.cs",
-    "sha256": "6e348b1623c97a82ff888c7793eadfc96d02217e34ec0a3bccd6d6fb146e81b0",
+    "sha256": "d7e32bd9cc3d893e3a083a5224a02fc8b8eb55cac3dc16d315775890dd685488",
     "motivo": "Página que llama al servicio ESB archivado",
     "lineEndingsSha256": [
-      "6e348b1623c97a82ff888c7793eadfc96d02217e34ec0a3bccd6d6fb146e81b0",
-      "99cf80d45cc26f6c78bed849aad4b0549ecf8e99543f9c02ab5dc3774f8385c0"
+      "d7e32bd9cc3d893e3a083a5224a02fc8b8eb55cac3dc16d315775890dd685488",
+      "aa695354235a71b3e2601ab4f952e29bd98039263039bbbc49186b11e8ddaa70"
     ]
   },
   {
     "path": "sit/planillas.aspx",
-    "sha256": "cef47530031ec2069fba07199d57ae84c20b7ab7870d59e26a08ad1cf5689437",
+    "sha256": "fb68008b45be09edae385e986640db64b8f95f9db57159bfce0ef08b27a31a12",
     "motivo": "Página que llama al servicio ESB archivado",
     "lineEndingsSha256": [
-      "cef47530031ec2069fba07199d57ae84c20b7ab7870d59e26a08ad1cf5689437",
-      "c05bd1b2143444285a86235d86ce6485c57176065f0f1837e15f0905a1cd9c30"
+      "fb68008b45be09edae385e986640db64b8f95f9db57159bfce0ef08b27a31a12",
+      "1ef005f6a60e01f239b71e37840a2e70b66ba0b61de1c6259d2630b56fde3b61"
     ]
   },
   {

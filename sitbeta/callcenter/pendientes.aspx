@@ -38,6 +38,7 @@
             <td>CAC</td>
             <td><asp:Label runat="server" ID="LEstado">Estado final</asp:Label></td>
             <td>Status</td>
+            <td>Servicio</td>
             <td></td>
         </tr>
         <tr>
@@ -71,6 +72,17 @@
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=37 AND szReservado IS NULL AND parametro1 IS NULL ORDER BY nombre">
+                </asp:SqlDataSource>
+            </td>
+            <td>
+                <asp:DropDownList ID="DServicio" runat="server" DataSourceID="SServicio" CssClass="amc" Width="100%" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SServicio" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=43 AND szReservado IS NULL ORDER BY nombre">
                 </asp:SqlDataSource>
             </td>
             <td>
@@ -155,6 +167,7 @@
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) 
 							)
 							AND (@cac=0 OR @cac=empleados.sucursal) 
+                            AND (@servicio=0 OR @servicio=telefono.servicio)
 						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
 						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados)))
 							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
@@ -184,6 +197,7 @@
 							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)
                         )
 					    AND (@cac=0 OR @cac=empleados.sucursal) 
+                        AND (@servicio=0 OR @servicio=telefono.servicio)
 					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
 					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) 
 					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
@@ -227,6 +241,7 @@
                     <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
                     <asp:ControlParameter ControlID="DEstado" Name="estado" PropertyName="SelectedValue" />
                     <asp:ControlParameter ControlID="DStatus" Name="status" PropertyName="SelectedValue" />
+                    <asp:ControlParameter ControlID="DServicio" Name="servicio" PropertyName="SelectedValue" />
                  </SelectParameters>
     </asp:SqlDataSource>
 </asp:Panel>

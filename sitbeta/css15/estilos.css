@@ -450,3 +450,6 @@ label {
 .checkboxlist label {
     border: dashed 1px transparent;
 }
+.r {
+    text-align: right;
+}

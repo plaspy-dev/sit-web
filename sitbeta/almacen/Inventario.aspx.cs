@@ -11,6 +11,7 @@ public partial class almacen_Inventario : System.Web.UI.Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
+        ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         CUsuario usuario = (CUsuario)CUsuario.GetInstance();
         SCAC.SelectCommand = SCAC.SelectCommand.Replace("@cacs", usuario["cac"]);
         if (usuario.CanUpdate())
@@ -73,7 +74,7 @@ public partial class almacen_Inventario : System.Web.UI.Page
                 nombre = Shared.GetModeloUNOE((string)itemid).Nombre;
                 return string.IsNullOrEmpty(nombre) ? (string)itemid : nombre;
         }
-        return null;
+        return itemid.ToString();
     }
 
     protected string GetItemDescription(object itemid, object tipo)
@@ -88,7 +89,7 @@ public partial class almacen_Inventario : System.Web.UI.Page
                 nombre = Shared.GetModeloUNOE((string)itemid).Descripcion;
                 return string.IsNullOrEmpty(nombre) ? null : nombre.Split(';')[0];
         }
-        return null;
+        return tipo.ToString();
     }
 
     protected string GetItemType(object tipo)
@@ -119,4 +120,13 @@ public partial class almacen_Inventario : System.Web.UI.Page
     protected void DCAC_SelectedIndexChanged(object sender, EventArgs e)
     {
     }
+
+    protected void OnImprimir(object sender, EventArgs e)
+    {
+        SDG.Componentes.PrintEventArgs print = (SDG.Componentes.PrintEventArgs)e;
+        GResultados.AllowPaging = false;
+        GResultados.DataBind();
+        GResultados.DataSourceID = "";
+    }
+
 }

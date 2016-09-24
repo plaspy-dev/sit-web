@@ -46,3 +46,7 @@ public class ESB {
         return "";
     }
 }
+
+namespace SDG.EBUS.Samsung { public static class SamsungUtils {
+public const string IdMarcaSamsung="706";
+} }

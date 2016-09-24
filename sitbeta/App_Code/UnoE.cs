@@ -38,27 +38,18 @@ public class UnoE
             SUM(CAST(cm.existencia AS NUMERIC(25, 0))) AS cant_disponible
 FROM
         OrganizationExample21.dbo.t120_mc_items AS itm
-
                 INNER JOIN OrganizationExample21.dbo.t121_mc_items_extensiones AS itemext
                     ON itm.f120_rowid = itemext.f121_rowid_item
-
                 INNER JOIN(
                                 SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia
-
                                 FROM OrganizationExample21.dbo.t401_cm_existencia_lote
-
                                 where f401_cant_existencia_1 > 0
-
-                                AND f401_id_ubicacion_aux = 'B001'
-
+                                AND f401_id_ubicacion_aux IN ('B001','M001')
                                 GROUP BY f401_rowid_bodega, f401_rowid_item_ext
                             ) AS cm
-
                     ON cm.f401_rowid_item_ext = itemext.f121_rowid
-
                 INNER JOIN OrganizationExample21.dbo.t150_mc_bodegas AS bod
                     ON bod.f150_rowid = cm.f401_rowid_bodega
-
             WHERE
             bod.f150_id IN({0})
             AND itm.f120_id={1}
