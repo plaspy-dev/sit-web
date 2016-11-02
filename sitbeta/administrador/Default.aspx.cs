@@ -83,6 +83,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Grupo repuestos", (int)Shared.Tipos.GrupoRepuesto, parent);
             Add("Guía estado", (int)Shared.Tipos.EstadoGuia, parent);
             Add("Guía proceso", (int)Shared.Tipos.ProcesoGuia, parent);
+            Add("IMEI restringidos", (int)Shared.Tipos.IMEIMensaje, parent);
             Add("Inconsistencias", (int)Shared.Tipos.Inconsistencias, parent);
             Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);
             Add("Memoria", (int)Shared.Tipos.Memoria, parent);
@@ -96,6 +97,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
             Add("Resultado calidad", (int)Shared.Tipos.ResultadoCalidad, parent);
             Add("Resultado cobro", (int)Shared.Tipos.ResultadoCobro, parent);
+            Add("Resultado reclamación", (int)Shared.Tipos.ResultadoReclamacion, parent);
             Add("Solicitud reingreso", (int)Shared.Tipos.SolicitudReingreso, parent);
             Add("Sucursales", (int)Shared.Tipos.Sucursales, parent);
             Add("Tipo de correcciones", (int)Shared.Tipos.TipoCorrecciones, parent);
@@ -110,12 +112,31 @@ public partial class administrador_Default : System.Web.UI.Page
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
 
             switch(Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.ResultadoReclamacion:
+                    DataControlField comentarios1 = GResultado.GetGridColumn("Necesita1");
+                    comentarios1.Visible = true;
+                    CNecesita.Visible = true;
+                    comentarios1.HeaderText = "Comentarios";
+                    CNecesita.Text = "Requiere comentarios";
+
+                    comentarios1 = GResultado.GetGridColumn("Necesita2");
+                    comentarios1.HeaderText =
+                    CNecesita2.Text = "Cierra el caso";
+                    comentarios1.Visible =
+                    CNecesita2.Visible = true;
+                    break;
                 case (int)Shared.Tipos.ResultadoCalidad:
                     DataControlField comentarios = GResultado.GetGridColumn("Necesita1");
                     comentarios.Visible =
                     CNecesita.Visible = true;
                     comentarios.HeaderText = "Comentarios";
                     CNecesita.Text = "Requiere comentarios";
+
+                    comentarios = GResultado.GetGridColumn("Necesita2");
+                    comentarios.HeaderText =
+                    CNecesita2.Text = "Exitoso";
+                    comentarios.Visible =
+                    CNecesita2.Visible = true;
                     break;
                 case (int)Shared.Tipos.EstadoInspeccionFisica:
                     PParametro2.Visible = true;
@@ -280,8 +301,11 @@ public partial class administrador_Default : System.Web.UI.Page
             if (CNecesita2.Visible && CNecesita.Visible)
             {
                 int total = 0;
-                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoIntermedio || Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoFinal)
-                {
+                if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoIntermedio 
+                    || Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoFinal
+                    || Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.ResultadoCalidad
+                    || Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.ResultadoReclamacion
+                    ) {
                     if (CNecesita.Checked)
                         total += 1;
                     if (CNecesita2.Checked)
@@ -387,9 +411,14 @@ public partial class administrador_Default : System.Web.UI.Page
         if (GResultado.GetGridColumnIndex("Descripción") != -1)
             TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
 
-        switch(Convert.ToInt32(HTipo.Value)) {
+        switch (Convert.ToInt32(HTipo.Value)) {
             case (int)Shared.Tipos.ResultadoCalidad:
-                CNecesita.Checked = info.parametro1==1;
+            case (int)Shared.Tipos.ResultadoReclamacion:
+                if (info.parametro1 != null)
+                {
+                    CNecesita.Checked = (info.parametro1 & 1) == 1;
+                    CNecesita2.Checked = (info.parametro1 & 2) == 2;
+                }
                 break;
             case (int)Shared.Tipos.EstadoInspeccionFisica:
                 TParametro2.Text = info.parametro2==null ? "" : info.parametro2.ToString();

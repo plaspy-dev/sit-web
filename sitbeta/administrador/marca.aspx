@@ -20,7 +20,7 @@
 	    display: inline;
     }
 </style>
-<script type="text/javascript" src="<%=SITVersion.JSPath("angular-1.5.3.min.js")%>"></script>
+<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/angular-1.5.3.min.js") %>
 <script type="text/javascript">
     $(function() {
         $("#tmarcas").tabs();
@@ -279,8 +279,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Modelo" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Referencia comercial" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Referencia prestamo" DataField="prestamo" SortExpression="prestamo" ItemStyle-Wrap="false" />
@@ -381,8 +385,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Sintoma" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción 2" DataField="extra" SortExpression="extra" ItemStyle-Wrap="false" />
@@ -447,8 +455,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Código" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:TemplateField HeaderText="Barra" SortExpression="parametro2">
@@ -558,8 +570,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Código" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Nivel de reparación" DataField="nivel" SortExpression="nivel" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
@@ -641,8 +657,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Estado final" DataField="nombre" SortExpression="nombre" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Parametros" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Fotos" DataField="fotos" SortExpression="fotos" ItemStyle-HorizontalAlign="Right" />
@@ -752,8 +772,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Repuesto" DataField="repuesto" SortExpression="repuesto" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Obligatorio" DataField="obligatorio" SortExpression="obligatorio" ItemStyle-Wrap="false" />
@@ -847,8 +871,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Código" DataField="codigo" SortExpression="codigo" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Obligatorio" DataField="obligatorio" SortExpression="obligatorio" ItemStyle-Wrap="false" />
@@ -914,8 +942,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Color" DataField="color" SortExpression="color" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Referencia" DataField="szParametro1" SortExpression="szParametro1" ItemStyle-Wrap="false" />
@@ -978,8 +1010,12 @@
                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                 <Columns>
-		                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField HeaderText="Modelo" DataField="modelo" SortExpression="modelo" ItemStyle-Wrap="false" />
                                     <asp:BoundField HeaderText="Patrón" DataField="patron" SortExpression="patron" ItemStyle-Wrap="false" />
                                 </Columns>

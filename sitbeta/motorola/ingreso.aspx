@@ -3,8 +3,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title>Ingreso SIT Web</title>
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
+    <%= SDG.Componentes.HtmlUtil.RenderStyle("~/css/estilos.css") %>
+    <%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery-1.11.1.min.js") %>
     <script type="text/javascript">
         $(function () {
             $("#__EVENTVALIDATION,#__VIEWSTATE").remove();

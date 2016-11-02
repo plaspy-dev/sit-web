@@ -28,7 +28,7 @@ public partial class ESB
         OUTPUTDATAINFOUPLOAD result = Serializar.DesSerializeXML<OUTPUTDATAINFOUPLOAD>(match.Groups[1].Value, false, false);
         query["nResultado"] = result.RETURNCODE==100 && result.FAILNUM == 0 ? 0 : result.RETURNCODE;
         if (result.RETURNCODE == 100 && result.FAILNUM==0) {
-        } else {                
+        } else {
             string error=null;
             if(result.JOBRESULT!=null)
                 error= result.JOBRESULT.CAUSATION;

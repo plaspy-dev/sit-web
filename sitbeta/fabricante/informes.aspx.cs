@@ -33,8 +33,14 @@ public partial class fabricante_informes : System.Web.UI.Page
                 try
                 {
                     string nombre= info.Atributos["marca"].ToLower();
-                    Shared marca = marcas.Find(x => x.Nombre.ToLower() == nombre);
-                    if (marca==null || !usuario.CanAccessMark(marca.Id)) 
+                    bool found = false;
+                    foreach (string smarca in nombre.Split(',')) {
+                        Shared marca = marcas.Find(x => x.Nombre.ToLower() == nombre);
+                        if (marca == null || !usuario.CanAccessMark(marca.Id))
+                            continue;
+                        found = true;
+                    }
+                    if (!found)
                         continue;
                 } catch { } // no tiene el atributo marca
                 consultas.Add(info);

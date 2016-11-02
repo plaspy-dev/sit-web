@@ -12,6 +12,7 @@ using System.Text;
 using System.Configuration;
 using Newtonsoft.Json;
 using System.Globalization;
+using SDG.EBUS.Samsung;
 
 public partial class ods_Default : System.Web.UI.Page
 {
@@ -74,7 +75,27 @@ public partial class ods_Default : System.Web.UI.Page
                 string precios = "";
                 Shared cac = null;
 
-                reader = conector.Query("SELECT salidafinal,reparacion,elaboracion,ingreso FROM fechas WHERE id=" + Query.GetValor(ods));
+                string marcaId = "";
+
+                reader = conector.Query("SELECT modelo,esn FROM telefono WHERE id=" + Query.GetValor(ods));
+                if (reader != null && reader.Read())
+                {
+                    Shared telefono = Shared.Get(reader["modelo"].ToString());
+                    Shared marca = Shared.Get(telefono.parametro1.ToString());
+                    marcaId = telefono.parametro1.ToString();
+
+                    datos.Add(new MiscelaneosEx("Teléfono", marca.Nombre + " - " + telefono.Nombre, 2));
+                    datos.Add(new MiscelaneosEx("IMEI", Shared.ExtractIMEI(reader["esn"].ToString()), 3));
+                }
+
+                query = new Query("fechas");
+
+                query += "salidafinal";
+                query["reparacion"] = marcaId == SamsungUtils.IdMarcaSamsung ? "IFNULL(fechas.calidad,IF(fechas.reparacion IS NULL,NULL, IF(TIMESTAMPDIFF(HOUR, fechas.reparacion, SYSDATE())>" + SamsungUtils.RepairHoursDelay + ", fechas.reparacion, NULL)))" : "reparacion";
+                query += "elaboracion";
+                query += "ingreso";
+
+                reader = conector.Query(query.GetSelect("id=" + Query.GetValor(ods)));
                 if (reader != null && reader.Read())
                 {
                     entrega = reader["salidafinal"].ToString();
@@ -96,15 +117,7 @@ public partial class ods_Default : System.Web.UI.Page
                     datos.Add(new MiscelaneosEx("CAV", cac.Nombre, 1));
                 }
 
-                reader = conector.Query("SELECT modelo,esn FROM telefono WHERE id=" + Query.GetValor(ods));
-                if (reader != null && reader.Read())
-                {
-                    Shared telefono = Shared.Get(reader["modelo"].ToString());
-                    Shared marca = Shared.Get(telefono.parametro1.ToString());
-
-                    datos.Add(new MiscelaneosEx("Teléfono", marca.Nombre + " - " + telefono.Nombre, 2));
-                    datos.Add(new MiscelaneosEx("IMEI", Shared.ExtractIMEI(reader["esn"].ToString()), 3));
-                }
+                
 
                 Query descripcion = new Query("descripcion");
 

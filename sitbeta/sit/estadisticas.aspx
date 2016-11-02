@@ -20,7 +20,7 @@
 <asp:RangeValidator ControlToValidate="THasta" runat="server" ErrorMessage="Por favor ingrese una fecha valida." MinimumValue="01/01/1930" MaximumValue="01/01/2100" ID="RangeValidator1" Display="Dynamic" Type="Date">*</asp:RangeValidator></td>
         <td width="1">Concepto</td>
         <td width="1" class="nowrap"><asp:CheckBox runat="server" ID="CAgrupar" Text="Agrupar" Checked="true" /></td>
-        <td width="100%"></td>
+        <td></td>
     </tr>
     <tr>
         <td><asp:TextBox runat="server" ID="TDesde" CssClass="fecha"></asp:TextBox></td>
@@ -35,7 +35,7 @@
             </asp:DropDownList>
         </td>
         <td><asp:Button runat="server" ID="BSinReparar" Text="Buscar" onclick="BSinReparar_Click" /></td>
-        <td width="100%">&nbsp;</td>
+        <td>&nbsp;</td>
     </tr>
     <tr>
         <td colspan="5" class="tabs">&nbsp;</td>

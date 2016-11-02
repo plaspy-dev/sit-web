@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="Planillas" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="planillas.aspx.cs" Inherits="sit_planillas" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
+<%: Styles.Render("~/css/jms") %>
+<%: Scripts.Render("~/js/jms") %>
 <script type="text/javascript">
     function enable(elemento, enable) {
         elemento.prop("disabled", !enable);

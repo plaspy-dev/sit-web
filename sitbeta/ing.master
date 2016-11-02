@@ -6,19 +6,8 @@
 <head id="Head1" runat="server">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>SIT</title>
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("bootstrap.min.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("font-awesome.min.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery-ui-1.11.1.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-1.11.1.min.js")%>"></script>
-    <!--<script type="text/javascript" src="<%=SITVersion.JSPath("bootstrap.min.js")%>"></script>-->
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.inputmask.bundle.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-ui-timepicker-addon-1.4.5.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.ui.datepicker-es.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autonumeric.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.cookie.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("main.js")%>"></script>
+    <%: Styles.Render("~/css/i") %>
+    <%: Scripts.Render("~/js/i") %>
     <script type="text/javascript">
         $(function () {
             var mdevoluciones = $("#mdevoluciones").menu().hide();
@@ -36,21 +25,97 @@
                 }).click(function () { return false; });
             }
 
+            var $bMenu = $("#bMenu");
+            var $navBar = $("#navbar");
+            var $bProp = $("#bProp");
+            var $propBar = $("#propbar");
 
-            $("#apropiedades").parent().css("min-width", 50);
-            $("#apropiedades").button().click(function() {
-                $("#dpropiedades").show('fold', {}, 500, function () { $("#apropiedades").parent().css("min-width", $("#apropiedades").next().width()); }).find(":submit").click();
-                $(this).parent().css("min-width", 100);
-                $(this).hide();
-                localStorage.sPropiedades = true;
-                return false;
-            }).toggle(localStorage.sPropiedades != "true");
-            $("#aHPropieades").click(function() {
-                $("#dpropiedades").hide('fold', {}, 500, function () { $("#apropiedades").parent().css("min-width", 50); $("#apropiedades").show(); });
-                localStorage.sPropiedades = false;
+            $bMenu.click(function () {
+                if ($navBar.is(":visible")) {
+                    $navBar.removeClass("overmenu");
+                    $bMenu.html("<i class='fa fa-bars'></i>");
+                    return false;
+                }
+                $navBar.addClass("overmenu");
+                $bMenu.html("<i class='fa fa-close'></i>");
                 return false;
             });
-            $("#dpropiedades").toggle(localStorage.sPropiedades == "true");
+
+            $bProp.click(function () {
+
+                if ($propBar.is(":visible")) {
+                    $propBar.removeClass("overmenu").addClass("hide");
+                    // $bProp.html("<i class='fa fa-list-alt'></i>");
+                    $bProp.removeClass("hide");
+                    localStorage.sPropiedades = false;
+                    return false;
+                }
+                localStorage.sPropiedades = true;
+                $propBar.removeClass("hide").addClass("overmenu");
+                $propBar.find(":submit").click();
+                // $bProp.html("<i class='fa fa-close'></i>");
+                $bProp.addClass("hide");
+                return false;
+            });
+
+            $("#bCloseP").click(function () {
+                $bProp.click();
+                return false;
+            });
+
+            $(document).on("mouseup", function (e) {
+                if ($navBar.is(":visible")) {
+                    var $container = $navBar;
+                    if (!$container.is(e.target) && !$bMenu.is(e.target) && $container.has(e.target).length == 0) {
+                        $bMenu.click();
+                    }
+                } else if ($propBar.is(":visible")) {
+                    var $container = $propBar;
+                    if (!$container.is(e.target) && !$bProp.is(e.target) && $container.has(e.target).length == 0) {
+                        $bProp.click();
+                    }
+                }
+            });
+            $(window).resize(function () {
+                var $content= $("#content").children("table");
+                var right = $content.length>0 ? ($content.offset().left + $content.width()) : 0;
+                var rightsize = $(window).width() - right;
+                
+                if ($navBar.is(":visible"))
+                    rightsize += 250;
+
+                if (rightsize > 250) {
+                    $bMenu.addClass("hide");
+                    $navBar.removeClass("hide");
+                    $("#content").addClass("navbar");
+                } else {
+                    $bMenu.removeClass("hide");
+                    $("#content").removeClass("navbar");
+                    $navBar.addClass("hide");
+                }
+
+                right = $content.length>0 ? ($content.offset().left + $content.width()) : 0;
+                rightsize = $(window).width() - right;
+
+                if (localStorage.sPropiedades == "true") {
+
+                    if (rightsize > 320) { // caben las propiedades
+                        $bProp.addClass("hide");
+                        $propBar.removeClass("hide").css("right", (rightsize - 320 - 5) + "px").find(":submit").click();
+                    } else {
+                        $bProp.removeClass("hide");
+                        $propBar.addClass("hide").css("right", "5px");
+                    }
+                } else {
+                    if (rightsize > 320) { // caben las propiedades
+                        $propBar.css("right", (rightsize - 320 - 5) + "px");
+                    } else {
+                        $propBar.css("right", "5px");
+                    }
+                    $bProp.removeClass("hide");
+                    $propBar.addClass("hide");
+                }
+            }).resize();
         });
         addFunctionToStart(function() {
             var el = $("#limprimir");
@@ -83,10 +148,6 @@
     <form id="form1" runat="server" class="cxc" autocomplete="off">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release" LoadScriptsBeforeUI="false">
     </asp:ScriptManager>
-    <span class="dnombre">
-        <asp:Label runat="server" ID="LMensaje"></asp:Label>&nbsp;
-        <asp:Label runat="server" ID="LUsuario" CssClass="usuario"></asp:Label>
-    </span>
     <span class="dpestana">
         <div>
              <ul id="uMenu" class="menu">
@@ -112,81 +173,48 @@
         <asp:Label runat="server" ID="LPagina" CssClass="titulo"></asp:Label>
     </span>
     <div id="contenedor">
-    <table class="cxc" border="0" id="tcxc" cellpadding=0 cellspacing=0>
-  <tr>
-    <td class="header"><asp:ImageButton ID="ILogo" runat="server" CausesValidation="False" ImageUrl="~/imagenes/logor.png" Height="66" PostBackUrl="~/inicio.aspx" /></td>
-  </tr>
-  <tr>
-    <td style="height:100%; min-height:100%; width: 100%" id="tdcxc">
-        <table border="0" cellpadding="0" cellspacing="0" class="cxc">
-      <!-- fwtable fwsrc="template.png" fwpage="Página 1" fwbase="template.jpg" fwstyle="Dreamweaver" fwdocid = "528861927" fwnested="0" -->
-      <tr>
-        <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="51" Height="1" /></td>
-        <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="817" Height="1" /></td>
-        <td><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="43" Height="1" /></td>
-        <td class="tdr"><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="1" /></td>
-        </tr>
-      <tr>
-        <td class="tdl"><asp:Image runat="server" ImageUrl="~/img/img/template_r1_c1.jpg" Width="51" Height="42" /></td>
-        <td width="100%" class="bg2" valign="top" align="right"></td>
-        <td><asp:Image runat="server" ImageUrl="~/img/img/template_r1_c3.jpg" Width="43" Height="42" /></td>
-        <td class="tdr"><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="42" /></td>
-      </tr>
-      <tr>
-        <td class="bg3 tdl"></td>
-            <td class="bg4" valign="top">
-                <table width="100%">
-                    <tr>
-                        <td valign="top">
-                        <div class="ui-tabs ui-widget ui-widget-content ui-corner-all" style="min-width: 170px;">
-                            <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px;">
-                                Navegador
-                            </div>
-                            <div style="padding: 5px;">
-                                <asp:TreeView ID="TMenu" runat="server" EnableViewState="False" ExpandImageUrl="~/img/menubg.png" CollapseImageUrl="~/img/menubg.png">
-                                    <SelectedNodeStyle CssClass="linkMenu linkMenuA" ImageUrl="~/img/menuover.png" />
-                                    <NodeStyle CssClass="linkMenu" />
-                                </asp:TreeView>
-                            </div>
-                        </div>
-                        </td>
-                        <td valign="top" width="100%"><asp:ContentPlaceHolder id="c" runat="server"></asp:ContentPlaceHolder></td>
-                        <td valign="top" align="right">
-                            <asp:PlaceHolder runat="server" ID="PPropiedades" Visible="false">
-                                <a id="apropiedades" href="#" style="-ms-writing-mode: tb-rl;-webkit-writing-mode: vertical-rl;-moz-writing-mode: vertical-rl;-ms-writing-mode: vertical-rl;writing-mode: tb-rl;" class="hidet">Propiedades</a>
-                                <table>
-                                    <tr>
-                                        <td>
-                                            <div id="dpropiedades" class="ui-tabs ui-widget ui-widget-content ui-corner-all hidet">
-                                                <div class="ui-tabs-nav ui-helper-reset ui-helper-clearfix ui-widget-header ui-corner-all" style="padding: 5px; text-align: left;">
-                                                    <a href="#" id="aHPropieades">Propiedades</a>
-                                                </div>
-                                                <div style="padding: 5px; text-align: left;">
-                                                    <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server" Visible="false"/>
-                                                    <uc1:modsit ID="UCModSIT" runat="server" Visible="false"/>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </asp:PlaceHolder>
-                        </td>
-                    </tr>
-                </table>
-          </td>
-          <td class="bg5"></td>
-        <td class="tdr"></td>
-        </tr>
-      <tr>
-        <td class="tdb tdl"><asp:Image ID="Image1" runat="server" ImageUrl="~/img/img/template_r3_c1.jpg" Width="51" Height="49" /></td>
-        <td class="bg6 tdb"></td>
-        <td class="tdb"><asp:Image runat="server" ImageUrl="~/img/img/template_r3_c3.jpg" Width="43" Height="49" /></td>
-        <td class="tdb tdr"><asp:Image runat="server" ImageUrl="~/img/img/spacer.gif" Width="1" Height="49" /></td>
-        </tr>
-      </table></td>
-  </tr>
-</table>
+<nav class="navbar" style="border-bottom:2px #B40303 solid">
+  <div class="container-fluid">
+    <div class="navbar-header"><asp:ImageButton ID="ILogo" runat="server" CausesValidation="False" ImageUrl="~/imagenes/logor.png" Height="66" PostBackUrl="~/inicio.aspx" /></div>
+    </div>
+</nav>
+    <div class="dnombre">
+        <button type="button" class="btn btn-default hide pull-left" id="bMenu">
+            <i class="fa fa-bars"></i>
+          </button>
+        <div class="hide" id="navbar">
+            <div class="panel panel-default">
+                <div class="panel-heading"><h4>Navegador</h4></div>
+                <div class="panel-body">
+            <asp:TreeView ID="TMenu" runat="server" EnableViewState="False" ExpandImageUrl="~/img/menubg.png" CollapseImageUrl="~/img/menubg.png">
+                <SelectedNodeStyle CssClass="linkMenu linkMenuA" ImageUrl="~/img/menuover.png" />
+                <NodeStyle CssClass="linkMenu" />
+            </asp:TreeView>
+                    </div></div>
+        </div>
+        <asp:Label runat="server" ID="LMensaje"></asp:Label>&nbsp;
+        <asp:Label runat="server" ID="LUsuario" CssClass="usuario"></asp:Label>
+        
+        <asp:PlaceHolder runat="server" ID="PPropiedades" Visible="false">
+        <button type="button" class="btn btn-default hide" id="bProp" style="margin-left: 5px;">
+            <i class="fa fa-list-alt"></i>
+          </button>
+        <div class="hide" id="propbar">
+            <div class="panel panel-default">
+                <div class="panel-heading"><a href="javascript:void(0)" class="btn btn-default pull-right" id="bCloseP"><i class="fa fa-close"></i></a><h4>Propiedades</h4></div>
+                <div class="panel-body">
+                    <uc1:modificaciones ID="MModificaciones" IdModificacion="" runat="server" Visible="false"/>
+                    <uc1:modsit ID="UCModSIT" runat="server" Visible="false"/>
+                </div>
+            </div>
+        </div>
+        </asp:PlaceHolder>
+    </div>
+    <div id="content">
+        <asp:ContentPlaceHolder id="c" runat="server"></asp:ContentPlaceHolder>
+    </div>
 </div>
+
     <div id="footer">
         Versión <asp:Label runat="server" ID="LVersion"></asp:Label><br />
           Todos los derechos reservados <strong>SDG LTDA. </strong><br />
@@ -259,6 +287,6 @@
         }
     </script>
     <asp:Literal runat="server" ID="LMonoFix"></asp:Literal>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("FixFocus.js")%>"></script>
+    <%= SDG.Componentes.HtmlUtil.RenderScript("~/js/FixFocus.js") %>
 </body>
 </html>

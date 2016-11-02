@@ -68,6 +68,8 @@ public class Shared
         EstadoGuia=55,
         ProcesoGuia=56,
         SolicitudReingreso=57,
+        IMEIMensaje=58,
+        ResultadoReclamacion=59,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

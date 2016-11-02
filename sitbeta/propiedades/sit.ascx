@@ -3,9 +3,7 @@
     <ContentTemplate>
             <asp:Image runat="server" ID="IL" ImageUrl="~/img/ajax-loader.gif" />
             <asp:Button runat="server" ID="BUpdate" Text="U" OnClick="BUpdate_Clicked" CssClass="hidet" CausesValidation="false" />
-            <asp:DetailsView ID="DResumen" runat="server" DataSourceID="SResumen" AutoGenerateRows="false" Width="100%" Visible="false">
-                <RowStyle CssClass="GridRow" Wrap="false" Font-Size="11px"></RowStyle>
-                <AlternatingRowStyle CssClass="GridAltRow" Wrap="false" Font-Size="11px"></AlternatingRowStyle>
+            <asp:DetailsView ID="DResumen" runat="server" DataSourceID="SResumen" AutoGenerateRows="false" Width="100%" Visible="false" CssClass="GridView dprop">
                 <Fields>
                     <asp:BoundField HeaderText="ODS" DataField="ODS" />
                     <asp:BoundField HeaderText="CAC" DataField="CAC" />

@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-<table width="100%" border="0">
+<table border="0">
   <tr>
     <td>
     <asp:Panel ID="Panel1" runat="server" DefaultButton="Buscar">

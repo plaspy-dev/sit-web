@@ -35,11 +35,14 @@ public partial class almacen_ods : System.Web.UI.Page
                 Query query = new Query("ods");
                 
                 query += "datos";
+                query += "samsungTicket";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODS.Text)));
                 if (reader != null && reader.Read()) {
                     if ((Convert.ToInt32(reader["datos"]) & 1) == 1) // Fuera de garantia.
                         tipoSalida = "RV";
+                    LTicket.Text = reader["samsungTicket"].ToString();
+                    LTicketN.Visible = LTicket.Text.Length > 0;
                 }
 
                 query = new Query("telefono");
@@ -131,7 +134,7 @@ public partial class almacen_ods : System.Web.UI.Page
         return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }
 
-    protected void BBuscar_Click(object sender, ImageClickEventArgs e)
+    protected void BBuscar_Click(object sender, EventArgs e)
     {
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
     }

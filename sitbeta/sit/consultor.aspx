@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="Consultor" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="consultor.aspx.cs" Inherits="sit_consultor" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("patternLock.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("consultor.css")%>" />
+    <%= SDG.Componentes.HtmlUtil.RenderStyle("~/css/patternLock.css") %>
+    <%= SDG.Componentes.HtmlUtil.RenderStyle("~/css/consultor.css") %>
     <script type="text/javascript">
         $(function () {
             var patterLock = new PatternLock("#patternContainer", {
@@ -219,6 +219,6 @@
             <td></td>
         </tr>
     </table>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("patternLock.js")%>"></script>
+    <%= SDG.Componentes.HtmlUtil.RenderScript("~/js/patternLock.js") %>
 </asp:Content>
 

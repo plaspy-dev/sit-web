@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="Usuarios" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="usuario.aspx.cs" Inherits="administrador_usuario" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
+<%: Styles.Render("~/css/jms") %>
+<%: Scripts.Render("~/js/jms") %>
 <script type="text/javascript">
     $(function() {
         $("#<%=LEstadosCall.ClientID %>,#<%= LCACs.ClientID %>").multiselect({
@@ -172,7 +172,9 @@
                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                 <Columns>
-                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:TemplateField ItemStyle-CssClass="px">
+	                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                    </asp:TemplateField>
 		            <asp:BoundField DataField="OSFull" HeaderText="Sistema operativo" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
 		            <asp:BoundField DataField="BrowserFull" HeaderText="Navegador" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
 		            <asp:BoundField DataField="IP" HeaderText="IP" ItemStyle-Wrap="false" HeaderStyle-Wrap="false" />
@@ -294,8 +296,12 @@
         <HeaderStyle CssClass="GridHeader"></HeaderStyle>
         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
         <Columns>
-                    <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:TemplateField ItemStyle-CssClass="px">
+	                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField ItemStyle-CssClass="px">
+	                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                    </asp:TemplateField>
                     <asp:BoundField DataField="nombre" HeaderText="Nombres" SortExpression="nombre" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                     <asp:BoundField DataField="usuario" HeaderText="Usuario" SortExpression="usuario" />
                     <asp:BoundField DataField="cac" HeaderText="CAC" SortExpression="cac" ItemStyle-Wrap="false" />

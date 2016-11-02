@@ -55,7 +55,11 @@ public partial class ing : System.Web.UI.MasterPage
         {
             Type t = Type.GetType("Mono.Runtime");
             if (t != null) // se esta ejecutando en mono
-                LMonoFix.Text = string.Format("<script type='text/javascript' src='{0}'></script>", SITVersion.JSPath("mono.js"));
+                LMonoFix.Text = string.Format("<script type='text/javascript' src='{0}'></script>", HtmlUtil.GetAbsoluteURLVersion("mono.js"));
+
+            if (SITVersion.IsDebug) {
+                LMonoFix.Text += string.Format("<style>.dnombre {{ background-color: yellow; }}</style>");
+            }
 
             LVersion.Text = SITVersion.Number;
             LUsuario.Text = usuario.GetNombre();
@@ -230,8 +234,8 @@ public partial class ing : System.Web.UI.MasterPage
             _ImprimirClicked(this, evento);
         }
         
-        evento.Contenido = evento.Contenido.Replace("../css/", SITVersion.CssPath(""))
-                        .Replace("../js/", SITVersion.JSPath(""));
+        evento.Contenido = evento.Contenido.Replace("../css/",  ResolveClientUrl("~/css/"))
+                        .Replace("../js/", ResolveClientUrl("~/js/"));
 
 #if DEBUG
 //        evento.Contenido= evento.Contenido.Replace("</body>", "<script type='text/javascript'>window.onload = function () {}</script></body>");
@@ -281,8 +285,8 @@ public partial class ing : System.Web.UI.MasterPage
             _ImprimirClicked(this, evento);
         }
 
-        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, SITVersion.CssPath("")))
-            .Replace("../js/", Utilidades.GetURLFullPath(Page, SITVersion.JSPath("")))
+        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/css/")))
+            .Replace("../js/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/js/")))
             ;
         evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
         // evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);

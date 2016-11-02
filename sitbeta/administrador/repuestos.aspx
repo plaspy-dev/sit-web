@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="Repuestos" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="repuestos.aspx.cs" Inherits="administrador_repuestos" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
+<%: Styles.Render("~/css/jms") %>
+<%: Scripts.Render("~/js/jms") %>
 <style type="text/css">
 .d
 {
@@ -209,8 +209,12 @@
                     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                     <Columns>
-		                <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                <asp:TemplateField ItemStyle-CssClass="px">
+	                        <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField ItemStyle-CssClass="px">
+	                        <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                        </asp:TemplateField>
                         <asp:BoundField DataField="nombre" HeaderText="Nombre" SortExpression="nombre" ItemStyle-Wrap="false" >
 <ItemStyle Wrap="False"></ItemStyle>
                         </asp:BoundField>

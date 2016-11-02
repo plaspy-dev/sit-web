@@ -23,7 +23,7 @@ String.prototype.latinise=function(){return this.replace(/[^A-Za-z0-9\[\] ]/g,fu
 String.prototype.latinize=String.prototype.latinise;
 
 (function() {
-var $= window.jQuery;
+var $ = window.jQuery.noConflict();
 
 function pad2(number) {
 	if(number<10)
@@ -32,18 +32,20 @@ function pad2(number) {
 }
 
 // console.log(document.location.href);
-if(document.location.href=="http://gspn3.samsungcsportal.com/index.jsp") {
+/*if(document.location.href=="http://gspn3.samsungcsportal.com/index.jsp") {
 	$("input[name='LOGIN_ID']").val("portal-demo-user");
 	$("input[name='LOGIN_PWD']").val("PortalOnly_Demo_2026!");
 	$(".login_btn").click();
-} else if(document.location.href=="http://gspn3.samsungcsportal.com/basis/common/topMenu.jsp") {
+} else*/ if(document.location.href=="http://gspn3.samsungcsportal.com/basis/common/topMenu.jsp") {
 	if(!sessionStorage["SIT_negocios"]) {
 		$("#MAIN_04").children().click();
 		sessionStorage["SIT_negocios"]=1;
 	}
 } else if (document.location.href == "http://biz3.samsungcsportal.com/B2BLeftMenuScroll.jsp") {
-    SIT.reload = function () {
-        $("td[id='Service Tracking']").find("td:contains('Crear')").click();
+    SIT.reload = function (param) {
+		if(typeof(param)!="undefined" && param=='search')
+			$("td[id='Service Tracking']").find("td:contains('Service Order Management Light')").click();
+        else $("td[id='Service Tracking']").find("td:contains('Crear')").click();
     };
     if (!sessionStorage["SIT_create"]) {
         SIT.reload();
@@ -85,41 +87,30 @@ if(document.location.href=="http://gspn3.samsungcsportal.com/index.jsp") {
 	eval($("#MODEL").val(SIT.ods.modelo).change().parent().find("a").attr("href"));
 	
 	var currentDate= new Date();
-	var ingresodate = pad2(currentDate.getDate()) + "/" + pad2(currentDate.getMonth() + 1) + "" + currentDate.getFullYear(); // SIT.ods.ingreso.split(" ")[0];
+	var ingresodate = pad2(currentDate.getDate()) + "/" + pad2(currentDate.getMonth() + 1) + "/" + currentDate.getFullYear(); // SIT.ods.ingreso.split(" ")[0];
 	var ingresotime = pad2(currentDate.getHours()) + ":" + pad2(currentDate.getMinutes()) + ":" + pad2(currentDate.getHours());// SIT.ods.ingreso.split(" ")[1];
 	
+	// Esto es para el captcha
+	/*currentDate.setMinutes(currentDate.getMinutes()-5);
+	var timeString = timeToString(currentDate);
+	$("#enterCreationDateTime").val(timeString);*/
+
+
 	$("#FIRST_APP_DATE,#REQUEST_DATE,#UNIT_RECV_DATE").val(ingresodate);
 	$("#FIRST_APP_TIME,#REQUEST_TIME,#UNIT_RECV_TIME").val(ingresotime);
-	
-	function onSaved(samsungCase) {
-
-	    var url = "https://org-21.example.test/sitbeta/samsung/extension/";
-	    $.ajax({
-	        url: url + "uo",
-	        dataType: "jsonp",
-	        success: function (response) {
-	            var object = response;
-	            if (object.code == 200) { // OK
-	                alert("ok");
-	                try {
-	                    chrome.runtime.sendMessage(SIT.extensionId, { text: "sit.samsung.ods", ods: SIT.ods.ods, key: SIT.ods.key, ticketId: samsungCase });
-	                } catch (e) { }
-	            } else { // response redirect
-	                alert(JSON.stringify(response));
-	            }
-	            console.log(response);
-	        },
-	        data: { ods: SIT.ods.ods, k: SIT.ods.key, t: samsungCase }
-	    });
-	}
 
 	function saveAll() {
-		if(localStorage["SIT_client"]) {
+	    if(localStorage["SIT_client"]) {
 			window.alert= function(msg) {
-				if(msg.toLowerCase().indexOf("created")!=-1) {
+			    if (msg.toLowerCase().indexOf("created") != -1) {
 					var samsungCase= msg.replace(/[^0-9]/gi, '');
 					console.log("alert: " + msg);
-					onSaved(samsungCase);
+					localStorage.removeItem("SIT_enginer");
+					try { chrome.runtime.sendMessage(SIT.extensionId, { text: "sit.samsung.reload", param: 'search' }); } catch (e) { }
+					// eval($("a:contains('S/O Update')").attr("href"));
+				} else if(msg=="Por razones de seguridad es necesaria la certificación del CAPTCHA.") {
+					console.log("alert: " + msg);
+					$("#recaptcha_response_field").focus();
 				} else { window._alert(msg); }
 			}
 			eval($("a:contains('Guardar')").attr("href"));
@@ -128,7 +119,9 @@ if(document.location.href=="http://gspn3.samsungcsportal.com/index.jsp") {
 	
 	function selectSymptom3() {
 		if($("#SYMPTOM_CAT3").find("option[value='01']").length>0) {
-			$("#SYMPTOM_CAT3").val("01").change();
+		    $("#SYMPTOM_CAT3").val("01").change();
+		    if (!SIT.ods.garantia)
+		        $("#WTY_EXCEPTION").val("VOID1");
 			saveAll();
 		} else setTimeout(selectSymptom3, 500);
 	}
@@ -231,6 +224,72 @@ if(document.location.href=="http://gspn3.samsungcsportal.com/index.jsp") {
 		} else setTimeout(selectModel, 1000);
 	}
 	selectModel();
+} else if(document.location.href.startsWith("http://biz3.samsungcsportal.com/svctracking/lite/ServiceOrderListLite.jsp")) {
+	
+	function selectODS() {
+		if(jQuery("a:contains('Edit')").length>0) {
+			eval(jQuery("a:contains('Edit')").attr("href"));
+		} else setTimeout(selectODS, 1000);
+	}
+	
+	jQuery("#asc_job_no").val(SIT.ods.ods);
+	eval(jQuery("a:contains('Busqueda rapida')").attr("href"));
+	selectODS();
+} else if(document.location.href.startsWith("http://biz3.samsungcsportal.com/gspn/operate.do")) {
+	// asignando ingeniero
+	function onSaved(samsungCase) {
+
+	    var url = "https://org-21.example.test/sitbeta/samsung/extension/";
+	    $.ajax({
+	        url: url + "uo",
+	        dataType: "jsonp",
+	        success: function (response) {
+	            var object = response;
+	            if (object.code == 200) { // OK
+	                try { chrome.runtime.sendMessage(SIT.extensionId, { text: "sit.samsung.ods", ods: SIT.ods.ods, key: SIT.ods.key, ticketId: samsungCase }); } catch (e) { }
+	            } else { // response redirect
+	                alert(JSON.stringify(response));
+	            }
+	            console.log(response);
+	        },
+	        data: { ods: SIT.ods.ods, k: SIT.ods.key, t: samsungCase }
+	    });
+	}
+	
+	window.alert= function(msg) {
+		if (msg.toLowerCase().indexOf("success") != -1) {
+			console.log("alert: " + msg);
+			
+			var samsungCase= $("#objectID").val();
+			onSaved(samsungCase);
+		} else { window._alert(msg); }
+	}
+	
+	if(localStorage["SIT_enginer"])
+		return;
+	
+	var currentDate= new Date();
+	var ingresodate = pad2(currentDate.getDate()) + "/" + pad2(currentDate.getMonth() + 1) + "/" + currentDate.getFullYear(); // SIT.ods.ingreso.split(" ")[0];
+	var ingresotime = pad2(currentDate.getHours()) + ":" + pad2(currentDate.getMinutes()) + ":" + pad2(currentDate.getHours());// SIT.ods.ingreso.split(" ")[1];
+
+	function selectReason() {
+			
+		if(jQuery("#REASON").find('option[value="HE005"]').length>0) {
+			
+			jQuery("#sENGINEER").find("option:eq(1)").attr("selected", "selected").change();
+			
+			jQuery("#REASON").val("HE005").change();
+			jQuery("#SERVICE_DATE").val(ingresodate).change();
+			jQuery("#SERVICE_TIME").val(ingresotime).change();
+			localStorage["SIT_enginer"]=1;
+			jQuery("#btnSave").click();
+		} else setTimeout(selectReason, 1000);
+	}
+	
+	jQuery("#ENGINEER").click();	
+	jQuery("#STATUS").val("ST025").change();
+	
+	selectReason();	
 }
 
 

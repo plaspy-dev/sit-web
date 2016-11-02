@@ -2,7 +2,7 @@
     var url = "https://org-21.example.test/sitbeta/";
     var urljs = "js15/";
     // javascript version
-    var version = 0;
+    var version = 2;
     window._alert = window.alert;
     window.alert = function (msg) {
         console.log("alert: " + msg);

@@ -2,9 +2,13 @@
 <%@ Register src="domicilio.ascx" tagname="domicilio" tagprefix="uc1" %>
 <%@ Register src="pqr.ascx" tagname="pqr" tagprefix="uc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.css")%>" />
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.print.css")%>" media="print" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("fullcalendar/fullcalendar.min.js")%>"></script>
+<%: Styles.Render("~/css/fullcalendar/jfc") %>
+<%: Scripts.Render("~/js/fullcalendar/jfc") %>
+<style>
+    div#content.navbar {
+        padding-left: 260px !important;
+    }
+</style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
 <asp:Panel runat="server" ID="PBuscar" DefaultButton="BBuscar">

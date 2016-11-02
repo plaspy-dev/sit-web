@@ -91,9 +91,11 @@ public class Guia
             List<string> odss = new List<string>();
             Query query = new Query("movimiento");
 
-            query += "id";
+            query += "movimiento.id";
 
-            MySqlDataReader reader= conector.Query(query.GetSelect("guiaf={0}", null, Query.GetValor(info.NumGui)));
+            MySqlDataReader reader= conector.Query(query.GetSelect("guiaf={0} AND cac.szReservado IS NULL"
+                , "LEFT JOIN empleados ON (empleados.id=movimiento.id) LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)"
+                , Query.GetValor(info.NumGui)));
             if (reader != null) {
                 while (reader.Read()) {
                     odss.Add(reader["id"].ToString());

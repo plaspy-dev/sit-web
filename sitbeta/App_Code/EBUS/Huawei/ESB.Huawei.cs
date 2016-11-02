@@ -129,7 +129,7 @@ public partial class ESB
             info.CUSTOMERFAULT = reader["problemadescripcion"].ToString();
             info.NEWPSID = Shared.ExtractIMEI(reader["propiedadesEx"].ToString());
             info.NEWSN = Shared.ExtractSN(reader["propiedadesEx"].ToString());
-            info.REMARK = reader["observacionesUsuario"].ToString();
+            info.REMARK = reader["observacionesUsuario"].ToString().Replace("\"", "");
             if (info.REMARK.Length > HuaweiUtils.RemarkMaxLen)
                 info.REMARK = info.REMARK.Substring(0, HuaweiUtils.RemarkMaxLen);
 

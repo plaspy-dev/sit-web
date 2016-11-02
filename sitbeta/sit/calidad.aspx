@@ -28,11 +28,11 @@
     </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-    <table style="width: 100%">
+    <table>
         <tr>
             <td class="px">ODS</td>
             <td class="nw px"><asp:TextBox runat="server" OnTextChanged="TODS_TextChanged" AutoPostBack="true" ID="TODS" CssClass="entero"></asp:TextBox>
-                <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Click" ValidationGroup="ods" />
+                <asp:LinkButton runat="server" ID="BBuscar" CssClass="btn btn-xs btn-default" OnClick="BBuscar_Click" ValidationGroup="ods"><i class="fa fa-search"></i></asp:LinkButton>
             </td>
             <td class="px nw"><asp:Label runat="server" ID="LODS" ForeColor="Red"></asp:Label></td>
             <td class="px"></td>
@@ -63,8 +63,12 @@
                     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                     <Columns>
-		                <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                <asp:TemplateField ItemStyle-CssClass="px">
+	                        <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField ItemStyle-CssClass="px">
+	                        <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                        </asp:TemplateField>
                         <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-Wrap="false" />
                         <asp:BoundField DataField="resultado" HeaderText="Resultado" SortExpression="resultado" ItemStyle-Wrap="false" />                        
                         <asp:BoundField DataField="usuario" HeaderText="Usuario" SortExpression="usuario" ItemStyle-Wrap="false" />
@@ -101,7 +105,7 @@
                 <ContentTemplate>
                     <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
                         <ItemTemplate>
-                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
                             <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
                         </ItemTemplate>
                         <FooterTemplate>

@@ -24,6 +24,7 @@ public partial class sit_calidad : System.Web.UI.Page
 
             BAceptar.Enabled = usuario.CanInsert();
             GResultados.Columns[1].Visible = usuario.CanDelete();
+            TODS.Focus();
 
             if (string.IsNullOrEmpty(Request.QueryString["ods"]))
                 return;
@@ -57,6 +58,7 @@ public partial class sit_calidad : System.Web.UI.Page
                     return;
                 }
 
+                DResultado.Focus();
                 RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
 
                 query = new Query("ods");
@@ -145,7 +147,7 @@ public partial class sit_calidad : System.Web.UI.Page
         }
     }
 
-    protected void BBuscar_Click(object sender, ImageClickEventArgs e)
+    protected void BBuscar_Click(object sender, EventArgs e)
     {
         TODS_TextChanged(sender, e);
     }
@@ -167,8 +169,9 @@ public partial class sit_calidad : System.Web.UI.Page
             return;
 
         Shared resultado = Shared.Get(DResultado.SelectedValue);
-        if (resultado.parametro1 == 1 && TComentarios.Text.Length == 0) {
+        if ((resultado.parametro1&1) == 1 && TComentarios.Text.Length == 0) {
             LMensaje.Text = "Por favor ingrese un comentario.";
+            TComentarios.Focus();
             return;
         }
 
@@ -195,15 +198,24 @@ public partial class sit_calidad : System.Web.UI.Page
                     query["usuario"] = usuario.Id;
 
                     int res = conector.QueryMod(query.GetInsert(), true);
-                    if (res == -1)
-                    {
+                    if (res == -1) {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
                     id = res.ToString();
-                }
-                else
-                {
+
+                    Shared info= Shared.Get(DResultado.SelectedValue);
+
+                    query = new Query("fechas");
+
+                    query["calidad"]= (info.parametro1&2)==2 ? "SYSDATE()" : "";
+
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(ods))) == -1) {
+
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                } else {
                     if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                     {
                         LMensaje.Text = conector.LastError;

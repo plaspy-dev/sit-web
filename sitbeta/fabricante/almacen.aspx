@@ -23,7 +23,9 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+        <asp:TemplateField ItemStyle-CssClass="px">
+	        <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+        </asp:TemplateField>
         <asp:HyperLinkField DataNavigateUrlFields="Nombre" DataNavigateUrlFormatString="~/Fabricante/Almacen/{0}" DataTextField="Nombre" ItemStyle-CssClass="ntdc" />
         <asp:BoundField DataField="TamanoH" HeaderText="Tamaño" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" ItemStyle-Font-Bold="true" />
         <asp:BoundField DataField="Fecha" HeaderText="Modificación" ItemStyle-CssClass="ftdc" />
@@ -31,7 +33,7 @@
 </asp:GridView>
     <asp:PlaceHolder runat="server" ID="PSubir">
     <br />
-    <table style="border-collapse: collapse;">
+    <table style="border-collapse: collapse; max-width: 500px;">
         <tr>
             <td colspan="3" class="tdHeader">Subir</td>
         </tr>

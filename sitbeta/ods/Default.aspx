@@ -3,20 +3,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title>Consulta ODS</title>
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("fontawesome/css/font-awesome.min.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("bootstrap.min.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%= ResolveClientUrl("~/ods/blueimp-gallery.min.css")%>" />
-    <link rel="Stylesheet" type="text/css" href="<%= ResolveClientUrl("~/ods/bootstrap-image-gallery.min.css")%>" />
     <% if (string.IsNullOrEmpty(Request.QueryString["f"])) {%>
-        <link rel="Stylesheet" type="text/css" href="<%= ResolveClientUrl("~/ods/ep.css")%>" />
+        <%: Styles.Render("~/css/odsp") %>
     <%} else { %>
-        <link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("estilos.css")%>" />
-        <link rel="Stylesheet" type="text/css" href="<%= ResolveClientUrl("~/ods/ec.css")%>" />
+        <%: Styles.Render("~/css/odsc") %>
     <%} %>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery-1.11.1.min.js")%>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("bootstrap.min.js")%>"></script>
-    <script src="<%= ResolveClientUrl("~/ods/jquery.blueimp-gallery.min.js")%>"></script>
-    <script src="<%= ResolveClientUrl("~/ods/bootstrap-image-gallery.min.js")%>"></script>
+    <%: Scripts.Render("~/js/ods") %>
     <script type="text/javascript">
         $(function () {
             if (typeof (ayuda) != "undefined") {

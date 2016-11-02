@@ -6,7 +6,7 @@
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
+<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery.autogrowtextarea.min.js") %>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -180,11 +180,11 @@ input[type="text"],textarea
 	        ID="RODSM" Visible="false" runat="server" Display="Dynamic" ValidationGroup="odsm" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
         <td class="nowrap">
             <asp:PlaceHolder runat="server" ID="PODS">
-                <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-                <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
+                <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>&nbsp;
+                <asp:LinkButton runat="server" ID="BBuscar" CssClass="btn btn-xs btn-default" OnClick="BBuscar_Clicked" ValidationGroup="ods"><i class="fa fa-search"></i></asp:LinkButton>
             </asp:PlaceHolder>
             <asp:TextBox runat="server"  ID="TODSM" Visible="false" CssClass="entero"></asp:TextBox>
-            <asp:ImageButton runat="server" ID="IBuscarM" ImageUrl="~/img/buscar.gif" OnClick="BBuscarM_Clicked" Visible="false" ValidationGroup="odsm" />
+            <asp:LinkButton runat="server" ID="IBuscarM" CssClass="btn btn-xs btn-default" OnClick="BBuscarM_Clicked" Visible="false" ValidationGroup="odsm"><i class="fa fa-search"></i></asp:LinkButton>
         </td>
         <td colspan="2"><asp:Label runat="server" ID="LDisponible"></asp:Label></td>
         <td align="right"><asp:Label runat="server" ID="LModelo"></asp:Label></td>
@@ -215,7 +215,9 @@ input[type="text"],textarea
                                     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                     <Columns>
-                                        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                                        <asp:TemplateField ItemStyle-CssClass="px">
+	                                        <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                        </asp:TemplateField>
                                         <asp:BoundField DataField="ODS" HeaderText="ODS" ItemStyle-Width="100%" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
                                     </Columns>
                                 </asp:GridView>
@@ -440,7 +442,9 @@ input[type="text"],textarea
                 <HeaderStyle CssClass="GridHeader" Font-Size="9px"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                 <Columns>
-                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:TemplateField ItemStyle-CssClass="px">
+	                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                    </asp:TemplateField>
                     <asp:BoundField DataField="destino" HeaderText="Destino" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="enviadopor" HeaderText="Enviado por" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="guia" HeaderText="Guía envío" />

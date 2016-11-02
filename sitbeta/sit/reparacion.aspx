@@ -9,7 +9,7 @@
 <%@ Register Src="~/sit/reparacionh/verificacion.ascx" TagPrefix="uc1" TagName="Verificacion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
+<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery.autogrowtextarea.min.js") %>
 <style type="text/css">
 input[type="text"],textarea { text-transform: uppercase; }
 .tabla { border-collapse: collapse; }
@@ -218,6 +218,9 @@ input[type="text"],textarea { text-transform: uppercase; }
     <asp:Panel runat="server" ID="PRA" Visible="false" CssClass="alert alert-warning">
         <asp:Label runat="server" ID="LRA"></asp:Label>
     </asp:Panel>
+    <asp:Panel runat="server" ID="PRR" Visible="false" CssClass="alert alert-warning">
+        <asp:Label runat="server" ID="LRR"></asp:Label>
+    </asp:Panel>
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">
@@ -226,7 +229,7 @@ input[type="text"],textarea { text-transform: uppercase; }
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods">*</asp:RequiredFieldValidator></td>
         <td width=1 style="white-space:nowrap">
             <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-            <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
+            <asp:LinkButton runat="server" ID="BBuscar" CssClass="btn btn-xs btn-default" OnClick="BBuscar_Clicked" ValidationGroup="ods"><i class="fa fa-search"></i></asp:LinkButton>
         </td>
         <td width=1><asp:Label runat="server" ID="LEstadoEnvio" style="position:absolute; margin-top:-0.8em"></asp:Label></td>
         <td width=1></td>
@@ -241,7 +244,7 @@ input[type="text"],textarea { text-transform: uppercase; }
         <td colspan="5">&nbsp;
             <asp:UpdatePanel runat="server" ID="UReparacion" UpdateMode="Conditional">
                 <ContentTemplate>
-                    <asp:CustomValidator ID="CReparacion" runat="server" ControlToValidate="" ErrorMessage="Por favor ingrese por lo menos un sintoma." 
+                    <asp:CustomValidator ID="CReparacion" runat="server" ControlToValidate="" ErrorMessage="Por favor ingrese por lo menos un síntoma." 
                         ClientValidationFunction="onValidate_Reparacion" OnServerValidate="OnValidate_Reparacion"
                         Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
                 </ContentTemplate>
@@ -264,22 +267,20 @@ input[type="text"],textarea { text-transform: uppercase; }
                         <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
-                            <asp:TemplateField>
-                                <ItemTemplate>
-                                    <asp:ImageButton runat="server" ID="D" CommandName="Delete" CausesValidation="false" ImageUrl="~/img/eliminar.gif" />
-                                </ItemTemplate>
+                            <asp:TemplateField ItemStyle-CssClass="px">
+	                            <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Aut">
                                 <ItemTemplate>
                                     <asp:CheckBox runat="server" ID="CA" Checked='<%# Eval("Autoriza") %>' />
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Sintoma" ItemStyle-Wrap="false">
+                            <asp:TemplateField HeaderText="Síntoma" ItemStyle-Wrap="false">
                                 <ItemTemplate>
                                     <asp:DropDownList ID="DS" runat="server" DataSourceID="" sd="SSintoma" CssClass="sintoma" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DS_SelectedIndexChanged"
                                         DataTextField="nombre" DataValueField="id">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un sintoma." Enabled="false"
+                                    </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DS" ErrorMessage="Por favor seleccione un síntoma." Enabled="false"
 	                                        ID="RSintoma" CssClass="vrsintoma" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                                     <asp:SqlDataSource ID="SSintoma" runat="server" 
                                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
@@ -432,7 +433,9 @@ input[type="text"],textarea { text-transform: uppercase; }
                 <HeaderStyle CssClass="GridHeader" Font-Size="9px"></HeaderStyle>
                 <AlternatingRowStyle CssClass="GridAltRow" Font-Size="9px"></AlternatingRowStyle>
                 <Columns>
-                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                    <asp:TemplateField ItemStyle-CssClass="px">
+	                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                    </asp:TemplateField>
                     <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="estado" HeaderText="Estado" SortExpression="estado" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-Wrap="false" />
@@ -707,6 +710,23 @@ input[type="text"],textarea { text-transform: uppercase; }
             <asp:TextBox runat="server" ID="TObsEstadoI" Width="99%"></asp:TextBox>
         </td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PIMEI" Visible="false">
+    <tr>
+        <td class="tdl">Cambios en reparación</td>
+        <td class="tdr" colspan="5"><asp:Repeater runat="server" ID="RIMEI" DataSourceID="SIMEI">
+                            <ItemTemplate>&nbsp;<span title="<%# Eval("fecha") %>"><%# Eval("imei") %></span>&nbsp;</ItemTemplate>
+                        </asp:Repeater>
+            <asp:SqlDataSource ID="SIMEI" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT imei,fecha FROM reparacion_imei WHERE ods=@ods ORDER BY fecha">
+                <SelectParameters>
+                    <asp:ControlParameter Name="ods" ControlID="TODS" PropertyName="Text" />
+                </SelectParameters>
+            </asp:SqlDataSource>
+        </td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
         <td colspan="5" class="tdHeader"><div>Imágenes</div></td>
     </tr>
@@ -716,7 +736,7 @@ input[type="text"],textarea { text-transform: uppercase; }
                 <ContentTemplate>
                     <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
                         <ItemTemplate>
-                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
                             <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
                         </ItemTemplate>
                         <FooterTemplate>

@@ -145,5 +145,6 @@ namespace SDG.EBUS.Samsung
         public static readonly string PasswordSamsung = ConfigurationManager.AppSettings["Samsung:Password"];
         public static readonly string CompanySamsung = ConfigurationManager.AppSettings["Samsung:Company"];
         public static readonly string OverrideModel = ConfigurationManager.AppSettings["Samsung:OverrideModel"];
+        public const int RepairHoursDelay = 3;
     }
 }

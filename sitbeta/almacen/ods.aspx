@@ -34,11 +34,11 @@
     </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
-    <table style="width: 100%">
+    <table>
         <tr>
             <td class="px">ODS</td>
             <td class="nw px"><asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-                <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Click" ValidationGroup="ods" />
+                <asp:LinkButton runat="server" ID="BBuscar" CssClass="btn btn-xs btn-default" OnClick="BBuscar_Click" ValidationGroup="ods"><i class="fa fa-search"></i></asp:LinkButton>
             </td>
             <td class="px nw"><asp:Label runat="server" ID="LODS" ForeColor="Red"></asp:Label></td>
             <td class="px"></td>
@@ -54,6 +54,8 @@
         <tr>
             <td>Estado</td>
             <td class="nw"><asp:Label runat="server" Font-Bold="true" ID="LEstado"></asp:Label></td>
+            <td class="nw"><asp:Label runat="server" ID="LTicketN" Text="Samsung Ticket"></asp:Label></td>
+            <td class="r"><asp:Label Font-Bold="true" runat="server" ID="LTicket"></asp:Label></td>
         </tr>
         <tr>
             <td colspan="5" class="tdHeader"><div>Repuestos solicitados</div></td>
@@ -88,7 +90,9 @@
                                 <%# GetDisponibleItem(Eval("repuesto")) %>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+                        <asp:TemplateField ItemStyle-CssClass="px">
+	                        <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                        </asp:TemplateField>
                         <asp:BoundField DataField="nombre" HeaderText="Código" SortExpression="nombre" />
                         <asp:BoundField DataField="codigo" HeaderText="Referencia" SortExpression="codigo" ItemStyle-Wrap="false" />
                         <asp:TemplateField HeaderText="Descripción" SortExpression="descripcion" ItemStyle-Width="100%">

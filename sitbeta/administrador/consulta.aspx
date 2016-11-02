@@ -1,9 +1,7 @@
 ﻿<%@ Page Title="Consultas" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="consulta.aspx.cs" Inherits="administrador_consulta" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.css")%>" />
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.CssPath("jquery.multiselect.filter.css")%>" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.min.js")%>"></script>
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.multiselect.filter.js")%>"></script>
+<%: Styles.Render("~/css/jms") %>
+<%: Scripts.Render("~/js/jms") %>
 <script type="text/javascript">
     $(function () {
         $("body").attr("onkeydown", "");
@@ -168,8 +166,12 @@
                                             <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                             <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                             <Columns>
-		                                        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                                <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                                        <asp:TemplateField ItemStyle-CssClass="px">
+	                                                <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField ItemStyle-CssClass="px">
+	                                                <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                                </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="#" ItemStyle-HorizontalAlign="Right">
                                                     <ItemTemplate><%# Container.DataItemIndex + 1 %></ItemTemplate>
                                                 </asp:TemplateField>
@@ -218,8 +220,12 @@
                                                 <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                                                 <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                                                 <Columns>
-		                                            <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                                                    <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                                            <asp:TemplateField ItemStyle-CssClass="px">
+	                                                    <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                                    </asp:TemplateField>
+                                                    <asp:TemplateField ItemStyle-CssClass="px">
+	                                                    <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                                                    </asp:TemplateField>
                                                     <asp:BoundField HeaderText="Titulo" DataField="Key" ItemStyle-Wrap="false" />
                                                     <asp:BoundField HeaderText="Valor" DataField="Value" ItemStyle-Width="100%" />
                                                 </Columns>

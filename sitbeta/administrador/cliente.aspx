@@ -44,7 +44,7 @@
         <td>Nombre<asp:RequiredFieldValidator ControlToValidate="TNombre" ErrorMessage="Por favor ingrese un nombre." 
 	ID="R2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td align="right"><asp:TextBox runat="server" ID="TNombre"></asp:TextBox></td>
-        <td width="100%"></td>
+        <td></td>
     </tr>
     <tr>
         <td>Teléfono<asp:RegularExpressionValidator ID="RTelefono" ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono valido" 
@@ -108,7 +108,9 @@
     <HeaderStyle CssClass="GridHeader"></HeaderStyle>
     <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
     <Columns>
-        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+        <asp:TemplateField ItemStyle-CssClass="px">
+	        <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+        </asp:TemplateField>
         <asp:BoundField HeaderText="Documento" SortExpression="documento" DataField="documento" />
         <asp:BoundField HeaderText="Nombre" SortExpression="nombre" DataField="nombre" ItemStyle-Width="100%" ItemStyle-Wrap="false" />
         <asp:BoundField HeaderText="Teléfono" SortExpression="telefono" DataField="telefono" />

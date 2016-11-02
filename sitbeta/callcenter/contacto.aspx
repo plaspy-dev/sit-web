@@ -3,9 +3,8 @@
 <%@ Register src="pqr.ascx" tagname="pqr" tagprefix="uc1" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.css")%>" />
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.print.css")%>" media="print" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("fullcalendar/fullcalendar.min.js")%>"></script>
+<%: Styles.Render("~/css/fullcalendar/jfc") %>
+<%: Scripts.Render("~/js/fullcalendar/jfc") %>
 <style type="text/css">
 .grupos {
 	color: #383888;
@@ -227,8 +226,12 @@
                         <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                         <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                         <Columns>
-		                    <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
-                            <asp:CommandField ButtonType="Image" DeleteImageUrl="~/img/eliminar.gif" ShowDeleteButton="True" />
+		                    <asp:TemplateField ItemStyle-CssClass="px">
+	                            <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField ItemStyle-CssClass="px">
+	                            <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+                            </asp:TemplateField>
                             <asp:BoundField HeaderText="Fecha" DataField="fecha" ItemStyle-Wrap="false" />
                             <asp:BoundField HeaderText="Persona contactada" DataField="contactado" ItemStyle-Wrap="false" />
                             <asp:BoundField HeaderText="Respuesta" DataField="respuesta" ItemStyle-Wrap="false" />

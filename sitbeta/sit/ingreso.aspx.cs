@@ -271,6 +271,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query += "prestamo_imei";
                             query += "prestamo_modelo";
                             query += "servicio";
+                            query += "contrasena";
+                            query += "patron";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
@@ -291,6 +293,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 UCModeloP.IdModelo = reader["prestamo_modelo"].ToString();
                                 OnModeloP_TextChanged(sender, e);
                                 TIMEIP.Text = reader["prestamo_imei"].ToString();
+                                TPatron.Text = reader["patron"].ToString();
+                                TContrasena.Text = reader["contrasena"].ToString();
                                 ViewState["motivo_prestamo"] = DMotivo.SelectedValue;
 
                                 if (HMotorola.NavigateUrl.Length!=0)
@@ -1036,6 +1040,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["prestamo_imei"] = (PPrestamo.Visible && PPrestamoM.Visible) ? TIMEIP.Text : "";
                 query["prestamo_modelo"] = (PPrestamo.Visible && PPrestamoM.Visible) ? UCModeloP.IdModelo : "";
                 query["servicio"] = DServicio.SelectedValue;
+                query["patron"] = TPatron.Text;
+                query["contrasena"] = TContrasena.Text;
 
                 if (string.IsNullOrEmpty((string)ViewState["ods"]))
                 {
@@ -1464,6 +1470,16 @@ public partial class sit_ingreso : System.Web.UI.Page
         if (!JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei"))
             return;
 
+        if (sender == TImei)
+        {
+            string imei = Shared.ExtractIMEI(TImei.Text);
+            Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == imei);
+            if (mensaje != null)
+            {
+                ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imeimessage", "alert('" + mensaje.Descripcion + "');", true);
+            }
+        }
+
         if (TImei.Text.IndexOf("_")==-1) // esta completo no esta parcial.
         {
             using (CConector conector = new CConector())
@@ -1585,6 +1601,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         query += "usuario";
         query += "ods";
         query += "servicio";
+        query += "contrasena";
+        query += "patron";
 
         using (CConector conector = new CConector())
         {
@@ -1602,6 +1620,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                 TComentarios.Text= reader["falla"].ToString();
                 Utilidades.SelectInDropDown(DServicio, reader["servicio"]);
                 Utilidades.SelectInDropDown(DTipo, reader["tipo"]);
+                TContrasena.Text = reader["contrasena"].ToString();
+                TPatron.Text = reader["patron"].ToString();
 
                 if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + DCasoClaro.SelectedValue + ".jpg") != null)
                 // if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))

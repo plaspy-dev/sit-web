@@ -26,7 +26,9 @@
                             <HeaderStyle CssClass="GridHeader"></HeaderStyle>
                             <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
                             <Columns>
-		                        <asp:CommandField ButtonType="Image" ShowSelectButton="True" SelectImageUrl="~/img/edit.gif" />
+		                        <asp:TemplateField ItemStyle-CssClass="px">
+	                                <ItemTemplate><asp:LinkButton runat="server" ID="S" CssClass="btn btn-success btn-xs" CausesValidation="False" CommandName="Select" ToolTip="Editar"><i class="fa fa-edit"></i></asp:LinkButton></ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:BoundField DataField="claim" HeaderText="Claim" SortExpression="claim" ItemStyle-Wrap="false" />
                                 <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                 <asp:BoundField DataField="total" HeaderText="Total" SortExpression="total" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
@@ -97,7 +99,7 @@
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td width="100%"></td>
+        <td></td>
     </tr>
     <tr>
         <td colspan="4">

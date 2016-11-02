@@ -8,6 +8,7 @@ using SDG.Componentes;
 using MySql.Data.MySqlClient;
 using System.Collections;
 using System.IO;
+using SDG.EBUS.Samsung;
 
 public partial class fabricante_ods : System.Web.UI.Page
 {
@@ -105,6 +106,8 @@ public partial class fabricante_ods : System.Web.UI.Page
                 return;
             }
 
+            string marcaId = "";
+
             Query query = new Query("telefono");
 
             query["modelo"] = "modelo.nombre";
@@ -120,7 +123,8 @@ public partial class fabricante_ods : System.Web.UI.Page
             reader = conector.Query(parser.ParseQuery(query.GetSelect("telefono.id = " + Query.GetValor(TODS.Text), "LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo) LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1)"), TODS.Text));
             if (reader != null && reader.Read())
             {
-                if (!usuario.CanAccessMark(reader["marcaId"].ToString()))
+                marcaId = reader["marcaId"].ToString();
+                if (!usuario.CanAccessMark(marcaId))
                 {
                     LODS.Text = "";
                     LCiudad.Text = "";
@@ -140,7 +144,15 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LModeloPretamo.Text= Shared.Get(reader["prestamo_modelo"].ToString()).Nombre;
             }
 
-            reader = conector.Query(parser.ParseQuery("SELECT ingreso,reparacion,salidafinal,entrega,elaboracion FROM fechas WHERE id=" + Query.GetValor(TODS.Text), TODS.Text));
+            query = new Query("fechas");
+
+            query += "ingreso";
+            query["reparacion"]= marcaId==SamsungUtils.IdMarcaSamsung ? "IFNULL(fechas.calidad,IF(fechas.reparacion IS NULL,NULL, IF(TIMESTAMPDIFF(HOUR, fechas.reparacion, SYSDATE())>" + SamsungUtils.RepairHoursDelay + ", fechas.reparacion, NULL)))" : "reparacion";
+            query += "salidafinal";
+            query += "entrega";
+            query += "elaboracion";
+
+            reader = conector.Query(parser.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LIngreso.Text = reader["ingreso"].ToString();

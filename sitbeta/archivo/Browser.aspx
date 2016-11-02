@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/archivo/dropzone.css")%>" />
     <script type="text/javascript" src="<%= ResolveUrl("~/archivo/dropzone.js") %>"></script>
-    <script type="text/javascript" src="<%=SITVersion.JSPath("jquery.updatepanel.js")%>"></script>
+    <%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery.updatepanel.js") %>
     <style type="text/css">
         #<%= GFiles.ClientID %> .fa {
             padding-top: 2px;

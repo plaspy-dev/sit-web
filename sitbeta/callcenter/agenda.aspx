@@ -1,10 +1,9 @@
 ﻿<%@ Page Title="Agenda" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="agenda.aspx.cs" Inherits="callcenter_agenda" %>
 <%@ Register src="domicilio.ascx" tagname="domicilio" tagprefix="uc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.css")%>" />
-<link rel="Stylesheet" type="text/css" href="<%=SITVersion.JSPath("fullcalendar/fullcalendar.print.css")%>" media="print" />
-<script type="text/javascript" src="<%=SITVersion.JSPath("fullcalendar/fullcalendar.min.js")%>"></script>
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.cookie.js")%>"></script>
+<%: Styles.Render("~/css/fullcalendar/jfc") %>
+<%: Scripts.Render("~/js/fullcalendar/jfc") %>
+<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery.cookie.js") %>
 <script type="text/javascript">
 
     $(function() {

@@ -362,19 +362,20 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "compra";
 
                             DWT.AddTime();
+                            string imei=null;
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
                                 ViewState["telefono_numero"] = reader["numero"].ToString();
-                                ViewState["imei"] = reader["esn"].ToString().ToLower();
+                                ViewState["imei"] = imei= reader["esn"].ToString().ToLower();
                                 ViewState["colori"] = reader["color"].ToString();
                                 HModelo.Value = reader["modelo"].ToString();
 
                                 Shared modelo = Shared.Get(HModelo.Value);
 
                                 LSamsung.Visible=
-                                TSamsungTicket.Visible = modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung && !string.IsNullOrEmpty(reader["compra"].ToString());
+                                TSamsungTicket.Visible = modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung;
 
                                 LModelo.Text = modelo.Nombre;
 
@@ -512,6 +513,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     DEstado_SelectedIndexChanged(sender, e);
                                     if (estado.Length > 1)
                                         TPropiedades.Text = estado[1];
+                                    ViewState["lastIMEIUsed"]= Shared.ExtractIMEI(TPropiedades.Text);
                                     if (DEstado.SelectedValue == UNOEUtils.EstadoFinalCambioDeServicio)
                                     {
                                         ViewState["ImeiCambioServicio"] = Shared.ExtractIMEI(TPropiedades.Text);
@@ -667,6 +669,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 PRA.Visible = true;
                                 LRA.Text = string.Format("Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre);
                             }
+                            // Ahora buscamos los reingresos
+
+                            LRR.Text = GetReingresoText(conector, imei);
+                            PRR.Visible = LRR.Text.Length>0;
+
+                            // Antiguos IMEIs
+                            RIMEI.DataBind();
+                            PIMEI.Visible = RIMEI.Items.Count>0;
 
                             DWT.AddTime();
                             UpdateReparacion(reparacion);
@@ -707,6 +717,104 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         JavaScriptUtil.RegisterStartUpBlock(this);
         DWT.Stop();
+    }
+
+    protected string GetReingresoText(Conector conector, string imei) {
+
+        Query query = new Query("telefono");
+
+        string ods;
+
+        query += "id";
+
+        string ingresoods = conector.QueryString(query.GetSelect("id<{0} AND esn={1} ORDER BY id DESC LIMIT 1", null, Query.GetValor(TODS.Text), Query.GetValor(imei)));
+
+        query = new Query("descripcion");
+
+        query += "id";
+
+        string cambioods= conector.QueryString(query.GetSelect("id<{0} AND newimei={1} ORDER BY id DESC LIMIT 1", null, Query.GetValor(TODS.Text), Query.GetValor(Shared.ExtractIMEI(imei))));
+
+        if (string.IsNullOrEmpty(ingresoods) && string.IsNullOrEmpty(cambioods)) {
+            return null;
+        } else if (string.IsNullOrEmpty(ingresoods)) {
+            ods = cambioods;
+        } else if (string.IsNullOrEmpty(cambioods)) {
+            ods = ingresoods;
+        } else if(Convert.ToInt32(cambioods)> Convert.ToInt32(ingresoods)) {
+            ods = cambioods;
+        } else {
+            ods = ingresoods;
+        }
+
+        query = new Query("fechas");
+
+        query += "reparacion";
+
+        string fecha= conector.QueryString(query.GetSelect("id=" + Query.GetValor(ods)));
+
+        query = new Query("descripcion");
+
+        query += "PropiedadesEx";
+
+        string estadoFinal = conector.QueryString(query.GetSelect("id=" + Query.GetValor(ods)));
+
+        List<string> sintomas = new List<string>();
+        List<string> reparaciones = new List<string>();
+
+        query = new Query("partes");
+
+        query["sintoma"] = "sintoma.descripcion";
+        query["reparacion"] = "reparacion.descripcion";
+
+        MySqlDataReader reader = conector.Query(query.GetSelect("partes.ods=" + Query.GetValor(ods), "LEFT JOIN shared AS sintoma ON (sintoma.id=partes.csintoma)"
+                + " LEFT JOIN shared AS reparacion ON (reparacion.id=partes.creparacion)"));
+
+        if (reader != null) {
+            while (reader.Read()) {
+                if (!sintomas.Contains(reader["sintoma"].ToString()))
+                    sintomas.Add(reader["sintoma"].ToString());
+                string reparacion = reader["reparacion"].ToString().Split('?')[0];
+                if (!reparaciones.Contains(reparacion))
+                    reparaciones.Add(reparacion);
+            }
+        }
+
+        string szSintomas = "", szReparacion="";
+
+        for (int i = 0; i < sintomas.Count; i++)
+        {
+            if (i > 0)
+            {
+                if (i == sintomas.Count - 1)
+                    szSintomas += " y ";
+                else szSintomas += ", ";
+            }
+            szSintomas += sintomas[i];
+        }
+        for (int i = 0; i < reparaciones.Count; i++)
+        {
+            if (i > 0)
+            {
+                if (i == reparaciones.Count - 1)
+                    szReparacion += " y ";
+                else szReparacion += ", ";
+            }
+            szReparacion += reparaciones[i];
+        }
+        if (!string.IsNullOrEmpty(szSintomas))
+            szSintomas = "<b>Síntomas</b>: " + szSintomas;
+        if (!string.IsNullOrEmpty(szReparacion))
+            szReparacion = "<b>Reparación</b>: " + szReparacion;
+
+        return string.Format("<b>{3}</b>, diagnosticado el {2} en la ODS <b><a href='{1}{0}' target='_blank'>{0}</a></b>.<br/>{4}<br/>{5}"
+                                    , ods
+                                    , ResolveUrl("~/ODS/Reparacion?ods=")
+                                    , fecha
+                                    , Shared.Get(estadoFinal.Split('?')[0]).Nombre
+                                    , szSintomas
+                                    , szReparacion
+                                    );
     }
 
     protected void DS_SelectedIndexChanged(object sender, EventArgs e) {
@@ -1259,15 +1367,35 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
+            // Almacennamos el ultimo IMEI usado
+            string lastIMEIUsed = (string)ViewState["lastIMEIUsed"];
+            if (!string.IsNullOrEmpty(lastIMEIUsed) && lastIMEIUsed != Shared.ExtractIMEI(TPropiedades.Text))
+            {
+
+                query = new Query("reparacion_imei");
+
+                query["ods"] = id;
+                query["imei"] = lastIMEIUsed;
+                query["fecha"] = "SYSDATE()";
+
+                if (conector.QueryMod(query.GetInsertUpdate()) == -1)
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+
             query = new Query("descripcion");
-            
+
             query["PropiedadesEx"] = "";
+            query["newimei"] = "";
 
             if (DEstado.SelectedValue != "")
             {
                 if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
                 { // es un estado final
                     query["PropiedadesEx"] = DEstado.SelectedValue + "?" + TPropiedades.Text;
+                    query["newimei"] = Shared.ExtractIMEI(TPropiedades.Text);
                     if (CUpdatePrices.Checked)
                         query["precios"] = "";
                     query["verificacionm"]= UCVerificacion.VerificacionesObligatorias;

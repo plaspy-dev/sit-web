@@ -3,6 +3,11 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <script type="text/javascript" src="dropzone.js"></script>
 <link rel="stylesheet" href="dropzone.css" />
+<style>
+    div#content.navbar {
+        padding-left: 260px !important;
+    }
+</style>
 <script type="text/javascript">
     $(function () {
         Dropzone.autoDiscover = false;

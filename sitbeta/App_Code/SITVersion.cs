@@ -9,8 +9,8 @@ using SDG.Componentes;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.545";
-    public const int VERSION_FILES = 15;
+    public const string Number = "1.6";
+    // public const int VERSION_FILES = 15;
     public static bool IsDebug {
         get {
 #if DEBUG
@@ -28,7 +28,7 @@ public class SITVersion
         return "http://localhost";
     }
 
-    public static string CssPath(string file)
+    /*public static string CssPath(string file)
     {
         return VirtualPathUtility.ToAbsolute(string.Format("~/css{0}/{1}", VERSION_FILES, file));
     }
@@ -36,7 +36,7 @@ public class SITVersion
     public static string JSPath(string file)
     {
         return VirtualPathUtility.ToAbsolute(string.Format("~/js{0}/{1}", VERSION_FILES, file));
-    }
+    }*/
 
 #if DEBUG
     private static DateTime Fecha = DateTime.Now;

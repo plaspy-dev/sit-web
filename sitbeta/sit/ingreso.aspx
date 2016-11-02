@@ -7,7 +7,9 @@
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<script type="text/javascript" src="<%=SITVersion.JSPath("jquery.autogrowtextarea.min.js")%>"></script>
+<%= SDG.Componentes.HtmlUtil.RenderStyle("~/css/patternLock.css") %>
+<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery.autogrowtextarea.min.js") %>
+<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/patternLock.js") %>
 <style type="text/css">
 input[type="text"],textarea
 {
@@ -21,6 +23,12 @@ input[type="text"],textarea
 {
     padding: 0 !important;
     display: none;
+}
+.tablesit {
+    border-collapse: collapse;
+}
+.tablesit > tbody > tr > td {
+    vertical-align: top;
 }
 .modelo 
 {
@@ -215,6 +223,16 @@ input[type="text"],textarea
                 setTimeout(function () { window.location=motorolaURL; }, 4000);
         }
         $("#<%= TFecha.ClientID %>").change(updateDateTimeValidators);
+
+
+        var patterLock = new PatternLock("#patternContainer", {
+            enableSetPattern : true,
+            onDraw: function (pattern) {
+                $("#<%=TPatron.ClientID %>").val(pattern);
+            }
+        });
+        patterLock.setPattern($("#<%=TPatron.ClientID %>").val());
+        <% if (!BAceptar.Enabled) {%>patterLock.disable();<%} %>
     });
     $inicio(function () {
         $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
@@ -257,6 +275,10 @@ input[type="text"],textarea
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
+    <table class="tablesit">
+        <tr>
+            <td>
+
     <table class="tabla">
 <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
@@ -338,7 +360,7 @@ input[type="text"],textarea
 	        ID="RODS" runat="server" Display="Dynamic" ValidationGroup="ods" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td width=1 class="nowrap">
             <asp:TextBox runat="server" ID="TODS" CssClass="entero"></asp:TextBox>
-            <asp:ImageButton runat="server" ID="BBuscar" ImageUrl="~/img/buscar.gif" OnClick="BBuscar_Clicked" ValidationGroup="ods" />
+            <asp:LinkButton runat="server" ID="BBuscar" CssClass="btn btn-xs btn-default" OnClick="BBuscar_Clicked" ValidationGroup="ods"><i class="fa fa-search"></i></asp:LinkButton>
         </td>
         <td width=1>Fecha<sdg:DateTimeValidator runat="server" ID="DTVFecha" ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TFecha" ErrorMessage="Por favor ingrese una fecha." ID="R4" 
@@ -849,8 +871,8 @@ input[type="text"],textarea
             <asp:UpdatePanel runat="server" ID="URF" UpdateMode="Conditional" Visible="false">
                 <ContentTemplate>
                     <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
-                        <ItemTemplate>
-                            <asp:ImageButton runat="server" ID="BF" ImageUrl="~/img/eliminar.gif" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CommandName="Delete" CausesValidation="false" />
+                        <ItemTemplate> 
+                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
                             <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
                         </ItemTemplate>
                         <FooterTemplate>
@@ -1036,6 +1058,31 @@ input[type="text"],textarea
                 onclick="BCancelar_Click" /></td>
     </tr>
 </table>
+
+                </td>
+            <td>
+                <table>
+                    <tr style="border: none; height: 2.1em;">
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="tdHeader"><div>Seguridad</div></td>
+                    </tr>
+                    <tr>
+                        <td class="tdl">Código de seguridad</td>
+                        <td class="tdr"><asp:TextBox runat="server" ID="TContrasena"></asp:TextBox></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="tdHeader"><div>Patrón de Bloqueo</div></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="tdl tdr tdb"><div id="patternContainer"></div><asp:TextBox runat="server" ID="TPatron" CssClass="hide"></asp:TextBox></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 <asp:PlaceHolder runat="server" ID="PConfirmar">
 <script type="text/javascript">
     $(function() {
