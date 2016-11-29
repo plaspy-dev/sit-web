@@ -10,9 +10,13 @@ using Google.Apis.Download;
 using Google.Apis.Storage.v1;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using System.Net;
+using System.Text.RegularExpressions;
 
 public partial class archivo_Browser : System.Web.UI.Page
 {
+    public static Regex regexRange = new Regex(@"bytes=(\d*)-(\d*)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     public class HeaderPath {
         public string Path { get; set; }
         public string Name { get; set; }
@@ -53,9 +57,10 @@ public partial class archivo_Browser : System.Web.UI.Page
 
                 try
                 {
+                    GetObjectMetadataResponse responseMetaData = S3Bucket.GetMetaData(S3Bucket.CarpetaBrowser + directory);
+
                     if (!String.IsNullOrEmpty(Request.Headers["If-Modified-Since"]))
                     {
-                        GetObjectMetadataResponse responseMetaData = S3Bucket.GetMetaData(S3Bucket.BucketName + S3Bucket.CarpetaBrowser + directory);
                         if (responseMetaData != null && Request.Headers["If-Modified-Since"] == responseMetaData.LastModified.ToUniversalTime().ToString("r"))
                         {
                             Response.StatusCode = 304;
@@ -65,8 +70,51 @@ public partial class archivo_Browser : System.Web.UI.Page
                         }
                     }
 
+                    string etag = responseMetaData.ETag;
+
+                    if (Request.Headers["If-Match"] != null && Request.Headers["If-Match"] != "*" && Request.Headers["If-Match"] != etag)
+                    {
+                        Response.StatusCode = (int)HttpStatusCode.PreconditionFailed;
+                        Response.End();
+                        return;
+                    }
+
+                    if (Request.Headers["If-None-Match"] == etag)
+                    {
+                        Response.StatusCode = (int)HttpStatusCode.NotModified;
+                        Response.End();
+                    }
+
+                    long startIndex = 0;
+                    long responseLength = -1;
+                    long contentLength = responseMetaData.ContentLength;
+
+                    if (Request.Headers["Range"] != null && (Request.Headers["If-Range"] == null || Request.Headers["IF-Range"] == etag))
+                    {
+                        Match match = regexRange.Match(Request.Headers["Range"]);
+                        startIndex = Convert.ToInt64(match.Groups[1].Value);
+                        try
+                        {
+                            responseLength = Convert.ToInt64(match.Groups[2].Value) + 1;
+                        }
+                        catch
+                        {
+                            responseLength = contentLength;
+                        }
+                        responseLength -= startIndex;
+                        Response.StatusCode = (int)HttpStatusCode.PartialContent;
+                        Response.Headers["Content-Range"] = "bytes " + startIndex + "-" + (startIndex + responseLength - 1) + "/" + contentLength;
+
+                        Response.Headers["Accept-Ranges"] = "bytes";
+                        Response.Headers["Content-Length"] = responseLength.ToString();
+                    }
+
+                    Response.Cache.SetCacheability(HttpCacheability.Public); //required for etag output
+                    Response.Cache.SetETag(etag); //required for IE9 resumable downloads
+                    Response.BufferOutput = false; //don't load entire data into memory (buffer) before sending
+
                     Server.ScriptTimeout = 60 * 60 * 48; // dos dias
-                    using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaBrowser + directory }))
+                    using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { ByteRange= new ByteRange(startIndex, contentLength), BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaBrowser + directory }))
                     {
                         Response.ContentType = "application/octet-stream"; // buscamos el logo jpg
                         Response.AddHeader("Last-Modified", response.LastModified.ToUniversalTime().ToString("r"));

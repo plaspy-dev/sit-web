@@ -114,7 +114,7 @@ public class HuaweiUtils
             query += "f121_id_ext1_detalle";
             query += "f121_id_ext2_detalle";
             // query += "f120_descripcion";
-            // query += "f117_descripcion";
+            query += "f117_descripcion";
             query += "f119_descripcion";
 
             SqlDataReader reader = conector.Query(query.GetSelect("f417_id={0} ORDER BY f350_fecha", @"inner join dbo.t470_cm_movto_invent on f470_rowid = f479_rowid_movto_inv

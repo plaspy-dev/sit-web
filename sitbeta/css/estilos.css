@@ -462,6 +462,7 @@ label {
 }
 .navbar {
     margin-bottom: 1px;
+    border-bottom:2px #B40303 solid;
 }
 .dnombre
 {
@@ -541,7 +542,7 @@ div#propbar.overmenu {
     position: absolute;
     z-index: 50;
 }
-div#content.navbar {
+div#content.navbar-visible {
     padding-left: 240px !important;
 }
 #content {

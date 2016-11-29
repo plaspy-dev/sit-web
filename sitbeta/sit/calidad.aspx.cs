@@ -59,7 +59,7 @@ public partial class sit_calidad : System.Web.UI.Page
                 }
 
                 DResultado.Focus();
-                RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
+                RepairPhoto.ReloadRepairPhotos(TODS.Text, RFotos, PP, LF);
 
                 query = new Query("ods");
 
@@ -259,7 +259,7 @@ public partial class sit_calidad : System.Web.UI.Page
                             StorageClass = Amazon.S3.S3StorageClass.StandardInfrequentAccess,
                             InputStream = Request.Files[i].InputStream,
                             BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion,
-                            Key = RepairPhoto.GetPhotoName(ods, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
+                            Key = RepairPhoto.GetPhotoName(ods, i + RFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
                         };
 
                         fileTransferUtility.Upload(request);
@@ -296,9 +296,34 @@ public partial class sit_calidad : System.Web.UI.Page
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text +"&id=" + GResultados.SelectedDataKey.Values["id"].ToString());
     }
 
-    protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
+    protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
     {
-        string archivo = DFotos.DataKeys[e.Item.ItemIndex].ToString();
+        args.IsValid = false;
+        if (CVFoto.Attributes["nf"] == null)
+            return;
+        int fotos = Convert.ToInt32(CVFoto.Attributes["nf"]);
+        if (Request.Files.Count >= fotos)
+        {
+            for (int i = 0; i < Request.Files.Count; i++)
+            {
+                if (Request.Files[i].ContentLength == 0)
+                    continue;
+                if (Request.Files[i].ContentLength > MaxFileSize)
+                    return;
+                if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))
+                    return;
+                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
+                    return;
+            }
+            args.IsValid = true;
+        }
+    }
+
+    protected void BF_Click(object sender, EventArgs e)
+    {
+        string archivo = ((LinkButton)sender).CommandArgument;
         int posicion = RepairPhoto.GetPosition(archivo);
 
         List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text).OrderBy(x => RepairPhoto.GetPosition(x)).ToList();
@@ -340,31 +365,7 @@ public partial class sit_calidad : System.Web.UI.Page
             }
         }
 
-        RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
-    }
-
-    protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
-    {
-        args.IsValid = false;
-        if (CVFoto.Attributes["nf"] == null)
-            return;
-        int fotos = Convert.ToInt32(CVFoto.Attributes["nf"]);
-        if (Request.Files.Count >= fotos)
-        {
-            for (int i = 0; i < Request.Files.Count; i++)
-            {
-                if (Request.Files[i].ContentLength == 0)
-                    continue;
-                if (Request.Files[i].ContentLength > MaxFileSize)
-                    return;
-                if (!Request.Files[i].FileName.StartsWith(ViewState["ods"].ToString()))
-                    return;
-                if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg")
-                    && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
-                    && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
-                    return;
-            }
-            args.IsValid = true;
-        }
+        RepairPhoto.ReloadRepairPhotos(TODS.Text, RFotos, PP, LF);
+        ScriptManager.RegisterClientScriptBlock(UF, UF.GetType(), "reloadphotos", "$('img.lazy').lazyload({event : 'loadphotos'}).trigger('loadphotos');", true);
     }
 }

@@ -1,0 +1,25 @@
+﻿.thumbnail {
+    margin-bottom: 10px;
+    min-height: 180px;
+    text-align: center;
+}
+.thumbnail-footer {
+    margin-bottom: 20px;
+    text-align: center;
+    white-space: nowrap;
+}
+.container-gallery {
+    padding: 5px;
+    margin: auto;
+}
+.rfa {
+    color: black !important;
+}
+.img-responsive {
+    max-width: 180px;
+    max-height: 180px;
+}
+.fathumb {
+    padding-top: 20%;
+    font-size: 8em;
+}

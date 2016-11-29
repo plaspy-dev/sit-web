@@ -25,11 +25,7 @@ public class BundleConfig
             "~/css/bootstrap.min.css"
             , "~/css/font-awesome.min.css"
             , "~/css/jquery-ui-1.11.1.css"
-            , "~/css/estilos.css"
-            , "~/css/"
-            , "~/css/"
-            , "~/css/"
-            , "~/css/"
+            , SITVersion.GetFlavorURL("~/css/estilos.css")
             ));
 
         bundles.Add(new ScriptBundle("~/js/md").Include(
@@ -39,7 +35,7 @@ public class BundleConfig
 
         bundles.Add(new StyleBundle("~/css/md").Include(
             "~/css/jquery-ui-1.11.1.css"
-            , "~/css/estilos.css"
+            , SITVersion.GetFlavorURL("~/css/estilos.css")
             ));
 
         bundles.Add(new ScriptBundle("~/js/jms").Include(
@@ -55,24 +51,24 @@ public class BundleConfig
         bundles.Add(new ScriptBundle("~/js/ods").Include(
                     "~/js/jquery-1.11.1.min.js"
                     , "~/js/bootstrap.min.js"
-                    , "~/ods/jquery.blueimp-gallery.min.js"
-                    , "~/ods/bootstrap-image-gallery.min.js"
+                    , "~/js/jquery.blueimp-gallery.min.js"
+                    , "~/js/bootstrap-image-gallery.min.js"
                     ));
 
         bundles.Add(new StyleBundle("~/css/odsp").Include(
             "~/css/fontawesome/css/font-awesome.min.css"
             , "~/css/bootstrap.min.css"
-            , "~/ods/blueimp-gallery.min.css"
-            , "~/ods/bootstrap-image-gallery.min.css"
+            , "~/css/blueimp-gallery.min.css"
+            , "~/css/bootstrap-image-gallery.min.css"
             , "~/ods/ep.css"
             ));
 
         bundles.Add(new StyleBundle("~/css/odsc").Include(
             "~/css/fontawesome/css/font-awesome.min.css"
             , "~/css/bootstrap.min.css"
-            , "~/ods/blueimp-gallery.min.css"
-            , "~/ods/bootstrap-image-gallery.min.css"
-            , "~/css/estilos.css"
+            , "~/css/blueimp-gallery.min.css"
+            , "~/css/bootstrap-image-gallery.min.css"
+            , SITVersion.GetFlavorURL("~/css/estilos.css")
             , "~/ods/ec.css"
             ));
 
@@ -85,14 +81,72 @@ public class BundleConfig
             , "~/js/fullcalendar/fullcalendar.print.css"
             ));
 
+        bundles.Add(new ScriptBundle("~/js/ingreso").Include(
+            "~/js/jquery.autogrowtextarea.min.js"
+            , "~/js/patternLock.js"
+            , "~/js/jquery.blueimp-gallery.min.js"
+            , "~/js/bootstrap-image-gallery.min.js"
+            , "~/js/jquery.lazyload.min.js"
+        ));
+
+        bundles.Add(new StyleBundle("~/css/ingreso").Include(
+            "~/css/patternLock.css"
+            , "~/css/blueimp-gallery.min.css"
+            , "~/css/bootstrap-image-gallery.min.css"
+            , "~/css/gallery.css"
+            , "~/css/ingreso.css"
+            ));
+
+        bundles.Add(new ScriptBundle("~/js/odsf").Include(
+            "~/js/jquery.blueimp-gallery.min.js"
+            , "~/js/bootstrap-image-gallery.min.js"
+            , "~/js/jquery.lazyload.min.js"
+        ));
+
+        bundles.Add(new StyleBundle("~/css/odsf").Include(
+            "~/css/blueimp-gallery.min.css"
+            , "~/css/bootstrap-image-gallery.min.css"
+            , "~/css/gallery.css"
+            , "~/css/odsf.css"
+            ));
+
+        bundles.Add(new ScriptBundle("~/js/reparacion").Include(
+                    "~/js/jquery.autogrowtextarea.min.js"
+                    , "~/js/jquery.blueimp-gallery.min.js"
+                    , "~/js/bootstrap-image-gallery.min.js"
+                    , "~/js/jquery.lazyload.min.js"
+                    ));
+
+        bundles.Add(new StyleBundle("~/css/reparacion").Include(
+            "~/css/blueimp-gallery.min.css"
+            , "~/css/bootstrap-image-gallery.min.css"
+            , "~/css/gallery.css"
+            , "~/css/reparacion.css"
+            ));
+
+        bundles.Add(new ScriptBundle("~/js/calidad").Include(
+                    "~/js/jquery.autogrowtextarea.min.js"
+                    , "~/js/jquery.blueimp-gallery.min.js"
+                    , "~/js/bootstrap-image-gallery.min.js"
+                    , "~/js/jquery.lazyload.min.js"
+                    ));
+
+        bundles.Add(new StyleBundle("~/css/calidad").Include(
+            "~/css/blueimp-gallery.min.css"
+            , "~/css/bootstrap-image-gallery.min.css"
+            , "~/css/gallery.css"
+            , "~/css/calidad.css"
+            ));
         // BundleTable.EnableOptimizations = true;
         /*
         bundles.Add(new ScriptBundle("~/js/m").Include(
                     "~/js/"
+                    ,"~/js/"
                     ));
 
         bundles.Add(new StyleBundle("~/css/m").Include(
             "~/css/"
+            , "~/css/"
             ));
         */
     }

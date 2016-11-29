@@ -1,11 +1,8 @@
 ﻿<%@ Page Title="Control calidad" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="calidad.aspx.cs" Inherits="sit_calidad" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-    <style type="text/css">
-        #UI {
-            display: inline-block;
-        }
-    </style>
+<%: Styles.Render("~/css/calidad") %>
+<%: Scripts.Render("~/js/calidad") %>
     <script type="text/javascript">
         function cvFoto_ServerValidate(sender, args) {
             args.IsValid = false;
@@ -25,6 +22,18 @@
                 args.IsValid = true;
             }
         }
+        $(function () {
+            $('img.lazy').lazyload({ event: 'loadphotos' });
+            var $rf = $("#rf");
+            if ($($rf.attr("href")).length == 0)
+                $rf.click(function () { return false; }).attr("href", null).find(".fa").hide();
+            else $rf.click(function () {
+                $($(this).attr("href")).toggle();
+                $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+                $('img.lazy').trigger('loadphotos');
+                return false;
+            });
+        });
     </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
@@ -97,23 +106,85 @@
             <td>&nbsp;</td>
         </tr>
     <tr>
-        <td colspan="5" class="tdHeader"><div>Imágenes</div></td>
+        <td colspan="5" class="tdHeader">
+            <div>
+            <a data-toggle="collapse" id="rf" class="rfa" href="#collapse1">Registro fotográfico <asp:Label runat="server" ID="LF"></asp:Label>
+                <span class="pull-right">
+                    <i class="fa fa-chevron-down"></i>
+                </span>
+            </a></div>
+        </td>
     </tr>
     <tr>
-        <td colspan="5" class="tdr tdl">
-            <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
-                <ContentTemplate>
-                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
-                        <ItemTemplate>
-                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
-                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
-                        </FooterTemplate>
-                    </asp:DataList>
-                </ContentTemplate>
-            </asp:UpdatePanel>
+        <td colspan="5" class="tdr tdl">            
+            <asp:PlaceHolder runat="server" ID="PP" Visible="false">
+            <!-- The Bootstrap Image Gallery lightbox, should be a child element of the document body -->
+                <div id="blueimp-gallery" class="blueimp-gallery blueimp-gallery-controls" data-use-bootstrap-modal="false">
+                    <!-- The container for the modal slides -->
+                    <div class="slides"></div>
+                    <!-- Controls for the borderless lightbox -->
+                    <h3 class="title"></h3>
+                    <a class="prev">‹</a>
+                    <a class="next">›</a>
+                    <a class="close">×</a>
+                    <a class="play-pause"></a>
+                    <ol class="indicator"></ol>
+                    <!-- The modal dialog, which will be used to wrap the lightbox content -->
+                    <div class="modal fade">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" aria-hidden="true">&times;</button>
+                                    <h4 class="modal-title"></h4>
+                                </div>
+                                <div class="modal-body next"></div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default pull-left prev">
+                                        <i class="fa fa-arrow-left"></i>
+                                        Anterior
+                                    </button>
+                                    <button type="button" class="btn btn-primary next">
+                                        Siguiente
+                                        <i class="fa fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="collapse1" class="panel-collapse collapse">
+                    <asp:UpdatePanel runat="server" ID="UF" UpdateMode="Conditional">
+                        <ContentTemplate>
+                            <asp:Repeater runat="server" ID="RFotos">
+                                <HeaderTemplate><div class="container-gallery"><div class="row"></HeaderTemplate>
+                                <ItemTemplate>
+                                    <div class="col-lg-3 col-md-4 col-xs-6 thumb">
+                                        <asp:PlaceHolder runat="server" ID="I" Visible='<%# RepairPhoto.IsImage(Eval("Id")) %>'>
+                                        <a class="thumbnail" title="<%# Eval("Id") %>" href="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" data-gallery>
+                                            <img class="img-responsive lazy" src="<%# ResolveClientUrl("~/img/ajax-loader.gif") %>" data-original="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" alt="">
+                                        </a>
+                                        </asp:PlaceHolder>
+                                        <asp:PlaceHolder runat="server" ID="F" Visible='<%# !RepairPhoto.IsImage(Eval("Id")) %>'>
+                                        <a class="thumbnail" title="<%# Eval("Id") %>" href="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>">
+                                            <i class="fa fa-file-zip-o fathumb"></i>
+                                        </a>
+                                        </asp:PlaceHolder>
+                                        <div class="thumbnail-footer">
+                                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' 
+                                                OnClick="BF_Click" CommandArgument='<%# Eval("Id") %>'
+                                                CausesValidation="False" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:Label Visible='<%# RFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                                    </div></div></FooterTemplate>
+                            </asp:Repeater>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+            </div>
+            </asp:PlaceHolder>
         </td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PSubirImagenes">

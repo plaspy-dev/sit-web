@@ -430,7 +430,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                             if (!usuario.CanUpdate())
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion, DFotos);
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion, RFotos);
                                 TODS.ReadOnly = false;
                                 TODS.CssClass = TODS.CssClass.Replace(" dis", "");
                                 if (cac.parametro1 != null) { // es una reparacion express
@@ -527,7 +527,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                             ((ing)Master).SetODS(TODS.Text, PReparacion.Visible);
                             DWT.AddTime();
-                            ReloadPhotos();
+                            RepairPhoto.ReloadIngressPhotos(TODS.Text, RFotos, PP, LF);
                             DWT.AddTime();
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
                         }
@@ -1292,7 +1292,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             StorageClass = Amazon.S3.S3StorageClass.StandardInfrequentAccess,
                             InputStream = Request.Files[i].InputStream,
                             BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosIngreso,
-                            Key = GetPhotoName(id, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
+                            Key = GetPhotoName(id, i + RFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
                         };
                         fileTransferUtility.Upload(request);
                     }
@@ -1476,8 +1476,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == imei);
             if (mensaje != null)
             {
-                ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imeimessage", "alert('" + mensaje.Descripcion + "');", true);
-            }
+                ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imeimessage", "addMessage('" + mensaje.Descripcion + "');", true);
+            } else ScriptManager.RegisterClientScriptBlock(UIMEI, typeof(string), "imeimessage", "addMessage();", true);
         }
 
         if (TImei.Text.IndexOf("_")==-1) // esta completo no esta parcial.
@@ -1725,29 +1725,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             args.IsValid = true;
         }
     }
-
-    int ReloadPhotos()
-    {
-
-        if (TODS.Text.Length < 5)
-        {
-            DFotos.DataSource = null;
-            DFotos.DataBind();
-            return 0;
-        }
-
-        List<Miscelaneos> fotos = new List<Miscelaneos>();
-        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text);
-        foreach (string file in archivos)
-        {
-            string szFile = Path.GetFileName(file);
-            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/Ingreso/" + szFile));
-        }
-        DFotos.DataSource = fotos;
-        DFotos.DataBind();
-        return fotos.Count;
-    }
-
+    
     string GetPhotoName(string ods, int numero, string extension)
     {
         if (numero == 0)
@@ -1765,53 +1743,6 @@ public partial class sit_ingreso : System.Web.UI.Page
             posicion = Convert.ToInt32(match.Groups[1].Value) - 1;
         }
         return posicion;
-    }
-
-    protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
-    {
-        string archivo = DFotos.DataKeys[e.Item.ItemIndex].ToString();
-        int posicion = GetPosition(archivo);
-
-        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text).OrderBy(x => GetPosition(x)).ToList();
-        for (int i = posicion; i < archivos.Count; i++)
-        {
-            try
-            {
-                DeleteObjectRequest request = new DeleteObjectRequest
-                {
-                    BucketName = S3Bucket.BucketName,
-                    Key = archivos[i]
-                };
-                S3Bucket.amazonS3Client.DeleteObject(request);
-            }
-            catch (Exception ex)
-            {
-                LMensaje.Text = "No se pudo eliminar el archivo: " + GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
-                return;
-            }
-
-            if (i == archivos.Count - 1)
-                break;
-
-            try
-            {
-                CopyObjectRequest copiar = new CopyObjectRequest()
-                {
-                    SourceBucket = S3Bucket.BucketName,
-                    DestinationBucket = S3Bucket.BucketName,
-                    SourceKey = archivos[i + 1],
-                    DestinationKey = S3Bucket.CarpetaFotosIngreso + "/" + GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i + 1]))
-                };
-                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
-            }
-            catch (Exception ex)
-            {
-                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i + 1]);
-                return;
-            }
-        }
-
-        ReloadPhotos();
     }
 
     protected void BIngresoST_Click(object sender, EventArgs e)
@@ -1896,5 +1827,48 @@ public partial class sit_ingreso : System.Web.UI.Page
         JavaScriptUtil.RegisterScriptBlock(UVP, "propef", "$(function() { " + extension
             + JavaScriptUtil.GetJavaScriptInputMask(TPEF, propiedades, false)
             + " });");
+    }
+
+    protected void BF_Click(object sender, EventArgs e)
+    {
+        string archivo = ((LinkButton)sender).CommandArgument;
+        int posicion = GetPosition(archivo);
+
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text).OrderBy(x => GetPosition(x)).ToList();
+        for (int i = posicion; i < archivos.Count; i++)
+        {
+            try
+            {
+                DeleteObjectRequest request = new DeleteObjectRequest
+                {
+                    BucketName = S3Bucket.BucketName,
+                    Key = archivos[i]
+                };
+                S3Bucket.amazonS3Client.DeleteObject(request);
+            } catch (Exception ex) {
+                LMensaje.Text = "No se pudo eliminar el archivo: " + GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
+                return;
+            }
+
+            if (i == archivos.Count - 1)
+                break;
+
+            try {
+                CopyObjectRequest copiar = new CopyObjectRequest()
+                {
+                    SourceBucket = S3Bucket.BucketName,
+                    DestinationBucket = S3Bucket.BucketName,
+                    SourceKey = archivos[i + 1],
+                    DestinationKey = S3Bucket.CarpetaFotosIngreso + "/" + GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i + 1]))
+                };
+                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
+            } catch (Exception ex) {
+                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i + 1]);
+                return;
+            }
+        }
+
+        RepairPhoto.ReloadIngressPhotos(TODS.Text, RFotos, PP, LF);
+        ScriptManager.RegisterClientScriptBlock(URF, URF.GetType(), "reloadphotos", "$('img.lazy').lazyload({event : 'loadphotos'}).trigger('loadphotos');", true);
     }
 }

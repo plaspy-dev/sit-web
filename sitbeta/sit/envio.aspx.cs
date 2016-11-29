@@ -239,11 +239,20 @@ public partial class sit_envio : System.Web.UI.Page
                             DWT.AddTime();
                             query = new Query("telefono");
                             query += "modelo";
+                            query += "esn";
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
                                 ViewState["modelo"] = reader["modelo"].ToString();
+                                string imei = reader["esn"].ToString();
                                 LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
+
+                                imei = Shared.ExtractIMEI(imei);
+                                Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == imei);
+                                if (mensaje != null) {
+                                    PAI.Visible = true;
+                                    LAI.Text = mensaje.Descripcion;
+                                }
                             }
 
                             query = new Query("amdocs_case");

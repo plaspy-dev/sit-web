@@ -1,16 +1,33 @@
 ﻿<%@ Page Title="Consulta ODS" Language="C#" MasterPageFile="~/ing.master" AutoEventWireup="true" CodeFile="ods.aspx.cs" Inherits="fabricante_ods" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<style type="text/css">
-.grupos {
-	color: #383888;
-	font-weight: bold;
-}
-</style>
+<%: Styles.Render("~/css/odsf") %>
+<%: Scripts.Render("~/js/odsf") %>
 <script type="text/javascript">
     $(function () {
         $("#<%= TODS.ClientID %>").change(function () {
             $("#<%= Buscar.ClientID %>").click();
+        });
+
+        $('img.lazy').lazyload({ event: 'loadphotos' });
+        var $rf = $("#rfr");
+        if ($($rf.attr("href")).length == 0)
+            $rf.click(function () { return false; }).attr("href", null).find(".fa").hide();
+        else $rf.click(function () {
+            $($(this).attr("href")).toggle();
+            $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+            $('img.lazy').trigger('loadphotos');
+            return false;
+        });
+
+        $rf = $("#rfi");
+        if ($($rf.attr("href")).length == 0)
+            $rf.click(function () { return false; }).attr("href", null).find(".fa").hide();
+        else $rf.click(function () {
+            $($(this).attr("href")).toggle();
+            $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+            $('img.lazy').trigger('loadphotos');
+            return false;
         });
     });
 </script>
@@ -251,7 +268,7 @@
             </asp:PlaceHolder>
             <asp:PlaceHolder runat="server" ID="PD" Visible="false">
             <tr>
-                <td colspan="4" class="tdHeader" align="center"><div>Digitalización</div></td>
+                <td colspan="4" class="tdHeader"><div>Digitalización</div></td>
             </tr>
             <tr>
                 <td colspan="4" class="tda">
@@ -268,33 +285,72 @@
             </asp:PlaceHolder>
             <asp:PlaceHolder runat="server" ID="RF">
             <tr>
-                <td colspan="4" class="tdHeader" align="center"><div>Registro Fotográfico (Ingreso)</div></td>
-            </tr>
-            <tr>
-                <td colspan="4" class="tda">
-                    <asp:DataList runat="server" ID="DFIngreso" DataKeyField="Id" RepeatColumns="6" Width="100%">
-                        <ItemTemplate>
-                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label Visible='<%# DFIngreso.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
-                        </FooterTemplate>
-                    </asp:DataList>
+                <td colspan="4" class="tdHeader">
+                    <div>
+                        <a data-toggle="collapse" id="rfi" class="rfa" href="#collapsei">Registro fotográfico Ingreso
+                                <span class="pull-right">
+                                    <asp:Label runat="server" ID="LFI"></asp:Label>
+                                    <i class="fa fa-chevron-down"></i>
+                                </span>
+                            </a></div>
                 </td>
             </tr>
             <tr>
-                <td colspan="4" class="tdHeader" align="center"><div>Registro Fotográfico (Reparación)</div></td>
+                <td colspan="4" class="tda">
+                    <div id="collapsei" class="panel-collapse collapse">
+                        <asp:Repeater runat="server" ID="RFI">
+                            <HeaderTemplate><div class="container-gallery"><div class="row"></HeaderTemplate>
+                            <ItemTemplate>
+                                <div class="col-lg-3 col-md-4 col-xs-6 thumb">
+                                    <a class="thumbnail" title="<%# Eval("Id") %>" href="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" data-gallery>
+                                        <img class="img-responsive lazy" src="<%# ResolveClientUrl("~/img/ajax-loader.gif") %>" data-original="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" alt="">
+                                    </a>
+                                    <div class="thumbnail-footer">
+                                        <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                <asp:Label Visible='<%# RFI.Items.Count==0 %>' runat="server" ID="L" CssClass="emptytext" Text="No se encontraron archivos"></asp:Label>
+                                </div></div></FooterTemplate>
+                        </asp:Repeater>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4" class="tdHeader">
+                    <div>
+                    <a data-toggle="collapse" id="rfr" class="rfa" href="#collapser">Registro fotográfico Reparación
+                        <span class="pull-right"><asp:Label runat="server" ID="LFR"></asp:Label><i class="fa fa-chevron-down"></i></span>
+                    </a></div></td>
             </tr>
             <tr>
                 <td colspan="4" class="tda">
-                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" Width="100%">
-                        <ItemTemplate>
-                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
-                        </FooterTemplate>
-                    </asp:DataList>
+                    <div id="collapser" class="panel-collapse collapse">
+                        <asp:Repeater runat="server" ID="RFR">
+                            <HeaderTemplate><div class="container-gallery"><div class="row"></HeaderTemplate>
+                            <ItemTemplate>
+                                <div class="col-lg-3 col-md-4 col-xs-6 thumb">
+                                    <asp:PlaceHolder runat="server" ID="I" Visible='<%# RepairPhoto.IsImage(Eval("Id")) %>'>
+                                    <a class="thumbnail" title="<%# Eval("Id") %>" href="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" data-gallery>
+                                        <img class="img-responsive lazy" src="<%# ResolveClientUrl("~/img/ajax-loader.gif") %>" data-original="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" alt="">
+                                    </a>
+                                    </asp:PlaceHolder>
+                                    <asp:PlaceHolder runat="server" ID="F" Visible='<%# !RepairPhoto.IsImage(Eval("Id")) %>'>
+                                    <a class="thumbnail" title="<%# Eval("Id") %>" href="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>">
+                                        <i class="fa fa-file-zip-o fathumb"></i>
+                                    </a>
+                                    </asp:PlaceHolder>
+                                    <div class="thumbnail-footer">
+                                        <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                <asp:Label Visible='<%# RFR.Items.Count==0 %>' runat="server" ID="L" CssClass="emptytext" Text="No se encontraron archivos"></asp:Label>
+                                </div></div></FooterTemplate>
+                        </asp:Repeater>
+                    </div>
                 </td>
             </tr>
             </asp:PlaceHolder>
@@ -308,5 +364,38 @@
     </td>
   </tr>
 </table>
+<div id="blueimp-gallery" class="blueimp-gallery blueimp-gallery-controls" data-use-bootstrap-modal="false">
+    <!-- The container for the modal slides -->
+    <div class="slides"></div>
+    <!-- Controls for the borderless lightbox -->
+    <h3 class="title"></h3>
+    <a class="prev">‹</a>
+    <a class="next">›</a>
+    <a class="close">×</a>
+    <a class="play-pause"></a>
+    <ol class="indicator"></ol>
+    <!-- The modal dialog, which will be used to wrap the lightbox content -->
+    <div class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title"></h4>
+                </div>
+                <div class="modal-body next"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default pull-left prev">
+                        <i class="fa fa-arrow-left"></i>
+                        Anterior
+                    </button>
+                    <button type="button" class="btn btn-primary next">
+                        Siguiente
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 </asp:Content>
 

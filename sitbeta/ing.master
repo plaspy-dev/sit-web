@@ -87,10 +87,10 @@
                 if (rightsize > 250) {
                     $bMenu.addClass("hide");
                     $navBar.removeClass("hide");
-                    $("#content").addClass("navbar");
+                    $("#content").addClass("navbar-visible");
                 } else {
                     $bMenu.removeClass("hide");
-                    $("#content").removeClass("navbar");
+                    $("#content").removeClass("navbar-visible");
                     $navBar.addClass("hide");
                 }
 
@@ -148,6 +148,8 @@
     <form id="form1" runat="server" class="cxc" autocomplete="off">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" ScriptMode="Release" LoadScriptsBeforeUI="false">
     </asp:ScriptManager>
+    <div id="contenedor">
+<nav class="navbar">
     <span class="dpestana">
         <div>
              <ul id="uMenu" class="menu">
@@ -172,10 +174,11 @@
     <span class="dpagina">
         <asp:Label runat="server" ID="LPagina" CssClass="titulo"></asp:Label>
     </span>
-    <div id="contenedor">
-<nav class="navbar" style="border-bottom:2px #B40303 solid">
   <div class="container-fluid">
-    <div class="navbar-header"><asp:ImageButton ID="ILogo" runat="server" CausesValidation="False" ImageUrl="~/imagenes/logor.png" Height="66" PostBackUrl="~/inicio.aspx" /></div>
+    <div class="navbar-header">
+        <asp:HyperLink runat="server" ID="IL" NavigateUrl="~/inicio.aspx">
+            <img src="<%= SITVersion.ResolveClientUrlFlavor(Page, "~/img/logo.png") %>" height="66" alt="logo" />
+        </asp:HyperLink></div>
     </div>
 </nav>
     <div class="dnombre">

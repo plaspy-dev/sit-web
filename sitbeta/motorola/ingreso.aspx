@@ -3,7 +3,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title>Ingreso SIT Web</title>
-    <%= SDG.Componentes.HtmlUtil.RenderStyle("~/css/estilos.css") %>
+    <%= SDG.Componentes.HtmlUtil.RenderStyle(SITVersion.GetFlavorURL("~/css/estilos.css")) %>
     <%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery-1.11.1.min.js") %>
     <script type="text/javascript">
         $(function () {

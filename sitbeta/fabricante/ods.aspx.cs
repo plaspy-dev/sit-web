@@ -147,7 +147,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             query = new Query("fechas");
 
             query += "ingreso";
-            query["reparacion"]= marcaId==SamsungUtils.IdMarcaSamsung ? "IFNULL(fechas.calidad,IF(fechas.reparacion IS NULL,NULL, IF(TIMESTAMPDIFF(HOUR, fechas.reparacion, SYSDATE())>" + SamsungUtils.RepairHoursDelay + ", fechas.reparacion, NULL)))" : "reparacion";
+            query["reparacion"]= "reparacionv";
             query += "salidafinal";
             query += "entrega";
             query += "elaboracion";
@@ -193,7 +193,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                 if (reader["repuestos"].ToString() == "1")
                     estadointermedio += " : " + reader["pendiente"].ToString();
                 LEstadoFinal.Text = reader["estadof"].ToString();
-                if (reader["estadof"].ToString() != reader["argumentos"].ToString())
+                if (reader["estadof"].ToString() != reader["argumentos"].ToString() && string.IsNullOrEmpty(reader["argumentos"].ToString()))
                     LEstadoFinal.Text += " - " + reader["argumentos"].ToString();
                 LNIMEI.Text = reader["NIMEI"].ToString();
                 LNModelo.Text = reader["NModelo"].ToString();
@@ -202,7 +202,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                 PDOA.Visible = reader["doa"] != DBNull.Value;
                 if (reader["doa"] != DBNull.Value) 
                     LDOA.Text = reader["doa"].ToString()=="1" ? "Si" : "No";
-                if (LEstadoFinal.Text.Length > 0)
+                if (LEstadoFinal.Text.Length > 0 && LReparacion.Text.Length>0)
                     estadointermedio = LEstadoFinal.Text;
             }
 
@@ -336,6 +336,19 @@ public partial class fabricante_ods : System.Web.UI.Page
                 PD.Visible = true;
             }
 
+            if (string.IsNullOrEmpty(LReparacion.Text)) {
+                // LEnvio.Text = "";
+                LEstadoFinal.Text = "";
+                LAccionReparacion.Text = "";
+                LRetorno.Text = "";
+                LGuiaD.Text = "";
+                LRetorno.Text = "";
+                LRecepcion.Text = "";
+                LDevolucion.Text = "";
+                if (string.IsNullOrEmpty(estadointermedio))
+                    LRevision.Text = revision= "";
+            }
+
             if (LEntrega.Text.Length != 0)
             { // este telefono ya fue entregado
 
@@ -351,7 +364,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             }
             else
             {
-                if (entrega == "")
+                if (string.IsNullOrEmpty(entrega))
                 {
                     estado = "En revisión";
                 }
@@ -440,35 +453,8 @@ public partial class fabricante_ods : System.Web.UI.Page
             
             if (usuario.CanPrint())
             {
-                // cargamos las fotos
-                if (TODS.Text.Length < 5)
-                {
-                    DFotos.DataSource = null;
-                    DFotos.DataBind();
-
-                    DFIngreso.DataSource=null;
-                    DFIngreso.DataBind();
-                }
-
-                List<Miscelaneos> fotos = new List<Miscelaneos>();
-                List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text);
-                foreach (string file in archivos)
-                {
-                    string szFile = Path.GetFileName(file);
-                    fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/" + szFile));
-                }
-                DFotos.DataSource = fotos;
-                DFotos.DataBind();
-
-                fotos = new List<Miscelaneos>();
-                archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + TODS.Text);
-                foreach (string file in archivos)
-                {
-                    string szFile = Path.GetFileName(file);
-                    fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/Ingreso/" + szFile));
-                }
-                DFIngreso.DataSource = fotos;
-                DFIngreso.DataBind();
+                RepairPhoto.ReloadRepairPhotos(TODS.Text, RFR, null, LFR);
+                RepairPhoto.ReloadIngressPhotos(TODS.Text, RFI, null, LFI);
             }
         }
     }

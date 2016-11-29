@@ -91,7 +91,7 @@ public partial class ods_Default : System.Web.UI.Page
                 query = new Query("fechas");
 
                 query += "salidafinal";
-                query["reparacion"] = marcaId == SamsungUtils.IdMarcaSamsung ? "IFNULL(fechas.calidad,IF(fechas.reparacion IS NULL,NULL, IF(TIMESTAMPDIFF(HOUR, fechas.reparacion, SYSDATE())>" + SamsungUtils.RepairHoursDelay + ", fechas.reparacion, NULL)))" : "reparacion";
+                query["reparacion"] = "reparacionv";
                 query += "elaboracion";
                 query += "ingreso";
 

@@ -326,7 +326,7 @@
       <tr>
         <td>
             <asp:GridView ID="GResultado" runat="server" AutoGenerateColumns="False" 
-                Width="100%" AllowSorting="true"
+                Width="100%" AllowSorting="true" PageSize="100" AllowPaging="true"
                 DataKeyNames="id" DataSourceID="SResultados" 
                 onselectedindexchanged="GResultado_SelectedIndexChanged" 
                 onrowdatabound="GResultado_RowDataBound" Visible="true" >

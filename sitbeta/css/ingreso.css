@@ -1,0 +1,45 @@
+﻿input[type="text"],textarea
+{
+    text-transform: uppercase;
+}
+.inpeccion 
+{
+    font-size: 11px;
+}
+.inconsistencia 
+{
+    padding: 0 !important;
+    display: none;
+}
+.tablesit {
+    border-collapse: collapse;
+}
+.tablesit > tbody > tr > td {
+    vertical-align: top;
+}
+.modelo 
+{
+    max-width: 100px;
+}
+.tabla 
+{
+    border-collapse: collapse;
+}
+.tabla td 
+{
+    padding: 1px;
+}
+.archivo {
+    padding-right: 10px;
+}
+.cingreso td {
+    white-space: nowrap;
+    font-size: 10px;
+}
+.cingreso tr:first-child td:first-child label {
+    max-width: 80px;
+    white-space: normal;
+}
+.hides {
+    display: none;
+}

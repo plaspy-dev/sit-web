@@ -7,52 +7,9 @@
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
-<%= SDG.Componentes.HtmlUtil.RenderStyle("~/css/patternLock.css") %>
-<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/jquery.autogrowtextarea.min.js") %>
-<%= SDG.Componentes.HtmlUtil.RenderScript("~/js/patternLock.js") %>
+<%: Styles.Render("~/css/ingreso") %>
+<%: Scripts.Render("~/js/ingreso") %>
 <style type="text/css">
-input[type="text"],textarea
-{
-    text-transform: uppercase;
-}
-.inpeccion 
-{
-    font-size: 11px;
-}
-.inconsistencia 
-{
-    padding: 0 !important;
-    display: none;
-}
-.tablesit {
-    border-collapse: collapse;
-}
-.tablesit > tbody > tr > td {
-    vertical-align: top;
-}
-.modelo 
-{
-    max-width: 100px;
-}
-.tabla 
-{
-    border-collapse: collapse;
-}
-.tabla td 
-{
-    padding: 1px;
-}
-.archivo {
-    padding-right: 10px;
-}
-.cingreso td {
-    white-space: nowrap;
-    font-size: 10px;
-}
-.cingreso tr:first-child td:first-child label {
-    max-width: 80px;
-    white-space: normal;
-}
 #<%= UVP.ClientID %>,
 #<%= UCAC.ClientID %> {
     display: inline;
@@ -128,6 +85,15 @@ input[type="text"],textarea
                     return;
             }
             args.IsValid = true;
+        }
+    }
+
+    function addMessage(message) {
+        var $parent=$(".tablesit").parent();
+        $parent.find(".alert-msg").remove();
+        if(message) {
+            alert(message);
+            $parent.prepend("<div class='alert-msg alert alert-warning'><i class='fa fa-warning'></i> " + message + "</div>");
         }
     }
     
@@ -231,8 +197,34 @@ input[type="text"],textarea
                 $("#<%=TPatron.ClientID %>").val(pattern);
             }
         });
+        var $rf=$("#rf"); 
+        if($($rf.attr("href")).length==0) 
+            $rf.click(function() { return false; }).attr("href", null).find(".fa").hide();
+        else $rf.click(function () {
+            $($(this).attr("href")).toggle();
+            $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+            $('img.lazy').trigger('loadphotos');
+            return false;
+        });
+
+        $('img.lazy').lazyload({event : 'loadphotos'});
         patterLock.setPattern($("#<%=TPatron.ClientID %>").val());
         <% if (!BAceptar.Enabled) {%>patterLock.disable();<%} %>
+        $("#btnsec").click(function() {
+            if($(this).find(".fa-close").length) {
+                $(".hides").hide();
+                $(this).html("<i class='fa fa-unlock-alt'></i>");
+                localStorage["hidesecurity"]=true;
+            } else {
+                $(".hides").show();
+                $(this).html("<i class='fa fa-close'></i>");
+                localStorage.removeItem("hidesecurity");
+            }
+            $(window).resize();
+            return false;
+        });
+        if(!localStorage["hidesecurity"]) 
+            $("#btnsec").click();
     });
     $inicio(function () {
         $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
@@ -278,7 +270,6 @@ input[type="text"],textarea
     <table class="tablesit">
         <tr>
             <td>
-
     <table class="tabla">
 <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
@@ -864,23 +855,79 @@ input[type="text"],textarea
     </tr>
     <asp:PlaceHolder runat="server" ID="PRegistroFotografico">
     <tr>
-        <td colspan="6" class="GridHeader">Registro fotográfico</td>
+        <td colspan="6" class="tdHeader">
+            <div>
+            <a data-toggle="collapse" id="rf" class="rfa" href="#collapse1">Registro fotográfico <asp:Label runat="server" ID="LF"></asp:Label>
+                    <span class="pull-right">
+                        <i class="fa fa-chevron-down"></i>
+                    </span>
+                </a></div>
+            </td>
     </tr>
     <tr>
         <td colspan="6" class="tdl tdr">
-            <asp:UpdatePanel runat="server" ID="URF" UpdateMode="Conditional" Visible="false">
-                <ContentTemplate>
-                    <asp:DataList runat="server" ID="DFotos" DataKeyField="Id" RepeatColumns="6" OnDeleteCommand="DFotos_DeleteCommand">
-                        <ItemTemplate> 
-                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
-                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label Visible='<%# DFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
-                        </FooterTemplate>
-                    </asp:DataList>
-                </ContentTemplate>
-            </asp:UpdatePanel>
+            <asp:PlaceHolder runat="server" ID="PP" Visible="false">
+            <!-- The Bootstrap Image Gallery lightbox, should be a child element of the document body -->
+                <div id="blueimp-gallery" class="blueimp-gallery blueimp-gallery-controls" data-use-bootstrap-modal="false">
+                    <!-- The container for the modal slides -->
+                    <div class="slides"></div>
+                    <!-- Controls for the borderless lightbox -->
+                    <h3 class="title"></h3>
+                    <a class="prev">‹</a>
+                    <a class="next">›</a>
+                    <a class="close">×</a>
+                    <a class="play-pause"></a>
+                    <ol class="indicator"></ol>
+                    <!-- The modal dialog, which will be used to wrap the lightbox content -->
+                    <div class="modal fade">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" aria-hidden="true">&times;</button>
+                                    <h4 class="modal-title"></h4>
+                                </div>
+                                <div class="modal-body next"></div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default pull-left prev">
+                                        <i class="fa fa-arrow-left"></i>
+                                        Anterior
+                                    </button>
+                                    <button type="button" class="btn btn-primary next">
+                                        Siguiente
+                                        <i class="fa fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="collapse1" class="panel-collapse collapse">
+                    <asp:UpdatePanel runat="server" ID="URF" UpdateMode="Conditional" Visible="false">
+                        <ContentTemplate>
+                            <asp:Repeater runat="server" ID="RFotos">
+                                <HeaderTemplate><div class="container-gallery"><div class="row"></HeaderTemplate>
+                                <ItemTemplate>
+                                    <div class="col-lg-3 col-md-4 col-xs-6 thumb">
+                                        <a class="thumbnail" title="<%# Eval("Id") %>" href="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" data-gallery>
+                                            <img class="img-responsive lazy" src="<%# ResolveClientUrl("~/img/ajax-loader.gif") %>" data-original="<%# ResolveClientUrl(Eval("Nombre").ToString()) %>" alt="">
+                                        </a>
+                                        <div class="thumbnail-footer">
+                                            <asp:HyperLink runat="server" ID="HF" Text='<%# Eval("Id") %>' NavigateUrl='<%# Eval("Nombre") %>'></asp:HyperLink>
+                                            <asp:LinkButton runat="server" ID="BF" CssClass="btn btn-danger btn-xs" Visible='<%# CUsuario.GetInstance().CanDelete() %>' 
+                                                OnClick="BF_Click" CommandArgument='<%# Eval("Id") %>'
+                                                CausesValidation="False" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:Label Visible='<%# RFotos.Items.Count==0 %>' runat="server" ID="L" Text="No se encontraron archivos"></asp:Label>
+                                    </div></div></FooterTemplate>
+                            </asp:Repeater>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+                </div>
+            </asp:PlaceHolder>
         </td>
     </tr>
     </asp:PlaceHolder>
@@ -1067,16 +1114,16 @@ input[type="text"],textarea
                         <td></td>
                     </tr>
                     <tr>
-                        <td colspan="2" class="tdHeader"><div>Seguridad</div></td>
+                        <td colspan="2" class="tdHeader"><div><span class="hides"><i class="fa fa-unlock-alt"></i> Seguridad</span><a id="btnsec" class=" btn btn-xs pull-right" href="#" onclick="return false;"><i class="fa fa-unlock-alt"></i></a></div></td>
                     </tr>
-                    <tr>
+                    <tr class="hides">
                         <td class="tdl">Código de seguridad</td>
                         <td class="tdr"><asp:TextBox runat="server" ID="TContrasena"></asp:TextBox></td>
                     </tr>
-                    <tr>
+                    <tr class="hides">
                         <td colspan="2" class="tdHeader"><div>Patrón de Bloqueo</div></td>
                     </tr>
-                    <tr>
+                    <tr class="hides">
                         <td colspan="2" class="tdl tdr tdb"><div id="patternContainer"></div><asp:TextBox runat="server" ID="TPatron" CssClass="hide"></asp:TextBox></td>
                     </tr>
                 </table>

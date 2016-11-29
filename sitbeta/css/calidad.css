@@ -1,0 +1,10 @@
+﻿#UI {
+    display: inline-block;
+}
+.fathumb {
+    padding-top: 20%;
+    font-size: 4em;
+}
+.thumbnail {
+    min-height: 100px;
+}

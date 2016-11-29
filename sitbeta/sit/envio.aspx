@@ -123,7 +123,8 @@ input[type="text"],textarea
         });
         $("#<%= TODS.ClientID %>").keydown(function(event) {
             if (event.which == 13) {
-                $("#<%= BBuscar.ClientID %>").click();
+                // $("#<%= BBuscar.ClientID %>").click();
+                eval($("#<%= BBuscar.ClientID %>").attr("href"));
                 event.preventDefault();
             }
         });
@@ -135,7 +136,8 @@ input[type="text"],textarea
         });
         $("#<%= TODSM.ClientID %>").keydown(function(event) {
             if (event.which == 13) {
-                $("#<%= IBuscarM.ClientID %>").click();
+                // $("#<%= IBuscarM.ClientID %>").click();
+                eval($("#<%= IBuscarM.ClientID %>").attr("href"));
                 event.preventDefault();
             }
         });
@@ -171,6 +173,7 @@ input[type="text"],textarea
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
+    <asp:Panel runat="server" ID="PAI" Visible="false" CssClass="alert alert-warning"><i class="fa fa-warning"></i> <asp:Label runat="server" ID="LAI"></asp:Label></asp:Panel>
     <Debug:WatchTime runat="server" ID="DWT" />
 <table class="tabla">
     <tr>

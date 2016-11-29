@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Configuration;
 using SDG.Componentes;
+using System.Web.UI;
 
 /// <summary>
 /// Descripción breve de Version
@@ -10,6 +12,7 @@ using SDG.Componentes;
 public class SITVersion
 {
     public const string Number = "1.6";
+    public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
     // public const int VERSION_FILES = 15;
     public static bool IsDebug {
         get {
@@ -28,15 +31,19 @@ public class SITVersion
         return "http://localhost";
     }
 
-    /*public static string CssPath(string file)
-    {
-        return VirtualPathUtility.ToAbsolute(string.Format("~/css{0}/{1}", VERSION_FILES, file));
+    public static string ResolveClientUrlFlavor(Page page, string file) {
+        return page.ResolveClientUrl(GetFlavorURL(file));
     }
 
-    public static string JSPath(string file)
-    {
-        return VirtualPathUtility.ToAbsolute(string.Format("~/js{0}/{1}", VERSION_FILES, file));
-    }*/
+    public static string GetFlavorURL(string file) {
+
+        if (string.IsNullOrEmpty(SITFlavor))
+            return file;
+        int index= file.LastIndexOf(".");
+        if (index == -1)
+            return file;
+        return file.Insert(index, "-" + SITFlavor);
+    }
 
 #if DEBUG
     private static DateTime Fecha = DateTime.Now;

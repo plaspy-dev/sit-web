@@ -8,7 +8,7 @@ public class ODS
 {
     public static bool Update(CConector conector, string ods)
     {
-        return UpdateDomicilio(conector, ods) && UpdateGarantia(conector, ods);
+        return UpdateDomicilio(conector, ods) && UpdateGarantia(conector, ods) && UpdateReparacion(conector, ods);
     }
 
     public static bool UpdateDomicilio(CConector conector, string ods) {
@@ -37,6 +37,29 @@ public class ODS
 				            AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) -- es un presupuesto
 					)
 					AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs") == -1)
+            return false;
+        return true;
+    }
+
+    public static bool UpdateReparacion(CConector conector, string ods)
+    {
+        return true;
+        // esta opcion es para agregar un retrazo a las reparaciones
+        string query = string.Format(@"UPDATE fechas 
+LEFT JOIN telefono ON (telefono.id=fechas.id)
+LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)
+LEFT JOIN movimiento ON (movimiento.id=fechas.id)
+SET fechas.reparacionv=IF(modelo.parametro1!={0},fechas.reparacion, 
+IF(movimiento.envio IS NULL, fechas.reparacion,
+IF(fechas.calidad>fechas.reparacion AND fechas.calidad<fechas.reparacion+interval 3 hour,fechas.calidad,
+IF(fechas.reparacion+interval 3 hour<sysdate(), fechas.reparacion+interval 3 hour, 
+NULL
+))))
+WHERE ", SDG.EBUS.Samsung.SamsungUtils.IdMarcaSamsung);
+        if (!string.IsNullOrEmpty(ods)) // limpiamos solo la ODS
+            query += "fechas.id=" + Query.GetValor(ods);
+        else query += "fechas.reparacionv IS NULL AND fechas.reparacion IS NOT NULL";
+        if (conector.QueryMod(query) == -1)
             return false;
         return true;
     }

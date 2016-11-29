@@ -34,6 +34,36 @@ public class S3Bucket
         return null;
     }
 
+    public static List<S3Object> ListFilesObject(string prefixFile)
+    {
+        List<S3Object> files = new List<S3Object>();
+        ListObjectsRequest request = new ListObjectsRequest
+        {
+            BucketName = S3Bucket.BucketName,
+            Prefix = prefixFile,
+        };
+        do
+        {
+            ListObjectsResponse response = S3Bucket.amazonS3Client.ListObjects(request);
+            // Process response.
+            foreach (S3Object entry in response.S3Objects)
+            {
+                files.Add(entry);
+            }
+            // If response is truncated, set the marker to get the next 
+            // set of keys.
+            if (response.IsTruncated)
+            {
+                request.Marker = response.NextMarker;
+            }
+            else
+            {
+                request = null;
+            }
+        } while (request != null);
+        return files.OrderBy(x=>x.Key).ToList();
+    }
+
     public static List<string> ListFiles(string prefixFile) {
 
         List<string> files = new List<string>();

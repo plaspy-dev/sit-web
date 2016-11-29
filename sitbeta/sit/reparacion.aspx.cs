@@ -327,6 +327,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
                                 UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
 
+                            DateTime ingresoActual = DateTime.Now;
+
                             query = new Query("fechas");
 
                             query += "ingreso";
@@ -343,6 +345,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["ingreso"] = Shared.GetMaximunDateTime(reader["ingreso"], usuario.CanUpdate() ? DateTime.MinValue : Shared.QuitarDiasHabiles(3));
                                 JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var estadoFinal = " + (Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
 
+                                ingresoActual = (DateTime) reader["ingreso"];
                                 TRevision.Text = Query.GetFromMySQLDate(reader["elaboracion"]);
                                 TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
                                 TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
@@ -409,6 +412,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     szObligatorios += string.Format("obcr.push(new Obligatorio({0},{1}));", obligatorio.Descripcion, obligatorio.Extra);
                                 }
                                 JavaScriptUtil.RegisterScriptBlock(this, "obligatoriocr", szObligatorios);
+
+                                string cleanIMEI = Shared.ExtractIMEI(imei);
+                                Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == cleanIMEI);
+                                if (mensaje != null) {
+                                    PAI.Visible = true;
+                                    LAI.Text= mensaje.Descripcion;
+                                }
                             }
 
                             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
@@ -455,7 +465,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             DWT.AddTime();
 
-                            RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
+                            RepairPhoto.ReloadRepairPhotos(TODS.Text, RFotos, PP, LF);
 
                             query = new Query("descripcion");
 
@@ -671,7 +681,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             }
                             // Ahora buscamos los reingresos
 
-                            LRR.Text = GetReingresoText(conector, imei);
+                            LRR.Text = GetReingresoText(conector, imei, ingresoActual);
                             PRR.Visible = LRR.Text.Length>0;
 
                             // Antiguos IMEIs
@@ -706,7 +716,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 BAceptar.Enabled = usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length == 0);
                             if (!BAceptar.Enabled)
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, DFotos, UCNuevaCorreccion);
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, RFotos, UCNuevaCorreccion);
                             }
 
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LConsolidadasUsuario.ID, LConsolidadasCentro.ID)));
@@ -719,7 +729,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         DWT.Stop();
     }
 
-    protected string GetReingresoText(Conector conector, string imei) {
+    protected string GetReingresoText(Conector conector, string imei, DateTime ingresoActual) {
 
         Query query = new Query("telefono");
 
@@ -747,11 +757,20 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             ods = ingresoods;
         }
 
+        string fecha = "";
+        int dias = 0;
+
         query = new Query("fechas");
 
         query += "reparacion";
 
-        string fecha= conector.QueryString(query.GetSelect("id=" + Query.GetValor(ods)));
+        MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(ods)));
+        if (reader != null && reader.Read()) {
+
+            DateTime reparacion = (DateTime)reader["reparacion"];
+            dias = (int)(ingresoActual - reparacion).TotalDays;
+            fecha = reparacion.ToString();            
+        }
 
         query = new Query("descripcion");
 
@@ -761,14 +780,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         List<string> sintomas = new List<string>();
         List<string> reparaciones = new List<string>();
+        List<string> partes = new List<string>();
 
         query = new Query("partes");
 
         query["sintoma"] = "sintoma.descripcion";
         query["reparacion"] = "reparacion.descripcion";
+        query["partes"] = "CONCAT(items.nombre, '-', SUBSTRING_INDEX(items.descripcion, ';', 1))";
 
-        MySqlDataReader reader = conector.Query(query.GetSelect("partes.ods=" + Query.GetValor(ods), "LEFT JOIN shared AS sintoma ON (sintoma.id=partes.csintoma)"
-                + " LEFT JOIN shared AS reparacion ON (reparacion.id=partes.creparacion)"));
+        reader = conector.Query(query.GetSelect("partes.ods=" + Query.GetValor(ods), "LEFT JOIN shared AS sintoma ON (sintoma.id=partes.csintoma)"
+                + " LEFT JOIN shared AS reparacion ON (reparacion.id=partes.creparacion)"
+                + " LEFT JOIN items ON (items.id=partes.numeroparte)"
+                ));
 
         if (reader != null) {
             while (reader.Read()) {
@@ -777,46 +800,49 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 string reparacion = reader["reparacion"].ToString().Split('?')[0];
                 if (!reparaciones.Contains(reparacion))
                     reparaciones.Add(reparacion);
+                reparacion = reader["partes"].ToString();
+                if (!string.IsNullOrEmpty(reparacion) && !partes.Contains(reparacion))
+                    partes.Add(reparacion);
             }
         }
 
-        string szSintomas = "", szReparacion="";
+        string szSintomas = JoinStrings(sintomas);
+        string szReparacion = JoinStrings(reparaciones);
+        string szPartes= JoinStrings(partes);
 
-        for (int i = 0; i < sintomas.Count; i++)
-        {
-            if (i > 0)
-            {
-                if (i == sintomas.Count - 1)
-                    szSintomas += " y ";
-                else szSintomas += ", ";
-            }
-            szSintomas += sintomas[i];
-        }
-        for (int i = 0; i < reparaciones.Count; i++)
-        {
-            if (i > 0)
-            {
-                if (i == reparaciones.Count - 1)
-                    szReparacion += " y ";
-                else szReparacion += ", ";
-            }
-            szReparacion += reparaciones[i];
-        }
         if (!string.IsNullOrEmpty(szSintomas))
             szSintomas = "<b>Síntomas</b>: " + szSintomas;
         if (!string.IsNullOrEmpty(szReparacion))
             szReparacion = "<b>Reparación</b>: " + szReparacion;
+        if (!string.IsNullOrEmpty(szPartes))
+            szPartes = "<b>Repuestos</b>: " + szPartes;
 
-        return string.Format("<b>{3}</b>, diagnosticado el {2} en la ODS <b><a href='{1}{0}' target='_blank'>{0}</a></b>.<br/>{4}<br/>{5}"
+        return string.Format("<b>{3}</b>, diagnosticado el {2} en la ODS <b><a href='{1}{0}' target='_blank'>{0}</a></b> hace <b>{7}</b> días.<br/>{4}<br/>{5}<br/>{6}"
                                     , ods
                                     , ResolveUrl("~/ODS/Reparacion?ods=")
                                     , fecha
                                     , Shared.Get(estadoFinal.Split('?')[0]).Nombre
                                     , szSintomas
                                     , szReparacion
+                                    , szPartes
+                                    , dias
                                     );
     }
 
+    public string JoinStrings(List<string> values) {
+        string result = "";
+        for (int i = 0; i < values.Count; i++)
+        {
+            if (i > 0)
+            {
+                if (i == values.Count - 1)
+                    result += " y ";
+                else result += ", ";
+            }
+            result += values[i];
+        }
+        return result;
+    }
     protected void DS_SelectedIndexChanged(object sender, EventArgs e) {
 
         if (string.IsNullOrEmpty(Request.QueryString["modid"]))
@@ -960,7 +986,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         UpdateReparacion(reparacion);
 
-        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, DFotos, UCNuevaCorreccion); // volvemos a desactivar los campos porque enablefields activa algunos
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, RFotos, UCNuevaCorreccion); // volvemos a desactivar los campos porque enablefields activa algunos
 
         string valores = "var repuestos=new Array();";
         if (GR.Rows.Count > 0)
@@ -1324,6 +1350,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 ? Query.GetMySQLDateFormat(DateTime.Now, true) 
                 : Query.GetMySQLDateFormat(TReparacion.Text, true);
             query["reparacion"] = fechaReparacion;
+            query["reparacionv"]= fechaReparacion; // si se desea habilitar el retrazo de las ODS es necesario eliminar este campo.
             query["elaboracion"] = Query.GetMySQLDateFormat(TRevision.Text);
             query["autorizacion"] = Query.GetMySQLDateFormat(TAutorizacion.Text);
             query["lastAccess"] = "SYSDATE()";
@@ -1777,7 +1804,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             StorageClass = Amazon.S3.S3StorageClass.StandardInfrequentAccess,
                             InputStream = Request.Files[i].InputStream,
                             BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaFotosReparacion,
-                            Key = RepairPhoto.GetPhotoName(id, i + DFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
+                            Key = RepairPhoto.GetPhotoName(id, i + RFotos.Items.Count, Path.GetExtension(Request.Files[i].FileName))
                         };
                         fileTransferUtility.Upload(request);
                     }
@@ -1823,7 +1850,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             RFoto.Enabled = estadomarca!=null && estadomarca.parametro2 != null && estadomarca.parametro2.Value > 0 && ViewState["garantiain"] != null;
 
             int fotos = ViewState["garantiain"] != null && estadomarca!=null ? estadomarca.parametro2.Value : 0;
-            fotos -= DFotos.Items.Count;
+            fotos -= RFotos.Items.Count;
             RFoto.Enabled = fotos > 0;
             CVFoto.Attributes["nf"] = fotos<1 ? "1" : fotos.ToString();
             if (fotos > 1) {
@@ -2108,48 +2135,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text + "&corId=" + Request.QueryString["corId"] + "&m=" + (CM.Checked ? 1 : 0));
     }
-
-    protected void DFotos_DeleteCommand(object source, DataListCommandEventArgs e)
-    {
-        string archivo= DFotos.DataKeys[e.Item.ItemIndex].ToString();
-        int posicion = RepairPhoto.GetPosition(archivo);
-
-        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text).OrderBy(x=> RepairPhoto.GetPosition(x)).ToList();
-        for (int i = posicion; i < archivos.Count; i++) {
-            try
-            {
-                DeleteObjectRequest request = new DeleteObjectRequest
-                {
-                    BucketName = S3Bucket.BucketName,
-                    Key = archivos[i]
-                };
-                S3Bucket.amazonS3Client.DeleteObject(request);
-            } catch (Exception ex) {
-                LMensaje.Text = "No se pudo eliminar el archivo: " + RepairPhoto.GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
-                return;
-            }
-
-            if (i == archivos.Count - 1)
-                break;
-
-            try
-            {
-                CopyObjectRequest copiar = new CopyObjectRequest()
-                {
-                    SourceBucket= S3Bucket.BucketName,
-                    DestinationBucket = S3Bucket.BucketName,
-                    SourceKey= archivos[i+1],
-                    DestinationKey= S3Bucket.CarpetaFotosReparacion + "/" + RepairPhoto.GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i+1]))
-                };
-                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
-            } catch (Exception ex) {
-                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i+1]);
-                return;
-            }
-        }
-
-        RepairPhoto.ReloadPhotos(TODS.Text, DFotos);
-    }
     
     protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
     {
@@ -2187,5 +2172,53 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
         }
+    }
+
+    protected void BF_Click(object sender, EventArgs e)
+    {
+        string archivo = ((LinkButton)sender).CommandArgument;
+        int posicion = RepairPhoto.GetPosition(archivo);
+
+        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text).OrderBy(x => RepairPhoto.GetPosition(x)).ToList();
+        for (int i = posicion; i < archivos.Count; i++)
+        {
+            try
+            {
+                DeleteObjectRequest request = new DeleteObjectRequest
+                {
+                    BucketName = S3Bucket.BucketName,
+                    Key = archivos[i]
+                };
+                S3Bucket.amazonS3Client.DeleteObject(request);
+            }
+            catch (Exception ex)
+            {
+                LMensaje.Text = "No se pudo eliminar el archivo: " + RepairPhoto.GetPhotoName(TODS.Text, i, Path.GetFileName(archivos[i]));
+                return;
+            }
+
+            if (i == archivos.Count - 1)
+                break;
+
+            try
+            {
+                CopyObjectRequest copiar = new CopyObjectRequest()
+                {
+                    SourceBucket = S3Bucket.BucketName,
+                    DestinationBucket = S3Bucket.BucketName,
+                    SourceKey = archivos[i + 1],
+                    DestinationKey = S3Bucket.CarpetaFotosReparacion + "/" + RepairPhoto.GetPhotoName(TODS.Text, i, Path.GetExtension(archivos[i + 1]))
+                };
+                CopyObjectResponse response = S3Bucket.amazonS3Client.CopyObject(copiar);
+            }
+            catch (Exception ex)
+            {
+                LMensaje.Text = "No se pudo renombrar el archivo: " + Path.GetFileName(archivos[i + 1]);
+                return;
+            }
+        }
+
+        RepairPhoto.ReloadRepairPhotos(TODS.Text, RFotos, PP, LF);
+        ScriptManager.RegisterClientScriptBlock(UF, UF.GetType(), "reloadphotos", "$('img.lazy').lazyload({event : 'loadphotos'}).trigger('loadphotos');", true);
     }
 }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI.WebControls;
+using Amazon.S3.Model;
 using SDG.Componentes;
 
 /// <summary>
@@ -32,24 +33,67 @@ public class RepairPhoto
         return ods + "-" + (numero + 1) + extension;
     }
 
-    public static int ReloadPhotos(string ods, DataList datalist)
+    public static bool IsImage(object filename)
+    {
+        switch (Path.GetExtension(filename.ToString()).ToLower())
+        {
+            case ".jpg":
+            case ".jpeg":
+                return true;
+        }
+        return false;
+    }
+
+    public static int ReloadRepairPhotos(string ods, Repeater repeater, PlaceHolder holder, Label total)
     {
         if (ods.Length < 5)
         {
-            datalist.DataSource = null;
-            datalist.DataBind();
+            repeater.DataSource = null;
+            repeater.DataBind();
             return 0;
         }
 
         List<Miscelaneos> fotos = new List<Miscelaneos>();
-        List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
-        foreach (string file in archivos)
+        List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosReparacion + "/" + ods);
+        foreach (S3Object file in archivos)
         {
-            string szFile = Path.GetFileName(file);
-            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/" + szFile));
+            string szFile = Path.GetFileName(file.Key);
+            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/" + szFile + "?e=" + file.ETag.Replace("\"", "")));
         }
-        datalist.DataSource = fotos;
-        datalist.DataBind();
+        repeater.DataSource = fotos;
+        repeater.DataBind();
+        if(holder!=null)
+            holder.Visible = fotos.Count > 0;
+        if (fotos.Count == 0)
+            total.Text = "";
+        else total.Text = string.Format("({0} Archivo{1})", fotos.Count, fotos.Count == 1 ? "" : "s");
+        return fotos.Count;
+    }
+
+    public static int ReloadIngressPhotos(string ods, Repeater repeater, PlaceHolder holder, Label total) {
+
+        if (ods.Length < 5)
+        {
+            repeater.DataSource = null;
+            repeater.DataBind();
+            return 0;
+        }
+
+        List<Miscelaneos> fotos = new List<Miscelaneos>();
+        List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosIngreso + "/" + ods);
+        foreach (S3Object file in archivos)
+        {
+            string szFile = Path.GetFileName(file.Key);
+            fotos.Add(new Miscelaneos(szFile, "~/ODS/ArchivoAWS/Ingreso/" + szFile + "?e=" + file.ETag.Replace("\"", "")));
+        }
+        repeater.DataSource = fotos;
+        repeater.DataBind();
+
+        if(holder!=null)
+            holder.Visible = fotos.Count > 0;
+        if (fotos.Count == 0)
+            total.Text = "";
+        else total.Text = string.Format("({0} Foto{1})", fotos.Count, fotos.Count == 1 ? "" : "s");
         return fotos.Count;
     }
 }

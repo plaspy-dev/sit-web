@@ -91,7 +91,7 @@
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField ItemStyle-CssClass="px">
-	                        <ItemTemplate><asp:LinkButton runat="server" ID="D" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
+	                        <ItemTemplate><asp:LinkButton runat="server" ID="E" CssClass="btn btn-danger btn-xs" CausesValidation="False" CommandName="Delete" ToolTip="Eliminar"><i class="fa fa-trash-o"></i></asp:LinkButton></ItemTemplate>
                         </asp:TemplateField>
                         <asp:BoundField DataField="nombre" HeaderText="Código" SortExpression="nombre" />
                         <asp:BoundField DataField="codigo" HeaderText="Referencia" SortExpression="codigo" ItemStyle-Wrap="false" />

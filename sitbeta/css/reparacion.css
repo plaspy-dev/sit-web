@@ -1,0 +1,15 @@
+﻿input[type="text"],textarea { text-transform: uppercase; }
+.tabla { border-collapse: collapse; }
+.tabla td { padding: 1px; }
+.doa {float: right;}
+.sintoma,.reparacion,.repuesto,.falla { max-width: 250px; min-width: 250px;}
+.re.sd { color: #ccc; }
+.re.dd { color: #ccc; text-decoration: line-through;  }
+.re.le { color: #00ff00; }
+.cr label {
+    max-width: 500px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-flex;
+    margin-right: 2px;
+}

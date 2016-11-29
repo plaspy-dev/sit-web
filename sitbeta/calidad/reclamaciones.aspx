@@ -67,7 +67,7 @@
             LEFT JOIN shared AS estado ON (estado.id=descripcion.estado)
             LEFT JOIN shared AS estadofinal ON (estadofinal.id=descripcion.propiedadesEx)
             WHERE 
-            fechas.ingreso>'2016-06-01 00:00:00'
+            fechas.ingreso>'2016-11-20 00:00:00'
             AND fechas.salidaFinal IS NULL 
             AND revision_reclamacion.estado IS NULL
             AND (@cac=0 OR @cac=empleados.sucursal)
@@ -75,7 +75,7 @@
             AND (descripcion.estado IS NOT NULL OR descripcion.propiedadesEx IS NOT NULL)
             AND NOT EXISTS (SELECT 1 FROM movimiento WHERE movimiento.id=fechas.id AND movimiento.enviof IS NULL)
             ORDER BY ureclamacion,
-            id DESC
+            IFNULL(fechas.reparacion,fechas.revision)
             LIMIT 50">
             <SelectParameters>
                 <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" /> 
