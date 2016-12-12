@@ -22,7 +22,8 @@
 </style>
 <%= SDG.Componentes.HtmlUtil.RenderScript("~/js/angular-1.5.3.min.js") %>
 <script type="text/javascript">
-    $(function() {
+    $(function () {
+        $("body").attr("onkeydown", "");
         $("#tmarcas").tabs();
         CheckBoxList.init("#<%= CCodigos.ClientID %>");
         CheckBoxList.init("#<%= CRepuestos.ClientID %>");
@@ -168,6 +169,12 @@
                                     <td><asp:TextBox runat="server" ID="TProbarPropiedades"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td class="tdvt"><asp:HyperLink runat="server" ID="HPoliticas" Text="Políticas"></asp:HyperLink></td>
+                                    <td>
+                                        <asp:FileUpload runat="server" ID="FPoliticas" />
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td></td>
                                     <td><asp:CheckBox runat="server" ID="CFactura" Text="Factura obligatoria" /></td>
                                 </tr>
@@ -175,13 +182,19 @@
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="marca" /></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2" align="right"><asp:Button runat="server" ID="BAceptar" 
+                                    <td>
+                                        <asp:Button runat="server" ID="BEliminar" Visible="false" CausesValidation="false" Text="Eliminar" OnClick="BEliminar_Click" OnClientClick="return confirm('¿Esta seguro de eliminar esta marca?');" />
+                                    </td>
+                                    <td align="right"><asp:Button runat="server" ID="BAceptar" 
                                             Text="Aceptar" ValidationGroup="marca" onclick="BAceptar_Click" /> 
                                         <asp:Button runat="server" ID="BCancelar" CausesValidation="false" 
                                             Text="Cancelar" onclick="BCancelar_Click" /></td>
                                 </tr>
                             </table>
                         </ContentTemplate>
+                        <Triggers>
+                            <asp:PostBackTrigger ControlID="BAceptar" />
+                        </Triggers>
                     </asp:UpdatePanel>
                 </div>
                 <asp:PlaceHolder runat="server" ID="PTabsContenido" Visible="false">

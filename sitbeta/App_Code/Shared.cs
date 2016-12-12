@@ -70,6 +70,8 @@ public class Shared
         SolicitudReingreso=57,
         IMEIMensaje=58,
         ResultadoReclamacion=59,
+        MotivoGarantia = 60,
+        PartesDireccion= 61,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };
@@ -456,16 +458,22 @@ public class Shared
 
     public static string ExtractSN(string valor, int maxlength=-1)
     {
-        Match match = regexSN.Match(valor);
-        if (match.Success)
-            return maxlength==-1 ? match.Groups[1].Value : match.Groups[1].Value.Substring(0, maxlength);
+        if (!string.IsNullOrEmpty(valor))
+        {
+            Match match = regexSN.Match(valor);
+            if (match.Success)
+                return maxlength == -1 ? match.Groups[1].Value : match.Groups[1].Value.Substring(0, maxlength);
+        }
         return null;
     }
 
     public static string ExtractIMEI(string valor) {
-        Match match = regexIMEI.Match(valor);
-        if (match.Success)
-            return match.Groups[2].Value;
+        if (!string.IsNullOrEmpty(valor))
+        {
+            Match match = regexIMEI.Match(valor);
+            if (match.Success)
+                return match.Groups[2].Value;
+        }
         return null;
     }
 

@@ -71,6 +71,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Código problema Motorola", (int)Shared.Tipos.MotorolaCodigoProblema, parent);
             Add("Diagnóstico fuera de garantía", (int)Shared.Tipos.DiagnosticoFueraGarantia, parent);
             Add("Días no hábiles", (int)Shared.Tipos.DiasFestivos, parent);
+            Add("Dirección", (int)Shared.Tipos.PartesDireccion, parent);
             Add("Domicilio Observaciones", (int)Shared.Tipos.DomicilioObservaciones, parent);
             Add("Domicilio Status", (int)Shared.Tipos.DomicilioStatus, parent);
             // Add("Estado barra", (int)Shared.Tipos.EstadoBarra, parent);
@@ -90,6 +91,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Modelos compatibles", (int)Shared.Tipos.ModeloCompatibles, parent);
             Add("Motivo devolución repuestos", (int)Shared.Tipos.MotivoDevolucionRepuestos, parent);
             Add("Motivo estado intemedio", (int)Shared.Tipos.MotivoEstadoIntemedio, parent);
+            Add("Motivo extensión garantía", (int)Shared.Tipos.MotivoGarantia, parent);
             Add("Motivo no prestamo", (int)Shared.Tipos.MotivoNoPrestamo, parent);
             Add("Parámetros cambio de servicio", (int)Shared.Tipos.ParametrosCambioDeServicio, parent);
             Add("Parámetros facturados", (int)Shared.Tipos.ParametrosFacturados, parent);

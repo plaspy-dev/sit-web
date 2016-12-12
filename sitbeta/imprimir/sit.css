@@ -24,7 +24,7 @@ label {
 	font-size: 12px;
 }
 .condiciones {
-	font-size: 8px;
+	font-size: 9px;
 	text-align: justify;
 }
 .ods {
@@ -98,7 +98,7 @@ label {
 	position: absolute; 
 	background:url('exclusivo.png'); 
 	font-size: 15px; 
-	padding: 20px 1px; 
+	padding: 25px 1px; 
 	text-align: center; 
 	color: #cccccc;
 }

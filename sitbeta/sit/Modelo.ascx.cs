@@ -42,6 +42,12 @@ public partial class sit_Modelo : System.Web.UI.UserControl
         get { return TModeloID.Text; }
     }
 
+    public string ModeloName {
+        get {
+            return TModelo.Text;
+        }
+    }
+
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!Page.ClientScript.IsClientScriptIncludeRegistered("modeloSimple"))

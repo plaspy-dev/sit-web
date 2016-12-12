@@ -553,3 +553,6 @@ div#content.navbar-visible {
 .btn-success {
     color: #fff !important;
 }
+.tdvt {
+    vertical-align: top;
+}

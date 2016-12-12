@@ -3,11 +3,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <title>Consulta ODS</title>
-    <% if (string.IsNullOrEmpty(Request.QueryString["f"])) {%>
-        <%: Styles.Render("~/css/odsp") %>
-    <%} else { %>
-        <%: Styles.Render("~/css/odsc") %>
-    <%} %>
+    <%: Styles.Render("~/css/ods") %>
     <%: Scripts.Render("~/js/ods") %>
     <script type="text/javascript">
         $(function () {
@@ -21,7 +17,7 @@
             }
             $("#rf").click(function () {
                 $("#<%= BL.ClientID %>").click();
-                $("#rf").find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+                $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
             });
         });
     </script>
@@ -54,7 +50,8 @@
         </asp:Panel><br />
         <asp:Repeater runat="server" ID="RDatos">
             <HeaderTemplate><table id="rd" class="table table-bordered table-condensed GridView" style="margin-bottom: 0"></HeaderTemplate>
-            <FooterTemplate></table></FooterTemplate>
+            <FooterTemplate>
+                </table></FooterTemplate>
             <ItemTemplate>
                 <tr>
                     <td><%# Eval("Id") %></td>
@@ -62,6 +59,7 @@
                 </tr>
             </ItemTemplate>
         </asp:Repeater>
+        <asp:HyperLink runat="server" ID="HPoliticas" Visible="false" Text="Políticas de garantía" CssClass="politicas pull-right"></asp:HyperLink>
         <asp:PlaceHolder runat="server" ID="PP" Visible="false">
             <!-- The Bootstrap Image Gallery lightbox, should be a child element of the document body -->
 <div id="blueimp-gallery" class="blueimp-gallery blueimp-gallery-controls" data-use-bootstrap-modal="false">

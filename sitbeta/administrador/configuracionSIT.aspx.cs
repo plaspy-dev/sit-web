@@ -69,11 +69,9 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
     protected void TFactura_TextChanged(object sender, EventArgs e)
     {
         List<string> mascaras = new List<string>();
-        string elementos = "";
-        string mascara = JavaScriptUtil.ReplaceMask(TFactura.Text, ref mascaras);
-        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarFactura, mascara, false);
+        string elementos = JavaScriptUtil.GetJavaScriptInputMask(TProbarFactura, TFactura.Text, false);
 
-        string extension = "";
+        /*string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
         {
             if (extension.Length != 0)
@@ -82,9 +80,9 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
         }
 
         if (extension.Length > 0)
-            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
+            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
 
-        ScriptManager.RegisterClientScriptBlock(TProbarFactura, typeof(string), "mascaras", "$(function() { " + extension + elementos + " });", true);
+        ScriptManager.RegisterClientScriptBlock(TProbarFactura, typeof(string), "mascaras", "$(function() { " + elementos + " });", true);
     }
 
     protected void BCache_Click(object sender, EventArgs e) {

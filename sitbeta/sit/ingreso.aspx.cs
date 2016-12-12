@@ -41,15 +41,19 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillDropDown(DMemoria, Shared.Tipos.Memoria);
             Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio);
             Shared.FillDropDown(DTipo, Shared.Tipos.TipoCliente);
+            Shared.FillDropDown(DGarantia, Shared.Tipos.MotivoGarantia);
             SRecibidoPor.SelectParameters["usuario"].DefaultValue = usuario.Id;
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores, usuario.Id);
+
+            PTicketClaro.Visible = usuario.CanUpdate() || usuario.GetGrupo()==(int)CUsuario.Grupos.BarraClaro;
+            RTC.Visible = !usuario.CanUpdate();
 
             TODS.Focus();
             DTVEntrega.MaximunValue =
             DTVCompra.MaximunValue =
             DTVFecha.MaximunValue = DateTime.Now;
             DTVFecha.MinumunValue = DateTime.Now.AddDays(-1);
-            DTVCompra.MinumunValue = DateTime.Now.AddYears(-1);
+            DTVCompra.MinumunValue = DateTime.Now.AddYears(-2);
 
             TDocumento.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("documento").szReservado);
             TSerialBateria.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("bateria").szReservado);
@@ -109,6 +113,11 @@ public partial class sit_ingreso : System.Web.UI.Page
             JavaScriptUtil.RegisterScriptBlock(Page, "inspeccion", varinspeccion);
             // ClientScript.RegisterStartupScript(typeof(string), "inspeccion", varinspeccion, true);
 
+            string direccionpartes = "var direccion=[];";
+            foreach (Shared direccion in Shared.Get(Shared.Tipos.PartesDireccion)) 
+                direccionpartes += string.Format("direccion.push('{0}');", direccion.Nombre.ToLower());
+            JavaScriptUtil.RegisterScriptBlock(Page, "direccion", direccionpartes);
+
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());
             // DCAC.Enabled = usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO;
             Utilidades.SelectInDropDown(DRecibidoPor, usuario.GetID());
@@ -154,6 +163,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "domicilio";
                         query += "motorolaWorkOrder";
                         query += "samsungTicket";
+                        query += "ticketClaro";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -181,6 +191,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             TObservaciones.Text = reader["observaciones"].ToString();
                             DDomicilio.SelectedValue = reader["domicilio"].ToString();
                             TDocumento.Text = reader["usuario"].ToString();
+                            TTicketClaro.Text = reader["ticketClaro"].ToString();
                             if (reader["motorolaWorkOrder"] != DBNull.Value)
                             {
                                 HMotorola.Text = "Work Order Motorola " + reader["motorolaWorkOrder"].ToString();
@@ -273,6 +284,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query += "servicio";
                             query += "contrasena";
                             query += "patron";
+                            query += "garantia_motivo";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
@@ -285,6 +297,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TPropiedades.Text = reader["propiedades"].ToString();
                                 TMin.Text = reader["numero"].ToString();
                                 TCompra.Text = Query.GetFromMySQLDate(reader["compra"]);
+                                Utilidades.SelectInDropDown(DGarantia, reader["garantia_motivo"], Shared.Get(reader["garantia_motivo"].ToString()).Nombre);
                                 Shared.FillDropDown(DColor, Shared.Tipos.Colores, UCModelo.IdModelo);
                                 Utilidades.SelectInDropDown(DColor, reader["color"], Shared.Get(reader["color"].ToString()).Descripcion);
                                 Utilidades.SelectInDropDown(DMotivo, reader["prestamo_motivo"], Shared.Get(reader["prestamo_motivo"].ToString()).Nombre);
@@ -296,6 +309,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TPatron.Text = reader["patron"].ToString();
                                 TContrasena.Text = reader["contrasena"].ToString();
                                 ViewState["motivo_prestamo"] = DMotivo.SelectedValue;
+
+                                if(!string.IsNullOrEmpty(TIMEIP.Text))
+                                    UW.AddAlert(string.Format("<i class='fa fa-2x fa-mobile-phone'></i> Teléfono <b>{0}</b> de prestamo con <b>{1}</b>", UCModeloP.ModeloName, TIMEIP.Text));
 
                                 if (HMotorola.NavigateUrl.Length!=0)
                                     HMotorola.NavigateUrl += "?ods=" + TODS.Text;
@@ -604,10 +620,10 @@ public partial class sit_ingreso : System.Web.UI.Page
 
         RIMEIP.ValidationExpression = "^" + parametros[0] + "$";
 
-        List<string> mascaras = new List<string>();
-        string imei = JavaScriptUtil.ReplaceMask(parametros[0], ref mascaras);
+        // List<string> mascaras = new List<string>();
+        // string imei = JavaScriptUtil.ReplaceMask(parametros[0], ref mascaras);
 
-        JavaScriptUtil.RegisterScriptBlock(UP, "imeip", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TIMEIP, imei, false) + " });");
+        JavaScriptUtil.RegisterScriptBlock(UP, "imeip", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(TIMEIP, parametros[0], false) + " });");
     }
 
     protected void OnModelo_TextChanged(object sender, EventArgs e) {
@@ -637,7 +653,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         RFacturaFormato.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
 
         List<string> mascaras = new List<string>();
-        string imei = JavaScriptUtil.ReplaceMask(parametros[0], ref mascaras);
+        /*string imei = JavaScriptUtil.ReplaceMask(parametros[0], ref mascaras);
         string factura = JavaScriptUtil.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
         string propiedades = JavaScriptUtil.ReplaceMask(marca.szReservado, ref mascaras);
 
@@ -650,18 +666,18 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
 
         if (extension.Length > 0)
-            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
+            extension = "Inputmask.extendDefinitions({ " + extension + " });";*/
 
         // almacenamos la mascara temporalmente
-        JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei", "function maskIMEI() {" + extension + JavaScriptUtil.GetJavaScriptInputMask(TImei, imei, false) + "};");
-        JavaScriptUtil.RegisterScriptBlock(PFactura, "factura", "function maskFactura() { " + JavaScriptUtil.GetJavaScriptInputMask(TFactura, factura, true) + " };");
+        JavaScriptUtil.RegisterScriptBlock(UIMEI, "imei", "function maskIMEI() {" + JavaScriptUtil.GetJavaScriptInputMask(TImei, parametros[0], false) + "};");
+        JavaScriptUtil.RegisterScriptBlock(PFactura, "factura", "function maskFactura() { " + JavaScriptUtil.GetJavaScriptInputMask(TFactura, Shared.GetConfiguracion("formatofactura").szReservado, true) + " };");
         
         CConfirmar.Visible=
         RConfirmar.Visible=
         RePropiedades.Enabled = TPropiedades.Enabled = !string.IsNullOrEmpty(marca.szReservado.Trim());
         if (TPropiedades.Enabled)
         {
-            JavaScriptUtil.RegisterScriptBlock(UA, "prop", "function maskProp() { " + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) + JavaScriptUtil.GetJavaScriptInputMask(TConfirmar, propiedades, false) + " };");
+            JavaScriptUtil.RegisterScriptBlock(UA, "prop", "function maskProp() { " + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, marca.szReservado, false) + JavaScriptUtil.GetJavaScriptInputMask(TConfirmar, marca.szReservado, false) + " };");
         } else {
             JavaScriptUtil.RegisterScriptBlock(UA, "prop", "function maskProp() {}");
             TPropiedades.Text = "";
@@ -698,8 +714,15 @@ public partial class sit_ingreso : System.Web.UI.Page
                 }
             }
         }
-        if (!RCompra.Enabled)
+        REG.Enabled = false;
+        if (RCompra.Enabled) {
+            try {
+                DateTime compra= Convert.ToDateTime(RCompra.Text);
+                REG.Enabled= (DateTime.Now - compra).Days > 365;
+            } catch { }
+        } else {
             TCompra.Text = "";
+        }
         RValor.Enabled = TFactura.Text.Length > 0;
         if (!PFactura.Visible)
             TFactura.Text = TValor.Text= "";
@@ -907,6 +930,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["observaciones"] = TObservaciones.Text.ToUpper();
                 query["usuario"] = TDocumento.Text;
                 query["domicilio"] = DDomicilio.SelectedValue;
+                query["ticketClaro"] = TTicketClaro.Text;
 
                 int datos = 0;
 
@@ -1035,6 +1059,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["propiedades"] = TPropiedades.Text;
                 query["numero"] = TMin.Text;
                 query["compra"] = Query.GetMySQLDateFormat(TCompra.Text);
+                query["garantia_motivo"] = REG.Enabled ? DMotivo.SelectedValue : "";
                 query["color"] = DColor.SelectedValue;
                 query["prestamo_motivo"] = PPrestamo.Visible ? DMotivo.SelectedValue : "";
                 query["prestamo_imei"] = (PPrestamo.Visible && PPrestamoM.Visible) ? TIMEIP.Text : "";
@@ -1689,6 +1714,20 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
     }
 
+    protected void CD_ServerValidate(object source, ServerValidateEventArgs args) {
+
+        args.IsValid = false;
+        string value = args.Value.ToLower().Trim();
+        bool startswith = false;
+        foreach (Shared info in Shared.Get(Shared.Tipos.PartesDireccion)) {
+            string texto = info.Nombre.ToLower();
+            if (value.StartsWith(texto + " "))
+                startswith = true;
+            value = value.Replace(texto + " ", "").Replace(" " + texto, "").Trim();
+        }
+        args.IsValid = startswith && value.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length>2;
+    }
+
     protected void CVFoto_ServerValidate(object source, ServerValidateEventArgs args)
     {
         args.IsValid = false;
@@ -1810,8 +1849,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         RFormatoPropiedades.ValidationExpression = "^" + propiedades + "$";
         TPEF.Text = "";
 
-        List<string> mascaras = new List<string>();
-
+        /*List<string> mascaras = new List<string>();
         propiedades = JavaScriptUtil.ReplaceMask(propiedades, ref mascaras);
 
         string extension = "";
@@ -1823,8 +1861,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
 
         if (extension.Length > 0)
-            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-        JavaScriptUtil.RegisterScriptBlock(UVP, "propef", "$(function() { " + extension
+            extension = "Inputmask.extendDefinitions({ " + extension + " });";*/
+        JavaScriptUtil.RegisterScriptBlock(UVP, "propef", "$(function() { " 
             + JavaScriptUtil.GetJavaScriptInputMask(TPEF, propiedades, false)
             + " });");
     }

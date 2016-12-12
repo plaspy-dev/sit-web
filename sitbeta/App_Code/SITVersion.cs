@@ -11,7 +11,7 @@ using System.Web.UI;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.6";
+    public const string Number = "1.621";
     public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
     // public const int VERSION_FILES = 15;
     public static bool IsDebug {

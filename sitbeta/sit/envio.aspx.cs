@@ -51,10 +51,10 @@ public partial class sit_envio : System.Web.UI.Page
             // creamos la mascara de las factura
             RFFactura.ValidationExpression = RFFactura2.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
 
-            List<string> mascaras = new List<string>();
-            string factura = JavaScriptUtil.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
+            // List<string> mascaras = new List<string>();
+            // string factura = JavaScriptUtil.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
 
-            string extension = "";
+            /*string extension = "";
             for (int i = 0; i < mascaras.Count; i++)
             {
                 if (extension.Length != 0)
@@ -63,8 +63,8 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             if (extension.Length > 0)
-                extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
-            JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { setTimeout(function() { " + extension + " $('.factura').inputmask('" + factura + "');},100); });");
+                extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
+            JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(".factura", "factura", Shared.GetConfiguracion("formatofactura").szReservado, false) + " });");
 
             SDevuelve.SelectParameters["usuario"].DefaultValue =
             SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? ("-" + usuario.Id) : usuario.Id;
@@ -240,6 +240,9 @@ public partial class sit_envio : System.Web.UI.Page
                             query = new Query("telefono");
                             query += "modelo";
                             query += "esn";
+                            query += "prestamo_imei";
+                            query += "prestamo_modelo";
+
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
@@ -249,9 +252,13 @@ public partial class sit_envio : System.Web.UI.Page
 
                                 imei = Shared.ExtractIMEI(imei);
                                 Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == imei);
-                                if (mensaje != null) {
-                                    PAI.Visible = true;
-                                    LAI.Text = mensaje.Descripcion;
+                                if (mensaje != null) 
+                                    UW.AddAlert("<i class='fa fa-warning'></i> " + HttpUtility.HtmlEncode(mensaje.Descripcion));
+
+                                if (!string.IsNullOrEmpty(reader["prestamo_imei"].ToString()))
+                                {
+                                    Shared modeloprestamo = Shared.Get(reader["prestamo_modelo"].ToString());
+                                    UW.AddAlert(string.Format("<i class='fa fa-2x fa-mobile-phone'></i> Teléfono <b>{0}</b> de prestamo con <b>{1}</b>", modeloprestamo.Nombre, reader["prestamo_imei"]));
                                 }
                             }
 

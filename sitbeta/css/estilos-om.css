@@ -425,7 +425,7 @@ a.btn-submit,
 }
 a.btn-submit:hover,
 .btn-submit:hover {
-    background-color: #f10404;
+    background-color: #4944cf;
     color: #FFF;
 }
 a.btn-submit:focus,.btn-submit:focus {
@@ -562,4 +562,7 @@ div#content.navbar-visible {
 
 .ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default {
     color: #221F78;
+}
+.tdvt {
+    vertical-align: top;
 }

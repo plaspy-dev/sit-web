@@ -528,6 +528,18 @@ function onChangeMask(control, mascara, index) {
     } catch (e) {}
 }
 
+function onChangeMaskInput(control, pos, opts) {
+    if (!$(control).is(":focus"))
+        return;
+    try {
+        var texto = opts.regex[pos + 1].replace("[", "").replace("]", "");
+        texto = texto.replace("\u0410-\u044F", "")
+            .replace("\u0401\u0451\u00C0-\u00FF\u00B5", "");
+        $(control).tooltip("option", "content"
+                    , "Valores permitidos: " + texto)
+        .tooltip('open');
+    } catch (e) { }
+}
 
 function fixValidatorPostBack() {
     Page_BlockSubmit = false; if (typeof (webForm) !== 'undefined') webForm.validation_result = true;

@@ -23,7 +23,7 @@
         <asp:ScriptManager runat="server" ID="S"></asp:ScriptManager>
         <div data-role="page">
             <div role="main" class="ui-content">
-                <asp:ImageButton runat="server" ID="ILogo" ImageUrl="~/imagenes/logor.png" PostBackUrl="~/" Width="158" Height="93" />
+                <asp:HyperLink runat="server" ID="H" NavigateUrl="~/"><img src="<%= SITVersion.ResolveClientUrlFlavor(Page, "~/img/logo.png") %>" width="158" height="93" alt="logo" /></asp:HyperLink>
                 <asp:ContentPlaceHolder id="c" runat="server"></asp:ContentPlaceHolder>
             </div>
         </div>

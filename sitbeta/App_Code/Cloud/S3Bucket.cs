@@ -20,6 +20,7 @@ public class S3Bucket
     public const string CarpetaAlmacen = "fabricante";
     public const string CarpetaCasosClaro = "Casos";
     public const string CarpetaSistemas = "sistemas";
+    public const string CarpetaPoliticas = "politicas";
     public const string CarpetaFirmas = "firmas";
     public const string NombreArchivoSistemas = "check.zip";
     public const string ArchivoSistemas = CarpetaSistemas + "/" + NombreArchivoSistemas;

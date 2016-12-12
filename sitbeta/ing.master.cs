@@ -232,6 +232,8 @@ public partial class ing : System.Web.UI.MasterPage
         if (_ImprimirClicked != null)
         {
             _ImprimirClicked(this, evento);
+            if (evento.Cancel)
+                return;
         }
         
         evento.Contenido = evento.Contenido.Replace("../css/",  ResolveClientUrl("~/css/"))
@@ -283,6 +285,8 @@ public partial class ing : System.Web.UI.MasterPage
         if (_ImprimirClicked != null)
         {
             _ImprimirClicked(this, evento);
+            if (evento.Cancel)
+                return;
         }
 
         evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/css/")))

@@ -177,16 +177,19 @@ public partial class sit_claims : System.Web.UI.Page
 
         string estados = "";
         List<Shared> shared = Shared.Get(Shared.Tipos.EstadoFinal);
-        foreach (string estadofinal in consulta.Atributos["estadofinal"].Split(','))
+        try
         {
-            List<Shared> info = shared.Where(x => x.Nombre == estadofinal).ToList();
-            if (info.Count != 0)
+            foreach (string estadofinal in consulta.Atributos["estadofinal"].Split(','))
             {
-                if (estados.Length > 0)
-                    estados += ",";
-                estados += info[0].Id;
+                List<Shared> info = shared.Where(x => x.Nombre == estadofinal).ToList();
+                if (info.Count != 0)
+                {
+                    if (estados.Length > 0)
+                        estados += ",";
+                    estados += info[0].Id;
+                }
             }
-        }
+        } catch { }
 
         if (estados.Length > 0)
             condiciones += string.Format(" AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN ({0}) ", estados);

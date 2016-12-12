@@ -90,7 +90,8 @@ public class CUsuario : Usuario
     {
         Digitadores = 2,
         Tecnicos = 3,
-        TecnicoCAV= 4229
+        TecnicoCAV= 4229,
+        BarraClaro=4238
     };
 
     protected List<Horario> horario = null;

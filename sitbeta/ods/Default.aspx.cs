@@ -33,6 +33,9 @@ public partial class ods_Default : System.Web.UI.Page
             if (!string.IsNullOrEmpty(ods)) {
                 ods= ods.Trim();
                 TODS.Text = ods;
+#if DEBUG
+                ShowODS();
+#endif
             }
         }
         string captcha = Guid.NewGuid().ToString();
@@ -86,6 +89,13 @@ public partial class ods_Default : System.Web.UI.Page
 
                     datos.Add(new MiscelaneosEx("Teléfono", marca.Nombre + " - " + telefono.Nombre, 2));
                     datos.Add(new MiscelaneosEx("IMEI", Shared.ExtractIMEI(reader["esn"].ToString()), 3));
+                    if (!string.IsNullOrEmpty(marca.Extra)) {
+                        HPoliticas.NavigateUrl = "~/ODS/ArchivoAWS/Politicas/" + marca.Extra;
+                        HPoliticas.Visible = true;
+                    } else {
+                        HPoliticas.NavigateUrl = "";
+                        HPoliticas.Visible = false;
+                    }
                 }
 
                 query = new Query("fechas");

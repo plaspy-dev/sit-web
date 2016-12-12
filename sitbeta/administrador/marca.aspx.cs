@@ -6,6 +6,8 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
 using MySql.Data.MySqlClient;
+using Amazon.S3.Transfer;
+using System.IO;
 
 public partial class administrador_marca : System.Web.UI.Page
 {
@@ -50,6 +52,9 @@ public partial class administrador_marca : System.Web.UI.Page
                     TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
                     TPropiedades.Text = marca.szReservado;
                     CFactura.Checked = marca.parametro1 == 1;
+                    BEliminar.Visible = usuario.CanDelete();
+                    if (!string.IsNullOrEmpty(marca.Extra))
+                        HPoliticas.NavigateUrl = "~/ODS/ArchivoAWS/Politicas/" + marca.Extra;
                     ((ing)Master).SetModificacion(LMarcas.SelectedValue);
                 }
             }
@@ -77,6 +82,24 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = TIMEI.Text + "?" + TEstadoFinal.Text;
             query["szReservado"] = TPropiedades.Text;
             query["parametro1"] = CFactura.Checked ? "1" : "";
+            if (FPoliticas.HasFile && FPoliticas.FileContent.Length>0) {
+                string filename = TNombre.Text + Path.GetExtension(FPoliticas.FileName);
+                query["extra"] = filename;
+                try {
+                    TransferUtility fileTransferUtility = new TransferUtility(S3Bucket.amazonS3Client);
+                    TransferUtilityUploadRequest request = new TransferUtilityUploadRequest()
+                    {
+                        StorageClass = Amazon.S3.S3StorageClass.Standard,
+                        InputStream = FPoliticas.FileContent,
+                        BucketName = S3Bucket.BucketName + "/" + S3Bucket.CarpetaPoliticas,
+                        Key = filename
+                    };
+                    fileTransferUtility.Upload(request);
+                } catch (Exception ex) {
+                    LMensaje.Text = "<br/>Error subiendo el archivo " + FPoliticas.FileName + ": " + ex.Message;
+                    return;
+                }
+            }
 
             if (string.IsNullOrEmpty(id))
             {
@@ -337,19 +360,19 @@ public partial class administrador_marca : System.Web.UI.Page
 
         List<string> mascaras = new List<string>();
         string elementos = "";
-        string mascara = JavaScriptUtil.ReplaceMask(TIMEI.Text, ref mascaras);
-        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarIMEI, mascara, false);
+        // string mascara = JavaScriptUtil.ReplaceMask(TIMEI.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarIMEI, TIMEI.Text, false);
 
-        mascara = JavaScriptUtil.ReplaceMask(TEstadoFinal.Text, ref mascaras);
-        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarEstadoFinal, mascara, false);
+        // mascara = JavaScriptUtil.ReplaceMask(TEstadoFinal.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarEstadoFinal, TEstadoFinal.Text, false);
 
-        mascara = JavaScriptUtil.ReplaceMask(TPropiedades.Text, ref mascaras);
-        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarPropiedades, mascara, false);
+        // mascara = JavaScriptUtil.ReplaceMask(TPropiedades.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TProbarPropiedades, TPropiedades.Text, false);
 
-        mascara = JavaScriptUtil.ReplaceMask(TEParametros.Text, ref mascaras);
-        elementos += JavaScriptUtil.GetJavaScriptInputMask(TEPruebaParametros, mascara, false);
+        // mascara = JavaScriptUtil.ReplaceMask(TEParametros.Text, ref mascaras);
+        elementos += JavaScriptUtil.GetJavaScriptInputMask(TEPruebaParametros, TEParametros.Text, false);
 
-        string extension = "";
+        /*string extension = "";
         for (int i = 0; i < mascaras.Count; i++)
         {
             if (extension.Length != 0)
@@ -358,9 +381,9 @@ public partial class administrador_marca : System.Web.UI.Page
         }
 
         if (extension.Length > 0)
-            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
+            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
 
-        ScriptManager.RegisterClientScriptBlock(LMensaje, typeof(string), "mascaras", "$(function() { " + extension + elementos + " });", true);
+        ScriptManager.RegisterClientScriptBlock(LMensaje, typeof(string), "mascaras", "$(function() { " + elementos + " });", true);
     }
 
     protected void BCancelarS_Click(object sender, EventArgs e)
@@ -849,5 +872,25 @@ public partial class administrador_marca : System.Web.UI.Page
         DObligatorio2.DataBind();
         Utilidades.SelectInDropDown(DObligatorio2, info.Extra);
         BAceptarR2.Enabled = Usuario.GetInstance().CanUpdate();
+    }
+
+    protected void BEliminar_Click(object sender, EventArgs e)
+    {
+        using (CConector conector = new CConector())
+        {
+            Query query = new Query("shared");
+            string id = LMarcas.SelectedValue;
+
+            query["szReservado"] = "-1";
+
+            if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1) {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            Shared.Remove(id);
+            Shared.Remove(Shared.Tipos.Marcas);
+            ((ing)Master).SetResultado(TNombre.Text + " eliminada.");
+        }
     }
 }

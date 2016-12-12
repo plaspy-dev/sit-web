@@ -18,8 +18,8 @@ public partial class sit_consultor : System.Web.UI.Page
         {
             if (!Page.ClientScript.IsClientScriptIncludeRegistered("consultor"))
             {
-                Page.ClientScript.RegisterClientScriptInclude("consultor", HtmlUtil.GetAbsoluteURLVersion("ie8/sylvester.js"));
-                Page.ClientScript.RegisterClientScriptInclude("consultor1", HtmlUtil.GetAbsoluteURLVersion("ie8/cssSandpaper.js"));
+                Page.ClientScript.RegisterClientScriptInclude("consultor", HtmlUtil.GetAbsoluteURLVersion("~/js/ie8/sylvester.js"));
+                Page.ClientScript.RegisterClientScriptInclude("consultor1", HtmlUtil.GetAbsoluteURLVersion("~/js/ie8/cssSandpaper.js"));
             }
         }
 

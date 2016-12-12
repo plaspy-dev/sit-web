@@ -9,6 +9,7 @@ using MySql.Data.MySqlClient;
 using System.Text.RegularExpressions;
 using System.Text;
 using System.Data;
+using SDG.Componentes.Web;
 
 public partial class fabricante_informes : System.Web.UI.Page
 {
@@ -113,7 +114,14 @@ public partial class fabricante_informes : System.Web.UI.Page
             }
             condicion += " AND modelo.parametro1 IN (" + usuario["marcas"] + ")";
         }
+
+        if (!RunningQuery.Add(usuario.Id, Context.Items[RequestStats.ItemKeyName].ToString())) {
+            LMensaje.Text = "Actualmente ya se encuentra realizando una consulta, por favor intente nuevamente en unos minutos.";
+            return;
+        }
+
         Conector.SetCookie("fab", DConsulta.SelectedValue);
+
 
         Title = consulta.Nombre;
         GResultados.Columns.Clear();
@@ -168,38 +176,17 @@ public partial class fabricante_informes : System.Web.UI.Page
         GResultados.Visible = true;
 
         ((ing)Master).SetPrintFilePost(GResultados.Rows.Count>0 ? "informe.html" : "", false);
-
-        /*
-        CConector conector = tabla.GetConector();
-        TablasH parser = new TablasH();
-
-        MySqlDataReader reader = conector.Query("SELECT ingreso FROM fechas WHERE id=" + parser.m_naLimites[0].ToString());
-        if (reader != null && reader.Read())
-        {
-
-            DateTime limite = (DateTime)reader[0];
-            if (desde < limite) // esta mezclado
-            {
-                if (hasta < limite)
-                    // ambas fechas estan en el historico
-                    szQuery = parser.ParseQuery(szQuery, 1);
-                else
-                    szQuery = parser.BuildFullQuery(szQuery);
-            }
-        }
-        tabla.SetQuery(szQuery);
-
-        tabla.FillGrilla(GResultados, false);
-        // LResultados.Text = "";
-        LResultados.Text = (tabla.GetNumero() - 1) + " Resultados";
-        HDescargar.Visible = tabla.GetNumero() > 1;
-        HTxt.Visible = tabla.GetNumero() > 1;
-        GResultados.EmptyDataText = "No se encontraron resultados";*/
     }
 
     protected void OnImprimir(object sender, EventArgs e)
     {
         PrintEventArgs print = (PrintEventArgs)e;
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+        if (!RunningQuery.Add(usuario.Id, Context.Items[RequestStats.ItemKeyName].ToString())) {
+            LMensaje.Text = "Actualmente ya se encuentra realizando una consulta, por favor intente nuevamente en unos minutos.";
+            print.Cancel = true;
+            return;
+        }
         print.Contenido = print.Contenido.Replace("$szFechaActual$", DateTime.Now.ToString());
     }
 }

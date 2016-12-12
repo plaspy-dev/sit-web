@@ -5,6 +5,7 @@
 <%@ Register Src="~/debug/WatchTime.ascx" TagName="WatchTime" TagPrefix="Debug" %>
 <%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
+<%@ Register Src="~/sit/ctrl/warnings.ascx" TagPrefix="uc1" TagName="Warnings" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <%: Styles.Render("~/css/ingreso") %>
@@ -45,10 +46,12 @@
         });
     }
     function checkBuyDate() {
+        var compraenabled=false;
         $("#<%= TCompra.ClientID %>").prop("disabled", true);
         enableValidator($("#<%= RCompra.ClientID %>")[0], false);
         $(garantia).each(function() {
             if ($(this).is(":checked")) {
+                compraenabled=true;
                 $("#<%= TCompra.ClientID %>").prop("disabled", false);
                 enableValidator($("#<%= RCompra.ClientID %>")[0], true);
             }
@@ -59,6 +62,31 @@
             if ($("label[for='" + $(this).attr('id') + "']").text().toLowerCase().indexOf('fuera') != -1)
                 enableValidator($("#<%= RFactura.ClientID %>")[0], $(this).is(":checked"));
         });
+        var showExtension=false;
+        if(compraenabled) {
+            var buyDate= $("#<%= TCompra.ClientID %>").datepicker('getDate');
+            if(buyDate) {
+                var currentDate= new Date();
+                var timeDiff=Math.abs(currentDate.getTime() - buyDate.getTime());
+                var days= Math.ceil(timeDiff / (1000 * 3600 * 24));
+                showExtension= days>365;
+            }
+        }
+        $(".egarantia").toggle(showExtension);
+        $("#<%= REG.ClientID %>").enableValidator(showExtension);
+    }
+
+    function cd_ServerValidate(sender, args) {
+        args.IsValid = false;
+        var value = args.Value.toLowerCase().trim();
+        var startswith = false;
+        for (var i in direccion) {
+            var info= direccion[i];
+            if (value.startsWith(info + " "))
+                startswith = true;
+            value = value.replace(new RegExp(info + " ", 'g'), "").replace(new RegExp(" " + info, 'g'), "").trim();
+        }
+        args.IsValid = startswith && value.split(" ").length>2;
     }
 
     function cvFoto_ServerValidate(sender, args) {
@@ -149,6 +177,10 @@
                     $(this).prop("checked", true);
                 }
             }
+            checkBuyDate();
+        });
+
+        $("#<%= TCompra.ClientID %>").datepicker({ onSelect: function () { checkBuyDate(); } }).change(function() {
             checkBuyDate();
         });
         $("#<%= DI.ClientID %> label").each(function() {
@@ -265,6 +297,7 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
+    <uc1:Warnings runat="server" ID="UW" />
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tablesit">
@@ -458,7 +491,12 @@
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td class="tdb">Dirección<asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una dirección." ID="R3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdb">Dirección
+            <asp:RequiredFieldValidator ControlToValidate="TDireccion" ErrorMessage="Por favor ingrese una dirección." ID="R3" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            <asp:CustomValidator runat="server" ID="CD" ErrorMessage="Por favor ingrese una dirección valida." 
+                        ClientValidationFunction="cd_ServerValidate" OnServerValidate="CD_ServerValidate"
+                        Display="Dynamic" SetFocusOnError="true" ControlToValidate="TDireccion">*</asp:CustomValidator>
+        </td>
         <td class="tdb">
             <asp:UpdatePanel ID="UD" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
@@ -823,16 +861,32 @@
     <tr>
         <td class="tdl tdb">Compra<sdg:DateTimeValidator runat="server" ID="DTVCompra" ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha valida." 
                     runat="server" Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha de compra." 
-	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator></td>
-        <td class="tdb"><asp:TextBox runat="server" ID="TCompra" CssClass="fecha"></asp:TextBox></td>
+	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator>
+            <div class="egarantia">Motivo<asp:RequiredFieldValidator ControlToValidate="DGarantia" ErrorMessage="Por favor seleccione un motivo de extensión de garantía." 
+	            ID="REG" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></div>
+        </td>
+        <td class="tdb">
+            <asp:TextBox runat="server" ID="TCompra" CssClass="fecha"></asp:TextBox>
+            <div class="egarantia">
+                <asp:DropDownList ID="DGarantia" runat="server" DataSourceID="SGarantia" AppendDataBoundItems="true" 
+                    DataTextField="nombre" DataValueField="id" CssClass="amc">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SGarantia" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=60 AND szReservado IS NULL ORDER BY nombre">
+                </asp:SqlDataSource>
+            </div>
+        </td>
         <asp:PlaceHolder runat="server" ID="PIF">
-        <td class="tdb tdl" nowrap="nowrap">Serial Batería<asp:RegularExpressionValidator ID="RSerialBateria" ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería valido." 
+        <td class="tdb tdl tdvt" nowrap="nowrap">Serial Batería<asp:RegularExpressionValidator ID="RSerialBateria" ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería valido." 
 		        Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RequiredFieldValidator ControlToValidate="TSerialBateria" ErrorMessage="Por favor ingrese un serial de batería." 
 	            ID="RBateria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
-        <td class="tdb"><asp:TextBox runat="server" ID="TSerialBateria"></asp:TextBox><br /></td>
-        <td class="tdb">Memoria<asp:RequiredFieldValidator ControlToValidate="DMemoria" ErrorMessage="Por favor seleccione una memoria." 
+        <td class="tdb tdvt"><asp:TextBox runat="server" ID="TSerialBateria"></asp:TextBox><br /></td>
+        <td class="tdb tdvt">Memoria<asp:RequiredFieldValidator ControlToValidate="DMemoria" ErrorMessage="Por favor seleccione una memoria." 
 	            ID="RMemoria" runat="server" Display="Dynamic">*</asp:RequiredFieldValidator></td>
-        <td class="tdb tdr">
+        <td class="tdb tdr tdvt">
             <asp:DropDownList ID="DMemoria" runat="server" DataSourceID="SMemoria" AppendDataBoundItems="true" 
                 DataTextField="nombre" DataValueField="id">
                 <asp:ListItem Text="No" Value=""></asp:ListItem>
@@ -845,10 +899,10 @@
         </td>
         </asp:PlaceHolder>
         <asp:PlaceHolder runat="server" ID="PRB" Visible="false">
-            <td class="tdb tdl" style="padding-right: 25px;">Entrega<sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
+            <td class="tdb tdl tdvt" style="padding-right: 25px;">Entrega<sdg:DateTimeValidator runat="server" ID="DTVEntrega" ControlToValidate="TEntrega" ErrorMessage="Por favor ingrese una fecha valida." 
                 Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
-            <td class="tdb"><asp:TextBox runat="server" ID="TEntrega" CssClass="fechahora"></asp:TextBox></td>
-            <td class="tdb tdr" colspan="2">
+            <td class="tdb tdvt"><asp:TextBox runat="server" ID="TEntrega" CssClass="fechahora"></asp:TextBox></td>
+            <td class="tdb tdr tdvt" colspan="2">
                 <asp:Button runat="server" CssClass="pull-right" Visible="false" Text="Ingresar a ST" ID="BIngresoST" CausesValidation="false" OnClick="BIngresoST_Click" />
             </td>
         </asp:PlaceHolder>
@@ -1074,6 +1128,14 @@
                 </asp:SqlDataSource></td>
         <td></td>
         <td></td>
+    </tr>
+    </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PTicketClaro">
+    <tr>
+        <td>Turno Claro<asp:RequiredFieldValidator ControlToValidate="TTicketClaro" ErrorMessage="Por favor ingrese un numero de turno." 
+	        ID="RTC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td><asp:TextBox runat="server" ID="TTicketClaro" CssClass="entero"></asp:TextBox></td>
+        <td colspan="4"></td>
     </tr>
     </asp:PlaceHolder>
     <tr class="altrow">

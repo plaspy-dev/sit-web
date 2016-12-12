@@ -26,7 +26,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public const int MaxRepuestos = 2;
     public const int MaxLenPropiedades = 84;
     public const int MaxFileSize = 1024 * 1024;
-    public const int MaxRepairLines = 30;
+    public const int MaxRepairLines = 40;
     public static Random random = new Random();
     public CConectorMS conectorms = new CConectorMS();
 
@@ -363,6 +363,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "color";
                             query += "modelo_reparacion";
                             query += "compra";
+                            query += "prestamo_imei";
+                            query += "prestamo_modelo";
 
                             DWT.AddTime();
                             string imei=null;
@@ -415,9 +417,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                                 string cleanIMEI = Shared.ExtractIMEI(imei);
                                 Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == cleanIMEI);
-                                if (mensaje != null) {
-                                    PAI.Visible = true;
-                                    LAI.Text= mensaje.Descripcion;
+                                if (mensaje != null) 
+                                    UW.AddAlert("<i class='fa fa-warning'></i> " + HttpUtility.HtmlEncode(mensaje.Descripcion));
+
+                                if (!string.IsNullOrEmpty(reader["prestamo_imei"].ToString())) {
+                                    Shared modeloprestamo = Shared.Get(reader["prestamo_modelo"].ToString());
+                                    UW.AddAlert(string.Format("<i class='fa fa-2x fa-mobile-phone'></i> Teléfono <b>{0}</b> de prestamo con <b>{1}</b>", modeloprestamo.Nombre, reader["prestamo_imei"]));
                                 }
                             }
 
@@ -676,13 +681,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             reader= conector.Query(query.GetSelect("ods={0} AND solicitud IS NOT NULL", null, Query.GetValor(TODS.Text)));
 
                             if (reader != null && reader.Read()) {
-                                PRA.Visible = true;
-                                LRA.Text = string.Format("Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre);
+                                UW.AddAlert(string.Format("<i class='fa fa-legal'></i> Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre));
                             }
                             // Ahora buscamos los reingresos
-
-                            LRR.Text = GetReingresoText(conector, imei, ingresoActual);
-                            PRR.Visible = LRR.Text.Length>0;
+                            string reingresotext = GetReingresoText(conector, imei, ingresoActual);
+                            if(!string.IsNullOrEmpty(reingresotext))
+                                UW.AddAlert("<i class='fa fa-mail-reply-all'></i> " + reingresotext);
 
                             // Antiguos IMEIs
                             RIMEI.DataBind();
@@ -1969,7 +1973,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         List<string> mascaras = new List<string>();
 
-        propiedades = JavaScriptUtil.ReplaceMask(propiedades, ref mascaras);
+        /*propiedades = JavaScriptUtil.ReplaceMask(propiedades, ref mascaras);
 
         string extension = "";
         for (int i = 0; i < mascaras.Count; i++) {
@@ -1979,9 +1983,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
 
         if (extension.Length > 0)
-            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";
+            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
         TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
-        JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " + extension
+        JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " 
             + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) 
             +  " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });");
     }

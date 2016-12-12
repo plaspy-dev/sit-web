@@ -65,7 +65,7 @@ public class JavaScriptUtil
         Utilidades.GetViewState()["jsc"] = lista;
     }
 
-    public static string GetJavaScriptInputMask(TextBox text, string mascara, bool clearOnKillFocus)
+    /*public static string GetJavaScriptInputMask(TextBox text, string mascara, bool clearOnKillFocus)
     {
         bool estatico = true;
         for (int i = 0; i < mascara.Length; i += 3)
@@ -112,6 +112,170 @@ public class JavaScriptUtil
                 }).focusout();
                 }, 100);";
         }
+    }*/
+
+    public static string GetJavaScriptInputMask(string selector, string selectorname, string mascara, bool clearOnKillFocus)
+    {
+        bool estatico = true;
+        for (int i = 0; i < mascara.Length; i++)
+        {
+            if (mascara[i] == '[')
+            {
+                estatico = false;
+                break;
+            }
+        }
+
+        if (estatico)
+        {
+            return "setTimeout(function() { $('"
+                + selector
+                + "').inputmask('remove'); },100);";
+        }
+        else
+        {
+
+            bool dentro = false;
+            string value = "";
+            string jsmask = "";
+            string regex = "";
+
+            for (int i = 0; i < mascara.Length; i++)
+            {
+                if (mascara[i] == '[')
+                {
+                    value = "";
+                    dentro = true;
+                }
+                else if (dentro && mascara[i] == ']')
+                {
+                    dentro = false;
+                    jsmask += "[s]";
+                    regex += ",'[" + value + "]'";
+                    value = "";
+                }
+                else if (!dentro)
+                {
+                    jsmask += mascara[i].ToString();
+                    regex += ",'" + mascara[i] + "'";
+                }
+                else value += mascara[i];
+            }
+            if (regex.StartsWith(","))
+                regex = regex.Substring(1);
+
+            string jsextend = @"Inputmask.extendAliases({
+                " + selectorname + @": {
+                    mask: '" + jsmask + @"',
+                    regex: [" + regex + @"],
+                    definitions:
+                    {
+                        s:
+                        {
+                            validator: function(chrs, maskset, pos, strict, opts) {
+                                return new RegExp(opts.regex[pos], 'i').test(chrs);
+                            }
+                        },
+                                cardinality: 1
+                            },
+                            onKeyValidation: function(chrs, result, opts) {
+                        onChangeMaskInput(this, result.pos, opts);
+                    }
+                }
+            });";
+            return jsextend + "setTimeout(function() { $('"
+                + selector
+                + "').inputmask('"
+                + selectorname
+                + "', {"
+                + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false,")
+                + (CUsuario.GetInstance().CanUpdate() ? "" : "onBeforePaste: function (pastedValue) { return false; }")
+                + @" })
+                .tooltip()
+                .focusout(function() {
+                    $('.ui-tooltip').hide();
+                    $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
+                }).focusout();
+                }, 100);";
+        }
+    }
+
+    public static string GetJavaScriptInputMask(TextBox text, string mascara, bool clearOnKillFocus) {
+        bool estatico = true;
+        for (int i = 0; i < mascara.Length; i++) {
+            if (mascara[i] == '[') {
+                estatico = false;
+                break;
+            }
+        }
+        text.Attributes["title"] = " ";
+        if (estatico)
+        {
+            text.Text = mascara;
+            text.ReadOnly = true;
+            return "setTimeout(function() { $('#"
+                + text.ClientID
+                + "').inputmask('remove'); },100);";
+        } else {
+
+            bool dentro = false;
+            string value = "";
+            string jsmask = "";
+            string regex = "";
+
+            for (int i = 0; i < mascara.Length; i++)
+            {
+                if (mascara[i] == '[') {
+                    value = "";
+                    dentro = true;
+                } else if (dentro && mascara[i] == ']') {
+                    dentro = false;
+                    jsmask += "[s]";
+                    regex += ",'[" + value + "]'";
+                    value = "";
+                } else if (!dentro) {
+                    jsmask += mascara[i].ToString();
+                    regex += ",'" + mascara[i] + "'";
+                } else value += mascara[i];
+            }
+            if (regex.StartsWith(","))
+                regex = regex.Substring(1);
+
+            text.ReadOnly = false;
+            string jsextend = @"Inputmask.extendAliases({
+                " + text.ID + @": {
+                    mask: '" + jsmask + @"',
+                    regex: [" + regex + @"],
+                    definitions:
+                    {
+                        s:
+                        {
+                            validator: function(chrs, maskset, pos, strict, opts) {
+                                return new RegExp(opts.regex[pos], 'i').test(chrs);
+                            }
+                        },
+                                cardinality: 1
+                            },
+                            onKeyValidation: function(chrs, result, opts) {
+                        onChangeMaskInput(this, result.pos, opts);
+                    }
+                }
+            });";
+            return jsextend+ "setTimeout(function() { $('#"
+                + text.ClientID
+                + "').inputmask('"
+                + text.ID
+                + "', {"
+                + (clearOnKillFocus ? "" : "clearMaskOnLostFocus:false,")
+                + (CUsuario.GetInstance().CanUpdate() ? "" : "onBeforePaste: function (pastedValue) { return false; }")
+                + @" })
+                .tooltip()
+                .focusout(function() {
+                    $('.ui-tooltip').hide();
+                    $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
+                }).focusout();
+                }, 100);";
+        }
     }
 
     public static string GetRegularExpression(string configuracion)
@@ -130,7 +294,7 @@ public class JavaScriptUtil
         return resultado;
     }
 
-    public static string ReplaceMask(string mascara, ref List<string> mascaras)
+    /*public static string ReplaceMask(string mascara, ref List<string> mascaras)
     {
         if (string.IsNullOrEmpty(mascara))
             return "";
@@ -172,5 +336,5 @@ public class JavaScriptUtil
             mascara = mascara.Replace(valor, Convert.ToChar(mascaras.Count - 1 + 97).ToString());
         }
         return mascara;
-    }
+    }*/
 }

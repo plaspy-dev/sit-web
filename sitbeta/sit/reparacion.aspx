@@ -7,6 +7,7 @@
 <%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 <%@ Register Src="~/sit/reparacionh/verificacion.ascx" TagPrefix="uc1" TagName="Verificacion" %>
+<%@ Register Src="~/sit/ctrl/warnings.ascx" TagPrefix="uc1" TagName="Warnings" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <%: Styles.Render("~/css/reparacion") %>
@@ -211,9 +212,7 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
-    <asp:Panel runat="server" ID="PRA" Visible="false" CssClass="alert alert-warning"><asp:Label runat="server" ID="LRA"></asp:Label></asp:Panel>
-    <asp:Panel runat="server" ID="PRR" Visible="false" CssClass="alert alert-warning"><asp:Label runat="server" ID="LRR"></asp:Label></asp:Panel>
-    <asp:Panel runat="server" ID="PAI" Visible="false" CssClass="alert alert-warning"><i class="fa fa-warning"></i> <asp:Label runat="server" ID="LAI"></asp:Label></asp:Panel>
+    <uc1:Warnings runat="server" ID="UW" />
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
     <table class="tabla">

@@ -43,3 +43,10 @@
 .hides {
     display: none;
 }
+.egarantia {
+    padding-top: 10px;
+    display: none;
+}
+.egarantia > select {
+    margin-top: -7px;
+}
