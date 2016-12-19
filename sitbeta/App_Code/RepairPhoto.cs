@@ -46,7 +46,7 @@ public class RepairPhoto
 
     public static int ReloadRepairPhotos(string ods, Repeater repeater, PlaceHolder holder, Label total)
     {
-        if (ods.Length < 5)
+        if (string.IsNullOrEmpty(ods))
         {
             repeater.DataSource = null;
             repeater.DataBind();
@@ -54,7 +54,8 @@ public class RepairPhoto
         }
 
         List<Miscelaneos> fotos = new List<Miscelaneos>();
-        List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosReparacion + "/" + ods);
+        List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosReparacion + "/" + ods + ".");
+        archivos.AddRange(S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosIngreso + "/" + ods + "-"));
         foreach (S3Object file in archivos)
         {
             string szFile = Path.GetFileName(file.Key);
@@ -72,7 +73,7 @@ public class RepairPhoto
 
     public static int ReloadIngressPhotos(string ods, Repeater repeater, PlaceHolder holder, Label total) {
 
-        if (ods.Length < 5)
+        if (string.IsNullOrEmpty(ods))
         {
             repeater.DataSource = null;
             repeater.DataBind();
@@ -80,7 +81,8 @@ public class RepairPhoto
         }
 
         List<Miscelaneos> fotos = new List<Miscelaneos>();
-        List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosIngreso + "/" + ods);
+        List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosIngreso + "/" + ods + ".");
+        archivos.AddRange(S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosIngreso + "/" + ods + "-"));
         foreach (S3Object file in archivos)
         {
             string szFile = Path.GetFileName(file.Key);

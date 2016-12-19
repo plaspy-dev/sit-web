@@ -174,13 +174,14 @@ public class JavaScriptUtil
                         {
                             validator: function(chrs, maskset, pos, strict, opts) {
                                 return new RegExp(opts.regex[pos], 'i').test(chrs);
-                            }
-                        },
-                                cardinality: 1
                             },
-                            onKeyValidation: function(chrs, result, opts) {
-                        onChangeMaskInput(this, result.pos, opts);
-                    }
+                            cardinality: 1,
+                            casing: 'upper'
+                        }
+                    },        
+                    onKeyValidation: function(chrs, result, opts) {
+                    onChangeMaskInput(this, result.pos, opts);
+                }
                 }
             });";
             return jsextend + "setTimeout(function() { $('"
@@ -252,12 +253,13 @@ public class JavaScriptUtil
                         {
                             validator: function(chrs, maskset, pos, strict, opts) {
                                 return new RegExp(opts.regex[pos], 'i').test(chrs);
-                            }
-                        },
-                                cardinality: 1
                             },
-                            onKeyValidation: function(chrs, result, opts) {
-                        onChangeMaskInput(this, result.pos, opts);
+                            cardinality: 1,
+                            casing: 'upper'
+                        }
+                    },
+                    onKeyValidation: function(chrs, result, opts) {
+                    onChangeMaskInput(this, result.pos, opts);
                     }
                 }
             });";

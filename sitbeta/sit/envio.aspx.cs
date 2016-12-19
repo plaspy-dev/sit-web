@@ -64,7 +64,7 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (extension.Length > 0)
                 extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
-            JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(".factura", "factura", Shared.GetConfiguracion("formatofactura").szReservado, false) + " });");
+            JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(".factura", "factura", Shared.GetConfiguracion("formatofactura").szReservado, true) + " });");
 
             SDevuelve.SelectParameters["usuario"].DefaultValue =
             SEntrega.SelectParameters["usuario"].DefaultValue = usuario.CanUpdate() ? ("-" + usuario.Id) : usuario.Id;
