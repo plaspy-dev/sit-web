@@ -175,6 +175,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             URF.Visible = true;
                             DTVCompra.Visible = false;
                             DTVFecha.Enabled = !usuario.CanUpdate();
+                            REG.Visible = !usuario.CanUpdate();
                             BAceptar.Enabled = usuario.CanUpdate();
                             BEliminar.Visible = usuario.CanDelete();
                             UCCorreccion.Visible = usuario.CanUpdate();
@@ -717,8 +718,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         REG.Enabled = false;
         if (RCompra.Enabled) {
             try {
-                DateTime compra= Convert.ToDateTime(RCompra.Text);
-                REG.Enabled= (DateTime.Now - compra).Days > 365;
+                DateTime compra= Convert.ToDateTime(TCompra.Text);
+                REG.Enabled= DateTime.Now.AddYears(-1).Date > compra;
             } catch { }
         } else {
             TCompra.Text = "";
@@ -763,7 +764,6 @@ public partial class sit_ingreso : System.Web.UI.Page
 
         if (!IsValid) 
             return;
-
         if (!UCCorreccion.IsValid()) {
             LMensaje.Text = "Por favor seleccione un tipo de correción.";
             return;

@@ -92,15 +92,18 @@ label {
 .fb {
 	background-color: #fff;
 }
-.exclusivo {
+.exclusivo2, .exclusivo {
 	width: 33%;
-	height: 48px;
+	height: 18px;
 	position: absolute; 
 	background:url('exclusivo.png'); 
 	font-size: 15px; 
-	padding: 25px 1px; 
+	padding: 55px 1px; 
 	text-align: center; 
 	color: #cccccc;
+}
+.exclusivo2 {
+	padding: 25px 1px; 
 }
 .firma {
 	height: 89px;
@@ -110,4 +113,25 @@ label {
 }
 .tverificacion td {
 	white-space: nowrap;
+}
+.l3 {
+	min-height: 4em;
+}
+.l2 {
+	min-height: 3em;
+}
+.l4 {
+	min-height: 5em;
+}
+.ba {
+	float: right;
+	border: 1px solid #333;
+	padding: 5px;
+	margin-right: 5px;
+}
+.sa {
+	float: right;
+	font-weight: bold;
+	display: inline-block;
+	padding: 5px;
 }

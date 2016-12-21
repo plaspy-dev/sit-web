@@ -67,9 +67,9 @@
             var buyDate= $("#<%= TCompra.ClientID %>").datepicker('getDate');
             if(buyDate) {
                 var currentDate= new Date();
-                var timeDiff=Math.abs(currentDate.getTime() - buyDate.getTime());
-                var days= Math.ceil(timeDiff / (1000 * 3600 * 24));
-                showExtension= days>365;
+                currentDate.setYear(currentDate.getFullYear()-1);
+                currentDate.setHours(0,0,0,0);
+                showExtension= currentDate>buyDate;
             }
         }
         $(".egarantia").toggle(showExtension);

@@ -763,17 +763,43 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         string fecha = "";
         int dias = 0;
+        string entregado = "";
+        int diasentregado = 0;
 
         query = new Query("fechas");
 
         query += "reparacion";
+        query += "salidaFinal";
 
         MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(ods)));
         if (reader != null && reader.Read()) {
 
             DateTime reparacion = (DateTime)reader["reparacion"];
             dias = (int)(ingresoActual - reparacion).TotalDays;
-            fecha = reparacion.ToString();            
+            fecha = reparacion.ToString();
+            try
+            {
+                DateTime entrega = (DateTime)reader["salidafinal"];
+                diasentregado = (int)(ingresoActual - entrega).TotalDays;
+                entregado = "Entregado el " + entrega.ToString();
+            } catch { }
+        }
+
+        if (string.IsNullOrEmpty(entregado)) { // es una regional
+            query = new Query("movimiento");
+
+            query += "llegadaf";
+            reader = conector.Query(query.GetSelect("id=" + Query.GetValor(ods)));
+            if (reader != null && reader.Read())
+            {
+                try
+                {
+                    DateTime entrega = (DateTime)reader["llegadaf"];
+                    diasentregado = (int)(ingresoActual - entrega).TotalDays;
+                    entregado = "Devuelto el " + entrega.ToShortDateString();
+                }
+                catch { }
+            }
         }
 
         query = new Query("descripcion");
@@ -821,7 +847,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         if (!string.IsNullOrEmpty(szPartes))
             szPartes = "<b>Repuestos</b>: " + szPartes;
 
-        return string.Format("<b>{3}</b>, diagnosticado el {2} en la ODS <b><a href='{1}{0}' target='_blank'>{0}</a></b> hace <b>{7}</b> días.<br/>{4}<br/>{5}<br/>{6}"
+        return string.Format("<b>{3}</b>, diagnosticado el {2} en la ODS <b><a href='{1}{0}' target='_blank'>{0}</a></b> hace <b>{7}</b> días.<br/>{8} hace <b>{9}</b> días.<br/>{4}<br/>{5}<br/>{6}"
                                     , ods
                                     , ResolveUrl("~/ODS/Reparacion?ods=")
                                     , fecha
@@ -830,6 +856,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     , szReparacion
                                     , szPartes
                                     , dias
+                                    , entregado
+                                    , diasentregado
                                     );
     }
 

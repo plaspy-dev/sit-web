@@ -55,7 +55,7 @@ public class RepairPhoto
 
         List<Miscelaneos> fotos = new List<Miscelaneos>();
         List<S3Object> archivos = S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosReparacion + "/" + ods + ".");
-        archivos.AddRange(S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosIngreso + "/" + ods + "-"));
+        archivos.AddRange(S3Bucket.ListFilesObject(S3Bucket.CarpetaFotosReparacion + "/" + ods + "-"));
         foreach (S3Object file in archivos)
         {
             string szFile = Path.GetFileName(file.Key);
