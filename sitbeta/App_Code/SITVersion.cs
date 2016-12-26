@@ -11,7 +11,7 @@ using System.Web.UI;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.621";
+    public const string Number = "1.63";
     public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
     // public const int VERSION_FILES = 15;
     public static bool IsDebug {
@@ -39,7 +39,10 @@ public class SITVersion
 
         if (string.IsNullOrEmpty(SITFlavor))
             return file;
-        int index= file.LastIndexOf(".");
+        int index = -1;
+        if (file.EndsWith("/"))
+            index = file.Length - 1;
+        else index= file.LastIndexOf(".");
         if (index == -1)
             return file;
         return file.Insert(index, "-" + SITFlavor);

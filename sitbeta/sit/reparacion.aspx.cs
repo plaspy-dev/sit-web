@@ -222,6 +222,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
+            SDevolucion.SelectParameters["cacuser"].DefaultValue = usuario.CanUpdate() ? "0" : usuario.GetCaCPrincipal();
 
             GEI.Columns[0].Visible = usuario.CanDelete();
 
@@ -237,6 +238,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             DTVReparacion.MaximunValue =
             DTVRevision.MaximunValue = DateTime.Now;
             DWT.AddTime();
+            if(!usuario.CanUpdate())
+                JavaScriptUtil.RegisterScriptBlock(this, "canpaste", string.Format("$(function() {{ $('#{0},#{1}').bind('cut copy paste',function(e) {{e.preventDefault();return false;}}); }});", TUsuario.ClientID, TCentro.ClientID));
+
             using (CConector conector = new CConector())
             {
                 if (!string.IsNullOrEmpty(Request.QueryString["ods"]))
@@ -365,6 +369,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "compra";
                             query += "prestamo_imei";
                             query += "prestamo_modelo";
+                            query += "solicitud";
 
                             DWT.AddTime();
                             string imei=null;
@@ -424,6 +429,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     Shared modeloprestamo = Shared.Get(reader["prestamo_modelo"].ToString());
                                     UW.AddAlert(string.Format("<i class='fa fa-2x fa-mobile-phone'></i> Teléfono <b>{0}</b> de prestamo con <b>{1}</b>", modeloprestamo.Nombre, reader["prestamo_imei"]));
                                 }
+
+                                if(reader["solicitud"]!=DBNull.Value)
+                                    UW.AddAlert(string.Format("<i class='fa fa-legal'></i> Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre));
                             }
 
                             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
@@ -1043,7 +1051,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         // correccion para algunos estados que muestran los parametros sin necesidad.
         Shared estado = Shared.Get(DEstado.SelectedValue);
-        DParametro.Visible =
+        RParametro.Visible= 
+        DParametro.Visible = DParametro.Items.Count>1;
             UCModelo.Visible =
             estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1;
 
@@ -1076,7 +1085,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             DTVRevision.MaximunValue = DateTime.Now;
 
         Shared estado = Shared.Get(DEstado.SelectedValue);
-        RModelo.Enabled = RParametro.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1; // es un estado final que exige cambio modelo y parametro.
+        RParametro.Enabled = DParametro.Items.Count > 1;
+        RModelo.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1; // es un estado final que exige cambio modelo y parametro.
         RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
 
         CheckFotoValidator();
@@ -1250,6 +1260,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 LMensaje.Text = string.Format("Se ha superado el número máximo de repuestos a usar ({0}).", MaxRepuestos);
                 return;
             }
+
+            TUsuario.Text = TUsuario.Text.Trim();
 
             UpdateValidators();
             Validate("");
@@ -1918,8 +1930,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         Shared estado= Shared.Get(DEstado.SelectedValue);
 
         // es un estado final
-        DParametro.Visible =
-            UCModelo.Visible= 
+        UCModelo.Visible= 
             estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1;
         RMotivo.Visible= RObsMotivo.Visible= 
         DMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2;
@@ -1947,11 +1958,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 LParametro.Text= "Motivo";
                 Shared.FillDropDown(DParametro, Shared.Tipos.ParametrosFacturados);
                 break;
+            case "62":
+                LParametro.Text = "Motivo";
+                Shared.FillDropDown(DParametro, Shared.Tipos.ParametrosFueraDeGarantia);
+                break;
             default:
                 LParametro.Text= "Parámetro";
-                DParametro.DataBind();
+                DParametro.Items.Clear();
                 break;
         }
+        RParametro.Visible= 
+        DParametro.Visible = DParametro.Items.Count > 1;
 
         string propiedades = estado.Descripcion;
         if (propiedades == null)

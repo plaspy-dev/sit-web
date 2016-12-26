@@ -95,6 +95,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Motivo no prestamo", (int)Shared.Tipos.MotivoNoPrestamo, parent);
             Add("Parámetros cambio de servicio", (int)Shared.Tipos.ParametrosCambioDeServicio, parent);
             Add("Parámetros facturados", (int)Shared.Tipos.ParametrosFacturados, parent);
+            Add("Parámetros fuera de garantía", (int)Shared.Tipos.ParametrosFueraDeGarantia, parent);
             Add("Problemas", (int)Shared.Tipos.Problemas, parent);
             Add("Regionales", (int)Shared.Tipos.Regionales, parent);
             Add("Resultado calidad", (int)Shared.Tipos.ResultadoCalidad, parent);

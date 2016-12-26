@@ -173,6 +173,7 @@
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                     <asp:ListItem Text="Parámetros cambio de servicio" Value="33"></asp:ListItem>
                     <asp:ListItem Text="Parámetros facturados" Value="34"></asp:ListItem>
+                    <asp:ListItem Text="Parámetros fuera de garantía" Value="62"></asp:ListItem>
                 </asp:DropDownList>
             </td>
             <td></td>
@@ -392,7 +393,7 @@
                         ,shared.parametro1
                         ,shared.szReservado
                         ,shared.extra
-                        ,IF(shared.extra='33', 'Parámetros cambio de servicio', IF(shared.extra='34', 'Parámetros facturados','')) AS parametroadicional
+                        ,CASE shared.extra WHEN 33 THEN 'Parámetros cambio de servicio' WHEN 34 THEN 'Parámetros facturados' WHEN 62 THEN 'Parámetros fuera de garantía' END AS parametroadicional
                         ,parametro1.nombre AS parametro1nombre
                         ,shared.szParametro2
                         ,shared.szParametro1

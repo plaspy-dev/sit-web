@@ -30,6 +30,7 @@
     var maxSizeFile=<%= MaxFileSize %>;
     var dropBateria = $();
     var dropMemoria = $();
+    var rFotos=0;
 
     function onValidate_Problemas(sender, args) {
         args.IsValid = false;
@@ -98,7 +99,9 @@
                     requiredphotos= inspeccion[$(this).val()];
             }
         });
-
+        requiredphotos-=rFotos;
+        if(requiredphotos<0)
+            requiredphotos=0;
         sender.errormessage="Por favor seleccione por lo menos " + requiredphotos + " archivos";
         var inputFoto=$("#<%= FFoto.ClientID %>")[0];
         if (inputFoto.files.length >= requiredphotos) {
@@ -164,7 +167,7 @@
         CheckBoxList.init("#<%= CCI.ClientID %>");
 
         setInterval(updateDateTimeValidators, 5000);
-        $("#<%= TObservaciones.ClientID %>,#<%= TComentarios.ClientID %>")
+        $("#<%= TObservaciones.ClientID %>,#<%= TComentarios.ClientID %>,.autogrow")
             .autoGrow();
 
         $("#<%= BEliminar.ClientID %>").click(function() {
@@ -231,10 +234,10 @@
         });
         var $rf=$("#rf"); 
         if($($rf.attr("href")).length==0) 
-            $rf.click(function() { return false; }).attr("href", null).find(".fa").hide();
+            $rf.click(function() { return false; }).attr("href", null).find(".fa:not(.fa-file-image-o)").hide();
         else $rf.click(function () {
             $($(this).attr("href")).toggle();
-            $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+            $(this).find(".fa:not(.fa-file-image-o)").toggleClass("fa-chevron-down fa-chevron-up");
             $('img.lazy').trigger('loadphotos');
             return false;
         });
@@ -255,6 +258,13 @@
             $(window).resize();
             return false;
         });
+
+        $("#<%= RReingreso.ClientID %>_0,#<%= RReingreso.ClientID %>_1").change(function() {
+            var checked=$("#<%= RReingreso.ClientID %>_1").is(":checked");
+            $(".rsolicitud").toggle(checked);
+            $("#<%= RSol.ClientID %>").enableValidator(checked);
+        }).change();
+
         if(!localStorage["hidesecurity"]) 
             $("#btnsec").click();
     });
@@ -860,7 +870,7 @@
     </tr>
     <tr>
         <td class="tdl tdb">Compra<sdg:DateTimeValidator runat="server" ID="DTVCompra" ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha valida." 
-                    runat="server" Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha de compra." 
+                    Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator><asp:RequiredFieldValidator ControlToValidate="TCompra" ErrorMessage="Por favor ingrese una fecha de compra." 
 	                ID="RCompra" runat="server" Display="Dynamic" SetFocusOnError="false">*</asp:RequiredFieldValidator>
             <div class="egarantia">Motivo<asp:RequiredFieldValidator ControlToValidate="DGarantia" ErrorMessage="Por favor seleccione un motivo de extensión de garantía." 
 	            ID="REG" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></div>
@@ -911,7 +921,7 @@
     <tr>
         <td colspan="6" class="tdHeader">
             <div>
-            <a data-toggle="collapse" id="rf" class="rfa" href="#collapse1">Registro fotográfico <asp:Label runat="server" ID="LF"></asp:Label>
+            <a data-toggle="collapse" id="rf" class="rfa" href="#collapse1"><i class="fa fa-file-image-o"></i> Registro fotográfico <asp:Label runat="server" ID="LF"></asp:Label>
                     <span class="pull-right">
                         <i class="fa fa-chevron-down"></i>
                     </span>
@@ -1105,7 +1115,7 @@
         </td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PDomicilio">
-    <tr>
+    <tr class="tdl tdr">
         <td>Domicilio</td>
         <td><asp:DropDownList ID="DDomicilio" runat="server">
                     <asp:ListItem Text="Sin confirmar" Value=""></asp:ListItem>
@@ -1131,21 +1141,57 @@
     </tr>
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PTicketClaro">
-    <tr>
+    <tr class="tdl tdr tdb">
         <td>Turno Claro<asp:RequiredFieldValidator ControlToValidate="TTicketClaro" ErrorMessage="Por favor ingrese un numero de turno." 
 	        ID="RTC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td><asp:TextBox runat="server" ID="TTicketClaro" CssClass="entero"></asp:TextBox></td>
-        <td colspan="4"></td>
+        <td>Reingreso</td>
+        <td>
+            <asp:RadioButtonList runat="server" ID="RReingreso" RepeatColumns="2" CssClass="rreingreso">
+                <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                <asp:ListItem Text="Si" Value="1"></asp:ListItem>
+            </asp:RadioButtonList>
+        </td>
+        <td><span class="rsolicitud">Solicitud</span><asp:RequiredFieldValidator ControlToValidate="DSolicitud" ErrorMessage="Por favor selecione una solicitud." 
+	                            ID="RSol" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td><asp:DropDownList ID="DSolicitud" runat="server" DataSourceID="SSolicitud" CssClass="rsolicitud anchomaxcombo" AppendDataBoundItems="true" 
+                DataTextField="nombre" DataValueField="id">
+                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+            </asp:DropDownList>
+            <asp:SqlDataSource ID="SSolicitud" runat="server" 
+                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=57 AND szReservado IS NULL ORDER BY nombre">
+            </asp:SqlDataSource></td>
     </tr>
     </asp:PlaceHolder>
-    <tr class="altrow">
+    <asp:PlaceHolder runat="server" ID="POIngreso">
+    <tr>
+        <td colspan="6" class="tdHeader">Observaciones ingreso</td>
+    </tr>
+    </asp:PlaceHolder>
+    <tr class="altrow tdr tdl">
         <td valign="top">Observaciones</td>
         <td colspan="5"><asp:TextBox runat="server" ID="TObservaciones" TextMode="MultiLine" Rows="1" Width="98%"></asp:TextBox></td>
     </tr>
-    <tr>
+    <tr class="tdr tdl tdb">
         <td valign="top">Comentarios</td>
         <td colspan="5"><asp:TextBox runat="server" ID="TComentarios" TextMode="MultiLine" Rows="1" Width="98%"></asp:TextBox></td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="POReparacion">
+    <tr>
+        <td colspan="6" class="tdHeader">Observaciones reparación</td>
+    </tr>
+    <tr class="tdr tdl">
+        <td valign="top">Usuario<asp:RegularExpressionValidator ID="EU" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 
+                    ValidationExpression=".{200,}" runat="server" >*</asp:RegularExpressionValidator></td>
+        <td colspan="5"><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+    </tr>
+    <tr class="tdr tdl tdb">
+        <td valign="top">Centro de servicio</td>
+        <td colspan="5"><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
         <td colspan="6" style="word-break: break-word;">
             <asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label>

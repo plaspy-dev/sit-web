@@ -72,6 +72,7 @@ public class Shared
         ResultadoReclamacion=59,
         MotivoGarantia = 60,
         PartesDireccion= 61,
+        ParametrosFueraDeGarantia=62,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

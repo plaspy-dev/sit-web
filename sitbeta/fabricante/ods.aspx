@@ -287,7 +287,7 @@
             <tr>
                 <td colspan="4" class="tdHeader">
                     <div>
-                        <a data-toggle="collapse" id="rfi" class="rfa" href="#collapsei">Registro fotográfico Ingreso
+                        <a data-toggle="collapse" id="rfi" class="rfa" href="#collapsei"><i class="fa fa-file-image-o"></i> Registro fotográfico Ingreso
                                 <span class="pull-right">
                                     <asp:Label runat="server" ID="LFI"></asp:Label>
                                     <i class="fa fa-chevron-down"></i>
@@ -320,7 +320,7 @@
             <tr>
                 <td colspan="4" class="tdHeader">
                     <div>
-                    <a data-toggle="collapse" id="rfr" class="rfa" href="#collapser">Registro fotográfico Reparación
+                    <a data-toggle="collapse" id="rfr" class="rfa" href="#collapser"><i class="fa fa-file-image-o"></i> Registro fotográfico Reparación
                         <span class="pull-right"><asp:Label runat="server" ID="LFR"></asp:Label><i class="fa fa-chevron-down"></i></span>
                     </a></div></td>
             </tr>

@@ -42,6 +42,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio);
             Shared.FillDropDown(DTipo, Shared.Tipos.TipoCliente);
             Shared.FillDropDown(DGarantia, Shared.Tipos.MotivoGarantia);
+            Shared.FillDropDown(DSolicitud, Shared.Tipos.SolicitudReingreso);
             SRecibidoPor.SelectParameters["usuario"].DefaultValue = usuario.Id;
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores, usuario.Id);
 
@@ -135,6 +136,9 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             Shared.FillCheckList(CP, Shared.Tipos.Problemas);
 
+            if (!usuario.CanUpdate())
+                JavaScriptUtil.RegisterScriptBlock(this, "canpaste", string.Format("$(function() {{ $('#{0},#{1}').bind('cut copy paste',function(e) {{e.preventDefault();return false;}}); }});", TUsuario.ClientID, TCentro.ClientID));
+
             DWT.AddTime();
 
             using (CConector conector = new CConector())
@@ -164,6 +168,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "motorolaWorkOrder";
                         query += "samsungTicket";
                         query += "ticketClaro";
+                        query += "observacionFinal";
+                        query += "observacionUsuario";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -180,6 +186,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                             BEliminar.Visible = usuario.CanDelete();
                             UCCorreccion.Visible = usuario.CanUpdate();
                             PConfirmar.Visible = false;
+
+                            TUsuario.Text = reader["observacionUsuario"].ToString();
+                            TCentro.Text = reader["observacionFinal"].ToString();
 
                             ViewState["ods"] =
                                 TODS.Text = reader["numero"].ToString();
@@ -286,6 +295,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             query += "contrasena";
                             query += "patron";
                             query += "garantia_motivo";
+                            query += "solicitud";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
@@ -310,8 +320,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TPatron.Text = reader["patron"].ToString();
                                 TContrasena.Text = reader["contrasena"].ToString();
                                 ViewState["motivo_prestamo"] = DMotivo.SelectedValue;
-
-                                if(!string.IsNullOrEmpty(TIMEIP.Text))
+                                RReingreso.SelectedValue = reader["solicitud"].ToString() != "" ? "1" : "0";
+                                if (!string.IsNullOrEmpty(TIMEIP.Text))
                                     UW.AddAlert(string.Format("<i class='fa fa-2x fa-mobile-phone'></i> Teléfono <b>{0}</b> de prestamo con <b>{1}</b>", UCModeloP.ModeloName, TIMEIP.Text));
 
                                 if (HMotorola.NavigateUrl.Length!=0)
@@ -545,6 +555,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             ((ing)Master).SetODS(TODS.Text, PReparacion.Visible);
                             DWT.AddTime();
                             RepairPhoto.ReloadIngressPhotos(TODS.Text, RFotos, PP, LF);
+                            ScriptManager.RegisterClientScriptBlock(URF, URF.GetType(), "rFotos", "rFotos=" + RFotos.Items.Count + ";", true);
                             DWT.AddTime();
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "")));
                         }
@@ -585,6 +596,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         LCiudad.Text = cac.Descripcion;
         bool regional = string.IsNullOrEmpty(cac.szReservado) || cac.szReservado.ToLower().StartsWith("r");
         bool barra = cac.parametro1 != null;
+        POIngreso.Visible= 
+        POReparacion.Visible = barra;
         PInconsistencias.Visible = regional && !barra;
         PDomicilio.Visible =
         PPrestamo.Visible = !regional && !barra;
@@ -754,11 +767,14 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
 
         RE.Enabled = TEntrega.Text.Length>0;
+        RSol.Enabled = RReingreso.SelectedValue == "1";
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
     {
         LMensaje.Text = "";
+        TUsuario.Text = TUsuario.Text.Trim();
+
         UpdateValidators();
         Validate("");
 
@@ -768,6 +784,9 @@ public partial class sit_ingreso : System.Web.UI.Page
             LMensaje.Text = "Por favor seleccione un tipo de correción.";
             return;
         }
+#if DEBUG
+        // return;
+#endif
 
         // validamos primero el imei que se encuentre en la lista
         List<Shared> imeis = Shared.Get(Shared.Tipos.Imeis).Where(x => x.parametro1.ToString() == UCModelo.IdModelo).ToList();
@@ -932,6 +951,11 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["domicilio"] = DDomicilio.SelectedValue;
                 query["ticketClaro"] = TTicketClaro.Text;
 
+                if (POReparacion.Visible) {
+                    query["observacionFinal"] = TCentro.Text.ToUpper().Trim();
+                    query["observacionUsuario"] = TUsuario.Text.ToUpper().Trim();
+                }
+
                 int datos = 0;
 
                 for (int i = 0; i < CCI.Items.Count; i++)
@@ -1059,7 +1083,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["propiedades"] = TPropiedades.Text;
                 query["numero"] = TMin.Text;
                 query["compra"] = Query.GetMySQLDateFormat(TCompra.Text);
-                query["garantia_motivo"] = REG.Enabled ? DMotivo.SelectedValue : "";
+                query["garantia_motivo"] = REG.Enabled ? DGarantia.SelectedValue : "";
                 query["color"] = DColor.SelectedValue;
                 query["prestamo_motivo"] = PPrestamo.Visible ? DMotivo.SelectedValue : "";
                 query["prestamo_imei"] = (PPrestamo.Visible && PPrestamoM.Visible) ? TIMEIP.Text : "";
@@ -1067,6 +1091,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["servicio"] = DServicio.SelectedValue;
                 query["patron"] = TPatron.Text;
                 query["contrasena"] = TContrasena.Text;
+                query["solicitud"] = RReingreso.SelectedValue == "1" ? DSolicitud.SelectedValue : null;
 
                 if (string.IsNullOrEmpty((string)ViewState["ods"]))
                 {
@@ -1744,6 +1769,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                     totalPictures= inspeccionfoto.parametro2.Value;
             } catch { }
         }
+        totalPictures -= RFotos.Items.Count;
+        if (totalPictures < 0)
+            totalPictures = 0;
         CVFoto.ErrorMessage = string.Format("Por favor seleccione por lo menos {0} archivos.", totalPictures);
 
         if (Request.Files.Count >= totalPictures)
@@ -1907,6 +1935,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         }
 
         RepairPhoto.ReloadIngressPhotos(TODS.Text, RFotos, PP, LF);
+        ScriptManager.RegisterClientScriptBlock(URF, URF.GetType(), "rFotos", "rFotos=" + RFotos.Items.Count + ";", true);
         ScriptManager.RegisterClientScriptBlock(URF, URF.GetType(), "reloadphotos", "$('img.lazy').lazyload({event : 'loadphotos'}).trigger('loadphotos');", true);
     }
 }

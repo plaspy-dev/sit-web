@@ -166,6 +166,7 @@
     $inicio(function () {
         $("#<%= DEstado.ClientID %>,.sintoma").change(fixValidatorPostBack); // fix para algun validador que falla, ASP y Mono.
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
+        $(".nmodelo").toggle($("#<%= UCModelo.ClientID %>_TModelo").length == 1);
         $("#parametroEstadoI").toggle($("#<%= DMotivo.ClientID %>").length == 1);
         $("#<%= BRepuestos.ClientID %>").click(function() {
             addDialog("#<%= PRepuestos.ClientID %>", "#dRepuestos", true);
@@ -510,7 +511,7 @@
                                             <Columns>
                                                 <asp:TemplateField HeaderText="Repuesto" ItemStyle-Wrap="false">
                                                     <ItemTemplate>
-                                                        <asp:CheckBox runat="server" ID="CR" Text='<%# Eval("nombre") %>' Checked="false" />
+                                                        <asp:CheckBox runat="server" ID="CR" Enabled='<%# Eval("enabled").ToString()=="1" %>' Text='<%# Eval("nombre") %>' Checked="false" />
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:BoundField HeaderText="Entrega" DataField="entrega" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
@@ -527,9 +528,10 @@
                                 ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                                 SelectCommand="SELECT solicitud_items.repuesto,CONCAT(items.nombre, ' - ', items.descripcion) AS nombre,solicitud_items.entrega
-                                        ,solicitud_items.entregadopor
+                                        ,solicitud_items.entregadopor,IF(@cacuser=0 OR @cacuser=usuarios.descripcion, 1, 0) AS enabled
                                         FROM solicitud_items 
                                         LEFT JOIN items ON (items.id=solicitud_items.repuesto)
+                                        LEFT JOIN usuarios ON (usuarios.id=solicitud_items.entregadopor)
                                         WHERE ods=@ods
                                         AND removido='0000-00-00 00:00:00'
                                         AND entrega IS NOT NULL
@@ -538,6 +540,7 @@
                                         ">
                                 <SelectParameters>
                                     <asp:ControlParameter ControlID="TODS" PropertyName="Text" Name="ods" />
+                                    <asp:Parameter Name="cacuser" DefaultValue="-1" />
                                 </SelectParameters>
                             </asp:SqlDataSource>
                         </div>
@@ -668,7 +671,7 @@
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td>Nuevo modelo<asp:RequiredFieldValidator ControlToValidate="UCModelo$TModeloID" ErrorMessage="Por favor ingrese un nuevo modelo." ID="RModelo" 
+        <td><span class="nmodelo">Nuevo modelo</span><asp:RequiredFieldValidator ControlToValidate="UCModelo$TModeloID" ErrorMessage="Por favor ingrese un nuevo modelo." ID="RModelo" 
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>
             <asp:UpdatePanel runat="server" ID="UModelo" UpdateMode="Conditional">
@@ -722,7 +725,7 @@
     <tr>
         <td colspan="5" class="tdHeader">
             <div>
-            <a data-toggle="collapse" id="rf" class="rfa" href="#collapse1">Registro fotográfico <asp:Label runat="server" ID="LF"></asp:Label>
+            <a data-toggle="collapse" id="rf" class="rfa" href="#collapse1"><i class="fa fa-file-image-o"></i> Registro fotográfico <asp:Label runat="server" ID="LF"></asp:Label>
                 <span class="pull-right">
                     <i class="fa fa-chevron-down"></i>
                 </span>
@@ -836,7 +839,10 @@
                     <td><asp:Label runat="server" ID="LConsolidadasCentro"></asp:Label></td>
                 </tr>
                 <tr>
-                    <td valign="top">Usuario</td>
+                    <td valign="top">Usuario
+                        <asp:RegularExpressionValidator ID="EU" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 
+                    ValidationExpression=".{200,}" runat="server" >*</asp:RegularExpressionValidator>
+                    </td>
                     <td><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
                 </tr>
                 <tr class="altrow">
