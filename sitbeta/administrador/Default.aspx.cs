@@ -69,6 +69,7 @@ public partial class administrador_Default : System.Web.UI.Page
 
             Add("Ciudades", (int)Shared.Tipos.Ciudades, parent);
             Add("Código problema Motorola", (int)Shared.Tipos.MotorolaCodigoProblema, parent);
+            Add("Condición Ingreso", (int)Shared.Tipos.CondicionIngreso, parent);
             Add("Diagnóstico fuera de garantía", (int)Shared.Tipos.DiagnosticoFueraGarantia, parent);
             Add("Días no hábiles", (int)Shared.Tipos.DiasFestivos, parent);
             Add("Dirección", (int)Shared.Tipos.PartesDireccion, parent);
@@ -79,7 +80,6 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Estados Inspección física", (int)Shared.Tipos.EstadoInspeccionFisica, parent);
             Add("Estados Intermedios", (int)Shared.Tipos.EstadoIntermedio, parent);
             Add("Estados Samsung", (int)Shared.Tipos.SamsungStatus, parent);
-            Add("Garantía", (int)Shared.Tipos.Garantia, parent);
             Add("Grupo teléfonos", (int)Shared.Tipos.GrupoTelefono, parent);
             Add("Grupo repuestos", (int)Shared.Tipos.GrupoRepuesto, parent);
             Add("Guía estado", (int)Shared.Tipos.EstadoGuia, parent);
@@ -193,6 +193,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     CNecesita2.Text = "Requiere verificación";
                     barra.HeaderText =
                         CNecesita3.Text = "Barra";
+                    PCIngreso.Visible = true;
                     DAmdocs.DataSource = AmdocsStatus.GetEstados();
                     DAmdocs.DataBind();
                     break;
@@ -218,8 +219,9 @@ public partial class administrador_Default : System.Web.UI.Page
                     CNecesita2.Text = "Requiere motivo";
                     DAmdocs.DataSource = AmdocsStatus.GetEstados();
                     DAmdocs.DataBind();
+                    PCIngreso.Visible = true;
                     break;
-                case (int)Shared.Tipos.Garantia:
+                case (int)Shared.Tipos.CondicionIngreso:
                     GResultado.GetGridColumn("Requiere fecha de compra").Visible =
                         GResultado.GetGridColumn("Excluyente").Visible = 
                     CNecesita2.Visible= 
@@ -370,7 +372,18 @@ public partial class administrador_Default : System.Web.UI.Page
                 }
                 query["szReservado"] = todos ? "" : final;
             }
+            if (PCIngreso.Visible) {
 
+                int parametros = 0;
+                for (int i = 0; i < CCI.Items.Count; i++)
+                {
+                    if (CCI.Items[i].Selected)
+                    {
+                        parametros += Convert.ToInt32(CCI.Items[i].Value);
+                    }
+                }
+                query["parametro3"] = parametros==0 ? "" : parametros.ToString();
+            }
             if (HId.Value.Length == 0)
             {
                 if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoInspeccionFisica) {
@@ -396,6 +409,14 @@ public partial class administrador_Default : System.Web.UI.Page
 
             Shared.Remove(HId.Value);
             Shared.Remove((Shared.Tipos)Enum.Parse(typeof(Shared.Tipos), HTipo.Value));
+            switch (Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.EstadoIntermedio:
+                    Shared.Remove(Shared.Tipos.EstadoFinal);
+                    break;
+                case (int)Shared.Tipos.EstadoFinal:
+                    Shared.Remove(Shared.Tipos.EstadoIntermedio);
+                    break;
+            }
             Session["szMensaje"] = mensaje;
             Response.Redirect(Request.Url.AbsolutePath + "?tipo=" + HTipo.Value);
         }
@@ -454,8 +475,16 @@ public partial class administrador_Default : System.Web.UI.Page
                     foreach (ListItem item in LModelos.Items) 
                         item.Selected = todos || valores.Contains(item.Value);
                 }
+                if (PCIngreso.Visible) {
+                    int datos = info.parametro3 ?? 0;
+                    for (int i = 0; i < CCI.Items.Count; i++)
+                    {
+                        int temp = Convert.ToInt32(CCI.Items[i].Value);
+                        CCI.Items[i].Selected = (temp & datos) == temp;
+                    }
+                }
                 break;
-            case (int)Shared.Tipos.Garantia:
+            case (int)Shared.Tipos.CondicionIngreso:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;
                 CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CE")).Checked;
                 break;

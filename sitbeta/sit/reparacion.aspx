@@ -562,9 +562,11 @@
                             AND (szReservado NOT LIKE -1 OR szReservado IS NULL) 
                             AND (@fabricante=1 OR nombre!='Escalado al fabricante')
                             AND (@fabricante=1 OR nReservado=14 OR szReservado IS NULL OR FIND_IN_SET(@modelo, szReservado)!=0)
+                            AND (@fabricante=1 OR parametro3&@cingreso)
                             ORDER BY nombre">
                             <SelectParameters>
                                 <asp:Parameter Name="fabricante" DefaultValue="0" />
+                                <asp:Parameter Name="cingreso" DefaultValue="0" />
                                 <asp:ControlParameter Name="modelo" ControlID="HModelo" PropertyName="Value" />
                             </SelectParameters>
                 </asp:SqlDataSource></td>

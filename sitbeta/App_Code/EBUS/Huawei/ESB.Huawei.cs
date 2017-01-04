@@ -11,6 +11,18 @@ using System.Text.RegularExpressions;
 /// </summary>
 public partial class ESB
 {
+    /*public static DateTime CutDate = new DateTime(2016, 11, 1);
+    public static DateTime MaxCutDate = new DateTime(2016, 12, 29);*/
+    public static string FixHuaweiDate(DateTime date, bool horas=false) {
+        /*if (date < CutDate) { // es menor al corte
+            date= date.AddDays(36);
+            if (date > MaxCutDate) {
+                date= date.AddDays(-1);
+            }
+        }*/
+        return Query.GetMySQLDateFormat(date, horas);
+    }
+
     public static INPUTDATAINFO _HuaweiUpdate(Conector conector, string ods) {
 
         INPUTDATAINFO inputdatainfo = new INPUTDATAINFO();
@@ -24,6 +36,7 @@ public partial class ESB
 
         // Fin desconocidos
         // info.REPAIRENGINEER = "Mateo Ejemplo Prado"; // Actualmente se esta enviando asi pero deberia ir nombre del tecnico que lo hizo
+
 
         Query query = new Query("ods");
 
@@ -45,6 +58,7 @@ public partial class ESB
             else info.WARRANTYDETAIL = "W"; // W garantia y OOW fuera de garantia
             info.INVOICECODE= reader["factura"].ToString();
         }
+        bool facturado = false;
 
         query = new Query("clienteods");
 
@@ -81,7 +95,8 @@ public partial class ESB
 
             info.CONTACTPHONEMOBILE = 
             info.BUYPHONEMOBILE = reader["numero"].ToString();
-            info.PURCHASEDATE = Query.GetMySQLDateFormat(reader["compra"].ToString());
+            info.PURCHASEDATE = "";
+            try { info.PURCHASEDATE = Query.GetMySQLDateFormat((DateTime)reader["compra"]); } catch { }
             info.PSID = Shared.ExtractIMEI(reader["esn"].ToString());
             info.SN = Shared.ExtractSN(reader["propiedades"].ToString());
             modelo = Shared.Get(reader["modelo"].ToString());
@@ -89,6 +104,8 @@ public partial class ESB
             info.PRODUCTMODEL = modelo.szParametro2;
             info.ITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro3.Split(';')[0].Trim() : color.szParametro1.Split(';')[0].Trim();
         }
+
+        DateTime ingreso= DateTime.MinValue;
 
         query = new Query("fechas");
 
@@ -99,14 +116,23 @@ public partial class ESB
         reader = conector.Query(query.GetSelect("id=" + ods));
         if (reader != null && reader.Read())
         {
-            info.ACCEPTDATE= Query.GetMySQLDateFormat((DateTime)reader["ingreso"], true);
+            ingreso = (DateTime)reader["ingreso"];
+            info.ACCEPTDATE= FixHuaweiDate(ingreso, true);
             try {
                 info.TAKEDATE =
-                info.FINISHDATE = Query.GetMySQLDateFormat((DateTime)reader["reparacion"], true);
+                info.FINISHDATE = FixHuaweiDate((DateTime)reader["reparacion"], true);
                 // La de entrega es la misma de reparacion.
                 // info.TAKEDATE = Query.GetMySQLDateFormat((DateTime)reader["salidafinal"], true);
             } catch { }
         }
+
+        // Fix BuyDate
+        /*if (ingreso < CutDate && !string.IsNullOrEmpty(info.PURCHASEDATE)) {
+            DateTime buyDate = Query.GetFromMySQLDate(info.PURCHASEDATE);
+            if ((ingreso - buyDate).TotalDays > 324) {
+                info.PURCHASEDATE = FixHuaweiDate(buyDate);
+            }
+        }*/
 
         query = new Query("descripcion");
 
@@ -142,9 +168,12 @@ public partial class ESB
                     } else info.WARRANTYDETAIL = "OW";
                 }
                 if (HuaweiUtils.EstadosFinalesFacturado.Contains(estado))
+                {
+                    facturado = true;
                     info.REMARK = "Penalized";
+                }
             }
-            
+
             if (!string.IsNullOrEmpty(info.NEWPSID)) { // es un cambio de telefono
 
                 nuevoModelo = Shared.Get(reader["nuevo_modelo"].ToString());
@@ -188,19 +217,8 @@ public partial class ESB
             {
                 Shared sintoma = Shared.Get(reader["csintoma"].ToString());
                 Shared reparacion = Shared.Get(reader["creparacion"].ToString());
-                if (reparacion.Nombre == HuaweiUtils.CodigoReparacionTarjeta)
-                {// es un cambio de board
-                    string[] codigos = nuevoModelo.szParametro3.Split(';');
-                    if (codigos.Length > 1 && !string.IsNullOrEmpty(codigos[1]))
-                    {
-                        info.REPAIRWAY = reparacion.Extra;
-                        info.NEWITEMCODE =
-                        info.BOARDITEMCODE = codigos[1].Trim();
-                    }
-                } else if (reparacion.Nombre == HuaweiUtils.CodigoCambioEquipo) {
-                    info.REPAIRWAY = reparacion.Extra;
-                }
-                switch (pos) {
+                switch (pos)
+                {
                     case 0:
                         info.FAULT1 = sintoma.szParametro3;
                         info.SPARECODE1 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
@@ -223,6 +241,30 @@ public partial class ESB
                         info.FAULTOTHERS = sintoma.szParametro3;
                         break;
                 }
+
+                if (facturado)
+                {
+                    info.REPAIRWAY = info.WARRANTYDETAIL == "DOA" ? "101A" : "101";
+                    info.NEWPSID =
+                    info.NEWSN =
+                    info.BOARDITEMCODE =
+                    info.NEWITEMCODE = null;
+                } else {
+                    if (reparacion.Nombre == HuaweiUtils.CodigoReparacionTarjeta)
+                    {// es un cambio de board
+                        string[] codigos = nuevoModelo.szParametro3.Split(';');
+                        if (codigos.Length > 1 && !string.IsNullOrEmpty(codigos[1]))
+                        {
+                            info.REPAIRWAY = reparacion.Extra;
+                            info.NEWITEMCODE =
+                            info.BOARDITEMCODE = codigos[1].Trim();
+                        }
+                    }
+                    else if (reparacion.Nombre == HuaweiUtils.CodigoCambioEquipo)
+                    {
+                        info.REPAIRWAY = reparacion.Extra;
+                    }
+                }
                 pos++;
             }
         }
@@ -235,7 +277,7 @@ public partial class ESB
             info.BUYPHONETEL = "0000142";
 
         // Verificamos si el IMEI de salida es el mismo de entrada entonces es un facturado, reportar como actualizacion de software
-        if (info.PSID == info.NEWPSID) {
+        /*if (info.PSID == info.NEWPSID) {
             // Dejamos el sintoma uno
             // info.FAULT1 = 
             info.SPARECODE1 =
@@ -255,7 +297,8 @@ public partial class ESB
             // Ahora la reparacion es actualizacion de software
             info.REPAIRWAY = HuaweiUtils.CodigoReparacionActualizacionSoftware;
             info.REMARK = "Penalized";
-        } else if (string.IsNullOrEmpty(info.NEWPSID)) {
+        } else*/
+        if (string.IsNullOrEmpty(info.NEWPSID)) {
             string newitemcode, boarditemcode;
             try {
                 if (HuaweiUtils.GetItemCodeByIMEI(info.NEWPSID, out newitemcode, out boarditemcode))

@@ -295,6 +295,31 @@
                     <td><asp:TextBox runat="server" ID="TParametro2" CssClass="entero"></asp:TextBox></td>
                 </tr>
             </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PCIngreso" Visible="false">
+            <tr>
+                <td style="vertical-align: top">Condición de ingreso</td>
+                <td>
+                    <asp:CheckBoxList runat="server" ID="CCI" DataSourceID="SCondicionIngreso" RepeatColumns="2" DataTextField="nombre" DataValueField="id" CssClass="tgrid cingreso" Width="100%">
+                    </asp:CheckBoxList>
+                    <asp:SqlDataSource ID="SCondicionIngreso" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT 
+POW(2,r.i-1) AS id
+,nombre 
+FROM shared 
+LEFT JOIN (
+SELECT id, @curRow:=@curRow+1 AS i
+FROM shared 
+JOIN (SELECT @curRow:=0) r
+WHERE nReservado=11 AND (szReservado!='-1' OR szReservado IS NULL) 
+ORDER BY id
+) AS r ON (r.id=shared.id)
+WHERE nReservado=11 AND (szReservado!='-1' OR szReservado IS NULL) ORDER BY IFNULL(szReservado,0)&1=0;">
+                    </asp:SqlDataSource>
+                </td>
+            </tr>
+            </asp:PlaceHolder>
           <tr>
             <td></td>
             <td><asp:CheckBox runat="server" ID="CNecesita" Visible="false" Text="Necesita" /></td>

@@ -220,7 +220,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             CUsuario.FillDropDown(DTecnico, CUsuario.Grupos.Tecnicos, STecnico.SelectParameters["usuario"].DefaultValue);
             if (usuario.CanUpdate())
                 SEstado.SelectParameters["fabricante"].DefaultValue = "1";
-            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
+            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value, SEstado.SelectParameters["cingreso"].DefaultValue);
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoEstadoIntemedio);
             SDevolucion.SelectParameters["cacuser"].DefaultValue = usuario.CanUpdate() ? "0" : usuario.GetCaCPrincipal();
 
@@ -309,8 +309,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             try
                             {
                                 int datos_ingreso = Convert.ToInt32(reader["datos"]);
-                                if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16)
-                                {
+                                SEstado.SelectParameters["cingreso"].DefaultValue = datos_ingreso.ToString();
+                                if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16) {
                                     TDOA.Visible = true;
                                     BAceptar.OnClientClick = "onCheckDOA();";
                                 }
@@ -434,7 +434,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     UW.AddAlert(string.Format("<i class='fa fa-legal'></i> Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre));
                             }
 
-                            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value);
+                            Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value, SEstado.SelectParameters["cingreso"].DefaultValue);
 
                             query = new Query("empleados");
 

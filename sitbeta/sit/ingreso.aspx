@@ -488,7 +488,10 @@
         </td>
     </tr>
     <tr>
-        <td class="tdl tdb">Teléfono<asp:RegularExpressionValidator ID="RTelefono" ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono valido" 
+        <td class="tdl tdb">Teléfono
+            <asp:RequiredFieldValidator ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un número de teléfono." 
+	            ID="RT" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            <asp:RegularExpressionValidator ID="RTelefono" ControlToValidate="TTelefono" ErrorMessage="Por favor ingrese un teléfono valido" 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TTelefono" ValidationExpression="^[0-9]+$" ID="RETelefono" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td class="tdb">
@@ -608,7 +611,10 @@
                 </Triggers>
             </asp:UpdatePanel>
         </td>
-        <td>MIN<asp:RegularExpressionValidator ID="RMIN" ControlToValidate="TMin" ErrorMessage="Por favor ingrese un MIN valido" 
+        <td>MIN
+            <asp:RequiredFieldValidator ControlToValidate="TMin" ErrorMessage="Por favor ingrese un número de MIN." 
+	            ID="RM" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+            <asp:RegularExpressionValidator ID="RMIN" ControlToValidate="TMin" ErrorMessage="Por favor ingrese un MIN valido" 
 		Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator><asp:RegularExpressionValidator ControlToValidate="TMin" ValidationExpression="^[0-9]+$" ID="REMin" runat="server" 
 	                                    ErrorMessage="Por favor ingrese un numero entero." Display="Dynamic" SetFocusOnError="True">*</asp:RegularExpressionValidator></td>
         <td class="tdr"><asp:TextBox runat="server" ID="TMin" Width="145px" CssClass="likenumero amc"></asp:TextBox></td>

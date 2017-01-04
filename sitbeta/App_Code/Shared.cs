@@ -25,7 +25,7 @@ public class Shared
         CodigosReparacion=8,
         EstadoInspeccionFisica=9,
         InspeccionFisica=10,
-        Garantia=11,
+        CondicionIngreso=11,
         Problemas=12,
         Modelos = 13,
         EstadoFinal=14,
@@ -91,6 +91,7 @@ public class Shared
     public int nReservado { get; set; }
     public int? parametro1 { get; set; }
     public int? parametro2 { get; set; }
+    public int? parametro3 { get; set; }
     public string Extra { get; set; }
     public string szParametro1 { get; set; }
     public string szParametro2 { get; set; }
@@ -276,6 +277,7 @@ public class Shared
                 query += "nReservado";
                 query += "parametro1";
                 query += "parametro2";
+                query += "parametro3";
                 query += "szParametro1";
                 query += "szParametro2";
                 query += "szParametro3";
@@ -297,6 +299,8 @@ public class Shared
                             item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                         if (reader["parametro2"] != DBNull.Value)
                             item.parametro2 = Convert.ToInt32(reader["parametro2"]);
+                        if (reader["parametro3"] != DBNull.Value)
+                            item.parametro3 = Convert.ToInt32(reader["parametro3"]);
                         item.nReservado = Convert.ToInt32(reader["nReservado"]);
                         item.szParametro1 = reader["szParametro1"].ToString();
                         item.szParametro2 = reader["szParametro2"].ToString();
@@ -330,6 +334,7 @@ public class Shared
                 query += "nReservado";
                 query += "parametro1";
                 query += "parametro2";
+                query += "parametro3";
                 query += "szParametro1";
                 query += "szParametro2";
                 query += "szParametro3";
@@ -352,6 +357,8 @@ public class Shared
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)
                         item.parametro2 = Convert.ToInt32(reader["parametro2"]);
+                    if (reader["parametro3"] != DBNull.Value)
+                        item.parametro3 = Convert.ToInt32(reader["parametro3"]);
                     item.nReservado = Convert.ToInt32(reader["nReservado"]);
                 }
             }

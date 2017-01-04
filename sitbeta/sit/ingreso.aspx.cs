@@ -70,7 +70,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             TFecha.Text = Query.GetFromMySQLDate(DateTime.Now, true);
 
-            Shared.FillCheckList(CCI, Shared.Tipos.Garantia);
+            Shared.FillCheckList(CCI, Shared.Tipos.CondicionIngreso);
             string excluyentes = "";
             string garantia = "";
             List<int> ids = new List<int>();
@@ -1273,8 +1273,10 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 query["salidafinal"] = Query.GetMySQLDateFormat(TEntrega.Text, true);
                 query["lastAccess"] = "SYSDATE()";
-                if (DEstado.SelectedValue != (string)ViewState["estado"])
+                if (DEstado.SelectedValue != (string)ViewState["estado"]) {
+                    query["reparacionv"] = 
                     query["reparacion"] = DEstado.SelectedValue == "" ? "" : "SYSDATE()";
+                }
 
                 if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
                 {
