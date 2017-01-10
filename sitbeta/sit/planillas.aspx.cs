@@ -32,7 +32,7 @@ public partial class sit_planillas : System.Web.UI.Page
     protected void Page_Load(object sender, EventArgs e)
     {
 #if DEBUG
-        // LMensaje.Visible=true;
+        LMensaje.Visible=true;
 #endif
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);

@@ -73,7 +73,7 @@
                             <ItemTemplate>
                                 <asp:CheckBox runat="server" ID="C" 
                                     Checked='<%# Eval("entrega")!=DBNull.Value %>' 
-                                    Enabled='<%# ((Eval("entrega")==DBNull.Value && ViewState["estadof"]== null) || CUsuario.GetInstance().CanUpdate()) && Eval("removido").ToString()=="0000-00-00 00:00:00" %>' />
+                                    Enabled='<%# ((Eval("entrega")==DBNull.Value && ViewState["estadof"]== null && Eval("enabled").ToString()=="1") || (CUsuario.GetInstance().CanUpdate() && Eval("enabled").ToString()=="1") || CUsuario.GetInstance().CanAdmin()) && Eval("removido").ToString()=="0000-00-00 00:00:00" %>' />
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField>
@@ -81,7 +81,7 @@
                             <ItemTemplate>
                                 <asp:CheckBox runat="server" ID="L" 
                                     Checked='<%# Eval("legalizado")!=DBNull.Value %>'
-                                    Eanbled='<%# CUsuario.GetInstance().CanUpdate() || Eval("legalizado")==DBNull.Value %>' />
+                                    Enabled='<%# CUsuario.GetInstance().CanAdmin() || (CUsuario.GetInstance().CanUpdate() && Eval("enabled").ToString()=="1") || (Eval("legalizado")==DBNull.Value && Eval("enabled").ToString()=="1") %>' />
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField ItemStyle-HorizontalAlign="Right">
@@ -105,7 +105,7 @@
                         <asp:TemplateField HeaderText="Devolución" ItemStyle-Wrap="false">
                             <ItemTemplate>
                                 <asp:DropDownList ID="D" runat="server" DataSourceID="SDevolucion" CssClass="anchomaxcombo" 
-                                    Enabled='<%# CUsuario.GetInstance().CanUpdate() && Eval("entrega")!=DBNull.Value %>' 
+                                    Enabled='<%# CUsuario.GetInstance().CanUpdate() && Eval("entrega")!=DBNull.Value && Eval("enabled").ToString()=="1" %>' 
                                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" SelectedValue='<%# Eval("motivodevolucion") %>'>
                                     <asp:ListItem Text="(Ninguna)" Value=""></asp:ListItem>
                                 </asp:DropDownList>
@@ -130,14 +130,17 @@
                         ,solicitud_items.solicitante
                         ,solicitud_items.solicitud_devolucion
                         ,solicitud_items.id
+                        ,IF(@cacuser=0 OR @cacuser=entregadou.descripcion, 1, 0) AS enabled
                         FROM solicitud_items 
                         LEFT JOIN items ON (items.id=solicitud_items.repuesto)
                         LEFT JOIN usuarios AS tecnico ON (tecnico.id=solicitud_items.solicitante)
+                        LEFT JOIN usuarios AS entregadou ON (entregadou.id=solicitud_items.entregadopor)
                         WHERE 
                         solicitud_items.ods=@ods
                         ORDER BY fecha">
                     <SelectParameters>
                         <asp:ControlParameter ControlID="TODS" PropertyName="Text" Name="ods" />
+                        <asp:Parameter Name="cacuser" DefaultValue="-1" />
                     </SelectParameters>
                 </asp:SqlDataSource>
             </td>

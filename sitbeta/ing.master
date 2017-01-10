@@ -188,7 +188,7 @@
         <div class="hide" id="navbar">
             <div class="panel panel-default">
                 <div class="panel-heading"><h4>Navegador</h4></div>
-                <div class="panel-body">
+                <div class="panel-body" style="min-width: 220px">
             <asp:TreeView ID="TMenu" runat="server" EnableViewState="False" ExpandImageUrl="~/img/menubg.png" CollapseImageUrl="~/img/menubg.png">
                 <SelectedNodeStyle CssClass="linkMenu linkMenuA" ImageUrl="~/img/menuover.png" />
                 <NodeStyle CssClass="linkMenu" />

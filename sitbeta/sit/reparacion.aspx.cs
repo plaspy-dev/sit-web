@@ -693,8 +693,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             }
                             // Ahora buscamos los reingresos
                             string reingresotext = GetReingresoText(conector, imei, ingresoActual);
-                            if(!string.IsNullOrEmpty(reingresotext))
-                                UW.AddAlert("<i class='fa fa-mail-reply-all'></i> " + reingresotext);
+                            if (!string.IsNullOrEmpty(reingresotext))
+                            {
+                                UW.AddAlert("<i class='fa fa-mail-reply'></i> " + reingresotext);
+                                reingresotext = GetReingresosText(conector, imei, ingresoActual);
+                                if (!string.IsNullOrEmpty(reingresotext))
+                                {
+                                    UW.AddAlert("<i class='fa fa-mail-reply-all'></i> " + reingresotext);
+                                }
+                            }
+
+                            
 
                             // Antiguos IMEIs
                             RIMEI.DataBind();
@@ -739,6 +748,40 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         JavaScriptUtil.RegisterStartUpBlock(this);
         DWT.Stop();
+    }
+
+    protected string GetReingresosText(Conector conector, string imei, DateTime ingresoActual)
+    {
+        string resultado = "";
+        Query query = new Query("telefono");
+        int reingresos = 0;
+
+        query += "telefono.id";
+        query += "fechas.ingreso";
+
+        MySqlDataReader reader= conector.Query(query.GetSelect("telefono.id<{0} AND telefono.esn={1} ORDER BY telefono.id DESC"
+            , "LEFT JOIN fechas ON (fechas.id=telefono.id)"
+            , Query.GetValor(TODS.Text), Query.GetValor(imei)));
+        if (reader != null) {
+            reader.Read(); // Omitimos la primera ODS
+            while (reader.Read()) {
+                reingresos++;
+                resultado+= string.Format("<b><a href='{0}{1}' target='_blank'>{1}</a></b> {2}<br/>"
+                    , ResolveClientUrl("~/ODS/Reparacion/?ods=")
+                    , reader["id"]
+                    , reader["ingreso"]
+                    );
+            }
+        }
+        if (reingresos == 0)
+            return null;
+        return "<a href='#dcrei' id='arei'>"
+            + string.Format("<b>{0} Reingreso{1}</b>", reingresos, reingresos == 1 ? "" : "s")
+            + "<span class='pull-right'><i class='fa fa-chevron-down'></i></span></a>"
+            + "<div class='hidet' id='dcrei'>"
+            + resultado
+            + "</div>"
+            ;
     }
 
     protected string GetReingresoText(Conector conector, string imei, DateTime ingresoActual) {

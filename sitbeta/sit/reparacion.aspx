@@ -143,6 +143,12 @@
             $('img.lazy').trigger('loadphotos');
             return false;
         });
+
+        $("#arei").click(function () {
+            $($(this).attr("href")).toggle();
+            $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
+            return false;
+        });
     });
 
     function addObligatorio(repuesto, sintoma) {

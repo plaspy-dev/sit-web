@@ -36,7 +36,7 @@ public partial class fabricante_informes : System.Web.UI.Page
                     string nombre= info.Atributos["marca"].ToLower();
                     bool found = false;
                     foreach (string smarca in nombre.Split(',')) {
-                        Shared marca = marcas.Find(x => x.Nombre.ToLower() == nombre);
+                        Shared marca = marcas.Find(x => x.Nombre.ToLower() == smarca);
                         if (marca == null || !usuario.CanAccessMark(marca.Id))
                             continue;
                         found = true;

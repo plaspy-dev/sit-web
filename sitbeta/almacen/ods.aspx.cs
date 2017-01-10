@@ -27,6 +27,7 @@ public partial class almacen_ods : System.Web.UI.Page
 
             TODS.Text = Request.QueryString["ods"];
             string tipoSalida = "RG";
+            SRepuestos.SelectParameters["cacuser"].DefaultValue = usuario.CanAdmin() ? "0" : usuario.GetCaCPrincipal();
 
             using (CConector conector = new CConector()) {
 

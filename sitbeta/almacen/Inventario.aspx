@@ -86,6 +86,7 @@
             </asp:TemplateField>
             <asp:BoundField DataField="bodega_id" HeaderText="Bodega" SortExpression="bodega_id" ItemStyle-Wrap="false"/>
             <asp:BoundField DataField="cant_disponible" HeaderText="Cantidad" ItemStyle-HorizontalAlign="Right" SortExpression="cant_disponible" ItemStyle-Wrap="false"/>
+            <asp:BoundField DataField="item_id" HeaderText="ItemID" SortExpression="item_id" ItemStyle-Wrap="false"/>
         </Columns>
     </asp:GridView>
     <asp:SqlDataSource ID="SResultados" runat="server" 
