@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>$LPagina$</title>
+<link rel="Stylesheet" type="text/css" href="../css/imprimir.css" />
+<script type="text/javascript" src="../js/jquery-1.11.1.min.js"></script>
+<script type="text/javascript" src="../js/imprimir.js"></script>
+<style type="text/css">
+	.gr td,.ga td {
+		mso-number-format:\@;
+		page-break-inside: avoid;
+	    -webkit-region-break-inside: avoid;
+	}
+	@media print {
+		thead { display: table-header-group; }
+		tfoot { display: table-footer-group; }
+		tbody {display: table-row-group;}
+	}
+</style>
+</head>
+<body>
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td align="center">
+<table style="border: 1px #AAA solid;border-radius: 5px; width:100%">
+<tr>
+<td align="left">
+<table cellpadding="0" cellspacing="0" style="width: 100%">
+	<thead>
+        <tr>
+          <td width="133" rowspan="4"><img src="../img/logo.gif" alt="logo" width="115" height="75" /></td>
+          <td align="center"></td>
+          <td width="1" align="right" valign="bottom"><span class="nw"></span></td>
+        </tr>
+        <tr>
+          <td align="center"><span class="titulo">Busquedas</span></td>
+          <td align="right" valign="top"></td>
+        </tr>
+        <tr>
+          <td colspan="2" align="right"><hr /></td>
+        </tr>
+        <tr>
+        	<td valign="top"></td>
+          <td align="right" valign="top" class="nw">
+              <table>
+                  <tr>
+                      <td>Documento</td>
+                      <td><b>$TDocumento$</b></td>
+                  </tr>
+                  <tr>
+                      <td>IMEI</td>
+                      <td><b>$TIMEI$</b></td>
+                  </tr>
+                  <tr>
+                      <td>MIN</td>
+                      <td><b>$TMIN$</b></td>
+                  </tr>
+              </table>
+            </td>
+        </tr>
+        <tr>
+          <td colspan="3"><hr /></td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td colspan="3" align="center">$GResultados$</td>
+        </tr>
+	</tbody>
+    <tfoot>
+        <tr>
+        	<td colspan="3">
+                <div id="bl">$LUsuario$</div>
+                <div id="br">$szFechaActual$</div>
+                <div id="bc">$LMensaje$</div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>

@@ -229,6 +229,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             TODS.Focus();
             BAceptar.Enabled = usuario.CanInsert();
 
+            RU.Enabled= 
             UCTecnico.Visible = usuario.CanUpdate();
             RMotivo.Visible =
             RTecnicoValido.Visible =

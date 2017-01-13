@@ -6,86 +6,53 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using MySql.Data.MySqlClient;
 using System.Collections;
+using SDG.Componentes;
 
 public partial class fabricante_imei : System.Web.UI.Page
 {
-    class resultados
-    {
-
-        string m_szMIN;
-        string m_szODS;
-        string m_szIngreso;
-
-        public resultados(string min, string ods, string ingreso)
-        {
-
-            m_szMIN = min;
-            m_szODS = ods;
-            m_szIngreso = ingreso;
-        }
-
-        public string MIN
-        {
-            get
-            {
-                return m_szMIN;
-            }
-        }
-        public string ODS
-        {
-            get
-            {
-                return m_szODS;
-            }
-        }
-        public string Ingreso
-        {
-            get
-            {
-                return m_szIngreso;
-            }
-        }
-    }
-
     protected void Page_Load(object sender, EventArgs e)
     {
+        ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+
+        
+        string idmarcas = "-1";
+        if (!usuario.CanAdmin()) {
+            List<Shared> marcas = Shared.Get(Shared.Tipos.Marcas);
+            foreach (Shared marca in marcas)
+            {
+                if (usuario.CanAccessMark(marca.Id)) {
+                    idmarcas += "," + marca.Id;
+                }
+            }
+        } else idmarcas = "0";
+
+        SResultados.SelectCommand = SResultados.SelectCommand.Replace("@marca", idmarcas);
+
         if (!IsPostBack)
             LMensaje.Text = Request["mensaje"];
     }
 
     protected void Buscar_Click(object sender, EventArgs e)
     {
-        Panel2.Visible = false;
-        using (CConector conector = new CConector())
-        {
-            TablasH parser = new TablasH();
-            string texto = TIMEI.Text.Replace("'", "").Replace("\"", "");
-            MySqlDataReader reader = conector.Query(parser.BuildFullQuery("SELECT telefono.numero AS 'MIN',ods.numero AS ODS,DATE_FORMAT(fechas.ingreso,'%d/%m/%Y') AS Ingreso FROM ods LEFT JOIN telefono ON (telefono.id=ods.numero) LEFT JOIN descripcion ON (descripcion.id=ods.numero) LEFT JOIN fechas ON (fechas.id=ods.numero) WHERE telefono.esn='IMEI:" + texto + "' ORDER BY fechas.ingreso ASC"));
-            ArrayList resultado = new ArrayList();
-            LMensaje.Text = "";
+        LMensaje.Text = "";
+        GResultados.Visible = false;
+        if (TIMEI.Text.Length == 0 && TMIN.Text.Length == 0 && TDocumento.Text.Length == 0)
+            return;
+        GResultados.Visible = true;
+        ((ing)Master).SetPrintFilePost(
+            GridUtils.GetRowsCount(GResultados, LMensaje) > 0
+            ? "~/fabricante/busquedas.html"
+            : null
+            );
+    }
 
-            if (reader != null)
-            {
-                while (reader.Read())
-                {
-                    resultado.Add(new resultados(
-                        reader["MIN"].ToString(),
-                        reader["ODS"].ToString(),
-                        reader["Ingreso"].ToString()));
-                }
-                if (resultado.Count == 0)
-                {
-                    LMensaje.Text = "No se encontraron resultados para el IMEI '" + TIMEI.Text + "'";
-                }
-            }
-            else
-            {
-                LMensaje.Text = conector.LastError;
-            }
-            GResultados.DataSource = resultado;
-            GResultados.DataBind();
-            Panel2.Visible = resultado.Count > 0;
-        }
+    protected void OnImprimir(object sender, EventArgs e)
+    {
+        PrintEventArgs print = (PrintEventArgs)e;
+        print.Contenido
+            .Replace("$szFechaActual$", DateTime.Now.ToString())
+            ;
     }
 }

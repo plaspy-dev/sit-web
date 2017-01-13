@@ -292,7 +292,7 @@ public partial class ing : System.Web.UI.MasterPage
         evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/css/")))
             .Replace("../js/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/js/")))
             ;
-        evento.Contenido = evento.Contenido.Replace("../imagenes/", Utilidades.GetURLFullPath(Page, "~/imagenes/"));
+        evento.Contenido = evento.Contenido.Replace("../img/", Utilidades.GetURLFullPath(Page, "~/img/"));
         // evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
 
         Response.Clear();
