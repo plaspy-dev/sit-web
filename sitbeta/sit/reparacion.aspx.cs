@@ -229,8 +229,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             TODS.Focus();
             BAceptar.Enabled = usuario.CanInsert();
 
-            RU.Enabled= 
             UCTecnico.Visible = usuario.CanUpdate();
+
+            // validador de observaciones
+            EU.Visible =
+            RU.Visible =
             RMotivo.Visible =
             RTecnicoValido.Visible =
             DTecnico.Visible = !usuario.CanUpdate();
@@ -1132,6 +1135,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         RParametro.Enabled = DParametro.Items.Count > 1;
         RModelo.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1; // es un estado final que exige cambio modelo y parametro.
         RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
+        EU.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
 
         CheckFotoValidator();
         RReparacion.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal; // es un estado final
@@ -1982,6 +1986,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         // es un estado intermedio.
         RRevision.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
         RFoto.Enabled = false;
+        EU.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
 
         PRepuestos.Visible =
         BRepuestos.Visible = 

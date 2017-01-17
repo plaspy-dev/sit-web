@@ -81,6 +81,7 @@
 	            ID="REstadoFinal" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
             <td></td>
             <td><asp:LinkButton runat="server" ID="BDFotos" Visible="false" Text="descargar archivos" CausesValidation="false" OnClick="BDFotos_Click"></asp:LinkButton></td>
+            <td><asp:LinkButton runat="server" ID="BHuawei" Visible="false" Text="Subir Claim Huawei" CausesValidation="false" OnClick="BHuawei_Click"></asp:LinkButton></td>
         </tr>
         <tr>
             <td><asp:DropDownList ID="DConsulta" runat="server" CssClass="amc" DataTextField="Nombre" DataValueField="IdEnabled">

@@ -47,6 +47,10 @@ public partial class sit_ingreso : System.Web.UI.Page
             CUsuario.FillDropDown(DRecibidoPor, CUsuario.Grupos.Digitadores, usuario.Id);
 
             PTicketClaro.Visible = usuario.CanUpdate() || usuario.GetGrupo()==(int)CUsuario.Grupos.BarraClaro;
+
+            // Observaciones reparacion
+            EU.Visible =
+            RU.Visible =
             RTC.Visible = !usuario.CanUpdate();
 
             TODS.Focus();
@@ -474,6 +478,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                                 DF.Enabled =
                                                 DS.Enabled = true;
                                             }
+                                            TUsuario.Enabled = true;
+                                            TCentro.Enabled = true;
                                         }
                                         BAceptar.Enabled = usuario.CanInsert();
                                     }
@@ -705,6 +711,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         DTVCompra.MaximunValue = 
         DTVFecha.MaximunValue = DateTime.Now;
 
+        EU.Enabled = 
         RSintoma.Enabled = DEstado.SelectedValue != "";
         RR.Enabled =
         RF.Enabled = DS.SelectedValue != "";
@@ -1091,7 +1098,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                 query["servicio"] = DServicio.SelectedValue;
                 query["patron"] = TPatron.Text;
                 query["contrasena"] = TContrasena.Text;
-                query["solicitud"] = RReingreso.SelectedValue == "1" ? DSolicitud.SelectedValue : null;
+                if(PTicketClaro.Visible)
+                    query["solicitud"] = RReingreso.SelectedValue == "1" ? DSolicitud.SelectedValue : null;
 
                 if (string.IsNullOrEmpty((string)ViewState["ods"]))
                 {
@@ -1868,6 +1876,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             // CheckFotoValidator();
         } catch { }
 
+        EU.Enabled = 
         RPEF.Enabled = DEstado.SelectedValue != "";
 
         RPEF.ErrorMessage = "Por favor ingrese una propiedad.";

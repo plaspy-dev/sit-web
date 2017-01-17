@@ -73,7 +73,7 @@
                             <ItemTemplate>
                                 <asp:CheckBox runat="server" ID="C" 
                                     Checked='<%# Eval("entrega")!=DBNull.Value %>' 
-                                    Enabled='<%# ((Eval("entrega")==DBNull.Value && ViewState["estadof"]== null && Eval("enabled").ToString()=="1") || (CUsuario.GetInstance().CanUpdate() && Eval("enabled").ToString()=="1") || CUsuario.GetInstance().CanAdmin()) && Eval("removido").ToString()=="0000-00-00 00:00:00" %>' />
+                                    Enabled='<%# ((Eval("entrega")==DBNull.Value && ViewState["estadof"]== null) || (CUsuario.GetInstance().CanUpdate() && Eval("enabled").ToString()=="1") || CUsuario.GetInstance().CanAdmin()) && Eval("removido").ToString()=="0000-00-00 00:00:00" %>' />
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField>

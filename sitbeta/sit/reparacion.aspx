@@ -13,7 +13,7 @@
 <%: Styles.Render("~/css/reparacion") %>
 <%: Scripts.Render("~/js/reparacion") %>
 <style type="text/css">
-#<%= UI.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
+#UO,#<%= UI.ClientID %>,#<%= UReparacion.ClientID %>,#<%= URevision.ClientID %>,#<%= UVIMEI.ClientID %> { display: inline; }
 </style>
 <%=
 @"<!--[if lte IE 8]>
@@ -848,10 +848,17 @@
                 </tr>
                 <tr>
                     <td valign="top">Usuario
-                        <asp:RequiredFieldValidator ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" 
-                            ID="RU" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                        <asp:RegularExpressionValidator ID="EU" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 
-                            ValidationExpression=".{200,}" runat="server" >*</asp:RegularExpressionValidator>
+                        <asp:UpdatePanel runat="server" ID="UO" UpdateMode="Conditional" ClientIDMode="Static">
+                            <ContentTemplate>
+                                <asp:RequiredFieldValidator ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones" 
+                                    ID="RU" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                <asp:RegularExpressionValidator ID="EU" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 
+                                    ValidationExpression=".{200,}" runat="server" >*</asp:RegularExpressionValidator>
+                            </ContentTemplate>
+                            <Triggers>
+                                <asp:AsyncPostBackTrigger ControlID="DEstado" />
+                            </Triggers>
+                        </asp:UpdatePanel>
                     </td>
                     <td><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
                 </tr>

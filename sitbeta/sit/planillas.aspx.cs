@@ -138,7 +138,8 @@ public partial class sit_planillas : System.Web.UI.Page
 
     protected void BRealizar_Click(object sender, EventArgs e)
     {
-        BDFotos.Visible = false;
+        BDFotos.Visible = 
+        BHuawei.Visible = false;
         bool ods=false;
         ChangeValidators();
         Validate();
@@ -271,6 +272,7 @@ public partial class sit_planillas : System.Web.UI.Page
         if (GridUtils.GetRowsCount(GResultados, LTotal) > 0)
         {
             ((ing)Master).SetPrintFile("planillas.html", true);
+            BHuawei.Visible =
             BDFotos.Visible = ods && Usuario.GetInstance().CanAdmin();
         } else {
             ((ing)Master).SetPrintFile("");
@@ -703,6 +705,80 @@ public partial class sit_planillas : System.Web.UI.Page
             }
             Logs.DefaultLogger.DebugFormat("DeletedTemporaryFiles {0}ms", stopWatch.ElapsedMilliseconds);
             stopWatch.Restart();
+        }
+    }
+
+    protected void BHuawei_Click(object sender, EventArgs e)
+    {
+        Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT * 1000;
+        Stopwatch stopWatch = new Stopwatch();
+        stopWatch.Start();
+
+        int nOds = -1;
+        for (int i = 0; i < GResultados.Columns.Count; i++)
+        {
+            if (GResultados.Columns[i] is HyperLinkField)
+            {
+                nOds = i;
+                break;
+            }
+        }
+        if (nOds == -1)
+        {
+            LMensaje.Text = "No se encontro la columna con el número de ODS";
+            return;
+        }
+
+        DataView resultados = (DataView)SResultados.Select(DataSourceSelectArguments.Empty);
+        if (resultados.Table.Rows.Count == 0)
+        {
+            LMensaje.Text = "No se encontro ninguna ODS en la consulta";
+            return;
+        }
+
+        Logs.DefaultLogger.DebugFormat("Select Huawei {0}ms", stopWatch.ElapsedMilliseconds);
+        stopWatch.Restart();
+
+        Response.Clear();
+        Response.ContentType = "text/html";
+        Response.Buffer = false;
+        Response.Flush();
+        Response.Clear();
+        Response.Write("<html><body>");
+
+        int total = resultados.Table.Rows.Count;
+
+        Response.Write(string.Format("<h2>{0} ODS</h2>", total));
+
+        Logs.DefaultLogger.DebugFormat("Selected Huawei {0}ms", stopWatch.ElapsedMilliseconds);
+
+        try
+        {
+            using (CConector conector = new CConector())
+            {
+                for(int i=0; i<total; i++)
+                {
+                    if (!Response.IsClientConnected)
+                        return;
+                    DataRow row = resultados.Table.Rows[i];
+                    string ods = row[nOds].ToString();
+                    Response.Write(string.Format("{1}. <b>{0}</b>   {2}%<br/>", ods, i+1, (i+1)*100/total));
+                    if (!ESB.InsertWebService(conector, ods, null, ESB.NombreWebService.HuaweiUpdate))
+                    {
+                        Response.Write(conector.LastError);
+                        return;
+                    }
+                    Response.Flush();
+                    System.Threading.Thread.Sleep(60 * 1000);
+                }
+            }
+        } catch (Exception ex) {
+            Response.Write(ex.Message);
+        } finally {
+            Logs.DefaultLogger.DebugFormat("Finish Huawei {0}ms", stopWatch.ElapsedMilliseconds);
+            stopWatch.Stop();
+            Response.Write("</body></html>");
+            Response.End();
         }
     }
 }
