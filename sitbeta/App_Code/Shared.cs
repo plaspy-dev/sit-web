@@ -124,6 +124,19 @@ public class Shared
         return fecha;
     }
 
+    public static int DayDiff(DateTime date1, DateTime date2) {
+
+        int diff = (int)(date1 - date2).TotalDays;
+        int diffh = diff;
+        List<Shared> festivos = Shared.Get(Shared.Tipos.DiasFestivos);
+        for (int i = 0; i < diff; i++) {
+            if (date1.DayOfWeek == DayOfWeek.Sunday || festivos.Exists(x => x.Nombre == date1.ToShortDateString()))
+                diffh--;
+            date1 = date1.AddDays(-1);
+        }
+        return diffh;
+    }
+
     public static void Remove(string id)
     {
         Cache.Remove("sh_" + id);

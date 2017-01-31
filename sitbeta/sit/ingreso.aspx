@@ -11,7 +11,7 @@
 <%: Styles.Render("~/css/ingreso") %>
 <%: Scripts.Render("~/js/ingreso") %>
 <style type="text/css">
-#<%= UVP.ClientID %>,
+#UO,#<%= UVP.ClientID %>,
 #<%= UCAC.ClientID %> {
     display: inline;
 }
@@ -267,6 +267,34 @@
 
         if(!localStorage["hidesecurity"]) 
             $("#btnsec").click();
+
+        var regexSpaces = /(\s)+/i;
+        var regexDuplicated = /(\W)(\W{2,})/i;
+
+        var count=0;
+
+        function updateCount(obsctrl, countctrl) {
+            var text= $(obsctrl).val();
+            var newtext= text.replace(regexSpaces, "$1").replace(regexDuplicated, "$1");
+            if(newtext!=text) {
+                $(obsctrl).val(newtext);
+            }
+            if(newtext.length<count)
+                count=newtext.length;
+            $(countctrl).val(count);
+        }
+
+        $("#<%= TUsuario.ClientID %>").on("keyup", function(e) {
+
+            count++;
+            updateCount(this,"#<%= TCU.ClientID %>");
+        }).focusout(function() {
+            updateCount(this,"#<%= TCU.ClientID %>");
+        });
+
+        function onValidate_Observaciones(sender, args) {
+            args.IsValid = count>199;
+        }
     });
     $inicio(function () {
         $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
@@ -310,6 +338,7 @@
     <uc1:Warnings runat="server" ID="UW" />
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
     <Debug:WatchTime runat="server" ID="DWT" />
+    <asp:TextBox runat="server" ID="TCU" CssClass="hide"></asp:TextBox>
     <table class="tablesit">
         <tr>
             <td>
@@ -1192,9 +1221,12 @@
         <td valign="top">Usuario
             <asp:UpdatePanel runat="server" ID="UO" UpdateMode="Conditional" ClientIDMode="Static">
                 <ContentTemplate>
-                    <asp:RequiredFieldValidator ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones" 
+                    <asp:RequiredFieldValidator ControlToValidate="TUsuario" Enabled="false" ErrorMessage="Por favor ingrese unas observaciones" 
                         ID="RU" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                    <asp:RegularExpressionValidator ID="EU" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 
+                    <asp:CustomValidator ID="CVU" runat="server" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres." 
+                        ClientValidationFunction="onValidate_Observaciones" OnServerValidate="OnValidate_Observaciones"
+                        Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
+                    <asp:RegularExpressionValidator ID="EU" Enabled="false" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 
                             ValidationExpression=".{200,}" runat="server" >*</asp:RegularExpressionValidator>
                 </ContentTemplate>
                 <Triggers>

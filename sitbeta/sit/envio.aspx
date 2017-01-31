@@ -29,7 +29,7 @@ input[type="text"],textarea
 <script type="text/javascript">
     function updateDateTimeValidators() {
 
-        try { $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso); } catch (e) { }
+        // try { $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso); } catch (e) { }
         try { $("#<%= DTVLlegada.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, $("#<%= TEnvio.ClientID %>").val()); } catch (e) { }
         try { $("#<%= DTVDevolucion.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val()); } catch (e) { }
         try { $("#<%= DTVRegreso.ClientID %>")[0].minimunValue = getMaximunDateTime(ingreso, reparacion, $("#<%= TEnvio.ClientID %>").val(), $("#<%= TLlegada.ClientID %>").val(), $("#<%= TDevolucion.ClientID %>").val()); } catch (e) { }
@@ -89,6 +89,7 @@ input[type="text"],textarea
     $(function() {
         setInterval(function() {
             try { $("#<%= DTVEntrega.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
+            // try { $("#<%= DTVEnvio.ClientID %>")[0].minimunValue = new Date(); } catch (e) { }
             try { $("#<%= DTVEnvio.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
             try { $("#<%= DTVRegreso.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }
             try { $("#<%= DTVLlegada.ClientID %>")[0].maximunValue = new Date(); } catch (e) { }

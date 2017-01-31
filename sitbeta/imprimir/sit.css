@@ -144,3 +144,10 @@ label {
 	display: inline-block;
 	padding: 5px;
 }
+.codebar {
+	position:absolute;
+	right: 0;
+	font-size: 6px;
+	padding-top: 2px;
+	padding-right: 5px;
+}

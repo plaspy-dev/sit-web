@@ -37,8 +37,7 @@
                 <asp:BoundField DataField="IMEIingreso" HeaderText="IMEI ingreso" SortExpression="IMEIingreso" />
                 <asp:BoundField DataField="falla" HeaderText="Falla (Reportada por usuario)" SortExpression="falla" />
                 <asp:BoundField DataField="sintomas" HeaderText="Falla Encontrada por el Técnico" SortExpression="sintomas" />
-                <asp:BoundField DataField="Observacionesrs" HeaderText="Observaciones reparación (CENTRO DE PRUEBA SIT)" SortExpression="Observacionesrs" />
-                <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparación (Cliente)" SortExpression="Observacionesrc" />
+                <asp:BoundField DataField="Observacionesrc" HeaderText="Observaciones reparación" SortExpression="Observacionesrc" />
                 <asp:BoundField DataField="NuevoIMEI" HeaderText="Nuevo IMEI" SortExpression="NuevoIMEI" />
                 <asp:BoundField DataField="reparacion" HeaderText="Reparación" SortExpression="reparacion" DataFormatString="{0:d}" ItemStyle-HorizontalAlign="Right" />
                 <asp:BoundField DataField="entrega" HeaderText="Entrega" SortExpression="entrega" DataFormatString="{0:d}" ItemStyle-HorizontalAlign="Right" />
@@ -56,7 +55,6 @@
                 ,telefono.compra AS 'Fechadecompra'
                 ,SUBSTRING_INDEX(telefono.esn,'IMEI:',-1) AS 'IMEIingreso'
                 ,GetProblemas(descripcion.problema) AS 'falla'
-                ,ods.observacionFinal AS 'Observacionesrs'
                 ,ods.observacionUsuario AS 'Observacionesrc'
                 ,LEFT(TRIM(SUBSTRING_INDEX(IF( LOCATE('IMEI', descripcion.PropiedadesEx)=0, '', descripcion.PropiedadesEx),'IMEI:', -1)), 15) AS 'NuevoIMEI'
                 ,fechas.reparacion AS 'reparacion'
@@ -71,7 +69,7 @@
                 LEFT JOIN fechas ON (fechas.id=ods.numero) 
                 LEFT JOIN shared AS marca ON (marca.id=modelo.parametro1)
                 WHERE 
-                (@imei='-1' OR telefono.esn=CONCAT('IMEI:',@imei)) 
+                (@imei='-1' OR telefono.esn=CONCAT('IMEI:',@imei) OR telefono.id IN (SELECT id FROM descripcion WHERE newimei=@imei)) 
                 AND (@min='-1' OR telefono.numero=@min)
                 AND (@documento='-1' OR telefono.id IN (SELECT clienteods.ods FROM clienteods WHERE clienteods.documento=@documento))
                 AND ('@marca'=0 OR modelo.parametro1 IN (@marca))

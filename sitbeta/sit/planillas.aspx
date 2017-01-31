@@ -3,6 +3,11 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
 <%: Styles.Render("~/css/jms") %>
 <%: Scripts.Render("~/js/jms") %>
+<style>
+    .fa-green {
+        color: green;
+    }
+</style>
 <script type="text/javascript">
     function enable(elemento, enable) {
         elemento.prop("disabled", !enable);
@@ -18,7 +23,7 @@
             uncheckAllText: "Ninguno",
             selectedText: "# seleccionados"
         });
-        var guiadevol = typeof (cacs) !== "undefined" && $("#<%= TGuia.ClientID %>").val().length == 0;
+        var guiadevol = typeof (cacs) !== "undefined" && !$("#<%= TGuia.ClientID %>").val();
         $("#<%= DCAC.ClientID %>").change(function() {
             if (guiadevol) {
                 var formato = cacs[$(this).val()];
@@ -58,6 +63,7 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="c" Runat="Server">
     <asp:Label runat="server" ID="LMensaje" Visible="false"></asp:Label>
+<asp:PlaceHolder runat="server" ID="PM">
     <table>
         <tr>
             <td>Consulta</td>            
@@ -172,5 +178,37 @@
             <asp:Parameter Name="cacprincipal" DefaultValue="0" />
         </SelectParameters>
     </asp:SqlDataSource>
+</asp:PlaceHolder>
+<asp:PlaceHolder runat="server" ID="PP" Visible="false">
+    <asp:UpdatePanel runat="server" ID="US" UpdateMode="Conditional">
+        <ContentTemplate>
+        <table>
+            <tr>
+                <td>Actualizar cada</td>
+                <td><asp:TextBox runat="server" ID="TT" ClientIDMode="Static" CssClass="entero" Text="60"></asp:TextBox></td>
+                <td>Segundos</td>
+                <td><asp:Button runat="server" ID="BNS" Text="Actualizar" ClientIDMode="Static" CssClass="btn btn-submit" OnClick="BNS_Click" /></td>
+                <td><asp:Button runat="server" ID="BC" Text="Cancelar" CssClass="btn btn-default" OnClick="BC_Click" OnClientClick="return confirm('¿Esta seguro de cancelar la transmisión?');" /></td>
+                <td><asp:Label runat="server" ID="LPercentaje"></asp:Label></td>
+            </tr>
+        </table>
+        </ContentTemplate>
+    </asp:UpdatePanel>
+    <asp:GridView ID="GODS" runat="server" AutoGenerateColumns="False" EmptyDataText="No se encontraron resultados" DataKeyNames="ODS">
+        <RowStyle CssClass="GridRow"></RowStyle>
+        <FooterStyle CssClass="GridFooter"></FooterStyle>
+        <PagerStyle CssClass="GridPager"></PagerStyle>
+        <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
+        <HeaderStyle CssClass="GridHeader"></HeaderStyle>
+        <AlternatingRowStyle CssClass="GridAltRow"></AlternatingRowStyle>
+        <Columns>
+            <asp:TemplateField ItemStyle-CssClass="nw" HeaderText="ODS">
+            <ItemTemplate>
+                <div class="p" id="p<%# Eval("ods") %>"><i class="fa fa-spinner fa-pulse"></i> <%# Eval("ODS") %></div>
+            </ItemTemplate>
+            </asp:TemplateField>
+        </Columns>
+    </asp:GridView>
+</asp:PlaceHolder>
 </asp:Content>
 

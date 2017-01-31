@@ -49,6 +49,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             PTicketClaro.Visible = usuario.CanUpdate() || usuario.GetGrupo()==(int)CUsuario.Grupos.BarraClaro;
 
             // Observaciones reparacion
+            CVU.Visible=
             EU.Visible =
             RU.Visible =
             RTC.Visible = !usuario.CanUpdate();
@@ -325,6 +326,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 TContrasena.Text = reader["contrasena"].ToString();
                                 ViewState["motivo_prestamo"] = DMotivo.SelectedValue;
                                 RReingreso.SelectedValue = reader["solicitud"].ToString() != "" ? "1" : "0";
+                                Utilidades.SelectInDropDown(DSolicitud, reader["solicitud"], Shared.Get(reader["solicitud"].ToString()).Nombre);
                                 if (!string.IsNullOrEmpty(TIMEIP.Text))
                                     UW.AddAlert(string.Format("<i class='fa fa-2x fa-mobile-phone'></i> Teléfono <b>{0}</b> de prestamo con <b>{1}</b>", UCModeloP.ModeloName, TIMEIP.Text));
 
@@ -478,7 +480,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                                                 DF.Enabled =
                                                 DS.Enabled = true;
                                             }
+                                            TUsuario.ReadOnly = false;
                                             TUsuario.Enabled = true;
+                                            TCentro.ReadOnly = false;
                                             TCentro.Enabled = true;
                                         }
                                         BAceptar.Enabled = usuario.CanInsert();
@@ -711,6 +715,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         DTVCompra.MaximunValue = 
         DTVFecha.MaximunValue = DateTime.Now;
 
+        RU.Enabled =
+        CVU.Enabled=
         EU.Enabled = 
         RSintoma.Enabled = DEstado.SelectedValue != "";
         RR.Enabled =
@@ -1876,6 +1882,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             // CheckFotoValidator();
         } catch { }
 
+        RU.Enabled =
+        CVU.Enabled=
         EU.Enabled = 
         RPEF.Enabled = DEstado.SelectedValue != "";
 
@@ -1948,5 +1956,11 @@ public partial class sit_ingreso : System.Web.UI.Page
         RepairPhoto.ReloadIngressPhotos(TODS.Text, RFotos, PP, LF);
         ScriptManager.RegisterClientScriptBlock(URF, URF.GetType(), "rFotos", "rFotos=" + RFotos.Items.Count + ";", true);
         ScriptManager.RegisterClientScriptBlock(URF, URF.GetType(), "reloadphotos", "$('img.lazy').lazyload({event : 'loadphotos'}).trigger('loadphotos');", true);
+    }
+
+    public void OnValidate_Observaciones(object sender, ServerValidateEventArgs args)
+    {
+        args.IsValid = false;
+        try { args.IsValid = Convert.ToInt32(TCU.Text) > 199; } catch { }
     }
 }

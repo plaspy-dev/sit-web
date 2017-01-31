@@ -711,8 +711,6 @@ public partial class sit_planillas : System.Web.UI.Page
     protected void BHuawei_Click(object sender, EventArgs e)
     {
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT * 1000;
-        Stopwatch stopWatch = new Stopwatch();
-        stopWatch.Start();
 
         int nOds = -1;
         for (int i = 0; i < GResultados.Columns.Count; i++)
@@ -730,55 +728,48 @@ public partial class sit_planillas : System.Web.UI.Page
         }
 
         DataView resultados = (DataView)SResultados.Select(DataSourceSelectArguments.Empty);
-        if (resultados.Table.Rows.Count == 0)
-        {
+        if (resultados.Table.Rows.Count == 0) {
             LMensaje.Text = "No se encontro ninguna ODS en la consulta";
             return;
         }
+        List<string> odss = resultados.Table.AsEnumerable().Select(x => x[nOds].ToString()).Distinct().ToList();
+        ViewState["odss"] = odss;
+        GODS.DataSource = odss.Select(x=>new { ODS= x });
+        GODS.DataBind();
+        PM.Visible = false;
+        PP.Visible = true;
 
-        Logs.DefaultLogger.DebugFormat("Select Huawei {0}ms", stopWatch.ElapsedMilliseconds);
-        stopWatch.Restart();
+        ScriptManager.RegisterStartupScript(US, typeof(String), "ns", "$(function() { $('#BNS').click(); });", true);
+    }
 
-        Response.Clear();
-        Response.ContentType = "text/html";
-        Response.Buffer = false;
-        Response.Flush();
-        Response.Clear();
-        Response.Write("<html><body>");
-
-        int total = resultados.Table.Rows.Count;
-
-        Response.Write(string.Format("<h2>{0} ODS</h2>", total));
-
-        Logs.DefaultLogger.DebugFormat("Selected Huawei {0}ms", stopWatch.ElapsedMilliseconds);
-
-        try
+    protected void BNS_Click(object sender, EventArgs e)
+    {
+        int? index = ViewState["currentIndex"] as int?;
+        if (index == null)
+            index = 0;
+        if (index < GODS.Rows.Count)
         {
+            List<string> odss = ViewState["odss"] as List<string>;
+            if (odss==null)
+                return;
+            string ods = odss[index.Value];
             using (CConector conector = new CConector())
             {
-                for(int i=0; i<total; i++)
+                if (!ESB.InsertWebService(conector, ods, null, ESB.NombreWebService.HuaweiUpdate))
                 {
-                    if (!Response.IsClientConnected)
-                        return;
-                    DataRow row = resultados.Table.Rows[i];
-                    string ods = row[nOds].ToString();
-                    Response.Write(string.Format("{1}. <b>{0}</b>   {2}%<br/>", ods, i+1, (i+1)*100/total));
-                    if (!ESB.InsertWebService(conector, ods, null, ESB.NombreWebService.HuaweiUpdate))
-                    {
-                        Response.Write(conector.LastError);
-                        return;
-                    }
-                    Response.Flush();
-                    System.Threading.Thread.Sleep(60 * 1000);
+                    LPercentaje.Text = conector.LastError;
+                    return;
                 }
             }
-        } catch (Exception ex) {
-            Response.Write(ex.Message);
-        } finally {
-            Logs.DefaultLogger.DebugFormat("Finish Huawei {0}ms", stopWatch.ElapsedMilliseconds);
-            stopWatch.Stop();
-            Response.Write("</body></html>");
-            Response.End();
+            index++;
+            LPercentaje.Text= (index* 100 / GODS.Rows.Count).ToString() + "%";
+            ViewState["currentIndex"] = index.Value;
+            ScriptManager.RegisterStartupScript(US, typeof(String), "ns", "$('#p" + ods + " .fa').removeClass('fa-spinner fa-pulse').addClass('fa-check fa-green'); if($('#TT').val()) setTimeout(function() { $('#BNS').click();}, parseInt($('#TT').val())*1000);", true);
         }
+    }
+
+    protected void BC_Click(object sender, EventArgs e)
+    {
+        Response.Redirect("~/ODS/Planillas");
     }
 }

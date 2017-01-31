@@ -142,6 +142,8 @@ public partial class sit_envio : System.Web.UI.Page
                             if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
                                 UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
 
+                            DateTime ingreso=DateTime.Now;
+
                             query = new Query("fechas");
 
                             query += "ingreso";
@@ -151,7 +153,8 @@ public partial class sit_envio : System.Web.UI.Page
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
-                                ViewState["ingreso"] = reader["ingreso"];
+                                ingreso= (DateTime)reader["ingreso"];
+                                ViewState["ingreso"] = ingreso;
                                 ViewState["reparacion"] = reader["reparacion"];
 
                                 JavaScriptUtil.RegisterScriptBlock(this, "ingreso", "var ingreso='" + Query.GetFromMySQLDate(ViewState["ingreso"], true) + "';");
@@ -335,6 +338,9 @@ public partial class sit_envio : System.Web.UI.Page
                             if (!BAceptar.Enabled)
                             {
                                 Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion);
+                            }
+                            if (!usuario.CanUpdate() && TEnvio.Enabled) {
+                                TEnvio.ReadOnly = Shared.DayDiff(DateTime.Now, ingreso)>2;
                             }
 
                             // establecemos los cacs definitivos
@@ -610,7 +616,7 @@ public partial class sit_envio : System.Web.UI.Page
                 DTVLlegada.MaximunValue =
                 DTVDevolucion.MaximunValue = DateTime.Now;
 
-        DTVEnvio.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"]);
+        DTVEnvio.MinumunValue = usuario.CanUpdate() ? DateTime.Now.Date : Shared.GetMaximunDateTime(ViewState["ingreso"]);
         DTVLlegada.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TEnvio.Text);
         DTVDevolucion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text);
         DTVRegreso.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text);

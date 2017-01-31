@@ -26,7 +26,7 @@
             dictRemoveFile: "Remover archivo",
             dictMaxFilesExceeded: "No se pueden subir mas archivos."
             , accept: function (file, done) {
-                var regex = /^\d{8}.*$/i;
+                var regex = /^\d+.*$/i;
                 if(!regex.test(file.name)) {
                   done("Por favor seleccione un archivo que comience por el nombre de una ODS.");
                 } else { done(); }

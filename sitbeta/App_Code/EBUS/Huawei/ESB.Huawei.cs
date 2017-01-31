@@ -205,11 +205,14 @@ public partial class ESB
 
         query = new Query("partes");
 
-        query += "numeroparte";
-        query += "csintoma";
-        query += "creparacion";
+        query += "partes.numeroparte";
+        query += "partes.csintoma";
+        query += "partes.creparacion";
 
-        reader = conector.Query(query.GetSelect("ods=" + ods + " ORDER BY id"));
+        reader = conector.Query(query.GetSelect("partes.ods=" + ods + " ORDER BY items.valor DESC,SUBSTRING_INDEX(creparacion.descripcion,'?',-1) DESC", 
+            "LEFT JOIN shared AS creparacion ON (creparacion.id=partes.creparacion)"
+            + " LEFT JOIN items ON (items.id=partes.numeroparte)"
+            ));
         if (reader != null)
         {
             int pos = 0;

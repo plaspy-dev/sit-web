@@ -28,6 +28,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public const int MaxFileSize = 1024 * 1024;
     public const int MaxRepairLines = 40;
     public static Random random = new Random();
+    public static Regex regexSpaces = new Regex("(\\s)+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    public static Regex regexDuplicated = new Regex("(\\W)(\\W{2,})", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     public CConectorMS conectorms = new CConectorMS();
 
     [Serializable]
@@ -232,6 +234,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             UCTecnico.Visible = usuario.CanUpdate();
 
             // validador de observaciones
+            CVU.Visible=
             EU.Visible =
             RU.Visible =
             RMotivo.Visible =
@@ -1135,6 +1138,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         RParametro.Enabled = DParametro.Items.Count > 1;
         RModelo.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1; // es un estado final que exige cambio modelo y parametro.
         RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
+        CVU.Enabled=
+        RU.Enabled= 
         EU.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
 
         CheckFotoValidator();
@@ -1309,7 +1314,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 return;
             }
 
-            TUsuario.Text = TUsuario.Text.Trim();
+            TUsuario.Text = regexDuplicated.Replace(
+                regexSpaces.Replace(TUsuario.Text.Trim(), "$1"), "$1");
 
             UpdateValidators();
             Validate("");
@@ -1986,6 +1992,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         // es un estado intermedio.
         RRevision.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
         RFoto.Enabled = false;
+        CVU.Enabled=
+        RU.Enabled=
         EU.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
 
         PRepuestos.Visible =
@@ -2084,6 +2092,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             +  " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });");
     }
 
+    public void OnValidate_Observaciones(object sender, ServerValidateEventArgs args)
+    {
+        args.IsValid = false;
+        try { args.IsValid = Convert.ToInt32(TCU.Text) > 199; } catch { }
+    }
     public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)
     {
         args.IsValid = TReparacion.Text.Length == 0 || Shared.Get(args.Value).nReservado == (int)Shared.Tipos.EstadoFinal;
