@@ -101,6 +101,11 @@
         });
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
     }
+
+    var count=0;
+    function onValidate_Observaciones(sender, args) {
+        args.IsValid = count>199;
+    }
     
     $(function () {
     setInterval(function() {
@@ -153,8 +158,6 @@
         var regexSpaces = /(\s)+/i;
         var regexDuplicated = /(\W)(\W{2,})/i;
 
-        var count=0;
-
         function updateCount(obsctrl, countctrl) {
             var text= $(obsctrl).val();
             var newtext= text.replace(regexSpaces, "$1").replace(regexDuplicated, "$1");
@@ -173,10 +176,6 @@
         }).focusout(function() {
             updateCount(this,"#<%= TCU.ClientID %>");
         });
-
-        function onValidate_Observaciones(sender, args) {
-            args.IsValid = count>199;
-        }
     });
 
     function addObligatorio(repuesto, sintoma) {

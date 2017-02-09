@@ -134,6 +134,12 @@
         try { $("#<%= DTVEntrega.ClientID %>")[0].minimunValue = getMaximunDateTime($("#<%= TFecha.ClientID %>").val()); } catch (e) { }
     }
 
+    
+    var count=0;
+    function onValidate_Observaciones(sender, args) {
+        args.IsValid = count>199;
+    }
+
     $(function() {
         $("#<%= TDocumento.ClientID %>").autocomplete({
             source: function(request, response) {
@@ -271,8 +277,6 @@
         var regexSpaces = /(\s)+/i;
         var regexDuplicated = /(\W)(\W{2,})/i;
 
-        var count=0;
-
         function updateCount(obsctrl, countctrl) {
             var text= $(obsctrl).val();
             var newtext= text.replace(regexSpaces, "$1").replace(regexDuplicated, "$1");
@@ -291,11 +295,8 @@
         }).focusout(function() {
             updateCount(this,"#<%= TCU.ClientID %>");
         });
-
-        function onValidate_Observaciones(sender, args) {
-            args.IsValid = count>199;
-        }
     });
+
     $inicio(function () {
         $("#<%= DCAC.ClientID %>,#<%= TDocumento.ClientID %>,#<%= TImei.ClientID %>,#<%= DMotivo.ClientID %>,#<%= UCModelo.ClientID %>_TModelo,#<%= UCModeloP.ClientID %>_TModelo").change(fixValidatorPostBack);
         $("#inconsistencias").toggle($("#<%= TInconsistencias.ClientID %>").length == 1);
@@ -788,7 +789,7 @@
                                 </Triggers>
                             </asp:UpdatePanel>
                         </td>
-                        <td class="px"><span id="sFalla" class="hidet">Falla</span>
+                        <td class="px nw"><span id="sFalla" class="hidet">Falla</span>
                             <asp:RequiredFieldValidator ControlToValidate="DF" ErrorMessage="Por favor seleccione una falla." Enabled="false"
 	                                        ID="RF" CssClass="vrfalla" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
                         <td>

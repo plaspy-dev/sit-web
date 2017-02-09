@@ -216,7 +216,7 @@ public class JavaScriptUtil
             text.ReadOnly = true;
             return "setTimeout(function() { $('#"
                 + text.ClientID
-                + "').inputmask('remove'); },100);";
+                + "').inputmask('remove'); },500);";
         } else {
 
             bool dentro = false;
@@ -276,7 +276,7 @@ public class JavaScriptUtil
                     $('.ui-tooltip').hide();
                     $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
                 }).focusout();
-                }, 100);";
+                }, 500);";
         }
     }
 

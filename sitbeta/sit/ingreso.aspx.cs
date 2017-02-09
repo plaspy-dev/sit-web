@@ -480,10 +480,13 @@ public partial class sit_ingreso : System.Web.UI.Page
                                                 DF.Enabled =
                                                 DS.Enabled = true;
                                             }
+                                            TCU.ReadOnly =
+                                            TCentro.ReadOnly =
                                             TUsuario.ReadOnly = false;
+                                            TCentro.Enabled =
                                             TUsuario.Enabled = true;
-                                            TCentro.ReadOnly = false;
-                                            TCentro.Enabled = true;
+                                            TUsuario.CssClass= TUsuario.CssClass.Replace(" dis", "");
+                                            TCentro.CssClass = TCentro.CssClass.Replace(" dis", "");
                                         }
                                         BAceptar.Enabled = usuario.CanInsert();
                                     }

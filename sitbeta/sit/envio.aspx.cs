@@ -235,6 +235,7 @@ public partial class sit_envio : System.Web.UI.Page
                                         LDisponible.Text = "";
                                     else LDisponible.Text = "Disponible: " + TRegreso.Text;
                                 }
+                                DTVEnvio.Visible = TEnvio.Text.Length == 0;
 
                                 UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD);
                                 UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE);
@@ -616,7 +617,7 @@ public partial class sit_envio : System.Web.UI.Page
                 DTVLlegada.MaximunValue =
                 DTVDevolucion.MaximunValue = DateTime.Now;
 
-        DTVEnvio.MinumunValue = usuario.CanUpdate() ? DateTime.Now.Date : Shared.GetMaximunDateTime(ViewState["ingreso"]);
+        DTVEnvio.MinumunValue = usuario.CanUpdate() ? Shared.GetMaximunDateTime(ViewState["ingreso"]) : DateTime.Now.Date;
         DTVLlegada.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], TEnvio.Text);
         DTVDevolucion.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text);
         DTVRegreso.MinumunValue = Shared.GetMaximunDateTime(ViewState["ingreso"], usuario.CanUpdate() ? null : ViewState["reparacion"], TEnvio.Text, TLlegada.Text, TDevolucion.Text);
@@ -1133,7 +1134,7 @@ public partial class sit_envio : System.Web.UI.Page
                     }
                     if (ViewState["envio"] == null){
                         ViewState["envio"] = reader["envio"] == DBNull.Value;
-                        TEnvio.Enabled = reader["envio"] == DBNull.Value;
+                        DTVEnvio.Enabled = TEnvio.Enabled = reader["envio"] == DBNull.Value;
                     }
                     if ((bool)ViewState["envio"] != (reader["envio"] == DBNull.Value))
                     {
