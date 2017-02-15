@@ -269,6 +269,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query += "datos";
                         query += "motorolaWorkOrder";
                         query += "samsungTicket";
+                        query += "sonyOrder";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -285,6 +286,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
                             if (reader["samsungTicket"] != DBNull.Value)
                                 ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
+                            if (reader["sonyOrder"] == DBNull.Value)
+                                ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             TSamsungTicket.Text= reader["samsungTicket"].ToString();
                             if (TSamsungTicket.Text.Length > 0)
                                 TSamsungTicket.ReadOnly = !usuario.CanUpdate();
@@ -993,7 +996,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             Utilidades.SelectInDropDown(drop, id, Shared.Get(id).Nombre + " - " + Shared.Get(id).Descripcion);
 
             DropDownList dropRepuesto = (DropDownList)Row.FindControl("DI");
-            Repuesto.FillDropDown(dropRepuesto, HMarca.Value, HModelo.Value);
+            SqlDataSource srepuesto= (SqlDataSource)Row.FindControl("SRepuesto");
+            srepuesto.SelectParameters["reparacionc"].DefaultValue = string.IsNullOrEmpty(Shared.Get(id).szParametro1) ? "-1" : Shared.Get(id).szParametro1;
+            Repuesto.FillDropDown(dropRepuesto, HMarca.Value, HModelo.Value, drop.SelectedValue);
             id = reparacion.IdRepuesto;
             if (id == null)
                 id = "";
@@ -1006,6 +1011,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         LTotal.Text = string.Format("{0:C0}", lista.Where(x => !x.Eliminado && x.Autoriza).Sum(x => x.Valor));
         DWT.AddTime();
+    }
+
+    protected void DR_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        DropDownList drop= (DropDownList)sender;
+        string id = drop.SelectedValue;
+        GridViewRow Row = (GridViewRow)drop.Parent.Parent;
+
+        DropDownList dropRepuesto = (DropDownList)Row.FindControl("DI");
+        SqlDataSource srepuesto = (SqlDataSource)Row.FindControl("SRepuesto");
+        srepuesto.SelectParameters["reparacionc"].DefaultValue = string.IsNullOrEmpty(Shared.Get(id).szParametro1) ? "0" : Shared.Get(id).szParametro1;
+        Repuesto.FillDropDown(dropRepuesto, HMarca.Value, HModelo.Value, drop.SelectedValue);
     }
 
     protected List<Reparacion> GetReparacion()
@@ -1796,6 +1813,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     return;
                 }
             }*/
+
+            if (!string.IsNullOrEmpty((string)ViewState["sonyOrder"]) && fechaReparacion.Length > 0) {
+                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
 
             if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"]))
             {

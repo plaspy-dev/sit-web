@@ -1225,6 +1225,16 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
+                if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId)
+                {
+
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyCreate))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+
                 /*if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint)) {
 
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca) {

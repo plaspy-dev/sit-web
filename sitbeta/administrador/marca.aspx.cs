@@ -485,6 +485,7 @@ public partial class administrador_marca : System.Web.UI.Page
             Shared.Remove(id);
             Shared.Remove(Shared.Tipos.CodigosReparacion);
             Shared.Remove(Shared.Tipos.EstadoFinal);
+            Repuesto.Remove(id);
             LMensaje.Text = TCodigo.Text + " editado.";
             GCodigos.DataBind();
             BCancelarC_Click(sender, e);

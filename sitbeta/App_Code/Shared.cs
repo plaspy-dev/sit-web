@@ -73,6 +73,7 @@ public class Shared
         MotivoGarantia = 60,
         PartesDireccion= 61,
         ParametrosFueraDeGarantia=62,
+        HuaweiBomCode=63,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

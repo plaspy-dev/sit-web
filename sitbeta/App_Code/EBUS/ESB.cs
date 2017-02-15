@@ -53,6 +53,12 @@ public partial class ESB
         HuaweiUpdate,
         [Description("Huawei Check")]
         HuaweiCheck,
+        [Description("Sony Create")]
+        SonyCreate,
+        [Description("Sony Repair")]
+        SonyRepair,
+        [Description("Sony Stock")]
+        SonyStock,
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -170,6 +176,12 @@ public partial class ESB
                         break;
                     case NombreWebService.HuaweiCheck:
                         query["resultado"] = HuaweiCheck(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.SonyCreate:
+                        query["resultado"] = SonyCreate(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.SonyRepair:
+                        query["resultado"] = SonyRepair(conector, ods, contenido, query);
                         break;
                     default:
                         return null;

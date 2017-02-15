@@ -84,6 +84,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Grupo repuestos", (int)Shared.Tipos.GrupoRepuesto, parent);
             Add("Guía estado", (int)Shared.Tipos.EstadoGuia, parent);
             Add("Guía proceso", (int)Shared.Tipos.ProcesoGuia, parent);
+            Add("Huawei BomCode", (int)Shared.Tipos.HuaweiBomCode, parent);
             Add("IMEI restringidos", (int)Shared.Tipos.IMEIMensaje, parent);
             Add("Inconsistencias", (int)Shared.Tipos.Inconsistencias, parent);
             Add("Inspección Física", (int)Shared.Tipos.InspeccionFisica, parent);

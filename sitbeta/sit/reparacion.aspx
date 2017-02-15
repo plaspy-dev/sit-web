@@ -226,7 +226,7 @@
                     addObligatorio(obcr[i].obligatorio, false);
                 }
             }
-        }).change();
+        });//.change();
 
         $(".repuesto").change(function() {
             var valor = 0;
@@ -345,7 +345,7 @@
                             <asp:TemplateField HeaderText="Reparación" ItemStyle-Wrap="false">
                                 <ItemTemplate>
                                     <asp:DropDownList ID="DR" runat="server" DataSourceID="" sd="SReparacion" CssClass="reparacion"
-                                        DataTextField="nombre" DataValueField="id">
+                                        DataTextField="nombre" DataValueField="id" OnSelectedIndexChanged="DR_SelectedIndexChanged" AutoPostBack="true">
                                         <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                                     </asp:DropDownList><asp:RequiredFieldValidator ControlToValidate="DR" ErrorMessage="Por favor seleccione una reparación." ID="RR" CssClass="vreparacion" Enabled="false"
 	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
@@ -368,24 +368,36 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Número parte">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="DI" runat="server" DataSourceID="" sd="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
-                                        DataTextField="nombre" DataValueField="id">
-                                        <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
-                                    </asp:DropDownList>
-                                    <asp:SqlDataSource ID="SRepuesto" runat="server" 
-                                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
-                                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                                        SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre 
-                                                        FROM items 
-                                                        WHERE (costo IS NULL OR costo!=1) 
-                                                        AND nReservado=@marca 
-                                                        AND FIND_IN_SET(@modelo,szReservado)!=0
-                                                        ORDER BY nombre">
-                                        <SelectParameters>
-                                            <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
-                                            <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
-                                        </SelectParameters>
-                                    </asp:SqlDataSource>
+                                    <asp:UpdatePanel runat="server" ID="U" UpdateMode="Conditional">
+                                        <ContentTemplate>
+                                            <asp:DropDownList ID="DI" runat="server" DataSourceID="" sd="SRepuesto" CssClass="repuesto" AppendDataBoundItems="true" 
+                                                DataTextField="nombre" DataValueField="id">
+                                                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                                            </asp:DropDownList>
+                                            <asp:SqlDataSource ID="SRepuesto" runat="server" 
+                                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                                SelectCommand="SELECT id,CONCAT(nombre, ' - ', descripcion) AS nombre
+                                                                FROM items 
+                                                                WHERE 
+                                                                @reparacion!=-7 
+                                                                AND (costo IS NULL OR costo!=1) 
+                                                                AND nReservado=@marca 
+                                                                AND FIND_IN_SET(@modelo,szReservado)!=0
+                                                                AND (@reparacionc='0' OR FIND_IN_SET(id,@reparacionc)!=0)
+                                                                ORDER BY nombre">
+                                                <SelectParameters>
+                                                    <asp:ControlParameter ControlID="HMarca" PropertyName="Value" Name="marca" />
+                                                    <asp:ControlParameter ControlID="HModelo" PropertyName="Value" Name="modelo" />
+                                                    <asp:ControlParameter ControlID="DR" PropertyName="SelectedValue" Name="reparacion" DefaultValue="-7" />
+                                                    <asp:Parameter Name="reparacionc" />
+                                                </SelectParameters>
+                                            </asp:SqlDataSource>
+                                        </ContentTemplate>
+                                        <Triggers>
+                                            <asp:AsyncPostBackTrigger ControlID="DR" />
+                                        </Triggers>
+                                    </asp:UpdatePanel>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:BoundField DataField="Valor" HeaderText="Valor" ItemStyle-HorizontalAlign="Right" ItemStyle-Width="100%" ItemStyle-CssClass="lv" DataFormatString="{0:C0}" />

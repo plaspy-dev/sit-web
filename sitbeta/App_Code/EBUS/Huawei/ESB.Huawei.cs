@@ -301,15 +301,25 @@ public partial class ESB
             info.REPAIRWAY = HuaweiUtils.CodigoReparacionActualizacionSoftware;
             info.REMARK = "Penalized";
         } else*/
-        if (string.IsNullOrEmpty(info.NEWPSID)) {
+        /*if (!string.IsNullOrEmpty(info.NEWPSID)) {
             string newitemcode, boarditemcode;
             try {
                 if (HuaweiUtils.GetItemCodeByIMEI(info.NEWPSID, out newitemcode, out boarditemcode))
                 {
-                    /*info.NEWITEMCODE = newitemcode;
-                    info.BOARDITEMCODE = boarditemcode;*/
+                    info.NEWITEMCODE = newitemcode;
+                    info.BOARDITEMCODE = boarditemcode;
                 }
             } catch { }
+        }*/
+
+        // Obtenemos el IMEI de Huawei
+        if (!string.IsNullOrEmpty(info.NEWPSID))
+        {
+            List<Shared> codes = Shared.Get(Shared.Tipos.HuaweiBomCode);
+            Shared code= codes.Find(x=>x.Nombre==info.NEWPSID);
+            if (code != null) {
+                info.BOARDITEMCODE = code.Descripcion;
+            }
         }
 
         // Verificamos que no se valla ningun campo en null
