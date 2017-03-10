@@ -53,7 +53,7 @@ public partial class callcenter_pendientes : System.Web.UI.Page
         string totalreal;*/
         using (CConector conector = new CConector()) {
             Query query = new Query("seguimiento_telefonico_en_proceso");
-            conector.QueryMod(query.GetDelete("fecha<DATE_ADD(SYSDATE(), INTERVAL -15 MINUTE)"));
+            conector.QueryMod(query.GetDelete("fecha<DATE_ADD(NOW(), INTERVAL -15 MINUTE)"));
 
             /*if (total == 40)
             {

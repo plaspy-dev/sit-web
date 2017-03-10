@@ -30,6 +30,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         DWT.Start();
         if (!IsPostBack)
         {
+            if(S3Bucket.DisableS3)
+                PSubirImagenes.Visible = false;
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
             SCAC.SelectCommand = SCAC.SelectCommand.Replace("@cacs", usuario["cac"]);
@@ -39,7 +41,7 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillDropDown(DMotivo, Shared.Tipos.MotivoNoPrestamo);
             Shared.FillDropDown(DIncosistencias, Shared.Tipos.Inconsistencias);
             Shared.FillDropDown(DMemoria, Shared.Tipos.Memoria);
-            Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio);
+            Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio, "0");
             Shared.FillDropDown(DTipo, Shared.Tipos.TipoCliente);
             Shared.FillDropDown(DGarantia, Shared.Tipos.MotivoGarantia);
             Shared.FillDropDown(DSolicitud, Shared.Tipos.SolicitudReingreso);
@@ -117,6 +119,11 @@ public partial class sit_ingreso : System.Web.UI.Page
                     varinspeccion += string.Format("inspeccion[{0}]={1};", inspeccion.parametro1, inspeccion.parametro2);
             }
             JavaScriptUtil.RegisterScriptBlock(Page, "inspeccion", varinspeccion);
+
+            string separator= string.Format("{0:x4}" , Shared.GetCountSeparator());
+            ViewState["___c"] = separator;
+            JavaScriptUtil.RegisterScriptBlock(Page, "___c", string.Format("___c=0x{0};", separator));
+
             // ClientScript.RegisterStartupScript(typeof(string), "inspeccion", varinspeccion, true);
 
             string direccionpartes = "var direccion=[];";
@@ -142,7 +149,8 @@ public partial class sit_ingreso : System.Web.UI.Page
             Shared.FillCheckList(CP, Shared.Tipos.Problemas);
 
             if (!usuario.CanUpdate())
-                JavaScriptUtil.RegisterScriptBlock(this, "canpaste", string.Format("$(function() {{ $('#{0},#{1}').bind('cut copy paste',function(e) {{e.preventDefault();return false;}}); }});", TUsuario.ClientID, TCentro.ClientID));
+                JavaScriptUtil.RegisterScriptBlock(this, "canpaste", string.Format("$(function() {{ $('#{0},#{1}').bind('cut copy paste drop',function(e) {{e.preventDefault();return false;}}); }});", TUsuario.ClientID, TCentro.ClientID));
+            else TUsuario.Attributes["iadm"] = "1";
 
             DWT.AddTime();
 
@@ -156,9 +164,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         UCAlerta.SetModificacion(conector, PageState.TipoDigitacion.Ingreso);
                         ((ing)(Page.Master)).SetODS(Request.QueryString["ods"]);
                         BAceptar.Enabled = false;
-                    }
-                    else
-                    {
+                    } else {
 
                         TablasH tablas = new TablasH();
                         Query query = new Query("ods");
@@ -172,6 +178,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "domicilio";
                         query += "motorolaWorkOrder";
                         query += "samsungTicket";
+                        query += "sonyOrder";
                         query += "ticketClaro";
                         query += "observacionFinal";
                         query += "observacionUsuario";
@@ -181,7 +188,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                         {
                             DWT.AddTime();
 
-                            PSubirImagenes.Visible = usuario.CanUpdate();
+                            if (S3Bucket.DisableS3)
+                                PSubirImagenes.Visible = false;
+                            else PSubirImagenes.Visible = usuario.CanUpdate();
                             CVFoto.Visible = !usuario.CanUpdate();
                             URF.Visible = true;
                             DTVCompra.Visible = false;
@@ -214,7 +223,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                             }
                             if (reader["samsungTicket"]!=DBNull.Value)
                                 ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
-
+                            if (reader["sonyOrder"] != DBNull.Value)
+                                ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             int datos = Convert.ToInt32(reader["datos"]);
 
                             for (int i = 0; i < CCI.Items.Count; i++) {
@@ -280,7 +290,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 ViewState["digitador"] = reader["digitador"].ToString();
 
                                 // Es barra
-                                PSubirImagenes.Visible = usuario.CanUpdate() || (cac.parametro1 != null && TEntrega.Text.Length == 0);
+                                if (S3Bucket.DisableS3)
+                                    PSubirImagenes.Visible = false;
+                                else PSubirImagenes.Visible = usuario.CanUpdate() || (cac.parametro1 != null && TEntrega.Text.Length == 0);
 
                                 UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
                             }
@@ -480,11 +492,13 @@ public partial class sit_ingreso : System.Web.UI.Page
                                                 DF.Enabled =
                                                 DS.Enabled = true;
                                             }
+                                            TPEF.ReadOnly=
                                             TCU.ReadOnly =
                                             TCentro.ReadOnly =
                                             TUsuario.ReadOnly = false;
                                             TCentro.Enabled =
                                             TUsuario.Enabled = true;
+                                            TPEF.CssClass = TPEF.CssClass.Replace(" dis", "");
                                             TUsuario.CssClass= TUsuario.CssClass.Replace(" dis", "");
                                             TCentro.CssClass = TCentro.CssClass.Replace(" dis", "");
                                         }
@@ -623,10 +637,15 @@ public partial class sit_ingreso : System.Web.UI.Page
         PRB.Visible= 
         PReparacion.Visible = barra;
         LIF.Text = barra ? "Reparación" : "Inspección física";
+
+        SServicio.SelectParameters["barra"].DefaultValue = barra ? "1" : "0";
+        DServicio.Items.Clear();
+        Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio, barra ? "1" : "0");
     }
 
     protected void DMotivo_SelectedIndexChanged(object sender, EventArgs e) {
         PPrestamoM.Visible = DMotivo.SelectedValue == "";
+        OnModeloP_TextChanged(sender, e);
     }
 
     protected void OnModeloP_TextChanged(object sender, EventArgs e)
@@ -1228,7 +1247,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId)
                 {
 
-                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyCreate))
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyCreateInitial))
                     {
                         LMensaje.Text = conector.LastError;
                         return;
@@ -1296,6 +1315,19 @@ public partial class sit_ingreso : System.Web.UI.Page
                     return;
                 }
 
+                if (POReparacion.Visible)
+                {
+                    query = new Query("ods");
+                    query["observacionFinal"] = TCentro.Text.ToUpper().Trim();
+                    query["observacionUsuario"] = TUsuario.Text.ToUpper().Trim();
+
+                    if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+
                 query = new Query("fechas");
 
                 query["salidafinal"] = Query.GetMySQLDateFormat(TEntrega.Text, true);
@@ -1344,6 +1376,22 @@ public partial class sit_ingreso : System.Web.UI.Page
                     {
                         LMensaje.Text = conector.LastError;
                         return;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+                {
+                    if (TEntrega.Text.Length > 0)
+                    {// actualizamos motorola 
+                        Shared modelo = Shared.Get(UCModelo.IdModelo);
+                        if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
+                        {
+                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                        }
                     }
                 }
             }
@@ -1852,7 +1900,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         DI.DataBind();*/
         DI.Enabled = true;
 
-        PSubirImagenes.Visible = true;
+        PSubirImagenes.Visible = !S3Bucket.DisableS3;
 
         for (int i = 0; i < DI.Items.Count; i++) {
             ((DropDownList)DI.Items[i].FindControl("DI")).Enabled=true;
@@ -1973,7 +2021,6 @@ public partial class sit_ingreso : System.Web.UI.Page
 
     public void OnValidate_Observaciones(object sender, ServerValidateEventArgs args)
     {
-        args.IsValid = false;
-        try { args.IsValid = Convert.ToInt32(TCU.Text) > 199; } catch { }
+        args.IsValid = Shared.GetCountFromMD5(TCU.Text, (string)ViewState["___c"]) > 199;
     }
 }

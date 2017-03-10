@@ -58,7 +58,7 @@
                         LEFT JOIN seguimiento_telefonico ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
                         WHERE
                         /*seguimiento_domicilio.fecha>'2015-01-01'*/
-                        DATE(seguimiento_domicilio.fecha)=DATE(SYSDATE())
+                        DATE(seguimiento_domicilio.fecha)=DATE(NOW())
                         AND (@mensajero=0 OR seguimiento_domicilio.mensajero=@mensajero)
                         AND (@estado=0 OR  (@estado=1 AND seguimiento_domicilio.status IS NOT NULL) OR (@estado=2 AND seguimiento_domicilio.status IS NULL))
                         ORDER BY seguimiento_domicilio.fecha">

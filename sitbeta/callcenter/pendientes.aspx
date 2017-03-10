@@ -143,64 +143,39 @@
                     ,tipo.nombre AS tipo
                     FROM 
 					(
-					(SELECT fechas.id,fechas.ingreso AS fecha 
-					        FROM fechas
-					        LEFT JOIN ods ON (fechas.id=ods.numero)
-					        LEFT JOIN empleados ON (empleados.id=fechas.id)
-					        LEFT JOIN descripcion ON (descripcion.id=fechas.id)
-					        LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
-					        LEFT JOIN movimiento ON (movimiento.id=fechas.id)
-					        LEFT JOIN seguimiento_telefonico ON (seguimiento_telefonico.ods=fechas.id)
-					        LEFT JOIN seguimiento_telefonico_en_proceso ON (seguimiento_telefonico_en_proceso.ods=fechas.id)
-					        LEFT JOIN telefono ON (telefono.id=fechas.id)
-					        LEFT JOIN shared AS modelo ON (modelo.id=telefono.modelo)
+					(SELECT ods_domicilio.ods AS id,ods_domicilio.ingreso AS fecha 
+					        FROM ods_domicilio
+					        LEFT JOIN seguimiento_telefonico ON (seguimiento_telefonico.ods=ods_domicilio.ods)
+					        LEFT JOIN seguimiento_telefonico_en_proceso ON (seguimiento_telefonico_en_proceso.ods=ods_domicilio.ods)
 					        WHERE 
 					        @status=0
-					        AND fechas.salidafinal IS NULL 
 					        AND seguimiento_telefonico_en_proceso.ods IS NULL
 							AND seguimiento_telefonico.id IS NULL
-					        AND fechas.ingreso>'2013-08-01 00:00:00'
-							AND (
-							    (fechas.reparacion IS NOT NULL AND (ods.datos&2)=2
-							        AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) 
-							    OR (fechas.reparacion IS NULL 
-							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) 
-							)
-							AND (@cac=0 OR @cac=empleados.sucursal) 
-                            AND (@servicio=0 OR @servicio=telefono.servicio)
-						    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
-						    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados)))
-							AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
-							ORDER BY IFNULL(telefono.servicio,0)!=20616,
-							    !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
-							        AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
-							    ,fechas.ingreso 
+							AND (@cac=0 OR @cac=ods_domicilio.cac) 
+                            AND (@servicio=0 OR @servicio=ods_domicilio.servicio)
+						    AND (@estado=0 OR (ods_domicilio.estado_final IS NULL AND @estado=ods_domicilio.estado_intermedio) OR @estado=ods_domicilio.estado_final) 
+						    AND (@estado!=0 OR (ods_domicilio.estado_final IS NULL AND ods_domicilio.estado_intermedio IN (@estados) AND ods_domicilio.estado_intermedio IN (@usuario_estados)) 
+                                OR (ods_domicilio.estado_final IN (@estados) AND ods_domicilio.estado_final IN (@usuario_estados)))
+							ORDER BY IFNULL(ods_domicilio.servicio,0)!=20616,
+							    !(ods_domicilio.marca=706 AND ods_domicilio.estado_final IS NOT NULL AND ods_domicilio.estado_final IN (690,689)
+							        AND ToWorkingDays(DATE(ods_domicilio.ingreso), DATE(NOW()))<4)
+							    ,ods_domicilio.ingreso 
 					LIMIT 40) UNION (
 					    SELECT seguimiento_telefonico.ods,seguimiento_telefonico.fecha 
-					    FROM seguimiento_telefonico
-					    LEFT JOIN shared AS resultado ON (resultado.id=seguimiento_telefonico.estado)
-					    LEFT JOIN fechas ON (fechas.id=seguimiento_telefonico.ods)
-                        LEFT JOIN telefono ON (telefono.id=fechas.id)
-					    LEFT JOIN ods ON (fechas.id=ods.numero)
-					    LEFT JOIN empleados ON (empleados.id=fechas.id)
-					    LEFT JOIN descripcion ON (descripcion.id=fechas.id)
-					    LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
-					    LEFT JOIN seguimiento_telefonico_en_proceso ON (seguimiento_telefonico_en_proceso.ods=fechas.id)
-					    LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
-					    LEFT JOIN shared AS status ON (status.id=seguimiento_domicilio.status)
+					    FROM ods_domicilio
+                        LEFT JOIN seguimiento_telefonico ON (ods_domicilio.ods=seguimiento_telefonico.ods)
+                        LEFT JOIN seguimiento_telefonico_en_proceso ON (seguimiento_telefonico_en_proceso.ods=seguimiento_telefonico.ods)
+                        LEFT JOIN seguimiento_domicilio ON (seguimiento_domicilio.seguimiento=seguimiento_telefonico.id)
+                        LEFT JOIN shared AS resultado ON (resultado.id=seguimiento_telefonico.estado)
+                        LEFT JOIN shared AS status ON (status.id=seguimiento_domicilio.status)
 					    WHERE 
-					    seguimiento_telefonico.ultimo IS NULL
-					    AND fechas.salidafinal IS NULL 
-					    AND (
-					        (fechas.reparacion IS NOT NULL AND (ods.datos&2)=2)
-							OR (fechas.reparacion IS NULL 
-							        AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296)
-                        )
-					    AND (@cac=0 OR @cac=empleados.sucursal) 
-                        AND (@servicio=0 OR @servicio=telefono.servicio)
-					    AND (@estado=0 OR (descripcion.PropiedadesEx IS NULL AND @estado=descripcion.estado) OR @estado=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) 
-					    AND (@estado!=0 OR (descripcion.PropiedadesEx IS NULL AND descripcion.estado IN (@estados) AND descripcion.estado IN (@usuario_estados)) OR (SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@estados) AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (@usuario_estados))) 
-					    AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 
+                        seguimiento_telefonico.id IS NOT NULL 
+                        AND seguimiento_telefonico.ultimo IS NULL
+					    AND (@cac=0 OR @cac=ods_domicilio.cac) 
+                        AND (@servicio=0 OR @servicio=ods_domicilio.servicio)
+					    AND (@estado=0 OR (ods_domicilio.estado_final IS NULL AND @estado=ods_domicilio.estado_intermedio) OR @estado=ods_domicilio.estado_final) 
+					    AND (@estado!=0 OR (ods_domicilio.estado_final IS NULL AND ods_domicilio.estado_intermedio IN (@estados) AND ods_domicilio.estado_intermedio IN (@usuario_estados)) 
+                            OR (ods_domicilio.estado_final IN (@estados) AND ods_domicilio.estado_final IN (@usuario_estados))) 
 					    AND seguimiento_telefonico_en_proceso.ods IS NULL
 					    AND (@status=0 OR @status=seguimiento_domicilio.status)
 					    AND (resultado.parametro1&1!=1 OR (status.id IS NOT NULL AND status.parametro1 IS NULL AND NOT EXISTS (
@@ -208,7 +183,7 @@
 					    	LEFT JOIN shared AS r ON (r.id=s.estado)
 							 WHERE s.ods=seguimiento_telefonico.ods AND s.fecha>seguimiento_telefonico.fecha AND r.parametro1&1=1
 						 )))
-					    ORDER BY IFNULL(telefono.servicio,0)!=20616,seguimiento_telefonico.fecha
+					    ORDER BY IFNULL(ods_domicilio.servicio,0)!=20616,seguimiento_telefonico.fecha
 					    LIMIT 40)
 					) AS h
 					LEFT JOIN fechas ON (fechas.id=h.id)
@@ -234,7 +209,7 @@
 					GROUP BY fechas.id
                     ORDER BY IFNULL(telefono.servicio,0)!=20616,
                         !(modelo.parametro1=706 AND descripcion.PropiedadesEx IS NOT NULL AND SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1) IN (690,689)
-                            AND seguimiento_telefonico.fecha IS NULL AND ToWorkingDays(DATE(fechas.ingreso), DATE(SYSDATE()))<4)
+                            AND seguimiento_telefonico.fecha IS NULL AND ToWorkingDays(DATE(fechas.ingreso), DATE(NOW()))<4)
                         ,h.fecha
                     LIMIT 40;">
                  <SelectParameters>

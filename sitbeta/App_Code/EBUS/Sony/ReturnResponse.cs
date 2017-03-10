@@ -97,6 +97,12 @@ namespace SIT.EBUS.Sony
                 this.messageStateField = value;
             }
         }
+
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string MessageResponseCode { get; set; }
+
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string MessageResponseDescription { get; set; }
     }
 
     /// <remarks/>
@@ -106,7 +112,7 @@ namespace SIT.EBUS.Sony
 
         private string messageTypeCodeField;
 
-        private decimal versionField;
+        private string versionField;
 
         private string modeField;
 
@@ -140,7 +146,7 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public decimal Version
+        public string Version
         {
             get
             {

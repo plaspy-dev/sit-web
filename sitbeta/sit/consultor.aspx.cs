@@ -24,6 +24,10 @@ public partial class sit_consultor : System.Web.UI.Page
         }
 
         if (!IsPostBack) {
+
+            if (S3Bucket.DisableS3)
+                HArchivo.Visible= RSop.Visible= FArchivo.Visible = false;
+
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales);
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());

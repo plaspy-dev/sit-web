@@ -351,7 +351,7 @@ public partial class sit_planillas : System.Web.UI.Page
         if (consultas.Count == 0)
             return;
         Consulta consulta = consultas[0];
-        if (GetAtributo(consulta, "repeatColumns") != "") {
+        if (GetAtributo(consulta, "repeatColumns") != "" && print.Type!=SDG.Componentes.PrintEventArgs.PrintType.XML) {
             LResultados.Visible = true;
             LResultados.Text = RenderLiteral(GResultados, SResultados, Convert.ToInt32(GetAtributo(consulta, "repeatColumns")));
             GResultados.Visible = false;

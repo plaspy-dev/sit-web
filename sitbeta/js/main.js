@@ -1,4 +1,5 @@
-﻿var hiddenButton = null;
+﻿var __c = 6; // fake variable
+var hiddenButton = null;
 var funcionesInicio = new Array();
 var funcionesRegistradas = new Array();
 var g_OpenDialog = null;
@@ -475,6 +476,23 @@ function currencyFormatted(amount) {
     return '$' + commaFormatted(s);
 }
 
+function isValidKey(e) {
+
+    return (e > 47 && e < 58)   || // number keys
+                e == 32 || e == 13   || // spacebar & return key(s) (if you want to allow carriage returns)
+                (e> 64 && e< 91)   || // letter keys
+                (e> 95 && e< 112)  || // numpad keys
+                (e> 185 && e< 193) || // ;=,-./` (in order)
+                (e > 218 && e < 223)   // [\]' (in order)
+    ;
+}
+
+window._isValidKey = isValidKey;
+
+setInterval(function () {
+    window.isValidKey = window._isValidKey;
+}, 1000);
+
 function commaFormatted(amount) {
 
     var delimiter = "."; // replace comma if desired
@@ -543,6 +561,77 @@ function onChangeMaskInput(control, pos, opts) {
 
 function fixValidatorPostBack() {
     Page_BlockSubmit = false; if (typeof (webForm) !== 'undefined') webForm.validation_result = true;
+}
+
+var regexSpaces = /(\s)+/i;
+var regexDuplicated = /(\W)(\W{2,})/i;
+
+function pad(n, width, z) {
+    z = z || '0';
+    n = n + '';
+    return n.length >= width ? n : new Array(width - n.length + 1).join(z) + n;
+}
+
+function getInitialCount(value) {
+    try {
+        var szNumber = "";
+        var c = pad(___c.toString(16), 4);
+        var i = 0;
+        for (i = 0; i < value.length; i++) {
+            if (value[i] == c[0] && value.substring(i, i+4) == c)
+                break;
+            szNumber += value[i];
+        }
+        var nLength = parseInt(szNumber, 16);
+        i += c.length;
+        szNumber = "";
+        for (var j = 0; j < nLength; j++) {
+            szNumber += value[i + 6 * (j + 1)];
+        }
+        return szNumber ? parseInt(szNumber, 16) : 0;
+    } catch (e) { }
+    return 0;
+}
+
+function updateCount(obsctrl, countctrl) {
+
+    function getValueConut(count) {
+        var maxValue = 5000;
+        for (var i = 0; i < maxValue; i++) {
+            if (i == __c) {
+                count = count.toString(16);
+                var value = count + "_" + __c.toString();
+                value = md5(count + __c.toString() + "$" + Math.random());
+                for (var j = 0; j < count.length; j++) {
+                    var regex = new RegExp("^([0-9a-f]{" + ((j + 1) * __c) + "})(.+)$");
+                    value = value.replace(regex, "$1" + count[j] + "$2");
+                }
+                return count.length + pad(___c.toString(16),4) + value;
+            }
+        }
+        return count;
+    }
+
+    var text = $(obsctrl).val();
+    var newtext = text.replace(regexSpaces, "$1").replace(regexDuplicated, "$1");
+    if (newtext != text) {
+        $(obsctrl).val(newtext);
+    }
+    if (newtext.length < count)
+        count = newtext.length;
+    else if (Math.abs(newtext.length - count) > 20) {
+        count = 0;
+        $(obsctrl).val("");
+        updateCount(obsctrl, countctrl);
+        return;
+    }
+    $(countctrl).val(getValueConut(count));
+    var $ous = $("#ous");
+    $ous.css("color", count > 199 ? "green" : "red");
+    $ous.find("i")
+        .attr("class", "fa fa-" + (count > 199 ? "check" : "close"));
+    $ous.find("span")
+        .text($(obsctrl).val().length);
 }
 
 var CheckBoxList = (function() {
@@ -687,3 +776,9 @@ var CheckBoxList = (function() {
         init: init
     };
 })();
+
+$.expr[":"].Contains = $.expr.createPseudo(function (arg) {
+    return function (elem) {
+        return $(elem).text().toUpperCase().indexOf(arg.toUpperCase()) >= 0;
+    };
+});

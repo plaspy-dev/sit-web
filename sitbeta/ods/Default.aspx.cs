@@ -356,7 +356,7 @@ public partial class ods_Default : System.Web.UI.Page
                                             LEFT JOIN seguimiento_domicilio ON(seguimiento_domicilio.seguimiento = seguimiento_telefonico.id)
                                             WHERE seguimiento_telefonico.ods = {0}
                                             AND seguimiento_domicilio.seguimiento IS NOT NULL
-                                            AND DATE(seguimiento_domicilio.fecha) = DATE(SYSDATE())
+                                            AND DATE(seguimiento_domicilio.fecha) = DATE(NOW())
                                             ;", Query.GetValor(ods)) == "1")
                     {
                         estado = "En proceso domicilio";

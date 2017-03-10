@@ -556,3 +556,6 @@ div#content.navbar-visible {
 .tdvt {
     vertical-align: top;
 }
+.autogrow-textarea-mirror {
+    text-transform: uppercase;
+}

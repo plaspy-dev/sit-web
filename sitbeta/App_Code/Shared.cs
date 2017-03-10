@@ -80,10 +80,12 @@ public class Shared
 
     private static Regex regexIMEI = new Regex("IMEI:?(.)(\\d{15})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static Regex regexSN = new Regex("(?:S\\/?N):(\\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    public static Random random = new Random();
 
     public const string CAC_ABIERTO="6599";
     public const string CAC_INTERNO = "199";
     public const string EstadoIntermedioPrespuesto = "4296";
+    public const string IdMarcaApple = "7071";
 
     public string Id { get; set; }
     public string Nombre { get; set; }
@@ -508,5 +510,36 @@ public class Shared
             Cache.Set("nc_" + ciudad, Iddepartamento);
         }
         return Shared.Get(Iddepartamento);
+    }
+
+    public static int GetCountSeparator() {
+
+        return random.Next(0xffff);
+    }
+
+    public static int GetCountFromMD5(string value, string countSeparator)
+    {
+        if (string.IsNullOrEmpty(countSeparator))
+            return -1;
+        try
+        {
+            string szNumber = "";
+            int i = 0;
+            for (i = 0; i < value.Length; i++)
+            {
+                if (value[i] == countSeparator[0] && value.Substring(i, 4)==countSeparator)
+                    break;
+                szNumber += value[i];
+            }
+            int nLength = Convert.ToInt32(szNumber, 16);
+            i+=countSeparator.Length;
+            szNumber = "";
+            for (int j = 0; j < nLength; j++)
+            {
+                szNumber += value[i + 6 * (j + 1)];
+            }
+            return Convert.ToInt32(szNumber, 16);
+        } catch { }
+        return -1;
     }
 }

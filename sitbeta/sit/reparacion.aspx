@@ -94,9 +94,9 @@
     function updatTotal() {
         var total = 0;
         $("#<%= GR.ClientID %> input:checkbox:checked").each(function() {
-            var label = $(this).parent().parent().find(".lv");
+            var label = $(this).closest("tr").find(".lv");
             if (label.length == 0) // porque agregan un span con disabled
-                label = $(this).parent().parent().parent().find(".lv");
+                label = $(this).closest("tr").find(".lv");
             total += parseInt(label.text().replace("$", "").replace(/\./g, ""));
         });
         $("#<%= LTotal.ClientID %>").text(currencyFormatted(total));
@@ -104,11 +104,11 @@
 
     var count=0;
     function onValidate_Observaciones(sender, args) {
-        args.IsValid = count>199;
+        args.IsValid = count==-1 || count>199;
     }
     
     $(function () {
-    setInterval(function() {
+        setInterval(function() {
             try {
                 $("#<%= DTVAutorizacion.ClientID %>")[0].maximunValue = new Date();
                 $("#<%= DTVReparacion.ClientID %>")[0].maximunValue = new Date();
@@ -148,37 +148,29 @@
             $('img.lazy').trigger('loadphotos');
             return false;
         });
-
         $("#arei").click(function () {
             $($(this).attr("href")).toggle();
             $(this).find(".fa").toggleClass("fa-chevron-down fa-chevron-up");
             return false;
         });
-
-        var regexSpaces = /(\s)+/i;
-        var regexDuplicated = /(\W)(\W{2,})/i;
-
-        function updateCount(obsctrl, countctrl) {
-            var text= $(obsctrl).val();
-            var newtext= text.replace(regexSpaces, "$1").replace(regexDuplicated, "$1");
-            if(newtext!=text) {
-                $(obsctrl).val(newtext);
-            }
-            if(newtext.length<count)
-                count=newtext.length;
-            $(countctrl).val(count);
+        var $tusr= $("#<%= TUsuario.ClientID %>");
+        if(!$tusr.is("[readonly]") && $tusr.attr("iadm")!="1") {
+            $tusr.on("keyup", function(e) {
+                if(count==-1)
+                    count=0;
+                if(isValidKey(e.which))
+                    count++;
+                updateCount(this,"#<%= TCU.ClientID %>");
+            }).focusout(function() {
+                updateCount(this,"#<%= TCU.ClientID %>");
+            });
+            count= getInitialCount($("#<%= TCU.ClientID %>").val());
+            if(count>0)
+                $tusr.focusout();
         }
-
-        $("#<%= TUsuario.ClientID %>").on("keyup", function(e) {
-
-            count++;
-            updateCount(this,"#<%= TCU.ClientID %>");
-        }).focusout(function() {
-            updateCount(this,"#<%= TCU.ClientID %>");
-        });
     });
 
-    function addObligatorio(repuesto, sintoma) {
+    function addObligatorio(repuesto, sintoma, falla, reparacion) {
         var found = false;
         $(".repuesto").each(function() {
             if ($(this).val() == repuesto) {
@@ -187,10 +179,30 @@
             }
         });
         if (!found) {
-            $(sintoma ? ".sintoma" : ".repuesto").each(function() {
+            $(".repuesto").each(function() {
                 if ($(this).val() == "") {
-                    $(this).parent().parent().find(".repuesto").val(repuesto).change();
-                    return false;
+                    var $parent=$(this).closest("tr");
+                    var $sintoma=$parent.find(".sintoma");
+                    if($sintoma.val()=="") {
+                        $sintoma.val(sintoma).change();
+                        return false;
+                    } else if($sintoma.val()==sintoma) {
+                        var $falla=$parent.find(".falla");
+                        if($falla.length!=0) {
+                            if($falla.val()=="") 
+                                $falla.val(falla);
+                            else if($falla.val()!=falla) 
+                                return true;
+                        }
+                        var $reparacion= $parent.find(".reparacion");
+                        if($reparacion.val()=="") {
+                            $reparacion.val(reparacion).change();
+                            return false;
+                        } else if($reparacion.val()==reparacion) {
+                            $(this).val(repuesto);
+                            return false;
+                        }
+                    }
                 }
             });
         }
@@ -219,25 +231,26 @@
         });
         $("#<%= GR.ClientID %> input:checkbox").change(updatTotal);
         $(".reparacion").change(function() {
-            enableValidator($(this).parent().parent().find(".vrsintoma")[0], $(this).val() != "");
-            enableValidator($(this).parent().parent().find(".vrfalla")[0], $(this).val() != "");
-            for (var i in obcr) {
+            enableValidator($(this).closest("tr").find(".vrsintoma")[0], $(this).val() != "");
+            enableValidator($(this).closest("tr").find(".vrfalla")[0], $(this).val() != "");
+            /*for (var i in obcr) {
                 if (obcr[i].repuesto == $(this).val()) {
                     addObligatorio(obcr[i].obligatorio, false);
                 }
-            }
+            }*/
         });//.change();
 
         $(".repuesto").change(function() {
             var valor = 0;
             if ($(this).val() != "")
                 valor = repuestos[$(this).val()];
-            $(this).parent().parent().find(".lv").text(currencyFormatted(valor));
+            var $parent=$(this).closest("tr");
+            $parent.find(".lv").text(currencyFormatted(valor));
             updatTotal();
-            enableValidator($(this).parent().parent().find(".vreparacion")[0], $(this).parent().parent().find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
+            enableValidator($parent.find(".vreparacion")[0], $parent.find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
             for (var i in ob) {
                 if (ob[i].repuesto == $(this).val()) {
-                    addObligatorio(ob[i].obligatorio, true);
+                    addObligatorio(ob[i].obligatorio, $parent.find(".sintoma").val(), $parent.find(".falla").val(), $parent.find(".reparacion").val());
                 }
             }
         }).change();
@@ -432,7 +445,7 @@
         <td>Reparación<asp:RequiredFieldValidator ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha de reparación." ID="RReparacion" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><sdg:DateTimeValidator runat="server" ID="DTVReparacion" ControlToValidate="TReparacion" ErrorMessage="Por favor ingrese una fecha valida." 
                     Display="Dynamic" SetFocusOnError="true">*</sdg:DateTimeValidator></td>
-        <td><asp:Label runat="server" ID="LSamsung" Text="Ticket Samsung"></asp:Label></td>
+        <td><asp:Label runat="server" ID="LTicket" Text="Ticket Samsung"></asp:Label></td>
     </tr>
     <tr>
         <td><asp:TextBox runat="server" ID="TRevision" CssClass="fecha"></asp:TextBox></td>
@@ -455,7 +468,7 @@
                                     </SelectParameters>
                 </asp:SqlDataSource></td>
         <td><asp:TextBox runat="server" ID="TReparacion" CssClass="fechahora"></asp:TextBox></td>
-        <td><asp:TextBox runat="server" ID="TSamsungTicket"></asp:TextBox></td>
+        <td><asp:TextBox runat="server" ID="TTicket"></asp:TextBox></td>
     </tr>
     <asp:PlaceHolder runat="server" ID="PEstadoI" Visible="false">
     <tr>
@@ -888,9 +901,10 @@
                 </tr>
                 <tr>
                     <td valign="top">Usuario
+                        <span id="ous" style="float:right; margin-top: 3px;"><i class="fa"></i><span></span></span>
                         <asp:UpdatePanel runat="server" ID="UO" UpdateMode="Conditional" ClientIDMode="Static">
                             <ContentTemplate>
-                                <asp:CustomValidator ID="CVU" runat="server" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres." 
+                                <asp:CustomValidator ID="CVU" runat="server" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones validas mayor a 200 carácteres." 
                                     ClientValidationFunction="onValidate_Observaciones" OnServerValidate="OnValidate_Observaciones"
                                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
                                 <asp:RequiredFieldValidator ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones" 

@@ -17,11 +17,12 @@ public class ODS
             query += " WHERE ods=" + Query.GetValor(ods);
         if (conector.QueryMod(query) == -1)
             return false;
-        if (conector.QueryMod(@"INSERT INTO ods_domicilio (ods,ingreso,cac,modelo,marca,estado_intermedio,estado_final) 
-                    SELECT fechas.id,fechas.ingreso,empleados.sucursal,telefono.modelo,modelo.parametro1,descripcion.estado,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)
+        if (conector.QueryMod(@"INSERT INTO ods_domicilio (ods,ingreso,cac,modelo,marca,estado_intermedio,estado_final,servicio) 
+                    SELECT fechas.id,fechas.ingreso,empleados.sucursal,telefono.modelo,modelo.parametro1,descripcion.estado,SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1),telefono.servicio
 			        FROM fechas
 			        LEFT JOIN empleados ON (empleados.id=fechas.id)
 			        LEFT JOIN descripcion ON (descripcion.id=fechas.id)
+                    LEFT JOIN ods ON (ods.numero=fechas.id)
 			        LEFT JOIN shared AS cac ON (cac.id=empleados.sucursal)
 			        LEFT JOIN movimiento ON (movimiento.id=fechas.id)
 			        LEFT JOIN telefono ON (telefono.id=fechas.id)
@@ -31,10 +32,10 @@ public class ODS
 			        + @"fechas.salidafinal IS NULL -- no se ha entregado
 			        AND fechas.ingreso>'2013-08-01 00:00:00'
 			        AND (
-				        (fechas.reparacion IS NOT NULL -- se ha reparado
-				            AND (movimiento.id IS NULL OR (movimiento.envio IS NOT NULL AND movimiento.llegada IS NOT NULL))) -- esta en la ciudad de original
-				        OR (fechas.reparacion IS NULL -- no se ha reparado
-				            AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) -- es un presupuesto
+						(fechas.reparacion IS NOT NULL AND (ods.datos&2)=2
+							AND (movimiento.envio IS NULL OR movimiento.llegada IS NOT NULL)) 
+						OR (fechas.reparacion IS NULL 
+							AND fechas.reparacion IS NULL AND descripcion.PropiedadesEx IS NULL AND descripcion.estado=4296) 
 					)
 					AND cac.szReservado IS NOT NULL AND cac.szReservado!=-1 -- solo los cacs") == -1)
             return false;

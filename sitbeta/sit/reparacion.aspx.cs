@@ -26,7 +26,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public const int MaxRepuestos = 2;
     public const int MaxLenPropiedades = 84;
     public const int MaxFileSize = 1024 * 1024;
-    public const int MaxRepairLines = 40;
+    public const int MaxRepairLines = 50;
     public static Random random = new Random();
     public static Regex regexSpaces = new Regex("(\\s)+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     public static Regex regexDuplicated = new Regex("(\\W)(\\W{2,})", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -245,8 +245,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             DTVReparacion.MaximunValue =
             DTVRevision.MaximunValue = DateTime.Now;
             DWT.AddTime();
+
             if(!usuario.CanUpdate())
-                JavaScriptUtil.RegisterScriptBlock(this, "canpaste", string.Format("$(function() {{ $('#{0},#{1}').bind('cut copy paste',function(e) {{e.preventDefault();return false;}}); }});", TUsuario.ClientID, TCentro.ClientID));
+                JavaScriptUtil.RegisterScriptBlock(this, "canpaste", string.Format("$(function() {{ $('#{0},#{1}').bind('cut copy paste drop',function(e) {{e.preventDefault();return false;}}); }});", TUsuario.ClientID, TCentro.ClientID));
+            else TUsuario.Attributes["iadm"] = "1";
+
+            string separator = string.Format("{0:x4}", Shared.GetCountSeparator());
+#if DEBUG
+            separator = "05b8";
+            TUsuario.Attributes["iadm"] = "";
+#endif
+            ViewState["___c"] = separator;
+            JavaScriptUtil.RegisterScriptBlock(Page, "___c", string.Format("___c=0x{0};", separator));
 
             using (CConector conector = new CConector())
             {
@@ -270,6 +280,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query += "motorolaWorkOrder";
                         query += "samsungTicket";
                         query += "sonyOrder";
+                        query += "appleTicket";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -286,11 +297,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["motorolaWorkOrder"] = reader["motorolaWorkOrder"].ToString();
                             if (reader["samsungTicket"] != DBNull.Value)
                                 ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
-                            if (reader["sonyOrder"] == DBNull.Value)
+                            if (reader["sonyOrder"] != DBNull.Value)
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
-                            TSamsungTicket.Text= reader["samsungTicket"].ToString();
-                            if (TSamsungTicket.Text.Length > 0)
-                                TSamsungTicket.ReadOnly = !usuario.CanUpdate();
+                            TTicket.Text= reader["samsungTicket"].ToString();
+                            if (TTicket.Text.Length == 0)
+                                reader["appleTicket"].ToString();
+                            if (TTicket.Text.Length > 0)
+                                TTicket.ReadOnly = !usuario.CanUpdate();
 
                             ((ing)Master).SetODS(TODS.Text);
 
@@ -394,8 +407,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                                 Shared modelo = Shared.Get(HModelo.Value);
 
-                                LSamsung.Visible=
-                                TSamsungTicket.Visible = modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung;
+                                LTicket.Visible=
+                                TTicket.Visible = 
+                                modelo.parametro1.ToString() == SamsungUtils.IdMarcaSamsung || modelo.parametro1.ToString()==Shared.IdMarcaApple;
+                                switch (modelo.parametro1.ToString()) {
+                                    case SamsungUtils.IdMarcaSamsung:
+                                        LTicket.Text = "Ticket Samsung";
+                                        break;
+                                    case Shared.IdMarcaApple:
+                                        LTicket.Text = "SRO";
+                                        break;
+                                }
 
                                 LModelo.Text = modelo.Nombre;
 
@@ -724,12 +746,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             DWT.AddTime();
 
                             // sacamos los valores de los repuestos
-                            DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
+                            // DropDownList repuestos = (DropDownList)GR.Rows[0].FindControl("DI");
+
                             string valores = "var repuestos=new Array();";
-                            for (int i = 0; i < repuestos.Items.Count; i++)
+                            for (int i = 0; i < GRepuestos.Rows.Count; i++)
                             {
-                                if (repuestos.Items[i].Value.Length > 0)
-                                    valores += string.Format("repuestos[{0}]={1:F0};", repuestos.Items[i].Value, Reparacion.GetValor((List<Reparacion>)ViewState["precioPendiente"], reparacion, repuestos.Items[i].Value));
+                                if (!string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["id"].ToString()))
+                                    valores += string.Format("repuestos[{0}]={1:F0};", GRepuestos.DataKeys[i].Values["id"], Reparacion.GetValor((List<Reparacion>)ViewState["precioPendiente"], reparacion, GRepuestos.DataKeys[i].Values["id"].ToString()));
                             }
                             JavaScriptUtil.RegisterScriptBlock(this, "repuestos", valores);
                             DWT.AddTime();
@@ -739,7 +762,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 RRevision.Enabled = !usuario.CanUpdate();
 
                             RFoto.Visible = !usuario.CanUpdate();
-                            PSubirImagenes.Visible = TReparacion.Text.Length == 0 || usuario.CanUpdate();
+                            if (S3Bucket.DisableS3)
+                                PSubirImagenes.Visible = false;
+                            else PSubirImagenes.Visible = TReparacion.Text.Length == 0 || usuario.CanUpdate();
                             RTecnico.Enabled = !usuario.CanUpdate();
                             REstado.Enabled = !usuario.CanUpdate();
 
@@ -1429,6 +1454,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             string szCentro = TCentro.Text.Trim();
             string szUsuario = TUsuario.Text.Trim();
+            Shared modelo = Shared.Get(HModelo.Value);
 
             if (!usuario.CanUpdate())
             {
@@ -1439,7 +1465,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             query["observacionFinal"] = szCentro.ToUpper().Trim();
             query["observacionUsuario"] = szUsuario.ToUpper().Trim();
-            query["samsungTicket"] = TSamsungTicket.Text;
+
+            switch (modelo.parametro1.ToString())
+            {
+                case SamsungUtils.IdMarcaSamsung:
+                    query["samsungTicket"] = TTicket.Text;
+                    break;
+                case Shared.IdMarcaApple:
+                    query["appleTicket"] = TTicket.Text;
+                    break;
+            }
+            
 
             if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
                 LMensaje.Text = conector.LastError;
@@ -1754,10 +1790,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_SistRepa", flexAttriValue = "SIT" });
                         if (!string.IsNullOrEmpty(UCModelo.IdModelo))
                         {
-                            Shared modelo = Shared.Get(UCModelo.IdModelo);
+                            Shared nuevomodelo = Shared.Get(UCModelo.IdModelo);
                             Shared marca = Shared.Get(modelo.parametro1.ToString());
                             atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Marca", flexAttriValue = marca.Nombre }); // marca
-                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = modelo.Descripcion }); // modelo
+                            atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_Modelo", flexAttriValue = nuevomodelo.Descripcion }); // modelo
                         }
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_MSISDN", flexAttriValue = ViewState["telefono_numero"].ToString() }); // min
                         atributosFlexibles.Add(new Amdocs.UpdateCase.FlexibleAttributeVO() { flexAttrName = "ServTec_TipoSolicitud", flexAttriValue = tipoSolicitud.ToString() }); // un listado de atributos
@@ -1814,7 +1850,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }*/
 
-            if (!string.IsNullOrEmpty((string)ViewState["sonyOrder"]) && fechaReparacion.Length > 0) {
+            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]) && fechaReparacion.Length > 0) {
                 if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
                 {
                     LMensaje.Text = conector.LastError;
@@ -1839,7 +1875,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                     string repuestos= GetRepuestosPendientes(false);
                     if (string.IsNullOrEmpty(repuestos)) // esta pendiente por telefono
-                        repuestos = Shared.Get(HModelo.Value).szParametro3;
+                        repuestos = modelo.szParametro3;
 
                     if (!ESB.InsertWebService(conector, id, repuestos, ESB.NombreWebService.MotorolaPartsHold))
                     {
@@ -1852,7 +1888,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
             {
                 if (fechaReparacion.Length > 0) {// actualizamos motorola 
-                    Shared modelo = Shared.Get(HModelo.Value);
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
                     {
                         if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
@@ -2114,13 +2149,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
         JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " 
             + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) 
-            +  " setTimeout(function() { ValidatorEnable($('#" + RReparacion.ClientID + "')[0],estadoFinal); },1000); });");
+            +  " setTimeout(function() { $('#" + RReparacion.ClientID + "').enableValidator(estadoFinal); },1000); });");
     }
 
     public void OnValidate_Observaciones(object sender, ServerValidateEventArgs args)
     {
-        args.IsValid = false;
-        try { args.IsValid = Convert.ToInt32(TCU.Text) > 199; } catch { }
+        args.IsValid = Shared.GetCountFromMD5(TCU.Text, (string)ViewState["___c"]) > 199;
+        if (TUsuario.Text.Length > 200 && !args.IsValid) {
+            Logs.WriteLog("Error Validando observaciones: " + (string)ViewState["___c"]  + "\n" + Logs.DumpPage(HttpContext.Current.Server, Request));
+        }
     }
     public void OnValidate_DEstado(object sender, ServerValidateEventArgs args)
     {

@@ -1,5 +1,6 @@
 ﻿function initModelo(modelo, modeloid) {
-    addFunctionToStart(function() {
+    addFunctionToStart(function () {
+        var oldValue=$("#" + modeloid).val();
         $("#" + modelo).autocomplete({
             source: function(request, response) {
                 $.ajax({
@@ -23,17 +24,23 @@
             },
             minLength: 2,
             autoFocus: true,
-            search: function() {
+            search: function () {
                 $("#" + modeloid).val("");
             },
             select: function (event, ui) {
-                $("#" + modeloid).val(ui.item.value).change();
-                $("#" + modelo).val(ui.item.label).change();
+                $("#" + modeloid).val(ui.item.value);
+                $("#" + modelo).val(ui.item.label);
+                if (oldValue != ui.item.value) {
+                    $("#" + modeloid).change();
+                    $("#" + modelo).change();
+                }
                 return false;
             }
         }).change(function() {
-            if ($(this).val().length == 0)
+            if ($(this).val().length == 0) {
+                this.oldValue = $("#" + modeloid).val();
                 $("#" + modeloid).val("");
+            }
         });
     });
 }

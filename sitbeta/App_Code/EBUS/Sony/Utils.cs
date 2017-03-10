@@ -13,13 +13,13 @@ namespace SIT.EBUS.Sony
 
         private string messageTypeCodeField;
 
-        private decimal versionField;
+        private string versionField;
 
         private string modeField;
 
         private string sourceIDField;
 
-        private ulong recipientIDField;
+        private string recipientIDField;
 
         private string clientMessageIDField;
 
@@ -31,6 +31,44 @@ namespace SIT.EBUS.Sony
 
         private string responseRequestCodeField;
         private string messageIDField;
+
+        public Header() { }
+        /* Table 1 - Message Type Codes
+         *  ASACRERET	Create Return
+            ASACRERETRES	Create Return Response
+            ASAPRORET	Process Return
+            ASAPRORETRES	Process Return Response
+            ASAGETPREALT	Pre Alert Request
+            ASAPREALT	Pre Alert Response
+            EVENTMSG	Event Message
+            EVENTMSGRES	Event Message Response
+            STOCKSYNC	Stock Synchronization Message
+            STOCKSYNCRES	Stock Synchronization Response
+            PEXUPDATERES	Process Return External Update
+         */
+        public Header(string type) {
+            MessageTypeCode = type;
+            Version = "5.11";
+            Mode = "T"; // T= test, L= Live enviroment
+            /*
+             * ID of the party who initiates the message.	This should be an site ID defined by eBuilder and will be provided in the integration rollout process.
+            */
+            SourceID = SonyUtils.UserName;
+            RecipientID = "7381000070105"; // The ID of Sony server
+            /*The Client Message ID should be a unique id / reference for the message. 
+                This ID is mandatory and will act as the correlation id when using messages that has a response.*/
+            ClientMessageID = "2139"; // Should be set to a unique id / reference for the trading partner. Used to identify the particular message request sent by the trading partner.
+            RoutingID = "SOMC";
+            Authentication = new HeaderAuthentication();
+            Authentication.UserID = SonyUtils.UserName;
+            Authentication.AccessKey = SonyUtils.Password;
+            CreationDate = DateTime.Now;
+            /*
+             * ALL = A response will be created for all requests, both for successful ones and for errorneous ones.
+             * ERROR = Only responses for orders that failed will be sent back in the response message. 
+             */
+            ResponseRequestCode = "ALL";
+        }
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
@@ -48,7 +86,7 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public decimal Version
+        public string Version
         {
             get
             {
@@ -90,7 +128,7 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public ulong RecipientID
+        public string RecipientID
         {
             get
             {

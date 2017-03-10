@@ -84,6 +84,7 @@ public class BundleConfig
         bundles.Add(new ScriptBundle("~/js/ingreso").Include(
             "~/js/jquery.autogrowtextarea.min.js"
             , "~/js/patternLock.js"
+            , "~/js/md5.js"
             , "~/js/jquery.blueimp-gallery.min.js"
             , "~/js/bootstrap-image-gallery.min.js"
             , "~/js/jquery.lazyload.min.js"
@@ -115,6 +116,7 @@ public class BundleConfig
                     , "~/js/jquery.blueimp-gallery.min.js"
                     , "~/js/bootstrap-image-gallery.min.js"
                     , "~/js/jquery.lazyload.min.js"
+                    , "~/js/md5.js"
                     ));
 
         bundles.Add(new StyleBundle("~/css/reparacion").Include(

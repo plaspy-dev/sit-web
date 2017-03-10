@@ -13,10 +13,16 @@ namespace SIT.EBUS.Sony
 
         private Header headerField;
 
-        private ReturnOrdersBySite returnOrdersBySiteField;
+        private ReturnOrdersBySite[] returnOrdersBySiteField;
+
+        public CreateReturn()
+        {
+            headerField = new Header("ASACRERET");
+        }
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+        // [System.Xml.Serialization.XmlElement("cac:Header")]
         public Header Header
         {
             get
@@ -30,8 +36,8 @@ namespace SIT.EBUS.Sony
         }
 
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-        public ReturnOrdersBySite ReturnOrdersBySite
+        [System.Xml.Serialization.XmlElementAttribute("ReturnOrdersBySite", Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+        public ReturnOrdersBySite[] ReturnOrdersBySite
         {
             get
             {
@@ -185,6 +191,8 @@ namespace SIT.EBUS.Sony
 
         private System.DateTime orderCreateDateField;
 
+        private ReturnOrdersBySiteReturnOrderProcessSite processSiteField;
+
         private string processLevelField;
 
         private ReturnOrdersBySiteReturnOrderReturnedProduct returnedProductField;
@@ -232,6 +240,19 @@ namespace SIT.EBUS.Sony
         }
 
         /// <remarks/>
+        public ReturnOrdersBySiteReturnOrderProcessSite ProcessSite
+        {
+            get
+            {
+                return this.processSiteField;
+            }
+            set
+            {
+                this.processSiteField = value;
+            }
+        }
+
+        /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
         public string ProcessLevel
         {
@@ -261,16 +282,56 @@ namespace SIT.EBUS.Sony
 
     /// <remarks/>
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+    public partial class ReturnOrdersBySiteReturnOrderProcessSite
+    {
+
+        private string partyClassField;
+
+        private string idField;
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string PartyClass
+        {
+            get
+            {
+                return this.partyClassField;
+            }
+            set
+            {
+                this.partyClassField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string ID
+        {
+            get
+            {
+                return this.idField;
+            }
+            set
+            {
+                this.idField = value;
+            }
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
     public partial class ReturnOrdersBySiteReturnOrderReturnedProduct
     {
 
         private ReturnOrdersBySiteReturnOrderReturnedProductProduct productField;
 
+        private System.DateTime? popDateField;
+
         private string popAttachedField;
 
         private string popSupplierField;
 
-        private ReturnOrdersBySiteReturnOrderReturnedProductSymptoms symptomsField;
+        private ReturnOrdersBySiteReturnOrderReturnedProductSymptom[] symptomsField;
 
         /// <remarks/>
         public ReturnOrdersBySiteReturnOrderReturnedProductProduct Product
@@ -282,6 +343,20 @@ namespace SIT.EBUS.Sony
             set
             {
                 this.productField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public System.DateTime? PopDate
+        {
+            get
+            {
+                return this.popDateField;
+            }
+            set
+            {
+                this.popDateField = value;
             }
         }
 
@@ -314,7 +389,8 @@ namespace SIT.EBUS.Sony
         }
 
         /// <remarks/>
-        public ReturnOrdersBySiteReturnOrderReturnedProductSymptoms Symptoms
+        [System.Xml.Serialization.XmlArrayItemAttribute("Symptom", IsNullable = false)]
+        public ReturnOrdersBySiteReturnOrderReturnedProductSymptom[] Symptoms
         {
             get
             {
@@ -449,11 +525,11 @@ namespace SIT.EBUS.Sony
     public partial class ReturnOrdersBySiteReturnOrderReturnedProductProductItem
     {
 
-        private ulong productIDField;
+        private string productIDField;
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public ulong ProductID
+        public string ProductID
         {
             get
             {
@@ -468,28 +544,7 @@ namespace SIT.EBUS.Sony
 
     /// <remarks/>
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-    public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptoms
-    {
-
-        private ReturnOrdersBySiteReturnOrderReturnedProductSymptomsSymptom symptomField;
-
-        /// <remarks/>
-        public ReturnOrdersBySiteReturnOrderReturnedProductSymptomsSymptom Symptom
-        {
-            get
-            {
-                return this.symptomField;
-            }
-            set
-            {
-                this.symptomField = value;
-            }
-        }
-    }
-
-    /// <remarks/>
-    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-    public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptomsSymptom
+    public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptom
     {
 
         private string categoryField;
@@ -572,4 +627,95 @@ namespace SIT.EBUS.Sony
             }
         }
     }
+
+    /*/// <remarks/>
+    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+    public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptoms
+    {
+
+        private ReturnOrdersBySiteReturnOrderReturnedProductSymptomsSymptom[] symptomField;
+
+        /// <remarks/>
+        public ReturnOrdersBySiteReturnOrderReturnedProductSymptomsSymptom[] Symptom
+        {
+            get
+            {
+                return this.symptomField;
+            }
+            set
+            {
+                this.symptomField = value;
+            }
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+    public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptomsSymptom
+    {
+
+        private string categoryField;
+
+        private string codeField;
+
+        private string descriptionField;
+
+        private string claimTypeField;
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string Category
+        {
+            get
+            {
+                return this.categoryField;
+            }
+            set
+            {
+                this.categoryField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string Code
+        {
+            get
+            {
+                return this.codeField;
+            }
+            set
+            {
+                this.codeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string Description
+        {
+            get
+            {
+                return this.descriptionField;
+            }
+            set
+            {
+                this.descriptionField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string ClaimType
+        {
+            get
+            {
+                return this.claimTypeField;
+            }
+            set
+            {
+                this.claimTypeField = value;
+            }
+        }
+    }*/
 }

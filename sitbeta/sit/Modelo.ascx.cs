@@ -51,7 +51,7 @@ public partial class sit_Modelo : System.Web.UI.UserControl
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!Page.ClientScript.IsClientScriptIncludeRegistered("modeloSimple"))
-            Page.ClientScript.RegisterClientScriptInclude("modeloSimple", ResolveUrl("~/sit/Modelo.1.ascx.js"));
+            Page.ClientScript.RegisterClientScriptInclude("modeloSimple",SDG.Componentes.HtmlUtil.GetAbsoluteURLVersion("~/sit/modelo.js"));
         Page.ClientScript.RegisterClientScriptBlock(typeof(string), "modelo" + ID, "initModelo('" + TModelo.ClientID + "', '" + TModeloID.ClientID + "');", true);
     }
     

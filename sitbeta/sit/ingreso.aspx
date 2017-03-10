@@ -135,9 +135,9 @@
     }
 
     
-    var count=0;
+    var count= 0;
     function onValidate_Observaciones(sender, args) {
-        args.IsValid = count>199;
+        args.IsValid = count==-1 || count>199;
     }
 
     $(function() {
@@ -274,27 +274,22 @@
         if(!localStorage["hidesecurity"]) 
             $("#btnsec").click();
 
-        var regexSpaces = /(\s)+/i;
-        var regexDuplicated = /(\W)(\W{2,})/i;
+        var $tusr= $("#<%= TUsuario.ClientID %>");
+        if(!$tusr.is("[readonly]") && $tusr.attr("iadm")!="1") {
+            $tusr.on("keyup", function(e) {
 
-        function updateCount(obsctrl, countctrl) {
-            var text= $(obsctrl).val();
-            var newtext= text.replace(regexSpaces, "$1").replace(regexDuplicated, "$1");
-            if(newtext!=text) {
-                $(obsctrl).val(newtext);
-            }
-            if(newtext.length<count)
-                count=newtext.length;
-            $(countctrl).val(count);
+                if(count==-1)
+                    count=0;
+                if(isValidKey(e.which))
+                    count++;
+                updateCount(this,"#<%= TCU.ClientID %>");
+            }).focusout(function() {
+                updateCount(this,"#<%= TCU.ClientID %>");
+            });
+            count= getInitialCount($("#<%= TCU.ClientID %>").val());
+            if(count>0)
+                $tusr.focusout();
         }
-
-        $("#<%= TUsuario.ClientID %>").on("keyup", function(e) {
-
-            count++;
-            updateCount(this,"#<%= TCU.ClientID %>");
-        }).focusout(function() {
-            updateCount(this,"#<%= TCU.ClientID %>");
-        });
     });
 
     $inicio(function () {
@@ -361,7 +356,7 @@
                                     FROM amdocs_case 
                                     WHERE ods IS NULL 
                                     AND (0=0 OR cac=@cac) 
-                                    AND creacion>SYSDATE()-INTERVAL 1 HOUR
+                                    AND creacion>NOW()-INTERVAL 1 HOUR
                                     ORDER BY id;">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
@@ -393,7 +388,7 @@
                                 FROM consultor
                                 WHERE cav=@cac
                                 AND ods IS NULL
-                                AND creacion>SYSDATE()-INTERVAL 1 HOUR
+                                AND creacion>NOW()-INTERVAL 1 HOUR
                                 ORDER BY documento">
                         <SelectParameters>
                             <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
@@ -689,13 +684,20 @@
         <td class="tdb">Servicio<asp:RequiredFieldValidator ControlToValidate="DServicio" ErrorMessage="Por favor seleccione un servicio."
 	        ID="RS" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td class="tdb tdr"><asp:DropDownList ID="DServicio" runat="server" DataSourceID="SServicio" CssClass="amc" Width="100%" 
-                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
-                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                    DataTextField="nombre" DataValueField="id">
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SServicio" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=43 AND szReservado IS NULL ORDER BY nombre">
+                    SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION
+                            (SELECT id, nombre FROM shared 
+                            WHERE nReservado=43 
+                            AND szReservado IS NULL 
+                            AND (@barra=0 OR parametro1=1)
+                            ORDER BY nombre)">
+                    <SelectParameters>
+                        <asp:Parameter Name="barra" DefaultValue="0" />
+                    </SelectParameters>
                 </asp:SqlDataSource></td>
     </tr>
     <tr>
@@ -1220,11 +1222,12 @@
     </tr>
     <tr class="tdr tdl">
         <td valign="top">Usuario
+            <span id="ous" style="float:right; margin-top: 3px;"><i class="fa"></i><span></span></span>
             <asp:UpdatePanel runat="server" ID="UO" UpdateMode="Conditional" ClientIDMode="Static">
                 <ContentTemplate>
                     <asp:RequiredFieldValidator ControlToValidate="TUsuario" Enabled="false" ErrorMessage="Por favor ingrese unas observaciones" 
                         ID="RU" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
-                    <asp:CustomValidator ID="CVU" runat="server" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres." 
+                    <asp:CustomValidator ID="CVU" runat="server" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones validas mayor a 200 carácteres." 
                         ClientValidationFunction="onValidate_Observaciones" OnServerValidate="OnValidate_Observaciones"
                         Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
                     <asp:RegularExpressionValidator ID="EU" Enabled="false" ControlToValidate="TUsuario" ErrorMessage="Por favor ingrese unas observaciones mayor a 200 carácteres" Display="Dynamic" SetFocusOnError="true" 

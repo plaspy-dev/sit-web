@@ -51,7 +51,9 @@
     <tr>
         <td colspan="4" class="tda">
             <asp:Button runat="server" ID="BExtensionGarantia" Text="Reconstruir Garantías" 
-                CausesValidation="false" onclick="BExtensionGarantia_Click" />
+                CausesValidation="false" onclick="BExtensionGarantia_Click" OnClientClick="return confirm('Esta operación puede tardar unos minutos.¿Esta seguro de reconstruir las tablas?');" />
+            <asp:Button runat="server" ID="BDomicilios" Text="Reconstruir Domicilios" 
+                CausesValidation="false" onclick="BDomicilios_Click" OnClientClick="return confirm('Esta operación puede tardar unos minutos.¿Esta seguro de reconstruir las tablas?');" />
             <asp:Button runat="server" ID="BCache" Text="Eliminar Cache" CausesValidation="false" OnClick="BCache_Click" />
         </td>
     </tr>

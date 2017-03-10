@@ -280,6 +280,10 @@
                     <asp:TextBox runat="server" ID="TCodigoHuawei"></asp:TextBox>
                 </td>
             </tr>
+            <tr>
+                <td class="nowrap">Código Sony</td>
+                <td><asp:TextBox runat="server" ID="TCodigoSony"></asp:TextBox></td>
+            </tr>
         </asp:PlaceHolder>
             <asp:PlaceHolder runat="server" ID="PModelos" Visible="false">
             <tr>

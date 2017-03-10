@@ -25,10 +25,14 @@ public class S3Bucket
     public const string NombreArchivoSistemas = "check.zip";
     public const string ArchivoSistemas = CarpetaSistemas + "/" + NombreArchivoSistemas;
     public const string KeyPublicDES = "1DemoOnl";
+
+    public static bool DisableS3 = ConfigurationManager.AppSettings["AWS:S3Disabled"]=="1";
     
 
     public static GetObjectMetadataResponse GetMetaData(string file) {
 
+        if (DisableS3)
+            return null;
         try {
             return S3Bucket.amazonS3Client.GetObjectMetadata(new GetObjectMetadataRequest() { BucketName = S3Bucket.BucketName, Key = file });
         } catch { }
@@ -38,6 +42,8 @@ public class S3Bucket
     public static List<S3Object> ListFilesObject(string prefixFile)
     {
         List<S3Object> files = new List<S3Object>();
+        if (DisableS3)
+            return files;
         ListObjectsRequest request = new ListObjectsRequest
         {
             BucketName = S3Bucket.BucketName,
@@ -68,6 +74,8 @@ public class S3Bucket
     public static List<string> ListFiles(string prefixFile) {
 
         List<string> files = new List<string>();
+        if (DisableS3)
+            return files;
         ListObjectsRequest request = new ListObjectsRequest
         {
             BucketName = S3Bucket.BucketName,

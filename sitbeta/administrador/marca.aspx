@@ -35,6 +35,38 @@
             $("#resultado").text(patt.exec($("#<%= TProbarIMEI2.ClientID %>").val())==null ? "No valido" : "Valido");
         }).change();
         try { angular.bootstrap(document.getElementById("dtags"), ['SIT']); } catch (e) { }
+        var $checklist = $("#<%= CRepuestos.ClientID %> tr td input:checkbox");
+        var $checkNone = $("#<%= CRepuestos.ClientID %> tr td:first input:checkbox");
+        $checkNone.change(function () {
+            if ($(this).is(":checked")) {
+                $checklist.prop("checked", false);
+                $(this).prop("checked", true);
+            }
+        });
+        $checklist.change(function () {
+            if ($(this).is(":checked") && this != $checkNone[0]) {
+                $checkNone.prop("checked", false);
+            }
+        });
+        var $tablerows = $("#<%= CRepuestos.ClientID %> > tbody > tr");
+        // $("#<%= CRepuestos.ClientID %> > tbody > tr:first").before('<tr><td><div style="margin-left: 270px">Filtro<input type="text" id="ivariable" /></div></td></tr>');
+
+        $("#ivariable").keyup(function () {
+            if ($(this).val()) {
+                $tablerows.hide();
+                var data = this.value.split(" ");
+                var _rows = $();//an empty jQuery collection
+                _rows = $tablerows.filter("tr");
+                $.each(data, function (i, v) {
+                    _rows = _rows.filter(":Contains('" + v + "')");
+                });
+                _rows = _rows.add($(this).parent().parent());
+                _rows = _rows.show();
+            } else {
+                $tablerows.show();
+            }
+            return false;
+        });
     });
 
 
@@ -541,12 +573,13 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2" class="GridHeader">Repuestos</td>
+                                    <td colspan="2" class="GridHeader">Repuestos <input type="text" id="ivariable" placeholder="Filtro" style="float:right" /></td>
                                 </tr>
                                 <tr>
                                     <td colspan="2" class="tda">
                                         <div class="chklist">
-                                            <asp:CheckBoxList runat="server" ID="CRepuestos" DataSourceID="STRepuestos" DataTextField="nombre" DataValueField="id">
+                                            <asp:CheckBoxList runat="server" ID="CRepuestos" DataSourceID="STRepuestos" DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                                <asp:ListItem Text="(Ninguno)" Value="-1"></asp:ListItem>
                                             </asp:CheckBoxList>
                                         </div>
                                         <asp:SqlDataSource ID="STRepuestos" runat="server" 

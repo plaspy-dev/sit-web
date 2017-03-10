@@ -163,6 +163,8 @@ public partial class administrador_Default : System.Web.UI.Page
                     PProblemasFabricante.Visible = true;
                     GResultado.GetGridColumn("Código Motorola").Visible = true;
                     GResultado.GetGridColumn("Código Huawei").Visible = true;
+                    GResultado.GetGridColumn("Estado Amdocs").Visible = true;
+                    GResultado.GetGridColumn("Estado Amdocs").HeaderText = "Código Sony";
                     DProblemaMotorola.DataSource = Shared.Get(Shared.Tipos.MotorolaCodigoProblema);
                     DProblemaMotorola.DataBind();
                     break;
@@ -263,6 +265,12 @@ public partial class administrador_Default : System.Web.UI.Page
                         LDescripcion.Text= "Ciudad";
                     PCAV.Visible = true;
                     break;
+                case (int)Shared.Tipos.TipoServicio:
+                    GResultado.GetGridColumn("Necesita1").Visible =
+                    CNecesita.Visible = true;
+                    CNecesita.Text = "Barra";
+                    GResultado.GetGridColumn("Necesita1").HeaderText = "Barra";
+                    break;
                 case (int)Shared.Tipos.DomicilioStatus:
                     GResultado.GetGridColumn("Necesita1").Visible = 
                     CNecesita.Visible = true;
@@ -352,6 +360,7 @@ public partial class administrador_Default : System.Web.UI.Page
             {
                 query["extra"] = DProblemaMotorola.SelectedValue;
                 query["szParametro1"] = TCodigoHuawei.Text;
+                query["szParametro2"] = TCodigoSony.Text;
             }
             if (PParametro2.Visible)
                 query["parametro2"] = TParametro2.Text;
@@ -453,7 +462,8 @@ public partial class administrador_Default : System.Web.UI.Page
                 break;
             case (int)Shared.Tipos.Problemas:
                 Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
-                TCodigoHuawei.Text = GResultado.GetGridCellText("Código Huawei", GResultado.SelectedIndex);
+                TCodigoHuawei.Text = info.szParametro1;
+                TCodigoSony.Text = info.szParametro2;
                 break;
             case (int)Shared.Tipos.MotivoDevolucionRepuestos:
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;

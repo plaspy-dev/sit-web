@@ -105,12 +105,23 @@ public partial class administrador_configuracionSIT : System.Web.UI.Page
                 LMensaje.Text = conector.LastError;
                 return;
             }
-            if (!ODS.RebuildTableDomicilios(conector)) {
+            conector.Commit();
+            LMensaje.Text = "Tabla de garantía reconstruida exitosamente";
+        }
+    }
+
+    protected void BDomicilios_Click(object sender, EventArgs e)
+    {
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            if (!ODS.RebuildTableDomicilios(conector))
+            {
                 LMensaje.Text = conector.LastError;
                 return;
             }
             conector.Commit();
-            LMensaje.Text = "Tabla de garantía reconstruida exitosamente";
+            LMensaje.Text = "Tabla de domicilios reconstruida exitosamente";
         }
     }
 }

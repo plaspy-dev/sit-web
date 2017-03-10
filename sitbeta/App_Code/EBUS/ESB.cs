@@ -53,8 +53,10 @@ public partial class ESB
         HuaweiUpdate,
         [Description("Huawei Check")]
         HuaweiCheck,
-        [Description("Sony Create")]
-        SonyCreate,
+        [Description("Sony Create Initial")]
+        SonyCreateInitial,
+        [Description("Sony Update Event")]
+        SonyUpdateEvent,
         [Description("Sony Repair")]
         SonyRepair,
         [Description("Sony Stock")]
@@ -177,8 +179,11 @@ public partial class ESB
                     case NombreWebService.HuaweiCheck:
                         query["resultado"] = HuaweiCheck(conector, ods, contenido, query);
                         break;
-                    case NombreWebService.SonyCreate:
-                        query["resultado"] = SonyCreate(conector, ods, contenido, query);
+                    case NombreWebService.SonyCreateInitial:
+                        query["resultado"] = SonyCreate(conector, ods, contenido, query, "INITIAL");
+                        break;
+                    case NombreWebService.SonyUpdateEvent:
+                        query["resultado"] = SonyUpdate(conector, ods, contenido, query);
                         break;
                     case NombreWebService.SonyRepair:
                         query["resultado"] = SonyRepair(conector, ods, contenido, query);
