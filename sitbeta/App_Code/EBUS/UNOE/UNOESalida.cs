@@ -4,161 +4,135 @@ using System.Linq;
 using System.Web;
 using System.Configuration;
 using SDG.Componentes;
-using UNOET;
-using UNOER;
 using Newtonsoft.Json;
+using SIT.UNOE.Planos;
+using UNOE;
+using System.Data;
 
-/// <summary>
-/// Summary description for UNOESalida
-/// </summary>
 public partial class ESB
 {
-    public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };
-    public static string BodegaNoConforme = ConfigurationManager.AppSettings["UNOE:BodegaNoConforme"];
-    public static string BodegaNoConformeUbicacion= ConfigurationManager.AppSettings["UNOE:BodegaNoConformeUbicacion"];
-
-    public static WSConnectionUNOEESoapClient UNOEClient = new WSConnectionUNOEESoapClient();
-    public static OrganizationExample21SoapClient UNOERClient = new OrganizationExample21SoapClient();
-
-    public static string UNOESalida(Conector conector, string ods, string contenido, Query query) {
-
+    public static string UNOESalida(Conector conector, string ods, string contenido, Query query)
+    {
         SolicitudUNOE repuestos = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
         // Tenemos que verificar las existencias, y tambie
-
         Shared CAC = Shared.Get(repuestos.Almacen);
+        string errorMessage = "";
+        string documentNumbers = "";
+
         List<BodegaUNOE> bodegas = JsonConvert.DeserializeObject<List<BodegaUNOE>>(CAC.szParametro4);
         bool serial = repuestos.Repuestos.Count == 1 && !string.IsNullOrEmpty(repuestos.Repuestos[0].Serial);
 
-        List<Output_SA> resultados = new List<Output_SA>();
-        
-        if (serial) {
+        if (serial)
+        {
             string szSerial = repuestos.Repuestos[0].Serial;
             Shared modelo = Shared.Get(repuestos.Repuestos[0].IdSolicitud);
             List<ItemUNOE> modelosUNOE = JsonConvert.DeserializeObject<List<ItemUNOE>>(modelo.szParametro4);
             repuestos.Repuestos.Clear();
-            foreach (ItemUNOE modelouno in modelosUNOE) {
+            foreach (ItemUNOE modelouno in modelosUNOE)
+            {
                 repuestos.Repuestos.Add(new RepuestoUNOE(modelo.Id, modelouno.Id, szSerial));
             }
         }
 
-        foreach (BodegaUNOE bodega in bodegas.Where(x => x.TipoBodega ==BodegaUNOE.Tipo.Bodega && x.Repuestos!=serial)) {
-            // Verificamos existencias en la bodega
-            List<RepuestoUNOE> Repuestos = new List<RepuestoUNOE>();
+        // string bodegasId= string.Join(",", bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial).Select(x => x.Id));
 
-            foreach (var repuesto in repuestos.Repuestos.ToList()) {
-                OrganizationExample21_Inventario[] items = UNOERClient.lista_Item_Inventario(repuesto.IdUNOE, bodega.Id, "", "");
-                foreach (OrganizationExample21_Inventario item in items) {
-                    if (item.cant_disponible > 0) {
-                        if (serial) {
-                            if (item.seriales.ToList().Find(x => x.id_serial.Trim()==repuesto.Serial)==null) // no existe el serial
-                                continue;
-                            repuesto.Extension1= item.item_ext1.Trim();
-                            repuesto.Extension2 = item.item_ext2.Trim();
-                            repuestos.Repuestos.Clear();
-                        }
-                        Repuestos.Add(repuesto);
-                        repuestos.Repuestos.Remove(repuesto);
-                        break;
-                    }
-                }
-            }
-
-            EADocumento salida = new EADocumento();
-
-            salida.f350_id_tipo_docto = repuestos.Tipo== SolicitudUNOE.TipoSalida.Entrada ? "SAI" : repuestos.Tipo.ToString();// "SAI"; // siempre
-            salida.f350_ind_estado = 1;
-            salida.f350_ind_impresion = 0;
-
-            salida.F_CIA = 1; // existen dos compañias 1 todos y 2 interno
-            salida.f350_id_co = "002"; // cada CAC tiene un centro de operaciones
-            salida.f350_id_co_base = "002"; // el mismo centro de operacion anterior
-            salida.f350_fecha = DateTime.Now; // .AddMonths(-7);
-
-            salida.f350_id_tercero = "830119635"; // es obligatorio y se va a usar un generico
-            salida.f350_notas = ods;
-            salida.f450_id_bodega_entrada = bodega.Id; // cada CAC tiene una bodega, BS telefonos, BC repuestos compra, BR repuestos 
-            salida.f350_docto_alterno = ods;
-
-            List<EAMovimiento> movimiento = new List<EAMovimiento>();
-
-            if (Repuestos.Count == 0)
-                continue;
-
-            foreach (var repuesto in Repuestos)
+        using (CConectorMS conectorms = new CConectorMS()) {
+            foreach (BodegaUNOE bodega in bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial))
             {
-                EAMovimiento info = new EAMovimiento();
+                List<string> Ids = new List<string>();
+                Importar importar = new Importar();
+                // repuestos.Tipo.ToString();
+                PlainUNOE salida = new PlainUNOE(repuestos.Tipo, 1);
+                salida.Fecha = new DateTime(2017, 02, 22); // DateTime.Now;
+                salida.CentroCostoBase = "002"; // cada CAC tiene un centro de operaciones
+                salida.Almacen = bodega.Id;
+                salida.Notas = ods;
 
-                info.f470_id_motivo = "01"; // motivo del ingreso siempre es 01 "Salida a inventario"
-                info.f470_id_co_movto = "002"; // centro de operaciones siempre es igual a los dos anteriores
-                info.f470_id_ccosto_movto = 100103; // C.Costo..., siempre va en 100103
-                info.f470_costo_prom_uni = "0"; // el valor se enviaria en blanco y el servicio buscaria el costo promedio actual para llenar el campo
-                info.f470_id_proyecto = 0; // id proyecto 0 siempre
-                info.f470_cant_base = 1;
-                info.f470_notas = "";
-                info.f470_id_item = repuesto.IdUNOE;
-                info.f470_id_un_movto = "4050";
-                info.f470_id_item_ext1 = repuesto.Extension1;
-                info.f470_id_item_ext2 = repuesto.Extension2;
+                importar.Datos.Add(Importar.CleanString(PlainUNOE.Engine.WriteString(new PlainUNOE[] { salida })));
 
-                if (info.f470_id_item_ext1 == null)
-                    info.f470_id_item_ext1 = "";
-                if (info.f470_id_item_ext2 == null)
-                    info.f470_id_item_ext2 = "";
+                int pos = 0;
 
-                info.f470_id_lote = "";
-                info.f470_ubicacion = "B001"; // esta ubicacion seria una generica que vamos a usar o puede depender del CAV. esto lo consulta Tatiana
-
-                if (!string.IsNullOrEmpty(repuesto.Serial)) 
-                    info.seriales = new Serial[] { new Serial() { id_serial = repuesto.Serial } };
-
-                movimiento.Add(info);
-            }
-
-            salida.detalle = movimiento.ToArray();
-            Output_SA response = UNOEClient.salidasAlmacen(salida);
-            query["nResultado"] = response.estado;
-            if (response.estado == 0)
-            {
-                foreach (var repuesto in Repuestos)
+                foreach (var repuesto in repuestos.Repuestos.ToList())
                 {
+                    List<RepuestoUNOE> lista = UnoE.GetDisponibles(conectorms, bodega.Id, repuesto.IdUNOE); // esto es para repuestos, si es serial buscar si el serial existe
+                    if (lista == null || lista.Count < 1)
+                        continue;
+                    RepuestoUNOE repuestoausar = lista.First();
+
+                    PlainUNOEItems salidaitems = new PlainUNOEItems(SolicitudUNOE.TipoDocumento.SAI, salida.DocumentNumber, pos++);
+
+                    salidaitems.CentroOperaciones = salida.CentroCostoBase; // "002";// el mismo centro de costo anterior
+                    salidaitems.CentroDeOperacion = "100103"; // C.Costo..., siempre va en 100103
+                    salidaitems.Cantidad = 1;
+                    salidaitems.Item = Convert.ToInt32(repuestoausar.IdUNOE);
+                    salidaitems.Extension1 = repuestoausar.Extension1;
+                    salidaitems.Extension2 = repuestoausar.Extension2;
+                    salidaitems.CostoPromedio = UnoE.GetCostoPromedio(conectorms, bodega.Id, salidaitems.Item); // 2500
+                    salidaitems.UnidadMovimiento = "4050";
+                    salidaitems.UbicacionItem =
+                    salidaitems.Ubicacion = repuestoausar.Ubicacion;
+                    salidaitems.Almacen = salida.Almacen;
+
+                    importar.Datos.Add(Importar.CleanString(PlainUNOEItems.Engine.WriteString(new PlainUNOEItems[] { salidaitems })));
+
+                    if (!string.IsNullOrEmpty(repuesto.Serial))
+                    {
+                        PlainUNOESerial seriales = null;
+                        seriales = new PlainUNOESerial(SolicitudUNOE.TipoDocumento.SAI, salida.DocumentNumber, pos - 1);
+                        seriales.CentroOperaciones = salidaitems.CentroOperaciones;
+                        seriales.Serial = repuesto.Serial;
+                        importar.Datos.Add(Importar.CleanString(PlainUNOESerial.Engine.WriteString(new PlainUNOESerial[] { seriales })));
+                        pos++;
+                    } else {
+                        Ids.Add(repuesto.IdSolicitud);
+                    }
+
+                    repuestos.Repuestos.Remove(repuesto);
+                }
+
+                importar.AddFooter();
+                string data = Serializar.SerializeXML(importar, false, false);
+                WSUNOEESoapClient client = new WSUNOEESoapClient();
+                short errordata = 0;
+                DataSet response = client.ImportarXML(data, ref errordata);
+                string documentName = "";
+                query["nResultado"] = errordata;
+                if(errordata==0) {
+                    documentName = conectorms.QueryString(string.Format("SELECT f350_id_co +'-'+ RTRIM(f350_id_tipo_docto) + '-' + CAST(f350_consec_docto as varchar(20)) FROM t350_co_docto_contable WHERE f350_id_tipo_docto={0} AND f350_referencia={1}"
+                        , Query.GetValor(salida.TipoDocumento)
+                        , Query.GetValor(salida.DocumentNumber.ToString())));
+                    if (!string.IsNullOrEmpty(documentNumbers))
+                        documentNumbers += ",";
+                    documentNumbers += documentName;
+
                     Query querys = new Query(serial ? "descripcion" : "solicitud_items");
 
-                    querys += "unoe";
-
-                    List<MovementUNOE> listado = Serializar.DesSerializeXML<List<MovementUNOE>>(conector.QueryString(querys.GetSelect("id=" + Query.GetValor(serial ? ods : repuesto.IdSolicitud))), false, false);
-                    MovementUNOE info = new MovementUNOE(response.mensaje, bodega.Id, response.resultado_sa.Where(x => x.id_item == repuesto.IdUNOE).ToList());
-                    if (serial && info.Trazabilidad.Count == 0) {
-                        Resultado_SA result= new Resultado_SA();
-                        result.serial = repuesto.Serial;
-                        result.id_item = repuesto.IdUNOE;
-                        result.ext1 = repuesto.Extension1;
-                        result.ext2 = repuesto.Extension2;
-                        info.Trazabilidad.Add(result);
-                    }
-                    listado.Add(info);
-
-                    querys["unoe"] = Serializar.SerializeXML(listado, false, false);
-
-                    if (conector.QueryMod(querys.GetUpdate("id=" + Query.GetValor(serial ? ods : repuesto.IdSolicitud))) == -1)
+                    querys.AddCampo("unoe", string.Format("IF(unoe IS NULL,{0},CONCAT(unoe, ',', {0})",Query.GetValor(documentName)), false);
+                    if (conector.QueryMod(querys.GetUpdate("id IN ({0})", Ids.Count == 0 ? ods : string.Join(",", Ids))) == -1)
                     {
                         // no se puede mandar excepcion porque la transaccion ya esta
                         // throw new Exception(conector.LastError);
                     }
+
+                } else {
+                    foreach (DataRow row in response.Tables[0].Rows)
+                    {
+                        foreach (DataColumn column in response.Tables[0].Columns)
+                        {
+                            errorMessage += string.Format("{0}: {1}\n", column.ColumnName, row[column.ColumnName]);
+                        }
+                    }
                 }
-            } else {
-                query["error"] = response.mensaje;
             }
-            resultados.Add(response);
+
+            query["error"] = errorMessage;
+            // Agregamos errores para los que faltaron por inventario
+            foreach (var repuesto in repuestos.Repuestos.ToList())
+            {
+                query["nResultado"] = "-2";
+                return JsonConvert.SerializeObject(repuesto, SITVersion.JSONFormating);
+            }
+            return documentNumbers;
         }
-        // Agregamos errores para los que faltaron por inventario
-        foreach (var repuesto in repuestos.Repuestos.ToList())
-        {
-            Output_SA output= new Output_SA();
-            output.estado = -2;
-            output.mensaje = JsonConvert.SerializeObject(repuesto, JSONFormating);
-            resultados.Add(output);
-            query["nResultado"] = "-2";
-        }
-        return resultados.Count==0 ? null : Serializar.SerializeXML(resultados, false, false, true);
     }
 }

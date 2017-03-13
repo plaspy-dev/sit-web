@@ -5,20 +5,18 @@ using System.Linq;
 using System.Web;
 using Newtonsoft.Json;
 using SDG.Componentes;
-using UNOET;
 
-/// <summary>
-/// Summary description for UNOEEntrada
-/// </summary>
 public partial class ESB
 {
     public static string UNOEEntrada(Conector conector, string ods, string contenido, Query query)
     {
-        SolicitudUNOE repuestos = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
+        return null;
+        /*SolicitudUNOE repuestos = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
         List<Output> responses = new List<Output>();
         bool serial = repuestos.Repuestos.Count == 1 && !string.IsNullOrEmpty(repuestos.Repuestos[0].Serial);
 
-        foreach (var repuesto in repuestos.Repuestos) {
+        foreach (var repuesto in repuestos.Repuestos)
+        {
 
             Query querys = new Query(serial ? "descripcion" : "solicitud_items");
             querys += "unoe";
@@ -26,10 +24,10 @@ public partial class ESB
 
             if (string.IsNullOrEmpty(unoestring))
                 continue;
-            List <MovementUNOE> listado = Serializar.DesSerializeXML<List<MovementUNOE>>(unoestring, false, false);
+            List<MovementUNOE> listado = Serializar.DesSerializeXML<List<MovementUNOE>>(unoestring, false, false);
 
-            MovementUNOE unoe= listado.Last(x => !string.IsNullOrEmpty(x.IdSalida) && (!serial || x.Trazabilidad.Find(y=>y.serial==repuesto.Serial)!=null));
-            Resultado_SA salida= unoe.Trazabilidad.FirstOrDefault();
+            MovementUNOE unoe = listado.Last(x => !string.IsNullOrEmpty(x.IdSalida) && (!serial || x.Trazabilidad.Find(y => y.serial == repuesto.Serial) != null));
+            Resultado_SA salida = unoe.Trazabilidad.FirstOrDefault();
             if (salida == null)
             {
                 salida = new Resultado_SA();
@@ -38,7 +36,8 @@ public partial class ESB
                 salida.ext2 = "";
                 salida.serial = "";
             }
-            if (serial) {
+            if (serial)
+            {
                 repuesto.IdUNOE = salida.id_item;
                 salida.lote = "";
             }
@@ -56,7 +55,7 @@ public partial class ESB
 
             entrada.f350_id_tercero = "";// "830119635"; // es obligatorio y se va a usar un generico
             entrada.f350_notas = unoe.IdSalida;
-            entrada.f450_id_bodega_entrada = repuesto.IdSolicitud=="0" ? BodegaNoConforme : unoe.AlmacenUNOE; // cada CAC tiene una bodega, BS telefonos, BC repuestos compra, BR repuestos 
+            entrada.f450_id_bodega_entrada = repuesto.IdSolicitud == "0" ? BodegaNoConforme : unoe.AlmacenUNOE; // cada CAC tiene una bodega, BS telefonos, BC repuestos compra, BR repuestos 
             entrada.f350_docto_alterno = ods;
 
             List<EAMovimiento> movimiento = new List<EAMovimiento>();
@@ -87,7 +86,8 @@ public partial class ESB
             Output response = UNOEClient.entradasAlmacen(entrada);
 
             query["nResultado"] = response.estado;
-            if (response.estado == 0) {
+            if (response.estado == 0)
+            {
                 listado.Add(new MovementUNOE(response.mensaje));
 
                 querys["unoe"] = Serializar.SerializeXML(listado, false, false);
@@ -96,11 +96,13 @@ public partial class ESB
                     // no se puede mandar excepcion porque la transaccion ya esta
                     // throw new Exception(conector.LastError);
                 }
-            } else {
+            }
+            else
+            {
                 query["error"] = response.mensaje;
             }
             responses.Add(response);
         }
-        return responses.Count==0 ? null : Serializar.SerializeXML(responses, false, false, true);
+        return responses.Count == 0 ? null : Serializar.SerializeXML(responses, false, false, true);*/
     }
 }

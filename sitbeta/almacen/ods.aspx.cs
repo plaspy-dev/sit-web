@@ -250,13 +250,13 @@ public partial class almacen_ods : System.Web.UI.Page
 
             if(salidas.Count>0)
                 ESB.InsertWebService(conector, ods
-                    , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"]=="RG" ? SolicitudUNOE.TipoSalida.RG : SolicitudUNOE.TipoSalida.RV, salidas), ESB.JSONFormating)
+                    , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"]=="RG" ? SolicitudUNOE.TipoDocumento.RG : SolicitudUNOE.TipoDocumento.RV, salidas), SITVersion.JSONFormating)
                     , ESB.NombreWebService.UNOESalida);
 
             if (entradas.Count > 0)
             {
                 foreach (var entrada in entradas) {
-                    ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(entrada.Key, entrada.Value), ESB.JSONFormating), ESB.NombreWebService.UNOEEntrada);
+                    ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(entrada.Key, entrada.Value), SITVersion.JSONFormating), ESB.NombreWebService.UNOEEntrada);
                 }
             }
 

@@ -5,6 +5,7 @@ using System.Web;
 using System.Configuration;
 using SDG.Componentes;
 using System.Web.UI;
+using Newtonsoft.Json;
 
 /// <summary>
 /// Descripción breve de Version
@@ -14,6 +15,7 @@ public class SITVersion
     public const string Number = "1.635";
     public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
     // public const int VERSION_FILES = 15;
+    public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };
     public static bool IsDebug {
         get {
 #if DEBUG

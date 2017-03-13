@@ -15,7 +15,6 @@ using MySql.Data.MySqlClient;
 public class Guia
 {
     public static CultureInfo cultureen = new CultureInfo("en");
-    public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };
 
     public Guia() {}
 
@@ -76,7 +75,7 @@ public class Guia
         guia["fechaestado"] = Query.GetMySQLDateFormat(fechaestado.Value, true);
         guia["estado"] = info.IdEstAct;
         guia["proceso"] = movimiento.IdProc;
-        guia["resultado"] = JsonConvert.SerializeObject(info, JSONFormating);
+        guia["resultado"] = JsonConvert.SerializeObject(info, SITVersion.JSONFormating);
 
         if (conector.QueryMod(guia.GetInsert(true)) == -1)
             return false;

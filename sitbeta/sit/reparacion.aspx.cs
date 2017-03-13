@@ -1907,7 +1907,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     if (antiguoIMEI != Shared.ExtractIMEI(TPropiedades.Text))
                     { // cambio el IMEI es necesario hacer una devolucion
                         ESB.InsertWebService(conector, id
-                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, antiguoIMEI) }), ESB.JSONFormating)
+                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, antiguoIMEI) }), SITVersion.JSONFormating)
                             , ESB.NombreWebService.UNOEEntrada);
                     }
                 }
@@ -1921,7 +1921,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     if (!string.IsNullOrEmpty(newmodel.szParametro4))
                     {
                         ESB.InsertWebService(conector, id
-                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoSalida.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(UCModelo.IdModelo, null, Shared.ExtractIMEI(TPropiedades.Text)) }), ESB.JSONFormating)
+                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoDocumento.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(UCModelo.IdModelo, null, Shared.ExtractIMEI(TPropiedades.Text)) }), SITVersion.JSONFormating)
                             , ESB.NombreWebService.UNOESalida);
                     }
                 }
