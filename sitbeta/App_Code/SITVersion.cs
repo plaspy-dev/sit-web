@@ -12,7 +12,7 @@ using Newtonsoft.Json;
 /// </summary>
 public class SITVersion
 {
-    public const string Number = "1.635";
+    public const string Number = "1.64";
     public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
     // public const int VERSION_FILES = 15;
     public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };

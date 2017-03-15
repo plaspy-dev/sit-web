@@ -34,8 +34,6 @@ public partial class ESB
             }
         }
 
-        // string bodegasId= string.Join(",", bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial).Select(x => x.Id));
-
         using (CConectorMS conectorms = new CConectorMS()) {
 
             foreach (BodegaUNOE bodega in bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial))
@@ -73,6 +71,8 @@ public partial class ESB
                     salidaitems.Item = Convert.ToInt32(repuestoausar.IdUNOE);
                     salidaitems.Extension1 = repuestoausar.Extension1;
                     salidaitems.Extension2 = repuestoausar.Extension2;
+                    salidaitems.LoteEntrada= 
+                    salidaitems.Lote = repuestoausar.Lote;
                     repuestoausar.Costo = salidaitems.CostoPromedio = UnoE.GetCostoPromedio(conectorms, bodega.Id, salidaitems.Item); // 2500
                     salidaitems.UnidadMovimiento = "4050";
                     salidaitems.UbicacionItem =

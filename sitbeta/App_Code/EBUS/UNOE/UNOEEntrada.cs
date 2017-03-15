@@ -74,6 +74,7 @@ public partial class ESB
                     entradaitems.Extension1 = repuesto.Extension1;
                     entradaitems.Extension2 = repuesto.Extension2;
                     entradaitems.CostoPromedio = (int)repuesto.Costo;
+                    entradaitems.Lote = repuesto.Lote;
                     entradaitems.UnidadMovimiento = "4050";
                     entradaitems.UbicacionItem =
                     entradaitems.Ubicacion = repuesto.Ubicacion;

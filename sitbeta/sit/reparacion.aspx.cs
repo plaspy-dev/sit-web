@@ -523,7 +523,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "fechaEstado";
                             query += "doa";
                             query += "precios";
-                            query += "unoe";
+                            query["unoe"]= "IF(unoe IS NULL, NULL, 1)";
                             query += "verificaciono";
                             query += "verificacionm";
 

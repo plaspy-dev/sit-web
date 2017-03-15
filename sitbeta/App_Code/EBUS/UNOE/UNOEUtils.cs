@@ -78,6 +78,7 @@ public class SolicitudUNOE
         AlmacenId = idAlmacen;
         Repuestos = repuestosUNOE;
         Tipo = tipo;
+        Bodega = BodegaUNO;
     }
 
     public SolicitudUNOE(string idAlmacen, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EAI, repuestosUNOE)

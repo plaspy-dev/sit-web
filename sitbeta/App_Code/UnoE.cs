@@ -36,25 +36,26 @@ WHERE
 f120_id={0} AND 
 f150_id='{1}';", itemId, almacen);
         query = conector.QueryString(query);
-        try { return (int)Convert.ToDouble(query); } catch { }
-        return 1;
+        int costo = 0;
+        try { costo= (int)Convert.ToDouble(query); } catch { }
+        return costo<1 ? 1 : costo;
     }
 
     public static List<RepuestoUNOE> GetDisponibles(ConectorMS conector, string bodega, string repuestoIdUNOE, string serial)
     {
         List<RepuestoUNOE> lista = new List<RepuestoUNOE>();
         SqlDataReader reader = conector.Query(string.Format(@"SELECT
-            f120_id,bod.f150_id,f401_id_ubicacion_aux,itemext.f121_id_ext1_detalle,itemext.f121_id_ext2_detalle,cm.existencia,t417_cm_seriales.f417_id
+            f120_id,bod.f150_id,f401_id_ubicacion_aux,itemext.f121_id_ext1_detalle,itemext.f121_id_ext2_detalle,cm.existencia,t417_cm_seriales.f417_id,f401_id_lote
 FROM
         t120_mc_items AS itm
                 INNER JOIN t121_mc_items_extensiones AS itemext
                     ON itm.f120_rowid = itemext.f121_rowid_item
                 INNER JOIN(
-                                SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia,f401_id_ubicacion_aux
+                                SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia,f401_id_ubicacion_aux,f401_id_lote
                                 FROM t401_cm_existencia_lote
                                 where f401_cant_existencia_1 > 0
                                 AND f401_id_ubicacion_aux IN ('B001','M001')
-                                GROUP BY f401_rowid_bodega, f401_rowid_item_ext,f401_id_ubicacion_aux
+                                GROUP BY f401_rowid_bodega,f401_id_lote, f401_rowid_item_ext,f401_id_ubicacion_aux
                             ) AS cm
                     ON cm.f401_rowid_item_ext = itemext.f121_rowid
                 INNER JOIN t150_mc_bodegas AS bod
@@ -81,7 +82,9 @@ FROM
                 info.Ubicacion = reader["f401_id_ubicacion_aux"].ToString().Trim();
                 info.Extension1 = reader["f121_id_ext1_detalle"].ToString().Trim();
                 info.Extension2 = reader["f121_id_ext2_detalle"].ToString().Trim();
-                if(reader["f417_id"]!=DBNull.Value)
+                if (reader["f401_id_lote"] != DBNull.Value)
+                    info.Lote = reader["f401_id_lote"].ToString();
+                if (reader["f417_id"]!=DBNull.Value)
                     info.Serial = reader["f417_id"].ToString().Trim();
                 try { info.Cantidad= Convert.ToInt32(reader["existencia"]); } catch { }
                 lista.Add(info);

@@ -233,7 +233,10 @@ table .tablecollapse {
 }
 .GridSelRow 
 {
-    border: 1px solid #1d5987; background: #217bc0 /*url(images/ui-bg_gloss-wave_55_000066_500x100.png)*/ 50% 50% repeat-x; color: #ffffff; 
+    border: 1px solid #1d5987; 
+    background-color: #217bc0 !important;
+    /*background: #217bc0 url(images/ui-bg_gloss-wave_55_000066_500x100.png) 50% 50% repeat-x; */
+    color: #ffffff; 
     font-weight: bold;
     color: White !important;
 }

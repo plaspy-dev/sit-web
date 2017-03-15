@@ -26,6 +26,10 @@ public partial class almacen_Inventario : System.Web.UI.Page
             .Replace("@cacq", DCAC.SelectedValue == "0" ? "0" : "-1")
             .Replace("@cac", cacUNOE)
             ;
+        SSeriales.SelectCommand = SSeriales.SelectCommand
+            .Replace("@cacq", DCAC.SelectedValue == "0" ? "0" : "-1")
+            .Replace("@cac", cacUNOE)
+            ;
 
         if (!IsPostBack) {
             if (!usuario.CanUpdate())
@@ -58,7 +62,10 @@ public partial class almacen_Inventario : System.Web.UI.Page
 
     protected void BActualizar_Click(object sender, EventArgs e)
     {
+        GResultados.SelectedIndex = -1;
         GResultados.DataBind();
+        BOcultar.Visible= 
+        GSeriales.Visible = false;
         ((ing)Master).SetPrintFilePost(GResultados.Rows.Count>0 ? "~/almacen/inventario.html" : null);
     }
 
@@ -129,4 +136,17 @@ public partial class almacen_Inventario : System.Web.UI.Page
         GResultados.DataSourceID = "";
     }
 
+
+    protected void GResultados_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        GSeriales.Visible =
+        BOcultar.Visible = true;
+    }
+
+    protected void BOcultar_Click(object sender, EventArgs e)
+    {
+        GResultados.SelectedIndex = -1;
+        GSeriales.Visible=
+        BOcultar.Visible = false;
+    }
 }

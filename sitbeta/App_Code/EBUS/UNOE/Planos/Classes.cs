@@ -190,17 +190,21 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(14)]
         [FieldAlign(AlignMode.Right, '0')]
         public int CostoPromedio;
-        [FieldFixedLength(2304)]
-        protected string pad4 = ".0000                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       UND ";
+        [FieldFixedLength(2300)]
+        protected string pad4 = ".0000                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ";
         [FieldFixedLength(4)]
+        protected string UnidadDeMedida = "UND ";
+        [FieldFixedLength(10)]
         public string UbicacionItem;
-        [FieldFixedLength(23)]
-        protected string pad41 = "";
-        [FieldFixedLength(5)]
+        [FieldFixedLength(15)]
+        public string LoteEntrada;
+        [FieldFixedLength(7)]
         [FieldAlign(AlignMode.Right, '0')]
         public int Item;
-        [FieldFixedLength(70)]
-        protected string pad5 = "                                                                      ";
+        [FieldFixedLength(50)]
+        protected string ReferenciaItem;
+        [FieldFixedLength(20)]
+        protected string CodigoBarras;
         [FieldFixedLength(20)]
         public string Extension1 = "001";
         [FieldFixedLength(20)]
