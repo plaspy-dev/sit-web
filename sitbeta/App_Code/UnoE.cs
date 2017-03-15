@@ -44,7 +44,7 @@ f150_id='{1}';", itemId, almacen);
     {
         List<RepuestoUNOE> lista = new List<RepuestoUNOE>();
         SqlDataReader reader = conector.Query(string.Format(@"SELECT
-            f120_id,bod.f150_id,f401_id_ubicacion_aux,itemext.f121_id_ext1_detalle,itemext.f121_id_ext2_detalle,cm.existencia
+            f120_id,bod.f150_id,f401_id_ubicacion_aux,itemext.f121_id_ext1_detalle,itemext.f121_id_ext2_detalle,cm.existencia,t417_cm_seriales.f417_id
 FROM
         t120_mc_items AS itm
                 INNER JOIN t121_mc_items_extensiones AS itemext
@@ -76,11 +76,13 @@ FROM
             while (reader.Read()) {
                 RepuestoUNOE info = new RepuestoUNOE();
 
-                info.IdUNOE = reader["f120_id"].ToString();
-                info.Bodega = reader["f150_id"].ToString();
-                info.Ubicacion = reader["f401_id_ubicacion_aux"].ToString();
-                info.Extension1 = reader["f121_id_ext1_detalle"].ToString();
-                info.Extension2 = reader["f121_id_ext2_detalle"].ToString();
+                info.IdUNOE = reader["f120_id"].ToString().Trim();
+                info.Bodega = reader["f150_id"].ToString().Trim();
+                info.Ubicacion = reader["f401_id_ubicacion_aux"].ToString().Trim();
+                info.Extension1 = reader["f121_id_ext1_detalle"].ToString().Trim();
+                info.Extension2 = reader["f121_id_ext2_detalle"].ToString().Trim();
+                if(reader["f417_id"]!=DBNull.Value)
+                    info.Serial = reader["f417_id"].ToString().Trim();
                 try { info.Cantidad= Convert.ToInt32(reader["existencia"]); } catch { }
                 lista.Add(info);
             }

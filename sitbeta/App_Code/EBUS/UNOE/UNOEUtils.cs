@@ -18,10 +18,12 @@ public class UNOEUtils
 [Serializable]
 public class RepuestoUNOE
 {
+    [JsonProperty("is")]
+    public string Id { get; set; }
     [JsonProperty("i")]
     public string IdUNOE { get; set; }
-    [JsonProperty("is")]
-    public string IdSolicitud { get; set; }
+    [JsonProperty("id")]
+    public string IdDocumento { get; set; }
     [JsonProperty("s")]
     public string Serial { get; set; }
     [JsonProperty("e1")]
@@ -36,13 +38,16 @@ public class RepuestoUNOE
     public string Bodega { get; set; }
     [JsonProperty("u")]
     public string Ubicacion { get; set; }
+    [JsonProperty("co")]
+    public decimal? Costo { get; set; }
 
     public RepuestoUNOE() { }
-    public RepuestoUNOE(string idsolicitud, string idunoe, string serial = "") : this()
+    public RepuestoUNOE(string idsolicitud, string idunoe, string serial = null, string idSIT=null) : this()
     {
         IdUNOE = idunoe;
-        IdSolicitud = idsolicitud;
+        IdDocumento = idsolicitud;
         Serial = serial;
+        Id = idSIT;
     }
 }
 
@@ -58,31 +63,25 @@ public class SolicitudUNOE
     }
 
     [JsonProperty("a")]
-    public string Almacen { get; set; }
-    [JsonProperty("m")]
-    public string Marca { get; set; }
+    public string AlmacenId { get; set; }
+    [JsonProperty("b")]
+    public string Bodega { get; set; }
     [JsonProperty("t")]
     public TipoDocumento Tipo { get; set; }
+    [JsonProperty("d")]
+    public string Documento { get; set; }
     [JsonProperty("r")]
     public List<RepuestoUNOE> Repuestos { get; set; }
 
-    public SolicitudUNOE(string idAlmacen, TipoDocumento tipo, List<RepuestoUNOE> repuestosUNOE)
+    public SolicitudUNOE(string idAlmacen, TipoDocumento tipo, List<RepuestoUNOE> repuestosUNOE, string BodegaUNO=null)
     {
-        Almacen = idAlmacen;
+        AlmacenId = idAlmacen;
         Repuestos = repuestosUNOE;
         Tipo = tipo;
     }
 
     public SolicitudUNOE(string idAlmacen, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EAI, repuestosUNOE)
     {
-    }
-
-    public SolicitudUNOE(string idAlmacen, string marca, List<RepuestoUNOE> repuestosUNOE)
-    {
-
-        Almacen = idAlmacen;
-        Marca = marca;
-        Repuestos = repuestosUNOE;
     }
 
     public SolicitudUNOE() { }

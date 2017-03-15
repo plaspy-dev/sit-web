@@ -1921,7 +1921,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     if (!string.IsNullOrEmpty(newmodel.szParametro4))
                     {
                         ESB.InsertWebService(conector, id
-                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoDocumento.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(UCModelo.IdModelo, null, Shared.ExtractIMEI(TPropiedades.Text)) }), SITVersion.JSONFormating)
+                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoDocumento.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, Shared.ExtractIMEI(TPropiedades.Text), UCModelo.IdModelo) }), SITVersion.JSONFormating)
                             , ESB.NombreWebService.UNOESalida);
                     }
                 }

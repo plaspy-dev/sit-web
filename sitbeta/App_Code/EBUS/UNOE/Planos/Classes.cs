@@ -210,7 +210,7 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(16)]
         protected string pad6;
         public PlainUNOEItems() { }
-        public PlainUNOEItems(SolicitudUNOE.TipoDocumento type, int number, int itemrow)
+        public PlainUNOEItems(SolicitudUNOE.TipoDocumento type, int number, int itemrow, bool serial)
         {
             TipoDocumento = type.ToString();
             DocumentNumber = number;
@@ -224,7 +224,7 @@ namespace SIT.UNOE.Planos
                     Desconocido1 = "60201002";
                     break;
                 case SolicitudUNOE.TipoDocumento.EAI:
-                    Desconocido1 = "60103002";
+                    Desconocido1 = serial ? "60101002" : "60103002";
                     break;
             }
         }

@@ -15,7 +15,7 @@ public partial class ESB
     {
         SolicitudUNOE repuestos = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
         // Tenemos que verificar las existencias, y tambie
-        Shared CAC = Shared.Get(repuestos.Almacen);
+        Shared CAC = Shared.Get(repuestos.AlmacenId);
         string errorMessage = "";
         string documentNumbers = "";
 
@@ -25,23 +25,26 @@ public partial class ESB
         if (serial)
         {
             string szSerial = repuestos.Repuestos[0].Serial;
-            Shared modelo = Shared.Get(repuestos.Repuestos[0].IdSolicitud);
+            Shared modelo = Shared.Get(repuestos.Repuestos[0].Id);
             List<ItemUNOE> modelosUNOE = JsonConvert.DeserializeObject<List<ItemUNOE>>(modelo.szParametro4);
             repuestos.Repuestos.Clear();
             foreach (ItemUNOE modelouno in modelosUNOE)
             {
-                repuestos.Repuestos.Add(new RepuestoUNOE(modelo.Id, modelouno.Id, szSerial));
+                repuestos.Repuestos.Add(new RepuestoUNOE(null, modelouno.Id, szSerial));
             }
         }
 
         // string bodegasId= string.Join(",", bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial).Select(x => x.Id));
 
         using (CConectorMS conectorms = new CConectorMS()) {
+
             foreach (BodegaUNOE bodega in bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial))
             {
                 if (repuestos.Repuestos.Count == 0)
                     break;
-                List<string> Ids = new List<string>();
+
+                SolicitudUNOE solicitudagregado = new SolicitudUNOE(null, repuestos.Tipo, new List<RepuestoUNOE>(), bodega.Id);
+
                 Importar importar = new Importar();
                 // repuestos.Tipo.ToString();
                 PlainUNOE salida = new PlainUNOE(repuestos.Tipo, 1);
@@ -61,7 +64,8 @@ public partial class ESB
                         continue;
                     RepuestoUNOE repuestoausar = lista.First();
 
-                    PlainUNOEItems salidaitems = new PlainUNOEItems(repuestos.Tipo, salida.DocumentNumber, pos++);
+                    PlainUNOEItems salidaitems = new PlainUNOEItems(repuestos.Tipo, salida.DocumentNumber, pos++, serial);
+                    repuestoausar.Cantidad = 1;
 
                     salidaitems.CentroOperaciones = salida.CentroCostoBase; // "002";// el mismo centro de costo anterior
                     salidaitems.CentroDeOperacion = "100103"; // C.Costo..., siempre va en 100103
@@ -69,7 +73,7 @@ public partial class ESB
                     salidaitems.Item = Convert.ToInt32(repuestoausar.IdUNOE);
                     salidaitems.Extension1 = repuestoausar.Extension1;
                     salidaitems.Extension2 = repuestoausar.Extension2;
-                    salidaitems.CostoPromedio = UnoE.GetCostoPromedio(conectorms, bodega.Id, salidaitems.Item); // 2500
+                    repuestoausar.Costo = salidaitems.CostoPromedio = UnoE.GetCostoPromedio(conectorms, bodega.Id, salidaitems.Item); // 2500
                     salidaitems.UnidadMovimiento = "4050";
                     salidaitems.UbicacionItem =
                     salidaitems.Ubicacion = repuestoausar.Ubicacion;
@@ -85,10 +89,12 @@ public partial class ESB
                         seriales.Serial = repuesto.Serial;
                         importar.Datos.Add(Importar.CleanString(PlainUNOESerial.Engine.WriteString(new PlainUNOESerial[] { seriales })));
                         pos++;
+                        repuestoausar.IdDocumento = ods;
                     } else {
-                        Ids.Add(repuesto.IdSolicitud);
+                        repuestoausar.IdDocumento = repuesto.IdDocumento;
                     }
 
+                    solicitudagregado.Repuestos.Add(repuestoausar);
                     repuestos.Repuestos.Remove(repuesto);
                     if (serial)
                         break;
@@ -111,15 +117,29 @@ public partial class ESB
                         documentNumbers += ",";
                     documentNumbers += documentName;
 
+                    solicitudagregado.Documento = documentName;
                     Query querys = new Query(serial ? "descripcion" : "solicitud_items");
 
-                    querys.AddCampo("unoe", string.Format("IF(unoe IS NULL,{0},CONCAT(unoe, ',', {0}))",Query.GetValor(documentName)), false);
-                    if (conector.QueryMod(querys.GetUpdate("id IN ({0})", Ids.Count == 0 ? ods : string.Join(",", Ids))) == -1)
-                    {
-                        // no se puede mandar excepcion porque la transaccion ya esta
-                        // throw new Exception(conector.LastError);
-                    }
+                    foreach (var repuestosusados in solicitudagregado.Repuestos.GroupBy(x=>x.IdDocumento).Select(x=> x.Key)) {
 
+                        querys.Clean();
+                        querys += "unoe";
+                        string json= conector.QueryString(querys.GetSelect("id=" + Query.GetValor(repuestosusados)));
+                        List<SolicitudUNOE> lista= null;
+                        try {
+                            lista = JsonConvert.DeserializeObject<List<SolicitudUNOE>>(json);
+                        } catch { }
+                        if (lista == null)
+                            lista = new List<SolicitudUNOE>();
+                        lista.Add(solicitudagregado);
+                        querys["unoe"] = JsonConvert.SerializeObject(lista, SITVersion.JSONFormating);
+
+                        if (conector.QueryMod(querys.GetUpdate("id=" + Query.GetValor(repuestosusados))) == -1)
+                        {
+                            // no se puede mandar excepcion porque la transaccion ya esta
+                            // throw new Exception(conector.LastError);
+                        }
+                    }
                 } else {
                     foreach (DataRow row in response.Tables[0].Rows)
                     {
