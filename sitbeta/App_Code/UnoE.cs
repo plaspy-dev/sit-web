@@ -40,30 +40,35 @@ f150_id='{1}';", itemId, almacen);
         return 1;
     }
 
-    public static List<RepuestoUNOE> GetDisponibles(ConectorMS conector, string bodega, string repuestoIdUNOE)
+    public static List<RepuestoUNOE> GetDisponibles(ConectorMS conector, string bodega, string repuestoIdUNOE, string serial)
     {
         List<RepuestoUNOE> lista = new List<RepuestoUNOE>();
         SqlDataReader reader = conector.Query(string.Format(@"SELECT
             f120_id,bod.f150_id,f401_id_ubicacion_aux,itemext.f121_id_ext1_detalle,itemext.f121_id_ext2_detalle,cm.existencia
 FROM
-        OrganizationExample21.dbo.t120_mc_items AS itm
-                INNER JOIN OrganizationExample21.dbo.t121_mc_items_extensiones AS itemext
+        t120_mc_items AS itm
+                INNER JOIN t121_mc_items_extensiones AS itemext
                     ON itm.f120_rowid = itemext.f121_rowid_item
                 INNER JOIN(
                                 SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia,f401_id_ubicacion_aux
-                                FROM OrganizationExample21.dbo.t401_cm_existencia_lote
+                                FROM t401_cm_existencia_lote
                                 where f401_cant_existencia_1 > 0
                                 AND f401_id_ubicacion_aux IN ('B001','M001')
                                 GROUP BY f401_rowid_bodega, f401_rowid_item_ext,f401_id_ubicacion_aux
                             ) AS cm
                     ON cm.f401_rowid_item_ext = itemext.f121_rowid
-                INNER JOIN OrganizationExample21.dbo.t150_mc_bodegas AS bod
+                INNER JOIN t150_mc_bodegas AS bod
                     ON bod.f150_rowid = cm.f401_rowid_bodega
+                LEFT JOIN t417_cm_seriales ON 
+					t417_cm_seriales.f417_rowid_item_ext=itemext.f121_rowid
+					AND t417_cm_seriales.f417_rowid_bodega=f401_rowid_bodega
             WHERE
             bod.f150_id={0}
             AND itm.f120_id={1}
+            AND ({2} IS NULL OR ({2}=t417_cm_seriales.f417_id AND f417_ind_estado=1))
             ", Query.GetValor(bodega)
             , Query.GetValor(repuestoIdUNOE)
+            , Query.GetValor(serial)
             ));
 
         if (reader != null)
@@ -97,18 +102,18 @@ FROM
         SqlDataReader reader= conector.Query(string.Format(@"SELECT
             SUM(CAST(cm.existencia AS NUMERIC(25, 0))) AS cant_disponible
 FROM
-        OrganizationExample21.dbo.t120_mc_items AS itm
-                INNER JOIN OrganizationExample21.dbo.t121_mc_items_extensiones AS itemext
+        t120_mc_items AS itm
+                INNER JOIN t121_mc_items_extensiones AS itemext
                     ON itm.f120_rowid = itemext.f121_rowid_item
                 INNER JOIN(
                                 SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia
-                                FROM OrganizationExample21.dbo.t401_cm_existencia_lote
+                                FROM t401_cm_existencia_lote
                                 where f401_cant_existencia_1 > 0
                                 AND f401_id_ubicacion_aux IN ('B001','M001')
                                 GROUP BY f401_rowid_bodega, f401_rowid_item_ext
                             ) AS cm
                     ON cm.f401_rowid_item_ext = itemext.f121_rowid
-                INNER JOIN OrganizationExample21.dbo.t150_mc_bodegas AS bod
+                INNER JOIN t150_mc_bodegas AS bod
                     ON bod.f150_rowid = cm.f401_rowid_bodega
             WHERE
             bod.f150_id IN({0})

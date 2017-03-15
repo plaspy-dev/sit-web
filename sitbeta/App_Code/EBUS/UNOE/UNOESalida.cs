@@ -56,7 +56,7 @@ public partial class ESB
 
                 foreach (var repuesto in repuestos.Repuestos.ToList())
                 {
-                    List<RepuestoUNOE> lista = UnoE.GetDisponibles(conectorms, bodega.Id, repuesto.IdUNOE); // esto es para repuestos, si es serial buscar si el serial existe
+                    List<RepuestoUNOE> lista = UnoE.GetDisponibles(conectorms, bodega.Id, repuesto.IdUNOE, repuesto.Serial); // esto es para repuestos, si es serial buscar si el serial existe
                     if (lista == null || lista.Count < 1)
                         continue;
                     RepuestoUNOE repuestoausar = lista.First();
@@ -90,6 +90,8 @@ public partial class ESB
                     }
 
                     repuestos.Repuestos.Remove(repuesto);
+                    if (serial)
+                        break;
                 }
                 if (pos == 0)
                     continue;
@@ -127,6 +129,8 @@ public partial class ESB
                         }
                     }
                 }
+                if (serial)
+                    break;
             }
 
             query["error"] = errorMessage;
