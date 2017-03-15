@@ -319,6 +319,8 @@ public partial class ESB
             Shared code= codes.Find(x=>x.Nombre==info.NEWPSID);
             if (code != null) {
                 info.BOARDITEMCODE = code.Descripcion;
+            } else {
+                throw new Exception("NEWPSID not found: " + info.NEWPSID);
             }
         }
 

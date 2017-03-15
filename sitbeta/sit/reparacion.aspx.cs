@@ -1900,7 +1900,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
 
             // Ya se ha entregado un telefono
-            if (!string.IsNullOrEmpty((string)ViewState["unoe"])) {
+            if (!string.IsNullOrEmpty((string)ViewState["unoe"]) && !string.IsNullOrEmpty(UNOEUtils.Usuario)) {
                 string antiguoIMEI = (string)ViewState["ImeiCambioServicio"];
                 if (!string.IsNullOrEmpty((antiguoIMEI)))
                 {
@@ -1914,7 +1914,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
 
             Shared cac = Shared.Get(usuario.GetCaCPrincipal());
-            if (!string.IsNullOrEmpty(cac.szParametro4))
+            if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
             {
                 if (DEstado.SelectedValue == UNOEUtils.EstadoFinalCambioDeServicio && (string)ViewState["ImeiCambioServicio"]!= Shared.ExtractIMEI(TPropiedades.Text)) { // es un cambio de servicio
                     Shared newmodel = Shared.Get(UCModelo.IdModelo);

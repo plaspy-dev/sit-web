@@ -10,19 +10,31 @@ public class UNOEUtils
     public const string EstadoFinalCambioDeServicio = "690";
     public static string BodegaNoConforme = ConfigurationManager.AppSettings["UNOE:BodegaNoConforme"];
     public static string BodegaNoConformeUbicacion = ConfigurationManager.AppSettings["UNOE:BodegaNoConformeUbicacion"];
+    public static string Usuario = ConfigurationManager.AppSettings["UNOE:UserName"];
+    public static string Contrasena = ConfigurationManager.AppSettings["UNOE:Password"];
+    public static string NombreConexion = ConfigurationManager.AppSettings["UNOE:ConnectionName"];
 }
 
 [Serializable]
 public class RepuestoUNOE
 {
+    [JsonProperty("i")]
     public string IdUNOE { get; set; }
+    [JsonProperty("is")]
     public string IdSolicitud { get; set; }
+    [JsonProperty("s")]
     public string Serial { get; set; }
+    [JsonProperty("e1")]
     public string Extension1 { get; set; }
+    [JsonProperty("e2")]
     public string Extension2 { get; set; }
+    [JsonProperty("l")]
     public string Lote { get; set; }
+    [JsonProperty("c")]
     public int Cantidad { get; set; }
+    [JsonProperty("b")]
     public string Bodega { get; set; }
+    [JsonProperty("u")]
     public string Ubicacion { get; set; }
 
     public RepuestoUNOE() { }
@@ -45,10 +57,13 @@ public class SolicitudUNOE
         EAI // Entradas
     }
 
+    [JsonProperty("a")]
     public string Almacen { get; set; }
-    // public string Solicitante { get; set; }
+    [JsonProperty("m")]
     public string Marca { get; set; }
+    [JsonProperty("t")]
     public TipoDocumento Tipo { get; set; }
+    [JsonProperty("r")]
     public List<RepuestoUNOE> Repuestos { get; set; }
 
     public SolicitudUNOE(string idAlmacen, TipoDocumento tipo, List<RepuestoUNOE> repuestosUNOE)
@@ -76,7 +91,6 @@ public class SolicitudUNOE
 [Serializable]
 public class MovementUNOE
 {
-
     public string IdSalida { get; set; }
     public string IdEntrada { get; set; }
     public string AlmacenUNOE { get; set; }

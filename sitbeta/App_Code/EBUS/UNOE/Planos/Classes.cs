@@ -21,9 +21,9 @@ namespace SIT.UNOE.Planos
         public Importar()
         {
             IdCia = "1";
-            Usuario = ConfigurationManager.AppSettings["UNOE:UserName"];
-            Clave = ConfigurationManager.AppSettings["UNOE:Password"];
-            NombreConexion = ConfigurationManager.AppSettings["UNOE:ConnectionName"];
+            Usuario = UNOEUtils.Usuario;
+            Clave = UNOEUtils.Contrasena;
+            NombreConexion = UNOEUtils.NombreConexion;
             Datos = new List<string>();
             // Header
             Datos.Add("000000100000001001");
@@ -52,6 +52,7 @@ namespace SIT.UNOE.Planos
         public static FixedFileEngine Engine = new FixedFileEngine(typeof(PlainUNOE));
 
         [FieldFixedLength(7)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int Consecutivo = 2;
         [FieldFixedLength(8)]
         protected string pad0 = "04500002"; // tipo registro, sub tipo y version registro
@@ -62,6 +63,7 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(3)]
         public string TipoDocumento; // SAI salidas, EAI para entradas
         [FieldFixedLength(8)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int DocumentNumber; // Pangea tiene un consecutivo general para todas las entradas sin importar el almacen ni el numero de UNOE, es solo para guardarlo como referencia y luego consultar el numero definitivo.
         // Para obtener el numero final del documento se usa esto 
         // SELECT f350_id_co +'-'+ RTRIM(f350_id_tipo_docto) + '-' + CAST(f350_consec_docto as varchar(20)) FROM t350_co_docto_contable WHERE f350_id_tipo_docto='SAI' AND f350_referencia='11458';
@@ -88,7 +90,7 @@ namespace SIT.UNOE.Planos
         {
             TipoDocumento = type.ToString();
             DocumentNumber = number;
-            DocumentoAlterno = string.Format("{0:X}", (DateTime.Now - MinDate).TotalSeconds);
+            DocumentoAlterno = string.Format("{0:X}", (int)(DateTime.Now - MinDate).TotalSeconds);
             switch (type)
             {
                 case SolicitudUNOE.TipoDocumento.EAI:
@@ -111,6 +113,7 @@ namespace SIT.UNOE.Planos
     {
         public static FixedFileEngine Engine = new FixedFileEngine(typeof(PlainUNOESerial));
         [FieldFixedLength(7)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int Consecutivo = 3;
         [FieldFixedLength(9)]
         protected string pad0 = "047900010";
@@ -121,6 +124,7 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(3)]
         public string TipoDocumento; // en las salidas es SAI y en las entradas es EAI
         [FieldFixedLength(8)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int DocumentNumber;
         [FieldFixedLength(10)]
         protected string pad1 = "0000000001";
@@ -148,6 +152,7 @@ namespace SIT.UNOE.Planos
     {
         public static FixedFileEngine Engine = new FixedFileEngine(typeof(PlainUNOEItems));
         [FieldFixedLength(7)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int Consecutivo = 3;
         [FieldFixedLength(8)]
         protected string pad0 = "04700005";
@@ -158,8 +163,10 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(3)]
         public string TipoDocumento; // en las salidas es SAI y en las entradas es EAI
         [FieldFixedLength(8)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int DocumentNumber;
         [FieldFixedLength(10)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int NumeroDeRegistros = 1;
         [FieldFixedLength(55)]
         protected string pad1; // segun el manual son solo espacios
@@ -176,10 +183,12 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(28)]
         protected string pad2 = "                        UND ";
         [FieldFixedLength(15)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int Cantidad;
         [FieldFixedLength(26)]
         protected string pad3 = ".0000000000000000000.0000 ";
         [FieldFixedLength(14)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int CostoPromedio;
         [FieldFixedLength(2304)]
         protected string pad4 = ".0000                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       UND ";
@@ -188,6 +197,7 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(23)]
         protected string pad41 = "";
         [FieldFixedLength(5)]
+        [FieldAlign(AlignMode.Right, '0')]
         public int Item;
         [FieldFixedLength(70)]
         protected string pad5 = "                                                                      ";
@@ -208,6 +218,8 @@ namespace SIT.UNOE.Planos
             NumeroDeRegistros = itemrow + 1; // es el numero de registro
             switch (type)
             {
+                case SolicitudUNOE.TipoDocumento.RG:
+                case SolicitudUNOE.TipoDocumento.RV:
                 case SolicitudUNOE.TipoDocumento.SAI:
                     Desconocido1 = "60201002";
                     break;

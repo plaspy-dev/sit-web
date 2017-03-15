@@ -39,6 +39,8 @@ public partial class ESB
         using (CConectorMS conectorms = new CConectorMS()) {
             foreach (BodegaUNOE bodega in bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial))
             {
+                if (repuestos.Repuestos.Count == 0)
+                    break;
                 List<string> Ids = new List<string>();
                 Importar importar = new Importar();
                 // repuestos.Tipo.ToString();
@@ -59,7 +61,7 @@ public partial class ESB
                         continue;
                     RepuestoUNOE repuestoausar = lista.First();
 
-                    PlainUNOEItems salidaitems = new PlainUNOEItems(SolicitudUNOE.TipoDocumento.SAI, salida.DocumentNumber, pos++);
+                    PlainUNOEItems salidaitems = new PlainUNOEItems(repuestos.Tipo, salida.DocumentNumber, pos++);
 
                     salidaitems.CentroOperaciones = salida.CentroCostoBase; // "002";// el mismo centro de costo anterior
                     salidaitems.CentroDeOperacion = "100103"; // C.Costo..., siempre va en 100103
@@ -78,7 +80,7 @@ public partial class ESB
                     if (!string.IsNullOrEmpty(repuesto.Serial))
                     {
                         PlainUNOESerial seriales = null;
-                        seriales = new PlainUNOESerial(SolicitudUNOE.TipoDocumento.SAI, salida.DocumentNumber, pos - 1);
+                        seriales = new PlainUNOESerial(repuestos.Tipo, salida.DocumentNumber, pos - 1);
                         seriales.CentroOperaciones = salidaitems.CentroOperaciones;
                         seriales.Serial = repuesto.Serial;
                         importar.Datos.Add(Importar.CleanString(PlainUNOESerial.Engine.WriteString(new PlainUNOESerial[] { seriales })));
@@ -89,7 +91,9 @@ public partial class ESB
 
                     repuestos.Repuestos.Remove(repuesto);
                 }
-
+                if (pos == 0)
+                    continue;
+                
                 importar.AddFooter();
                 string data = Serializar.SerializeXML(importar, false, false);
                 WSUNOEESoapClient client = new WSUNOEESoapClient();
@@ -100,14 +104,14 @@ public partial class ESB
                 if(errordata==0) {
                     documentName = conectorms.QueryString(string.Format("SELECT f350_id_co +'-'+ RTRIM(f350_id_tipo_docto) + '-' + CAST(f350_consec_docto as varchar(20)) FROM t350_co_docto_contable WHERE f350_id_tipo_docto={0} AND f350_referencia={1}"
                         , Query.GetValor(salida.TipoDocumento)
-                        , Query.GetValor(salida.DocumentNumber.ToString())));
+                        , Query.GetValor(salida.DocumentoAlterno.ToString())));
                     if (!string.IsNullOrEmpty(documentNumbers))
                         documentNumbers += ",";
                     documentNumbers += documentName;
 
                     Query querys = new Query(serial ? "descripcion" : "solicitud_items");
 
-                    querys.AddCampo("unoe", string.Format("IF(unoe IS NULL,{0},CONCAT(unoe, ',', {0})",Query.GetValor(documentName)), false);
+                    querys.AddCampo("unoe", string.Format("IF(unoe IS NULL,{0},CONCAT(unoe, ',', {0}))",Query.GetValor(documentName)), false);
                     if (conector.QueryMod(querys.GetUpdate("id IN ({0})", Ids.Count == 0 ? ods : string.Join(",", Ids))) == -1)
                     {
                         // no se puede mandar excepcion porque la transaccion ya esta

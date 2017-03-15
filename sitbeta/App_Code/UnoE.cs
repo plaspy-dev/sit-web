@@ -5,21 +5,13 @@ using System.Web;
 using System.Data.SqlClient;
 using Newtonsoft.Json;
 using SDG.Componentes;
+using System.Configuration;
 
 /// <summary>
 /// Summary description for UnoE
 /// </summary>
 public class UnoE
 {
-    /*public class RepuestoUNOE {
-        public string IdRepuesto { get; set; }
-        public int Cantidad { get; set; }
-        public string Extension1 { get; set; }
-        public string Extension2 { get; set; }
-        public string Bodega { get; set; }
-        public string Ubicacion { get; set; }
-    }*/
-
     public static string GetCACSUNOE(string cacId)
     {
         if (string.IsNullOrEmpty(cacId))
@@ -70,7 +62,6 @@ FROM
             WHERE
             bod.f150_id={0}
             AND itm.f120_id={1}
-            GROUP BY bod.f150_id,
             ", Query.GetValor(bodega)
             , Query.GetValor(repuestoIdUNOE)
             ));
