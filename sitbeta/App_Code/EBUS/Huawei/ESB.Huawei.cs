@@ -102,6 +102,8 @@ public partial class ESB
             modelo = Shared.Get(reader["modelo"].ToString());
             color = Shared.Get(reader["color"].ToString());
             info.PRODUCTMODEL = modelo.szParametro2;
+            if (info.WARRANTYDETAIL == "AIW" && HuaweiUtils.ModelosAIW2.Contains(modelo.Nombre))
+                info.WARRANTYDETAIL = "AIW2";
             info.ITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro3.Split(';')[0].Trim() : color.szParametro1.Split(';')[0].Trim();
         }
 

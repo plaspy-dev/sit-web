@@ -5,7 +5,6 @@ using System.Web;
 
 namespace SIT.EBUS.Sony
 {
-
     /// <remarks/>
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ebevent:ubleb:updateevent:request")]
     [System.Xml.Serialization.XmlRootAttribute(Namespace = "urn:com:ebuilder:ebevent:ubleb:updateevent:request", IsNullable = false)]
@@ -140,6 +139,9 @@ namespace SIT.EBUS.Sony
         private string eventCodeField;
 
         private System.DateTime eventDateField;
+
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string OrderReference { get; set; }
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]

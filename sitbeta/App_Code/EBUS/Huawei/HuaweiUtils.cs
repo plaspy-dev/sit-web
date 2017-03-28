@@ -24,6 +24,9 @@ public class HuaweiUtils
     public static string OverrideItemCode = ConfigurationManager.AppSettings["Huawei:OverrideItemCode"];
     public static string OverrideModel = ConfigurationManager.AppSettings["Huawei:OverrideModel"];
     public static string OverrideMainBoard = ConfigurationManager.AppSettings["Huawei:OverrideMainBoard"];
+    public static List<string> ModelosAIW2= string.IsNullOrEmpty(ConfigurationManager.AppSettings["Huawei:ModelosAIW2"])
+                                            ? new List<string>()
+                                            : ConfigurationManager.AppSettings["Huawei:ModelosAIW2"].Split(',').ToList();
     public static string IdMarca = "4448";
     public static string CodigoReparacionTarjeta = "301";
     public static string CodigoCambioEquipo = "118A";
@@ -122,10 +125,10 @@ inner join dbo.t350_co_docto_contable on f470_rowid_docto = f350_rowid
 inner join t417_cm_seriales on f417_rowid = f479_rowid_serial
 inner join [dbo].[t121_mc_items_extensiones] on [f121_rowid] = f417_rowid_item_ext
 inner join [dbo].[t120_mc_items] on [f120_rowid] = [f121_rowid_item]
-LEFT JOIN OrganizationExample21.dbo.t117_mc_extensiones1_detalle AS ext1 
+LEFT JOIN t117_mc_extensiones1_detalle AS ext1 
 				ON [t121_mc_items_extensiones].f121_id_extension1 = ext1.f117_id_extension1 
 				AND [t121_mc_items_extensiones].f121_id_ext1_detalle = ext1.f117_id 
-LEFT JOIN OrganizationExample21.dbo.t119_mc_extensiones2_detalle AS ext2 
+LEFT JOIN t119_mc_extensiones2_detalle AS ext2 
 	ON [t121_mc_items_extensiones].f121_id_ext2_detalle = ext2.f119_id 
 	AND [t121_mc_items_extensiones].f121_id_extension2 = ext2.f119_id_extension2 
 ", Query.GetValor(imei)));

@@ -5,14 +5,14 @@ using System.Web;
 
 /*
 /// <remarks/>
-[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ebaftersales:ubleb:createreturn:request")]
-[System.Xml.Serialization.XmlRootAttribute(Namespace = "urn:com:ebuilder:ebaftersales:ubleb:createreturn:request", IsNullable = false)]
-public partial class CreateReturn
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ebaftersales:ubleb:processreturn:request")]
+[System.Xml.Serialization.XmlRootAttribute(Namespace = "urn:com:ebuilder:ebaftersales:ubleb:processreturn:request", IsNullable = false)]
+public partial class ProcessReturn
 {
 
     private Header headerField;
 
-    private ReturnOrdersBySite returnOrdersBySiteField;
+    private ProcessOrdersBySite processOrdersBySiteField;
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cac")]
@@ -30,15 +30,15 @@ public partial class CreateReturn
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-    public ReturnOrdersBySite ReturnOrdersBySite
+    public ProcessOrdersBySite ProcessOrdersBySite
     {
         get
         {
-            return this.returnOrdersBySiteField;
+            return this.processOrdersBySiteField;
         }
         set
         {
-            this.returnOrdersBySiteField = value;
+            this.processOrdersBySiteField = value;
         }
     }
 }
@@ -250,60 +250,43 @@ public partial class HeaderAuthentication
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
 [System.Xml.Serialization.XmlRootAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cac", IsNullable = false)]
-public partial class ReturnOrdersBySite
+public partial class ProcessOrdersBySite
 {
 
-    private ReturnOrdersBySiteOrderCreationSite orderCreationSiteField;
+    private ProcessOrdersBySiteProcessSite processSiteField;
 
-    private ReturnOrdersBySiteReturnOrder[] returnOrdersField;
-
-    private string customerIDField;
+    private ProcessOrdersBySiteProcessOrders processOrdersField;
 
     /// <remarks/>
-    public ReturnOrdersBySiteOrderCreationSite OrderCreationSite
+    public ProcessOrdersBySiteProcessSite ProcessSite
     {
         get
         {
-            return this.orderCreationSiteField;
+            return this.processSiteField;
         }
         set
         {
-            this.orderCreationSiteField = value;
+            this.processSiteField = value;
         }
     }
 
     /// <remarks/>
-    [System.Xml.Serialization.XmlArrayItemAttribute("ReturnOrder", IsNullable = false)]
-    public ReturnOrdersBySiteReturnOrder[] ReturnOrders
+    public ProcessOrdersBySiteProcessOrders ProcessOrders
     {
         get
         {
-            return this.returnOrdersField;
+            return this.processOrdersField;
         }
         set
         {
-            this.returnOrdersField = value;
-        }
-    }
-
-    /// <remarks/>
-    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public string CustomerID
-    {
-        get
-        {
-            return this.customerIDField;
-        }
-        set
-        {
-            this.customerIDField = value;
+            this.processOrdersField = value;
         }
     }
 }
 
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-public partial class ReturnOrdersBySiteOrderCreationSite
+public partial class ProcessOrdersBySiteProcessSite
 {
 
     private string partyClassField;
@@ -341,18 +324,41 @@ public partial class ReturnOrdersBySiteOrderCreationSite
 
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-public partial class ReturnOrdersBySiteReturnOrder
+public partial class ProcessOrdersBySiteProcessOrders
+{
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrder processOrderField;
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrder ProcessOrder
+    {
+        get
+        {
+            return this.processOrderField;
+        }
+        set
+        {
+            this.processOrderField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrder
 {
 
     private string clientOrderReferenceField;
 
-    private string orderTypeField;
+    private System.DateTime processDateField;
 
-    private System.DateTime orderCreateDateField;
+    private string processStageField;
 
-    private string processLevelField;
+    private string processOutcomeField;
 
-    private ReturnOrdersBySiteReturnOrderReturnedProduct returnedProductField;
+    private string remarksField;
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProduct processedProductField;
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
@@ -370,75 +376,89 @@ public partial class ReturnOrdersBySiteReturnOrder
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public string OrderType
+    public System.DateTime ProcessDate
     {
         get
         {
-            return this.orderTypeField;
+            return this.processDateField;
         }
         set
         {
-            this.orderTypeField = value;
+            this.processDateField = value;
         }
     }
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public System.DateTime OrderCreateDate
+    public string ProcessStage
     {
         get
         {
-            return this.orderCreateDateField;
+            return this.processStageField;
         }
         set
         {
-            this.orderCreateDateField = value;
+            this.processStageField = value;
         }
     }
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public string ProcessLevel
+    public string ProcessOutcome
     {
         get
         {
-            return this.processLevelField;
+            return this.processOutcomeField;
         }
         set
         {
-            this.processLevelField = value;
+            this.processOutcomeField = value;
         }
     }
 
     /// <remarks/>
-    public ReturnOrdersBySiteReturnOrderReturnedProduct ReturnedProduct
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Remarks
     {
         get
         {
-            return this.returnedProductField;
+            return this.remarksField;
         }
         set
         {
-            this.returnedProductField = value;
+            this.remarksField = value;
+        }
+    }
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProduct ProcessedProduct
+    {
+        get
+        {
+            return this.processedProductField;
+        }
+        set
+        {
+            this.processedProductField = value;
         }
     }
 }
 
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-public partial class ReturnOrdersBySiteReturnOrderReturnedProduct
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProduct
 {
 
-    private ReturnOrdersBySiteReturnOrderReturnedProductProduct productField;
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductProduct productField;
 
-    private string popAttachedField;
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProduct replacementProductField;
 
-    private string popSupplierField;
+    private string swapReasonCodeField;
 
-    private ReturnOrdersBySiteReturnOrderReturnedProductSymptom[] symptomsField;
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaults faultsField;
 
     /// <remarks/>
-    public ReturnOrdersBySiteReturnOrderReturnedProductProduct Product
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductProduct Product
     {
         get
         {
@@ -451,51 +471,49 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProduct
     }
 
     /// <remarks/>
-    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public string PopAttached
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProduct ReplacementProduct
     {
         get
         {
-            return this.popAttachedField;
+            return this.replacementProductField;
         }
         set
         {
-            this.popAttachedField = value;
+            this.replacementProductField = value;
         }
     }
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public string PopSupplier
+    public string SwapReasonCode
     {
         get
         {
-            return this.popSupplierField;
+            return this.swapReasonCodeField;
         }
         set
         {
-            this.popSupplierField = value;
+            this.swapReasonCodeField = value;
         }
     }
 
     /// <remarks/>
-    [System.Xml.Serialization.XmlArrayItemAttribute("Symptom", IsNullable = false)]
-    public ReturnOrdersBySiteReturnOrderReturnedProductSymptom[] Symptoms
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaults Faults
     {
         get
         {
-            return this.symptomsField;
+            return this.faultsField;
         }
         set
         {
-            this.symptomsField = value;
+            this.faultsField = value;
         }
     }
 }
 
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-public partial class ReturnOrdersBySiteReturnOrderReturnedProductProduct
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductProduct
 {
 
     private string categoryField;
@@ -508,7 +526,9 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductProduct
 
     private string serializedField;
 
-    private ReturnOrdersBySiteReturnOrderReturnedProductProductItem itemField;
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductProductItem itemField;
+
+    private string itemConditionField;
 
     private string ownershipCodeField;
 
@@ -583,7 +603,7 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductProduct
     }
 
     /// <remarks/>
-    public ReturnOrdersBySiteReturnOrderReturnedProductProductItem Item
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductProductItem Item
     {
         get
         {
@@ -592,6 +612,20 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductProduct
         set
         {
             this.itemField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string ItemCondition
+    {
+        get
+        {
+            return this.itemConditionField;
+        }
+        set
+        {
+            this.itemConditionField = value;
         }
     }
 
@@ -612,14 +646,14 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductProduct
 
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-public partial class ReturnOrdersBySiteReturnOrderReturnedProductProductItem
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductProductItem
 {
 
-    private ulong productIDField;
+    private string productIDField;
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public ulong ProductID
+    public string ProductID
     {
         get
         {
@@ -634,7 +668,224 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductProductItem
 
 /// <remarks/>
 [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
-public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptom
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProduct
+{
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct productField;
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct Product
+    {
+        get
+        {
+            return this.productField;
+        }
+        set
+        {
+            this.productField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct
+{
+
+    private string categoryField;
+
+    private string productClassField;
+
+    private string manufacturerField;
+
+    private string codeField;
+
+    private string serializedField;
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem itemField;
+
+    private string itemConditionField;
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Category
+    {
+        get
+        {
+            return this.categoryField;
+        }
+        set
+        {
+            this.categoryField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string ProductClass
+    {
+        get
+        {
+            return this.productClassField;
+        }
+        set
+        {
+            this.productClassField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Manufacturer
+    {
+        get
+        {
+            return this.manufacturerField;
+        }
+        set
+        {
+            this.manufacturerField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Code
+    {
+        get
+        {
+            return this.codeField;
+        }
+        set
+        {
+            this.codeField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Serialized
+    {
+        get
+        {
+            return this.serializedField;
+        }
+        set
+        {
+            this.serializedField = value;
+        }
+    }
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem Item
+    {
+        get
+        {
+            return this.itemField;
+        }
+        set
+        {
+            this.itemField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string ItemCondition
+    {
+        get
+        {
+            return this.itemConditionField;
+        }
+        set
+        {
+            this.itemConditionField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem
+{
+
+    private string productIDField;
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string ProductID
+    {
+        get
+        {
+            return this.productIDField;
+        }
+        set
+        {
+            this.productIDField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaults
+{
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFault faultField;
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFault Fault
+    {
+        get
+        {
+            return this.faultField;
+        }
+        set
+        {
+            this.faultField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFault
+{
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault productFaultField;
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServices servicesField;
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault ProductFault
+    {
+        get
+        {
+            return this.productFaultField;
+        }
+        set
+        {
+            this.productFaultField = value;
+        }
+    }
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServices Services
+    {
+        get
+        {
+            return this.servicesField;
+        }
+        set
+        {
+            this.servicesField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault
 {
 
     private string categoryField;
@@ -642,8 +893,6 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptom
     private string codeField;
 
     private string descriptionField;
-
-    private string existenceCodeField;
 
     private string claimTypeField;
 
@@ -691,20 +940,6 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptom
 
     /// <remarks/>
     [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-    public string ExistenceCode
-    {
-        get
-        {
-            return this.existenceCodeField;
-        }
-        set
-        {
-            this.existenceCodeField = value;
-        }
-    }
-
-    /// <remarks/>
-    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
     public string ClaimType
     {
         get
@@ -714,6 +949,65 @@ public partial class ReturnOrdersBySiteReturnOrderReturnedProductSymptom
         set
         {
             this.claimTypeField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServices
+{
+
+    private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServicesService serviceField;
+
+    /// <remarks/>
+    public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServicesService Service
+    {
+        get
+        {
+            return this.serviceField;
+        }
+        set
+        {
+            this.serviceField = value;
+        }
+    }
+}
+
+/// <remarks/>
+[System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServicesService
+{
+
+    private string codeField;
+
+    private string descriptionField;
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Code
+    {
+        get
+        {
+            return this.codeField;
+        }
+        set
+        {
+            this.codeField = value;
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+    public string Description
+    {
+        get
+        {
+            return this.descriptionField;
+        }
+        set
+        {
+            this.descriptionField = value;
         }
     }
 }

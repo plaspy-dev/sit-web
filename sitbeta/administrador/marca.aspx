@@ -545,7 +545,9 @@
                                 </tr>
                                 <tr>
                                     <td>Código de servicio</td>
-                                    <td><asp:TextBox runat="server" ID="TCCodigo"></asp:TextBox></td>
+                                    <td class="nw"><asp:TextBox runat="server" ID="TCCodigo"></asp:TextBox>
+                                        <span style="position: absolute;">Código de falla Sony</span>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Nivel</td>

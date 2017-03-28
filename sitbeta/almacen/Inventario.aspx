@@ -133,27 +133,27 @@
 			bod.f150_rowid AS rowid_bodega
             ,f401_id_lote
 FROM            
-        OrganizationExample21.dbo.t120_mc_items AS itm 
+        t120_mc_items AS itm 
 
-				INNER JOIN OrganizationExample21.dbo.t149_mc_tipo_inv_serv AS tipoitem 
+				INNER JOIN t149_mc_tipo_inv_serv AS tipoitem 
 					ON itm.f120_id_cia = tipoitem.f149_id_cia 
 					AND itm.f120_id_tipo_inv_serv = tipoitem.f149_id 
-				INNER JOIN OrganizationExample21.dbo.t121_mc_items_extensiones AS itemext 
+				INNER JOIN t121_mc_items_extensiones AS itemext 
 					ON itm.f120_rowid = itemext.f121_rowid_item 
 				INNER JOIN (
 								SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia,f401_id_lote
-								FROM OrganizationExample21.dbo.t401_cm_existencia_lote
+								FROM t401_cm_existencia_lote
 								where f401_cant_existencia_1 > 0
 								AND f401_id_ubicacion_aux IN ('B001','M001')
 								GROUP BY f401_rowid_bodega,f401_id_lote, f401_rowid_item_ext
 							) AS cm 
 					ON cm.f401_rowid_item_ext	= itemext.f121_rowid 
-				INNER JOIN OrganizationExample21.dbo.t150_mc_bodegas AS bod 
+				INNER JOIN t150_mc_bodegas AS bod 
 					ON bod.f150_rowid = cm.f401_rowid_bodega 
-				LEFT OUTER JOIN OrganizationExample21.dbo.t117_mc_extensiones1_detalle AS ext1 
+				LEFT OUTER JOIN t117_mc_extensiones1_detalle AS ext1 
 					ON itemext.f121_id_extension1 = ext1.f117_id_extension1 
 					AND itemext.f121_id_ext1_detalle = ext1.f117_id 
-				LEFT OUTER JOIN OrganizationExample21.dbo.t119_mc_extensiones2_detalle AS ext2 
+				LEFT OUTER JOIN t119_mc_extensiones2_detalle AS ext2 
 					ON itemext.f121_id_ext2_detalle = ext2.f119_id 
 					AND itemext.f121_id_extension2 = ext2.f119_id_extension2
 				LEFT OUTER JOIN 
@@ -162,8 +162,8 @@ FROM
 							f125_rowid_item,
 							f106_id as id_marca, 
 							f106_descripcion as desc_marca 
-						from OrganizationExample21.dbo.t125_mc_items_criterios
-						inner join OrganizationExample21.dbo.t106_mc_criterios_item_mayores
+						from t125_mc_items_criterios
+						inner join t106_mc_criterios_item_mayores
 							on f125_id_criterio_mayor = f106_id
 							and f106_id_plan = f125_id_plan
 						where f125_id_plan = 'MAR' 
@@ -194,27 +194,27 @@ FROM
         SelectCommand="SELECT
 			DISTINCT t417_cm_seriales.f417_id
             FROM            
-                OrganizationExample21.dbo.t120_mc_items AS itm 
+                t120_mc_items AS itm 
 
-				INNER JOIN OrganizationExample21.dbo.t149_mc_tipo_inv_serv AS tipoitem 
+				INNER JOIN t149_mc_tipo_inv_serv AS tipoitem 
 					ON itm.f120_id_cia = tipoitem.f149_id_cia 
 					AND itm.f120_id_tipo_inv_serv = tipoitem.f149_id 
-				INNER JOIN OrganizationExample21.dbo.t121_mc_items_extensiones AS itemext 
+				INNER JOIN t121_mc_items_extensiones AS itemext 
 					ON itm.f120_rowid = itemext.f121_rowid_item 
 				INNER JOIN (
 								SELECT f401_rowid_bodega, f401_rowid_item_ext, SUM(f401_cant_existencia_1) as existencia 
-								FROM OrganizationExample21.dbo.t401_cm_existencia_lote
+								FROM t401_cm_existencia_lote
 								where f401_cant_existencia_1 > 0
 								AND f401_id_ubicacion_aux IN ('B001','M001')
 								GROUP BY f401_rowid_bodega, f401_rowid_item_ext
 							) AS cm 
 					ON cm.f401_rowid_item_ext	= itemext.f121_rowid 
-				INNER JOIN OrganizationExample21.dbo.t150_mc_bodegas AS bod 
+				INNER JOIN t150_mc_bodegas AS bod 
 					ON bod.f150_rowid = cm.f401_rowid_bodega 
-				LEFT OUTER JOIN OrganizationExample21.dbo.t117_mc_extensiones1_detalle AS ext1 
+				LEFT OUTER JOIN t117_mc_extensiones1_detalle AS ext1 
 					ON itemext.f121_id_extension1 = ext1.f117_id_extension1 
 					AND itemext.f121_id_ext1_detalle = ext1.f117_id 
-				LEFT OUTER JOIN OrganizationExample21.dbo.t119_mc_extensiones2_detalle AS ext2 
+				LEFT OUTER JOIN t119_mc_extensiones2_detalle AS ext2 
 					ON itemext.f121_id_ext2_detalle = ext2.f119_id 
 					AND itemext.f121_id_extension2 = ext2.f119_id_extension2
 				LEFT OUTER JOIN 
@@ -223,8 +223,8 @@ FROM
 							f125_rowid_item,
 							f106_id as id_marca, 
 							f106_descripcion as desc_marca 
-						from OrganizationExample21.dbo.t125_mc_items_criterios
-						inner join OrganizationExample21.dbo.t106_mc_criterios_item_mayores
+						from t125_mc_items_criterios
+						inner join t106_mc_criterios_item_mayores
 							on f125_id_criterio_mayor = f106_id
 							and f106_id_plan = f125_id_plan
 						where f125_id_plan = 'MAR' 

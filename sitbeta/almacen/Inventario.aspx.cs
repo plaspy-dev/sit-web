@@ -74,6 +74,7 @@ public partial class almacen_Inventario : System.Web.UI.Page
         string nombre;
         switch (((string)tipo).Trim())
         {
+            case "INVRLOTE":
             case "INVR1435": // repuesto
                 nombre = Repuesto.GetUNOE((string)itemid).Nombre;
                 return string.IsNullOrEmpty(nombre) ? (string)itemid : nombre;
@@ -89,6 +90,7 @@ public partial class almacen_Inventario : System.Web.UI.Page
         string nombre;
         switch (((string)tipo).Trim())
         {
+            case "INVRLOTE":
             case "INVR1435": // repuesto
                 nombre = Repuesto.GetUNOE((string)itemid).Descripcion;
                 return string.IsNullOrEmpty(nombre) ? null : nombre.Split(';')[0];

@@ -185,7 +185,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     barra.Visible = 
                     modelos.Visible =
                     PParametroAdicional.Visible =
-                    PAmdocs.Visible= 
+                    PEstados.Visible= 
                     CNecesita.Visible = true;
                     modelos.HeaderText =
                     CNecesita.Text = "Requiere modelo";
@@ -207,8 +207,8 @@ public partial class administrador_Default : System.Web.UI.Page
                     GResultado.GetGridColumn("Estado Samsung").Visible =
 
                     PModelos.Visible=
-                    PEstadoSamsung.Visible = 
-                    PAmdocs.Visible= 
+                    PEstadoSamsung.Visible =
+                    PEstados.Visible= 
                     motivo.Visible= 
                     repuestos.Visible =
                     CNecesita2.Visible= 
@@ -364,8 +364,11 @@ public partial class administrador_Default : System.Web.UI.Page
             }
             if (PParametro2.Visible)
                 query["parametro2"] = TParametro2.Text;
-            if (PAmdocs.Visible)
+            if (PEstados.Visible)
+            {
                 query["szParametro2"] = DAmdocs.SelectedValue;
+                query["szParametro3"] = TESony.Text;
+            }
             if (PEstadoSamsung.Visible)
                 query["parametro2"] = DESamgung.SelectedValue;
             if (PModelos.Visible)
@@ -472,6 +475,7 @@ public partial class administrador_Default : System.Web.UI.Page
             case (int)Shared.Tipos.EstadoFinal:
                 Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
                 Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
+                TESony.Text = info.szParametro3;
                 if(PEstadoSamsung.Visible)
                     Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
                 CNecesita.Checked = info.parametro1 != null && (info.parametro1.Value & 1) == 1;

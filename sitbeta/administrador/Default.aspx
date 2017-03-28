@@ -179,12 +179,16 @@
             <td></td>
           </tr>
           </asp:PlaceHolder>
-          <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
+          <asp:PlaceHolder runat="server" ID="PEstados" Visible="false">
           <tr>
             <td>Estado SIT Web</td>
             <td><asp:DropDownList runat="server" ID="DAmdocs" AppendDataBoundItems="true">
                 <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
             </asp:DropDownList></td>
+          </tr>
+          <tr>
+            <td>Estado Sony</td>
+            <td><asp:TextBox runat="server" ID="TESony"></asp:TextBox></td>
           </tr>
           </asp:PlaceHolder>
             <asp:PlaceHolder runat="server" ID="PEstadoSamsung" Visible="false">

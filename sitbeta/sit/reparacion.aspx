@@ -22,12 +22,6 @@
 %>
 <script type="text/javascript">
     var maxSizeFile=<%= MaxFileSize %>;
-    function onCheckDOA() {
-        if($("#<%= DEstado.ClientID %>").val().length>0)
-            $("#<%= TDOA.ClientID %>").val(
-                confirm("Este teléfono ingreso para validación DOA.\r\n¿La reparación realizada aplica como DOA?.") 
-                ? "1" : "0");
-    }
     function Obligatorio(repuesto, obligatorio) {
         this.repuesto = repuesto;
         this.obligatorio = obligatorio;
@@ -253,6 +247,15 @@
                     addObligatorio(ob[i].obligatorio, $parent.find(".sintoma").val(), $parent.find(".falla").val(), $parent.find(".reparacion").val());
                 }
             }
+        }).change();
+
+        $("#trDoa").toggle(estadoFinal);
+        $("#<%= RD.ClientID%>").enableValidator(estadoFinal);
+
+        $("#<%= RDOA.ClientID %>_0,#<%= RDOA.ClientID %>_1").change(function() {
+            var checked=$("#<%= RDOA.ClientID %>_1").is(":checked"); // no
+            $("#<%= RD2.ClientID %>").enableValidator(estadoFinal && checked);
+            $("#mdoa,#<%= TDOA.ClientID %>").toggle(estadoFinal && checked);
         }).change();
     });
 </script>
@@ -783,6 +786,19 @@
         </td>
     </tr>
     </asp:PlaceHolder>
+    <asp:PlaceHolder runat="server" ID="PDOA" Visible="false">
+    <tr id="trDoa">
+        <td class="tdl">Aplica DOA<asp:RequiredFieldValidator ControlToValidate="RDOA" ErrorMessage="Por favor seleccione un resultado de DOA." 
+	            ID="RD" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td><asp:RadioButtonList runat="server" ID="RDOA" RepeatColumns="2">
+            <asp:ListItem Text="Si" Value="1"></asp:ListItem>
+            <asp:ListItem Text="No" Value="0"></asp:ListItem>
+            </asp:RadioButtonList></td>
+        <td><span id="mdoa">Motivo</span><asp:RequiredFieldValidator ControlToValidate="TDOA" ErrorMessage="Por favor ingrese un motivo para DOA." 
+	        ID="RD2" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
+        <td class="tdr" colspan="3"><asp:TextBox runat="server" ID="TDOA" Width="100%"></asp:TextBox></td>
+    </tr>
+    </asp:PlaceHolder>
     <tr>
         <td colspan="5" class="tdHeader">
             <div>
@@ -949,7 +965,6 @@
             </asp:UpdatePanel>
         </td>
         <td align="right">
-            <asp:TextBox runat="server" ID="TDOA" CssClass="hidet" Visible="false"></asp:TextBox>
             <asp:Button runat="server" ID="BAceptar" CssClass="corregir" 
                 Text="Aceptar" onclick="BAceptar_Click" />&nbsp;<asp:Button runat="server" 
                 ID="BCancelar" Text="Cancelar" CausesValidation="false" 

@@ -7,18 +7,12 @@ using System.IO;
 using System.Linq;
 using System.Web;
 using SDG.Componentes;
-using TuesPechkin;
 
 /// <summary>
 /// Summary description for PDFConverter
 /// </summary>
 public class PDFConverter
 {
-    public static IConverter TuesPechkinConverter =
-        new ThreadSafeConverter(
-            new RemotingToolset<PdfToolset>(
-                new WinAnyCPUEmbeddedDeployment(
-                    new TempFolderDeployment())));
     // PDF Converter
     private static void ErrorDataHandler(object sendingProcess, DataReceivedEventArgs errLine)
     {
@@ -74,9 +68,8 @@ public class PDFConverter
         return exitCode;
     }
 
-    public static Byte[] ConvertToPDFExe(string htmlContent, string PageSize= "Letter")
+    public static Byte[] ConvertToPDF(string htmlContent, string PageSize= "Letter")
     {
-
         string htmlFile = Path.GetTempPath() + Guid.NewGuid().ToString();
         string pdfFile = htmlFile + ".pdf";
         htmlFile += ".html";
@@ -92,20 +85,5 @@ public class PDFConverter
         File.Delete(pdfFile);
 
         return buffer;
-    }
-
-    public static Byte[] ConvertToPDF(string htmlContent, PaperKind PageSize = PaperKind.Letter) {
-
-        HtmlToPdfDocument document = new HtmlToPdfDocument()
-        {
-            GlobalSettings = {
-                    Orientation = GlobalSettings.PaperOrientation.Portrait,
-                    PaperSize= PageSize
-                },
-            Objects = {
-                    new ObjectSettings { HtmlText= htmlContent }
-                }
-        };
-        return TuesPechkinConverter.Convert(document);
     }
 }

@@ -5,6 +5,7 @@ using System.Web;
 using SDG.Componentes;
 using SIT.EBUS.Sony;
 using MySql.Data.MySqlClient;
+using System.Text.RegularExpressions;
 
 public partial class ESB
 {
@@ -32,7 +33,7 @@ public partial class ESB
         info.ProcessLevel = "RECEIVED";
         info.ProcessSite = new ReturnOrdersBySiteReturnOrderProcessSite();
         info.ProcessSite.PartyClass = "SERVICECENTER";
-        info.ProcessSite.ID = "AMC04002";*/
+        info.ProcessSite.ID = "AMCO4002";*/
 
         ReturnOrdersBySiteReturnOrderReturnedProductProduct product = info.ReturnedProduct.Product;
         product.Item = new ReturnOrdersBySiteReturnOrderReturnedProductProductItem();
@@ -43,7 +44,7 @@ public partial class ESB
         if (processLevel == "RECEIVED") {
             info.ProcessSite = new ReturnOrdersBySiteReturnOrderProcessSite();
             info.ProcessSite.PartyClass = "SERVICECENTER";
-            info.ProcessSite.ID = "AMC04002";
+            info.ProcessSite.ID = "AMCO4002";
         }
 
         product.Category = "MOBILEPHONE";
@@ -193,7 +194,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 {
                     foreach (var order in responseSite.OrderResponse)
                     {
-                        if (order.ResponseCode == "SUCCESS")
+                        if (order.ResponseCode == "SUCCESS" || order.ResponseCode == "SUCCESSFUL")
                         {
                             if (result == -1)
                                 result = 0;
@@ -243,7 +244,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         updateEvent.EventBySource.EventPerformedBy = new EventBySourceEventPerformedBy();
                 
         updateEvent.EventBySource.EventPerformedBy.PartyClass = "SERVICECENTER";
-        updateEvent.EventBySource.EventPerformedBy.ID = "AMC04002";
+        updateEvent.EventBySource.EventPerformedBy.ID = "AMCO4002";
 
         updateEvent.EventBySource.Events = new EventBySourceEvent[1];
         updateEvent.EventBySource.Events[0] = new EventBySourceEvent();
@@ -263,6 +264,14 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         if (reader != null && reader.Read())
         {
             Event.ProductID= Shared.ExtractIMEI(reader["esn"].ToString());
+        }
+
+        query = new Query("ods");
+        query += "sonyOrder";
+
+        reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(ods)));
+        if (reader != null && reader.Read()) {
+            Event.OrderReference = reader["sonyOrder"].ToString();
         }
 
         return SonyUtils.SerializeXML(updateEvent);
@@ -293,13 +302,11 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             if (respuesta.EventResponseByPerformer != null && respuesta.EventResponseByPerformer!=null && respuesta.EventResponseByPerformer.EventResponse!=null) {
                 foreach (var order in respuesta.EventResponseByPerformer.EventResponse)
                 {
-                    if (order.ResponseCode == "SUCCESS")
+                    if (order.ResponseCode == "SUCCESS" || order.ResponseCode== "SUCCESSFUL")
                     {
                         if (result == -1)
                             result = 0;
-                    }
-                    else
-                    {
+                    } else {
                         if (result == -1)
                             result = 1;
                         else result++;
@@ -336,7 +343,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
     public static string _SonyRepair(Conector conector, string ods)
     {
-
+        string newIMEI = null;
         Query query = new Query("ods");
         MySqlDataReader reader;
 
@@ -366,7 +373,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         product.OwnershipCode = "2139"; // TODO: Request the table codes for OwnershipCode 
 
         info.ProcessSite.PartyClass = "SERVICECENTER";
-        info.ProcessSite.ID = "AMC04002";
+        info.ProcessSite.ID = "AMCO4002";
 
         /*query = new Query("empleados");
 
@@ -407,7 +414,39 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
         query = new Query("fechas");
 
+        query += "elaboracion";
         query += "reparacion";
+
+        reader = conector.Query(query.GetSelect("id=" + ods));
+        if (reader != null && reader.Read())
+        {
+            process.ProcessDate = (DateTime)(reader[reader["reparacion"] == DBNull.Value ? "elaboracion" : "reparacion"]);
+        }
+
+        Shared color = null;
+        query = new Query("telefono");
+
+        query += "esn";
+        query += "modelo";
+        query += "color";
+
+        reader = conector.Query(query.GetSelect("id=" + ods));
+        if (reader != null && reader.Read())
+        {
+            product.Item.ProductID = Shared.ExtractIMEI(reader["esn"].ToString());
+            Shared modelo = Shared.Get(reader["modelo"].ToString());
+            color = Shared.Get(reader["color"].ToString());
+            product.Code = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1;
+        }
+
+        process.ProcessedProduct.ConfirmedSymptom = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductConfirmedSymptom();
+
+        query = new Query("descripcion");
+
+        query += "PropiedadesEx";
+        query += "estado";
+        query += "problema";
+        query += "nuevo_modelo";
 
         reader = conector.Query(query.GetSelect("id=" + ods));
         if (reader != null && reader.Read())
@@ -420,9 +459,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 	                    REJECT	
                 PREPROCESS	PRE_PROCESS	
                 REPAIR	REPAIR	
-	                    NOT_REPAIRED	BER
-		                                NFF
-		                                CQR
+	                    NOT_REPAIRED	BER // Irreparable
+		                                NFF // No se encontro falla
+		                                CQR // rechazo de la cotizacion
 		                                OTHER
 	                    GENERATE_QUOTE	
 	                    WAIT_FOR_PARTS	
@@ -434,7 +473,6 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 	                    ONHOLD	
                 REPLACE	SWAP
              */
-            process.ProcessDate = (DateTime)reader["reparacion"];
             /*Table 2 – ProcessStage
              * Value	Description	Example
                 ASSESS	Assess is used for DOA and ELF to validate if they are valid claims.	DOA is assessed as approved since the sales kit is complete. 
@@ -442,7 +480,11 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 REPAIR	A repair process has been performed on the order, can result in a repaired or unrepaired outcome.	A product has successfully been repaired.
                 REPLACE	Used when the product has been swapped or replaced.	A product has been swapped 
              */
-            process.ProcessStage = "REPAIR";
+            Shared estado = Shared.Get(reader["PropiedadesEx"]==DBNull.Value ? reader["estado"].ToString() : reader["PropiedadesEx"].ToString().Split('?')[0]);
+            string[] estadosony = estado.szParametro3.Split(';');
+            newIMEI = Shared.ExtractIMEI(reader["PropiedadesEx"].ToString());
+
+            process.ProcessStage = string.IsNullOrEmpty(newIMEI) ? "REPLACE" : "REPAIR";
             /* Table 3 – ProcessOutcome
              * Value	Description	
                 APPROVE	Assessment was approved. 	
@@ -457,7 +499,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 BUILD_TO_STOCKS	Unit has been repaired and put to stock.	
                 DISMANTLE	Unit has been dissassembled into parts and put into stock.	
              */
-            process.ProcessOutcome = "REPAIR";
+            process.ProcessOutcome = estadosony[0];
             /*
              * Table 4 – ProcessOutcomeReason		
                 The ProcessOutcomeReason element is used to define the reason of the ProcessOutcome.		
@@ -467,34 +509,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 CQR	Customer Quotation Rejected.	
                 OTHER	Other.	
              */
-            process.ProcessOutcomeReason = "";
-        }
+            process.ProcessOutcomeReason = estadosony.Length>1 ? estadosony[1] : "";
 
-
-        query = new Query("telefono");
-
-        query += "esn";
-        query += "modelo";
-        query += "color";
-
-        reader = conector.Query(query.GetSelect("id=" + ods));
-        if (reader != null && reader.Read())
-        {
-            product.Item.ProductID = Shared.ExtractIMEI(reader["esn"].ToString());
-            Shared modelo = Shared.Get(reader["modelo"].ToString());
-            Shared color = Shared.Get(reader["color"].ToString());
-            product.Code = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1;
-        }
-
-        process.ProcessedProduct.ConfirmedSymptom = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductConfirmedSymptom();
-
-        query = new Query("descripcion");
-
-        query += "problema";
-
-        reader = conector.Query(query.GetSelect("id=" + ods));
-        if (reader != null && reader.Read())
-        {
             int problema = Convert.ToInt32(reader["problema"]);
 
             foreach (Shared problem in Shared.Get(Shared.Tipos.Problemas))
@@ -512,13 +528,46 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     break;
                 }
             }
+
+            if (!string.IsNullOrEmpty(newIMEI))
+            {
+                /*
+                 * SHORTAGE_TOOLS
+                    SHORTAGE_PART 
+                    SHORTAGE_SWAP 
+                    CAPACITY 
+                    REPAIR_PROCESS 
+                    MANUFACT_REQ
+                    LIQUID_DAMAGE 
+                 */
+                process.ProcessedProduct.SwapReasonCode = "CAPACITY";
+                process.ProcessedProduct.ReplacementProduct = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProduct();
+                process.ProcessedProduct.ReplacementProduct.Product = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct();
+                ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct swap = process.ProcessedProduct.ReplacementProduct.Product;
+                swap.Category = "MOBILEPHONE";
+                swap.ProductClass = "HANDSET"; // search in UNOE database
+                swap.Manufacturer = "SOMC";
+                swap.Serialized = "YES";
+
+                Shared modelo = Shared.Get(reader["nuevo_modelo"].ToString());
+
+                swap.Code = modelo.szParametro2;
+                swap.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem();
+                swap.Item.ProductID = newIMEI;
+                /*  NEW
+                    REFURBISHED
+                    REPAIRED
+                    FAULTY
+                    NEWORREFURBISHED
+                 */
+                swap.ItemCondition = "NEWORREFURBISHED";
+            }
         }
 
         process.ProcessedProduct.Faults.Fault.ProductFault = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault();
         List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart> parts = new List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart>();
         List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService> services = new List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService>();
-
-        // process.ProcessedProduct.Faults.Fault.Services = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultServices();
+        ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault fault = process.ProcessedProduct.Faults.Fault.ProductFault;
 
         query = new Query("partes");
 
@@ -543,13 +592,23 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 services.Add(Service);
 
                 // OrganizationExample21 does not implement product fault
-                ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault fault= process.ProcessedProduct.Faults.Fault.ProductFault;
-                if (string.IsNullOrEmpty(fault.Category))
+                if (string.IsNullOrEmpty(fault.Category) && !string.IsNullOrEmpty(creparacion.Extra))
                 {
-                    fault.Category = "SW"; // TODO: the ProductFault categories
+                    Match match= SonyUtils.RegexFault.Match(creparacion.Extra);
+                    if (match.Success) {
+                        fault.Category = match.Groups[1].Value; // TODO: the ProductFault categories
+                        fault.Code = match.Groups[2].Value; // TODO: the ProductFault codes
+                        fault.Description = creparacion.Descripcion;
+                        fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+                    }
+                    /*fault.Category = "HW"; // TODO: the ProductFault categories
+                    fault.Code = "11"; // TODO: the ProductFault codes
+                    fault.Description = "Hardware 11";
+                    fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);*/
+                    /*fault.Category = "SW"; // TODO: the ProductFault categories
                     fault.Code = "20"; // TODO: the ProductFault codes
                     fault.Description = "Descripcion";
-                    fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+                    fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);*/
                 }
 
                 if (!string.IsNullOrEmpty(repuesto.Id))
@@ -568,11 +627,11 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 }
             }
         }
-
         
         process.ProcessedProduct.Faults.Fault.AssociatedParts = parts.Count==0 ? null : parts.ToArray();
         process.ProcessedProduct.Faults.Fault.Services = services.Count==0 ? null : services.ToArray();
-
+        if (string.IsNullOrEmpty(fault.Category))
+            process.ProcessedProduct.Faults = null;
         return SonyUtils.SerializeXML(processreturn);
     }
 
@@ -605,7 +664,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 {
                     foreach (var order in responseSite.OrderResponse)
                     {
-                        if (order.ResponseCode == "SUCCESS")
+                        if (order.ResponseCode == "SUCCESS" || order.ResponseCode == "SUCCESSFUL")
                         {
                             if (result == -1)
                                 result = 0;

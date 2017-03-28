@@ -46,7 +46,7 @@ namespace SIT.EBUS.Sony
             }
         }
 
-        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("OrderResponseBySite")]
         public ProcessReturnResponseOrderResponseBySite[] OrderResponseBySite
         {
             get

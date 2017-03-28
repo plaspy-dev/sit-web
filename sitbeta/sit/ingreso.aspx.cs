@@ -380,11 +380,12 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 Utilidades.SelectInDropDown(DIncosistencias, reader["inconsistencia"], Shared.Get(reader["inconsistencia"].ToString()).Nombre);
                                 string[] estado = reader["PropiedadesEx"].ToString().Split('?');
                                 Utilidades.SelectInDropDown(DEstado, estado[0], Shared.Get(estado[0]).Nombre);
+                                ViewState["estado"] = DEstado.SelectedValue;
                                 TInconsistencias.Text = reader["observaciones"].ToString();
                                 TComentarios.Text = reader["observacionesUsuario"].ToString();
-                                DEstado_SelectedIndexChanged(sender, e);
                                 if (estado.Length > 1)
                                     TPEF.Text = estado[1];
+                                DEstado_SelectedIndexChanged(sender, e);
                             }
                             DWT.AddTime();
 
@@ -1246,12 +1247,12 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId)
                 {
-
                     if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyCreateInitial))
                     {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
+                    ViewState["sonyOrder"] = "1"; // only for barra
                 }
 
                 /*if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint)) {
@@ -1379,10 +1380,29 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
-                if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+
+                if (TEntrega.Text.Length > 0)
                 {
-                    if (TEntrega.Text.Length > 0)
-                    {// actualizamos motorola 
+                    if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && ViewState["estado"] == null && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
+                    {
+                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyUpdateEvent))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
+                    {
+                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+                    {
                         Shared modelo = Shared.Get(UCModelo.IdModelo);
                         if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
                         {
@@ -1891,6 +1911,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
     protected void BIngresoST_Click(object sender, EventArgs e)
     {
+        string servicio = DServicio.SelectedValue;
         Shared cac= Shared.Get(DCAC.SelectedValue);
         Utilidades.SelectInDropDown(DCAC, cac.parametro1.ToString(), Shared.Get(cac.parametro1.ToString()).Nombre);
         DCAC_SelectedIndexChanged(sender, e);
@@ -1905,6 +1926,8 @@ public partial class sit_ingreso : System.Web.UI.Page
         for (int i = 0; i < DI.Items.Count; i++) {
             ((DropDownList)DI.Items[i].FindControl("DI")).Enabled=true;
         }
+
+        Utilidades.SelectInDropDown(DServicio, servicio);
 
         TObservaciones.ReadOnly =
         TComentarios.ReadOnly =

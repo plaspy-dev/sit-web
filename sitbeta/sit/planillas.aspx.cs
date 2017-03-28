@@ -509,12 +509,7 @@ public partial class sit_planillas : System.Web.UI.Page
                 using (StreamReader myStreamReader = new StreamReader(webResponse.GetResponseStream(), Encoding.UTF8))
                 {
                     pdfFile = Path.GetTempPath() + Guid.NewGuid().ToString() + ".pdf";
-                    Stopwatch stopWatch = new Stopwatch();
-                    stopWatch.Start();
-                    BytesPDF = PDFConverter.ConvertToPDF(myStreamReader.ReadToEnd(), PaperKind.A5);
-                    stopWatch.Stop();
-                    Logs.DefaultLogger.DebugFormat("PDFGeneratedGuia {0}ms", stopWatch.ElapsedMilliseconds);
-
+                    BytesPDF = PDFConverter.ConvertToPDF(myStreamReader.ReadToEnd(), "A5");
                     File.WriteAllBytes(pdfFile, BytesPDF);
                 }
                 PDFFiles[guia] = pdfFile;

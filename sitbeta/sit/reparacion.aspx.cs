@@ -24,7 +24,7 @@ using SDG.EBUS.Samsung;
 public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
     public const int MaxRepuestos = 2;
-    public const int MaxLenPropiedades = 84;
+    // public const int MaxLenPropiedades = 84;
     public const int MaxFileSize = 1024 * 1024;
     public const int MaxRepairLines = 50;
     public static Random random = new Random();
@@ -301,7 +301,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             TTicket.Text= reader["samsungTicket"].ToString();
                             if (TTicket.Text.Length == 0)
-                                reader["appleTicket"].ToString();
+                                TTicket.Text= reader["appleTicket"].ToString();
                             if (TTicket.Text.Length > 0)
                                 TTicket.ReadOnly = !usuario.CanUpdate();
 
@@ -333,10 +333,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             {
                                 int datos_ingreso = Convert.ToInt32(reader["datos"]);
                                 SEstado.SelectParameters["cingreso"].DefaultValue = datos_ingreso.ToString();
-                                if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16) {
-                                    TDOA.Visible = true;
-                                    BAceptar.OnClientClick = "onCheckDOA();";
-                                }
+                                PDOA.Visible = (datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16;
                                 if ((datos_ingreso & 8) == 8 || (datos_ingreso & 16) == 16 || (datos_ingreso & 2) == 2)
                                     ViewState["garantiain"] = 1;
                             } catch { }
@@ -377,6 +374,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
                                 TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
 
+                                if (TRevision.Text.Length == 0 && TReparacion.Text.Length == 0) {
+                                    ViewState["first"] = 1;
+                                }
                                 DTVRevision.Enabled = RRevision.Enabled = TRevision.Enabled = usuario.CanUpdate() || TRevision.Text.Length == 0;
                                 DTVAutorizacion.Enabled = TAutorizacion.Enabled = usuario.CanUpdate() || TAutorizacion.Text.Length == 0;
 
@@ -522,6 +522,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "digitadorEstado";
                             query += "fechaEstado";
                             query += "doa";
+                            query += "doa_obs";
                             query += "precios";
                             query["unoe"]= "IF(unoe IS NULL, NULL, 1)";
                             query += "verificaciono";
@@ -534,19 +535,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
                             {
-                                switch (reader["doa"].ToString())
+                                if (reader["doa"] != DBNull.Value)
                                 {
-                                    case "1":
-                                        LDOA.Text = "Aplica como DOA";
-                                        break;
-                                    case "0":
-                                        LDOA.Text = "No aplica como DOA";
-                                        break;
-                                }
-                                if (TDOA.Visible && reader["doa"].ToString().Length != 0 && !usuario.CanUpdate())
-                                {
-                                    TDOA.Visible = false;
-                                    BAceptar.OnClientClick = "";
+                                    try { RDOA.SelectedValue = reader["doa"].ToString(); } catch { }
+                                    TDOA.Text = reader["doa_obs"].ToString();
+                                    if (RDOA.SelectedIndex != -1)
+                                    {
+                                        TDOA.ReadOnly = !usuario.CanUpdate();
+                                        RDOA.Enabled = usuario.CanUpdate();
+                                    }
                                 }
 
                                 UCVerificacion.VerificacionesObligatorias = reader["verificacionm"].ToString();
@@ -1180,9 +1177,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         RParametro.Enabled = DParametro.Items.Count > 1;
         RModelo.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&1) == 1; // es un estado final que exige cambio modelo y parametro.
         RMotivo.Visible = RObsMotivo.Visible = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio && (estado.parametro1 & 2) == 2; // es un estado intermedio
+
+        RD.Enabled=  // doa
         CVU.Enabled=
         RU.Enabled= 
         EU.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
+
+        RD2.Enabled = RD.Enabled && RDOA.SelectedValue == "0"; // motivo DOA, solo cuando es no.
 
         CheckFotoValidator();
         RReparacion.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal; // es un estado final
@@ -1669,10 +1670,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             query["nuevo_modelo"]= UCModelo.IdModelo;
             query["parametroefinal"]= DParametro.SelectedValue;
-            if (DEstado.SelectedValue.Length == 0)
+            if (DEstado.SelectedValue.Length == 0) {
                 query["doa"] = "";
-            else if(TDOA.Visible) 
-                query["doa"]=  TDOA.Text=="1" ? "1" : "0";
+                query["doa_obs"] = "";
+            } else if (PDOA.Visible) {
+                query["doa"] = RDOA.SelectedValue;
+                query["doa_obs"] = TDOA.Text;
+            }
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
             {
@@ -1850,7 +1854,16 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }*/
 
-            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]) && fechaReparacion.Length > 0) {
+            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && ViewState["first"]!=null && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
+            {
+                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyUpdateEvent))
+                {
+                    LMensaje.Text = conector.LastError;
+                    return;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"])) {
                 if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
                 {
                     LMensaje.Text = conector.LastError;
@@ -1887,7 +1900,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
             {
-                if (fechaReparacion.Length > 0) {// actualizamos motorola 
+                // if (fechaReparacion.Length > 0) {// ya no depende de la fecha de reparación con solo tocar la reparacion entonces se envia una actualizacion
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
                     {
                         if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
@@ -1896,7 +1909,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             return;
                         }
                     }
-                }
+                // }
             }
 
             // Ya se ha entregado un telefono
@@ -2135,21 +2148,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         List<string> mascaras = new List<string>();
 
-        /*propiedades = JavaScriptUtil.ReplaceMask(propiedades, ref mascaras);
-
-        string extension = "";
-        for (int i = 0; i < mascaras.Count; i++) {
-            if (extension.Length != 0)
-                extension += ",";
-            extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
-        }
-
-        if (extension.Length > 0)
-            extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
-        TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
+        // TPropiedades.Rows = propiedades.Replace("\\", "").Length > MaxLenPropiedades ? 2 : 1;
         JavaScriptUtil.RegisterScriptBlock(UPropiedades, "prop", "$(function() { estadoFinal=" + (estado.nReservado == (int)Shared.Tipos.EstadoFinal ? "true" : "false") + "; " 
             + JavaScriptUtil.GetJavaScriptInputMask(TPropiedades, propiedades, false) 
-            +  " setTimeout(function() { $('#" + RReparacion.ClientID + "').enableValidator(estadoFinal); },1000); });");
+            +  " setTimeout(function() { $('#" 
+            + RReparacion.ClientID + "').enableValidator(estadoFinal); var $prop= $('#" 
+            + TPropiedades.ClientID + "'); $prop.attr('rows', $prop.val().length>84 ? 2: 1); },1000); });");
     }
 
     public void OnValidate_Observaciones(object sender, ServerValidateEventArgs args)
