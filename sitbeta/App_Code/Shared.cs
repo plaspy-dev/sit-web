@@ -9,7 +9,9 @@ using System.Web.UI;
 using System.Collections;
 using System.Configuration;
 using SDG.SIT;
+using Newtonsoft.Json;
 using System.Text.RegularExpressions;
+using System.Dynamic;
 
 /// <summary>
 /// Descripción breve de Shared
@@ -78,6 +80,11 @@ public class Shared
         DomicilioMensajero = 10002,
     };
 
+    public class CAC {
+        public string Direccion { get; set; }
+        public string Telefono { get; set; }
+    };
+
     private static Regex regexIMEI = new Regex("IMEI:?(.)(\\d{15})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static Regex regexSN = new Regex("(?:S\\/?N):(\\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     public static Random random = new Random();
@@ -100,15 +107,41 @@ public class Shared
     public string szParametro2 { get; set; }
     public string szParametro3 { get; set; }
     public string szParametro4 { get; set; }
+    public string szParametro5 { get; set; }
+    protected string JSON { get; set; }
+    public dynamic JObject {
+        get {
+            try
+            {
+                if (!string.IsNullOrEmpty(JSON))
+                    return JsonConvert.DeserializeObject(JSON, SITVersion.JSONFormating);
+            }
+            catch { }
+            return null;
+        }
+    }
 
-    public Shared()
-	{
-        nReservado = 0;
+    public Shared() {
 	}
 
-    public Shared(string id, string nombre) {
+    public Shared(string id, string nombre) : this() {
         Id = id;
         Nombre = nombre;
+    }
+
+    public static string SerializeJSON(object value) {
+        if (value == null)
+            return null;
+        return JsonConvert.SerializeObject(value, SITVersion.JSONFormating);
+    }
+
+    public T Desserialize<T>() {
+        if(string.IsNullOrEmpty(JSON))
+            return default(T);
+        try {
+            return JsonConvert.DeserializeObject<T>(JSON);
+        } catch { }
+        return default(T);
     }
 
     public static DateTime QuitarDiasHabiles(int dias) {
@@ -196,6 +229,8 @@ public class Shared
                 query += "szParametro2";
                 query += "szParametro3";
                 query += "szParametro4";
+                query += "szParametro5";
+                query += "jobject";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=16 AND nombre=" + Query.GetValor(nombre)));
                 if (reader != null && reader.Read())
@@ -208,6 +243,8 @@ public class Shared
                     item.szParametro2 = reader["szParametro2"].ToString();
                     item.szParametro3 = reader["szParametro3"].ToString();
                     item.szParametro4 = reader["szParametro4"].ToString();
+                    item.szParametro5 = reader["szParametro5"].ToString();
+                    item.JSON = reader["jobject"].ToString();
                 }
             }
             Cache.Set("shc_" + nombre, item);
@@ -298,6 +335,8 @@ public class Shared
                 query += "szParametro2";
                 query += "szParametro3";
                 query += "szParametro4";
+                query += "szParametro5";
+                query += "jobject";
                 query += "extra";
                 
                 MySqlDataReader reader = conector.Query(query.GetSelect("nReservado=" + Query.GetValor(((int)tipo).ToString()) + " AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre"));
@@ -322,6 +361,8 @@ public class Shared
                         item.szParametro2 = reader["szParametro2"].ToString();
                         item.szParametro3 = reader["szParametro3"].ToString();
                         item.szParametro4 = reader["szParametro4"].ToString();
+                        item.szParametro5 = reader["szParametro5"].ToString();
+                        item.JSON = reader["jobject"].ToString();
                         lista.Add(item);
                     }
                 }
@@ -355,6 +396,8 @@ public class Shared
                 query += "szParametro2";
                 query += "szParametro3";
                 query += "szParametro4";
+                query += "szParametro5";
+                query += "jobject";
                 query += "extra";
 
                 MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(id)));
@@ -369,6 +412,7 @@ public class Shared
                     item.szParametro2 = reader["szParametro2"].ToString();
                     item.szParametro3 = reader["szParametro3"].ToString();
                     item.szParametro4 = reader["szParametro4"].ToString();
+                    item.szParametro5 = reader["szParametro5"].ToString();
                     if (reader["parametro1"] != DBNull.Value)
                         item.parametro1 = Convert.ToInt32(reader["parametro1"]);
                     if (reader["parametro2"] != DBNull.Value)
@@ -376,6 +420,7 @@ public class Shared
                     if (reader["parametro3"] != DBNull.Value)
                         item.parametro3 = Convert.ToInt32(reader["parametro3"]);
                     item.nReservado = Convert.ToInt32(reader["nReservado"]);
+                    item.JSON = reader["jobject"].ToString();
                 }
             }
             Cache.Set("sh_" + id, item);

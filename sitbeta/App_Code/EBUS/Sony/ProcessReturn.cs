@@ -168,6 +168,20 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string OrderReference
+        {
+            get
+            {
+                return this.orderReferenceField;
+            }
+            set
+            {
+                this.orderReferenceField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
         public string ClientOrderReference
         {
             get
@@ -233,20 +247,6 @@ namespace SIT.EBUS.Sony
             set
             {
                 this.processOutcomeReasonField = value;
-            }
-        }
-
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public string OrderReference
-        {
-            get
-            {
-                return this.orderReferenceField;
-            }
-            set
-            {
-                this.orderReferenceField = value;
             }
         }
 
@@ -835,6 +835,8 @@ namespace SIT.EBUS.Sony
 
         private string serializedField;
 
+        private ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPartItem itemField;
+
         private string itemConditionField;
 
         /// <remarks/>
@@ -908,6 +910,19 @@ namespace SIT.EBUS.Sony
         }
 
         /// <remarks/>
+        public ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPartItem Item
+        {
+            get
+            {
+                return this.itemField;
+            }
+            set
+            {
+                this.itemField = value;
+            }
+        }
+
+        /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
         public string ItemCondition
         {
@@ -939,6 +954,28 @@ namespace SIT.EBUS.Sony
             set
             {
                 this.productField = value;
+            }
+        }
+    }
+
+    /// <remarks/>
+    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+    public partial class ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPartItem
+    {
+
+        private string productIDField;
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string ProductID
+        {
+            get
+            {
+                return this.productIDField;
+            }
+            set
+            {
+                this.productIDField = value;
             }
         }
     }

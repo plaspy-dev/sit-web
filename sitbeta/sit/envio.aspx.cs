@@ -13,10 +13,12 @@ using System.Text;
 using System.Diagnostics;
 using SDG.EBUS.Motorola;
 using Servientrega;
+using System.IO;
 
 public partial class sit_envio : System.Web.UI.Page
 {
     public static string URLServientrega = ConfigurationManager.AppSettings["Servientrega:TrackingURL"];
+    public const string GuiaGenerate = "0000000000";
 
     [Serializable]
     public class MultipleODS {
@@ -51,19 +53,20 @@ public partial class sit_envio : System.Web.UI.Page
             // creamos la mascara de las factura
             RFFactura.ValidationExpression = RFFactura2.ValidationExpression = "^" + Shared.GetConfiguracion("formatofactura").szReservado + "$";
 
+            HGD.Visible= HGE.Visible = false;
             // List<string> mascaras = new List<string>();
             // string factura = JavaScriptUtil.ReplaceMask(Shared.GetConfiguracion("formatofactura").szReservado, ref mascaras);
 
-            /*string extension = "";
-            for (int i = 0; i < mascaras.Count; i++)
-            {
-                if (extension.Length != 0)
-                    extension += ",";
-                extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
-            }
+                /*string extension = "";
+                for (int i = 0; i < mascaras.Count; i++)
+                {
+                    if (extension.Length != 0)
+                        extension += ",";
+                    extension += "'" + Convert.ToChar(i + 97).ToString() + "': { validator: '" + mascaras[i] + "', cardinality: 1, casing: 'upper' } ";
+                }
 
-            if (extension.Length > 0)
-                extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
+                if (extension.Length > 0)
+                    extension = "$.extend($.inputmask.defaults.definitions, { " + extension + " });";*/
             JavaScriptUtil.RegisterScriptBlock(this, "factura", "$(function() { " + JavaScriptUtil.GetJavaScriptInputMask(".factura", "factura", Shared.GetConfiguracion("formatofactura").szReservado, true) + " });");
 
             SDevuelve.SelectParameters["usuario"].DefaultValue =
@@ -142,7 +145,8 @@ public partial class sit_envio : System.Web.UI.Page
                             if (!string.IsNullOrEmpty(Request.QueryString["corId"]))
                                 UCorreccionTop.Visible = UCorreccionTop.SetCorreccion(conector, Request.QueryString["corId"], TODS.Text);
 
-                            DateTime ingreso=DateTime.Now;
+                            DateTime ingreso = DateTime.Now;
+                            Shared cac = null;
 
                             query = new Query("fechas");
 
@@ -153,7 +157,7 @@ public partial class sit_envio : System.Web.UI.Page
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
-                                ingreso= (DateTime)reader["ingreso"];
+                                ingreso = (DateTime)reader["ingreso"];
                                 ViewState["ingreso"] = ingreso;
                                 ViewState["reparacion"] = reader["reparacion"];
 
@@ -179,21 +183,30 @@ public partial class sit_envio : System.Web.UI.Page
                             {
                                 entregadoPor = reader["entregadopor"];
                                 Utilidades.SelectInDropDown(DEntregadoPor, entregadoPor, CUsuario.GetNombre(entregadoPor.ToString()));
-                                Shared cac = Shared.Get(reader["sucursal"].ToString());
+                                cac = Shared.Get(reader["sucursal"].ToString());
                                 ViewState["cac"] = cac;
                                 JavaScriptUtil.RegisterScriptBlock(this, "cac", string.Format("var cac='{1}'; var cacId={0};", cac.Id, cac.Nombre));
                                 ViewState["digitador"] = reader["digitadorEnvio"].ToString();
                                 UCNuevaCorreccion.Visible = usuario.CanInsert() && !usuario.CanUpdate() && (usuario.GetCaCPrincipal() == Shared.CAC_INTERNO || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO || usuario.GetCaCPrincipal() == reader["sucursal"].ToString());
                             }
 
+                            bool cambioIMEI = false;
+
                             query = new Query("descripcion");
                             query += "inconsistencia";
                             query += "observaciones";
+                            query += "PropiedadesEx";
+                            query += "nuevo_modelo";
+
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(Request.QueryString["ods"])), TODS.Text));
                             if (reader != null && reader.Read())
                             {
                                 TInconsistencias.Text = reader["observaciones"].ToString();
                                 Conector.SelectInComboText(DIncosistencias, "inconsistencia");
+                                if (reader["nuevo_modelo"] != DBNull.Value && !string.IsNullOrEmpty(Shared.ExtractIMEI(reader["PropiedadesEx"].ToString())))
+                                {
+                                    cambioIMEI = true;
+                                }
                             }
                             DWT.AddTime();
                             query = new Query("movimiento");
@@ -215,9 +228,9 @@ public partial class sit_envio : System.Web.UI.Page
                             {
                                 ViewState["id"] = reader["id"].ToString();
 
-                                if(reader["enviadopor"]!=DBNull.Value)
+                                if (reader["enviadopor"] != DBNull.Value)
                                     Utilidades.SelectInDropDown(DDestino, reader["ciudad"], Shared.Get(reader["ciudad"].ToString()).Nombre);
-                                if (reader["devueltopor"]!=DBNull.Value)
+                                if (reader["devueltopor"] != DBNull.Value)
                                     Utilidades.SelectInDropDown(DRetorno, reader["ciudadf"], Shared.Get(reader["ciudadf"].ToString()).Nombre);
                                 Utilidades.SelectInDropDown(DEnviadoPor, reader["enviadopor"], CUsuario.GetNombre(reader["enviadopor"].ToString()));
                                 Utilidades.SelectInDropDown(DDevueltoPor, reader["devueltopor"], CUsuario.GetNombre(reader["devueltopor"].ToString()));
@@ -237,8 +250,8 @@ public partial class sit_envio : System.Web.UI.Page
                                 }
                                 DTVEnvio.Visible = TEnvio.Text.Length == 0;
 
-                                UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD);
-                                UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE);
+                                UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD, DGD);
+                                UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE, DGE);
                             }
                             DWT.AddTime();
                             query = new Query("telefono");
@@ -256,7 +269,7 @@ public partial class sit_envio : System.Web.UI.Page
 
                                 imei = Shared.ExtractIMEI(imei);
                                 Shared mensaje = Shared.Get(Shared.Tipos.IMEIMensaje).Find(x => x.Nombre == imei);
-                                if (mensaje != null) 
+                                if (mensaje != null)
                                     UW.AddAlert("<i class='fa fa-warning'></i> " + HttpUtility.HtmlEncode(mensaje.Descripcion));
 
                                 if (!string.IsNullOrEmpty(reader["prestamo_imei"].ToString()))
@@ -277,13 +290,12 @@ public partial class sit_envio : System.Web.UI.Page
                                 ViewState["idAmdocs"] = reader["id"].ToString();
                                 ViewState["estadoAmdocs"] = reader["estado"].ToString();
                             }
-                            
+
                             DWT.AddTime();
                             PDomicilio.Visible = GDomicilio.Rows.Count > 0;
                             int agendamiento = GDomicilio.GetGridColumnIndex("Agendamiento");
-                            if (ViewState["cac"] != null)
+                            if (cac != null)
                             {
-                                Shared cac = (Shared)ViewState["cac"];
                                 List<Shared> ciudades = Shared.Get(Shared.Tipos.Ciudades);
                                 Shared ciudad = ciudades.Find(x => x.Nombre == cac.Descripcion);
                                 if (ciudad != null)
@@ -327,6 +339,8 @@ public partial class sit_envio : System.Web.UI.Page
                                     Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
                                     Conector.SelectInComboText(DObservaciones, texto);
                                     TComentarios.Text = GDomicilio.GetGridCellText("Comentarios", i);
+
+                                    LC.Visible = cambioIMEI;
                                 }
                             }
                             SEnvios.SelectParameters["ods"].DefaultValue = ViewState["ods"].ToString();
@@ -340,8 +354,9 @@ public partial class sit_envio : System.Web.UI.Page
                             {
                                 Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, UCNuevaCorreccion);
                             }
-                            if (!usuario.CanUpdate() && TEnvio.Enabled) {
-                                TEnvio.ReadOnly = Shared.DayDiff(DateTime.Now, ingreso)>2;
+                            if (!usuario.CanUpdate() && TEnvio.Enabled)
+                            {
+                                TEnvio.ReadOnly = Shared.DayDiff(DateTime.Now, ingreso) > 2;
                             }
 
                             // establecemos los cacs definitivos
@@ -352,15 +367,32 @@ public partial class sit_envio : System.Web.UI.Page
                             }
                             if (DRetorno.Enabled && DRetorno.SelectedValue == "")
                             {
-                                Shared cac = (Shared)ViewState["cac"];
                                 HCiudad.NavigateUrl = "#";
-                                if (cac!=null)
+                                if (cac != null)
                                     HCiudad.Attributes["onclick"] = string.Format("$('#{0}').val('{1}').change().focus(); return false;", DRetorno.ClientID, cac.Id);
+                            }
+
+                            if (!string.IsNullOrEmpty(GenerarServientrega.LoginServientrega))
+                            {
+                                if (cac != null)
+                                {
+                                    Shared.CAC cacinfo = cac.Desserialize<Shared.CAC>();
+                                    if (cacinfo != null && !string.IsNullOrEmpty(cacinfo.Direccion))
+                                    {
+                                        HGE.Visible = !TGuiaEnvio.ReadOnly && TGuiaEnvio.Enabled;
+                                        HGD.Visible = !TGuiaDevol.ReadOnly && TGuiaDevol.Enabled;
+                                    }
+                                }
                             }
                         }
                         if (!string.IsNullOrEmpty((string)ViewState["digitador"])) // la ODS ya tenia digitador
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LObservaciones.ID)));
                     }
+                } else if (!string.IsNullOrEmpty(Request.QueryString["pg"])) {
+                    List<string> guias = Request.QueryString["pg"].Split(',').ToList();
+                    PG.Visible = guias.Count > 0;
+                    RG.DataSource = guias.Select(x => new { Guia = x });
+                    RG.DataBind();
                 }
             }
         }
@@ -369,11 +401,12 @@ public partial class sit_envio : System.Web.UI.Page
         DWT.Stop();
     }
 
-    protected static void UpdateGuiaText(Conector conector, string guia, HyperLink link) {
-
+    protected static void UpdateGuiaText(Conector conector, string guia, HyperLink link, HyperLink downloadLink) {
         if (!Guia.IsGuia(guia))
             return;
         link.NavigateUrl = string.Format(URLServientrega, guia);
+        downloadLink.Visible = !string.IsNullOrEmpty(GenerarServientrega.LoginServientrega);
+        downloadLink.NavigateUrl += guia + ".pdf";
         InformacionGuiaMov info = Guia.GetGuia(conector, guia);
         if (info != null)
         {
@@ -400,8 +433,8 @@ public partial class sit_envio : System.Web.UI.Page
         BAceptar.Enabled = false;
         Shared.DisableAllControls(Page.Master.FindControl("c").Controls, UCNuevaCorreccion, TODS); // volvemos a desactivar los campos porque enablefields activa algunos
 
-        UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD);
-        UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE);
+        UpdateGuiaText(conector, TGuiaDevol.Text, HGuiaD, DGD);
+        UpdateGuiaText(conector, TGuiaEnvio.Text, HGuiaE, DGE);
 
         return true;
     }
@@ -669,6 +702,44 @@ public partial class sit_envio : System.Web.UI.Page
         Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
     }
 
+    public static bool GenerarGuia(CConector conector, TextBox tguia, Label message, List<string> GuiasGeneradas, string ods, string observaciones, string remitente, string destino) {
+
+        if (tguia.Text != GuiaGenerate || !tguia.Enabled || tguia.ReadOnly)
+            return true;
+        if (string.IsNullOrEmpty(remitente)) {
+            message.Text = "Por favor seleccione un remitente";
+            return false;
+        }
+        if (string.IsNullOrEmpty(destino)) {
+            message.Text = "Por favor seleccione un destino";
+            return false;
+        }
+        if (remitente != Shared.CAC_INTERNO && destino != Shared.CAC_INTERNO) {
+            message.Text = "No se puede generar guías para este destino";
+            return false;
+        }
+        if (remitente == destino) {
+            message.Text = "El remitente y el destino no pueden ser el mismo";
+            return false;
+        }
+        try
+        {
+            string guia = GenerarServientrega.GenerateGuia(conector, Shared.Get(remitente), Shared.Get(destino), ods, observaciones);
+            if (string.IsNullOrEmpty(guia)) {
+                message.Text = "No se pudo generar guía";
+                return false;
+            }
+            tguia.Text = guia;
+            GuiasGeneradas.Add(guia);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            message.Text = ex.Message;
+        }
+        return false;
+    }
+
     protected void BAceptar_Click(object sender, EventArgs e)
     {
         LMensaje.Text = "";
@@ -700,10 +771,21 @@ public partial class sit_envio : System.Web.UI.Page
 
         using (CConector conector = new CConector())
         {
+            Shared cac = (Shared)ViewState["cac"];
+            List<string> GuiasGeneradas = new List<string>();
+            string id = ViewState["ods"].ToString();
+
+            if(HGE.Visible)
+                if (!GenerarGuia(conector, TGuiaEnvio, LMensaje, GuiasGeneradas, id, id, cac.Id, DDestino.SelectedValue))
+                    return;
+
+            if(HGD.Visible)
+                if (!GenerarGuia(conector, TGuiaDevol, LMensaje, GuiasGeneradas, id, id, string.IsNullOrEmpty(cac.szReservado) ? cac.Id : DDestino.SelectedValue, DRetorno.SelectedValue))
+                    return;
+
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             conector.StartTransaction();
             Query query = new Query("ods");
-            string id = ViewState["ods"].ToString();
 
             query["factura"]= TFactura.Text;
             query["factura2"]= TFactura2.Text;
@@ -855,8 +937,6 @@ public partial class sit_envio : System.Web.UI.Page
 
             if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
             {
-                Shared cac = (Shared)ViewState["cac"];
-
                 if (!string.IsNullOrEmpty(cac.szReservado)) // es un cac
                 {
                     if (TLlegada.Text.Length > 0 && TLlegada.Text != PageState.GetValue((byte[])ViewState["original"], TLlegada.ID))
@@ -955,7 +1035,8 @@ public partial class sit_envio : System.Web.UI.Page
             conector.Commit();
 
             ((ing)Master).SetParametros("?ods=" + id);
-            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
+            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.",
+                GuiasGeneradas.Count > 0 ? string.Format("~/ODS/Envio?pg=" + string.Join(",", GuiasGeneradas)) : null);
         }
     }
 
@@ -984,6 +1065,7 @@ public partial class sit_envio : System.Web.UI.Page
         using (CConector conector = new CConector())
         {
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
+            Shared cac = null;
             Query query = new Query("ods");
 
             query += "numero";
@@ -1038,7 +1120,7 @@ public partial class sit_envio : System.Web.UI.Page
                 {
                     if(ViewState["cac"]==null)
                         ViewState["cac"] = Shared.Get(reader["sucursal"].ToString());
-                    Shared cac= (Shared)ViewState["cac"];
+                    cac= (Shared)ViewState["cac"];
                     JavaScriptUtil.RegisterScriptBlock(this, "cac", string.Format("var cac='{1}'; var cacId={0};", cac.Id, cac.Nombre));
                     if (cac.Id != reader["sucursal"].ToString())
                     {
@@ -1205,6 +1287,19 @@ public partial class sit_envio : System.Web.UI.Page
                 LMultiple.Text = "ODS '" + TODSM.Text + "' no existente.";
                 return;
             }
+
+            if (!string.IsNullOrEmpty(GenerarServientrega.LoginServientrega))
+            {
+                if (cac != null)
+                {
+                    Shared.CAC cacinfo = cac.Desserialize<Shared.CAC>();
+                    if (cacinfo != null && !string.IsNullOrEmpty(cacinfo.Direccion))
+                    {
+                        HGE.Visible = !TGuiaEnvio.ReadOnly && TGuiaEnvio.Enabled;
+                        HGD.Visible = !TGuiaDevol.ReadOnly && TGuiaDevol.Enabled;
+                    }
+                }
+            }
         }
 
         // establecemos los cacs definitivos
@@ -1264,11 +1359,24 @@ public partial class sit_envio : System.Web.UI.Page
 
         using (CConector conector = new CConector())
         {
+            List<MultipleODS> odss = (List<MultipleODS>)ViewState["multiple"];
+            if (odss == null)
+                odss = new List<MultipleODS>();
+            Shared cac = (Shared)ViewState["cac"];
+            List<string> GuiasGeneradas = new List<string>();
+
+            if (HGE.Visible)
+                if (!GenerarGuia(conector, TGuiaEnvio, LMensaje, GuiasGeneradas, odss.Count > 0 ? odss[0].ODS : " ", odss.Count + " ODSs", cac.Id, DDestino.SelectedValue))
+                    return;
+
+            if (HGD.Visible)
+                if (!GenerarGuia(conector, TGuiaDevol, LMensaje, GuiasGeneradas, odss.Count > 0 ? odss[0].ODS : " ", odss.Count + " ODSs", string.IsNullOrEmpty(cac.szReservado) ? cac.Id : DDestino.SelectedValue, DRetorno.SelectedValue))
+                    return;
+
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             Query query = new Query("movimiento");
             List<ArchivoPlano.EstadoArchivosPlanos> estadosMotorola= new List<ArchivoPlano.EstadoArchivosPlanos>();
             List<ArchivoPlano.CustomShippingType> estadosMotorolaWS = new List<ArchivoPlano.CustomShippingType>();
-            Shared cac = (Shared)ViewState["cac"];
             bool bEsCAC= !string.IsNullOrEmpty(cac.szReservado);
             // string SamsungState = "";
 
@@ -1328,10 +1436,6 @@ public partial class sit_envio : System.Web.UI.Page
             empleados["digitadorEnvio"] = usuario.GetID();
 
             conector.StartTransaction();
-
-            List<MultipleODS> odss = (List<MultipleODS>)ViewState["multiple"];
-            if (odss == null)
-                odss = new List<MultipleODS>();
 
             for (int i = 0; i < odss.Count; i++)
             {
@@ -1398,7 +1502,9 @@ public partial class sit_envio : System.Web.UI.Page
             }
 
             conector.Commit();
-            ((ing)Master).SetResultado(string.Format("{0} orden{1} editadas.", odss.Count, odss.Count==1 ? "" : "es"));
+            ((ing)Master).SetResultado(string.Format("{0} orden{1} editadas.", odss.Count, odss.Count==1 ? "" : "es")
+                , GuiasGeneradas.Count > 0 ? string.Format("~/ODS/Envio?pg=" + string.Join(",", GuiasGeneradas)) : null
+                );
         }
     }
 
@@ -1434,5 +1540,47 @@ public partial class sit_envio : System.Web.UI.Page
         GMultiple.DataSource = odss;
         GMultiple.DataBind();
         ViewState["multiple"] = odss;
+    }
+
+    protected void LC_Click(object sender, EventArgs e)
+    {
+        LMensaje.Text = "";
+        using (CConector conector = new CConector())
+        {
+            string ods = (string)ViewState["ods"];
+
+            Query query = new Query("descripcion");
+
+            query += "PropiedadesEx";
+            query += "nuevo_modelo";
+
+            MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(ods)));
+            if (reader != null && reader.Read())
+            {
+                string imei= Shared.ExtractIMEI(reader["PropiedadesEx"].ToString());
+                if (string.IsNullOrEmpty(imei)) {
+                    LMensaje.Text = "No se encontro IMEI para registrar";
+                    return;
+                }
+                string idModelo= reader["nuevo_modelo"].ToString();
+
+                try
+                {
+                    byte[] bytes = Homologacion.GetCertificate(imei, idModelo);
+
+                    Response.Clear();
+
+                    Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(imei) + ".pdf");
+                    Response.ContentType = "application/pdf";
+                    Response.ContentEncoding = Encoding.GetEncoding("utf-8");
+
+                    using (MemoryStream ms = new MemoryStream(bytes))
+                        ms.WriteTo(Response.OutputStream);
+                    Response.End();
+                } catch (Exception ex) {
+                    LMensaje.Text = HttpUtility.HtmlEncode(ex.Message);
+                }
+            }
+        }
     }
 }

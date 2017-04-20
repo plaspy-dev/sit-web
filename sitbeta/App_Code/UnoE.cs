@@ -41,6 +41,37 @@ f150_id='{1}';", itemId, almacen);
         return costo<1 ? 1 : costo;
     }
 
+    public static RepuestoUNOE GetSerialInfo(ConectorMS conector, string serial) {
+
+        SqlDataReader reader =  conector.Query(string.Format(@"select TOP 1 
+f350_id_co,
+f350_id_tipo_docto,
+f350_consec_docto,
+f350_fecha,
+f120_id,
+f121_id_ext1_detalle,
+f121_id_ext2_detalle
+from dbo.t479_cm_movto_seriales
+inner join dbo.t470_cm_movto_invent on f470_rowid = f479_rowid_movto_inv
+inner join dbo.t350_co_docto_contable on f470_rowid_docto = f350_rowid
+inner join t417_cm_seriales on f417_rowid = f479_rowid_serial
+inner join [dbo].[t121_mc_items_extensiones] on [f121_rowid] = f417_rowid_item_ext
+inner join [dbo].[t120_mc_items] on [f120_rowid] = [f121_rowid_item]
+where f417_id = '{0}'
+ORDER BY f350_fecha", serial));
+        if (reader != null && reader.Read()) {
+
+            RepuestoUNOE info = new RepuestoUNOE();
+            info.IdDocumento = reader["f350_id_co"].ToString() + "-" + reader["f350_id_tipo_docto"].ToString() + "-" + reader["f350_consec_docto"].ToString();
+            // reader["f350_fecha"]
+            info.IdUNOE = reader["f120_id"].ToString().Trim();
+            info.Extension1 = reader["f121_id_ext1_detalle"].ToString().Trim();
+            info.Extension2 = reader["f121_id_ext2_detalle"].ToString().Trim();
+            return info;
+        }
+        return null;
+    }
+
     public static List<RepuestoUNOE> GetDisponibles(ConectorMS conector, string bodega, string repuestoIdUNOE, string serial)
     {
         List<RepuestoUNOE> lista = new List<RepuestoUNOE>();

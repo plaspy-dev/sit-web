@@ -207,15 +207,21 @@ namespace SIT.EBUS.Sony
 
         private string manufacturerField;
 
+        private string modelField;
+
         private string codeField;
 
         private string serializedField;
 
-        private string ownershipCodeField;
+        private ushort ownershipCodeField;
+
+        private bool ownershipCodeFieldSpecified;
+
+        private ProductsByLocationResponseWarehouseProductResponseItem[] itemField;
 
         private string stockTypeField;
 
-        private byte quantityField;
+        private ushort quantityField;
 
         private string responseCodeField;
 
@@ -265,6 +271,20 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string Model
+        {
+            get
+            {
+                return this.modelField;
+            }
+            set
+            {
+                this.modelField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
         public string Code
         {
             get
@@ -293,7 +313,7 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public string OwnershipCode
+        public ushort OwnershipCode
         {
             get
             {
@@ -302,6 +322,34 @@ namespace SIT.EBUS.Sony
             set
             {
                 this.ownershipCodeField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool OwnershipCodeSpecified
+        {
+            get
+            {
+                return this.ownershipCodeFieldSpecified;
+            }
+            set
+            {
+                this.ownershipCodeFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("Item")]
+        public ProductsByLocationResponseWarehouseProductResponseItem[] Item
+        {
+            get
+            {
+                return this.itemField;
+            }
+            set
+            {
+                this.itemField = value;
             }
         }
 
@@ -321,7 +369,7 @@ namespace SIT.EBUS.Sony
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
-        public byte Quantity
+        public ushort Quantity
         {
             get
             {
@@ -362,5 +410,25 @@ namespace SIT.EBUS.Sony
         }
     }
 
+    /// <remarks/>
+    [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "urn:com:ebuilder:ubleb:common:cac")]
+    public partial class ProductsByLocationResponseWarehouseProductResponseItem
+    {
 
+        private string productIDField;
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Namespace = "urn:com:ebuilder:ubleb:common:cbc")]
+        public string ProductID
+        {
+            get
+            {
+                return this.productIDField;
+            }
+            set
+            {
+                this.productIDField = value;
+            }
+        }
+    }
 }

@@ -23,8 +23,10 @@ public partial class ESB
         return Query.GetMySQLDateFormat(date, horas);
     }
 
-    public static INPUTDATAINFO _HuaweiUpdate(Conector conector, string ods) {
+    public static INPUTDATAINFO _HuaweiUpdate(Conector conector, string ods, string contenido) {
 
+        int status = 0;
+        int.TryParse(contenido, out status);
         INPUTDATAINFO inputdatainfo = new INPUTDATAINFO();
         INPUTDATAINFOIMPORTINFO info= inputdatainfo.IMPORTINFO;
 
@@ -37,10 +39,13 @@ public partial class ESB
         // Fin desconocidos
         // info.REPAIRENGINEER = "Mateo Ejemplo Prado"; // Actualmente se esta enviando asi pero deberia ir nombre del tecnico que lo hizo
 
-
         Query query = new Query("ods");
 
         info.USERJOB = ods;
+        if (status > 2) { // es una nueva ODS
+            int number = (status-1) / 2;
+            info.USERJOB += "-" + number.ToString();
+        }
 
         query += "factura";
         query += "datos";
@@ -119,13 +124,21 @@ public partial class ESB
         if (reader != null && reader.Read())
         {
             ingreso = (DateTime)reader["ingreso"];
-            info.ACCEPTDATE= FixHuaweiDate(ingreso, true);
-            try {
+            info.ACCEPTDATE = FixHuaweiDate(ingreso, true);
+            try
+            {
                 info.TAKEDATE =
                 info.FINISHDATE = FixHuaweiDate((DateTime)reader["reparacion"], true);
                 // La de entrega es la misma de reparacion.
                 // info.TAKEDATE = Query.GetMySQLDateFormat((DateTime)reader["salidafinal"], true);
-            } catch { }
+            }
+            catch { }
+            if (status > 2)
+            {
+                if(string.IsNullOrEmpty(info.TAKEDATE)) // solo se mandan casos completos en estos casos
+                    return null;
+                info.ACCEPTDATE = FixHuaweiDate(((DateTime)reader["reparacion"]).AddDays(-1), true);
+            }
         }
 
         // Fix BuyDate
@@ -322,7 +335,7 @@ public partial class ESB
             if (code != null) {
                 info.BOARDITEMCODE = code.Descripcion;
             } else {
-                throw new Exception("NEWPSID not found: " + info.NEWPSID);
+                throw new Exception("NEWPSID no encontrado: " + info.NEWPSID);
             }
         }
 
@@ -357,7 +370,11 @@ public partial class ESB
         {
             info = Serializar.DesSerializeXML<INPUTDATAINFO>(contenido, false, false);
         } else {
-            info = _HuaweiUpdate(conector, ods);
+            info = _HuaweiUpdate(conector, ods, contenido);
+            if (info == null) {
+                query["nResultado"] = -2;
+                return "No se encontro fecha de reparación";
+            }
             query["contenido"] = Serializar.SerializeXML(info, false, false);
         }
 

@@ -275,8 +275,7 @@
             <asp:LinkButton runat="server" ID="BBuscar" CssClass="btn btn-xs btn-default" OnClick="BBuscar_Clicked" ValidationGroup="ods"><i class="fa fa-search"></i></asp:LinkButton>
         </td>
         <td width=1><asp:Label runat="server" ID="LEstadoEnvio" style="position:absolute; margin-top:-0.8em"></asp:Label></td>
-        <td width=1></td>
-        <td align="right">
+        <td colspan="2" align="right">
             <asp:Label runat="server" Font-Bold="true" ID="LModelo"></asp:Label>
             <uc1:Modelo ID="UCForceModelo" runat="server" Visible="false" CssClass="modelo" />
             <asp:CheckBox runat="server" ID="CUpdatePrices" Visible="false" Text="Actualizar precios" />
@@ -955,6 +954,13 @@
             <asp:CheckBox runat="server" Text="Máximo dos repuestos" Visible="false" ID="C2R" Checked="true" />
         </td>
         <td style="vertical-align: top;">
+            <asp:PlaceHolder runat="server" ID="PH" Visible="false">
+            SIT Web Acción <asp:DropDownList runat="server" ID="DAccion">
+                        <asp:ListItem Text="Actualizar" Value="0"></asp:ListItem>
+                        <asp:ListItem Text="Nuevo" Value="1"></asp:ListItem>
+                        <asp:ListItem Text="Ninguna" Value="2"></asp:ListItem>
+                   </asp:DropDownList>
+            </asp:PlaceHolder>
             <asp:UpdatePanel runat="server" ID="ULV" UpdateMode="Conditional">
                 <ContentTemplate>
                     <asp:LinkButton runat="server" ID="LVerifacion" Text="Verificación" Visible="false" OnClientClick="return showVerificationDialog();"></asp:LinkButton>

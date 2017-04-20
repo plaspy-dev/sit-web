@@ -7,6 +7,7 @@ using System.Web.UI.WebControls;
 using System.Collections;
 using SDG.Componentes;
 using SDG.Web.UI.WebControls;
+using System.Dynamic;
 
 public partial class administrador_Default : System.Web.UI.Page
 {
@@ -157,6 +158,11 @@ public partial class administrador_Default : System.Web.UI.Page
                 case (int)Shared.Tipos.Ciudades:
                     PszReservado.Visible = true;
                     LszReservado.Text = "Código Samsung";
+                    GResultado.GetGridColumn("Código").Visible = true;
+                    break;
+                case (int)Shared.Tipos.ParametrosCambioDeServicio:
+                    PszReservado.Visible = true;
+                    LszReservado.Text = "Código Sony";
                     GResultado.GetGridColumn("Código").Visible = true;
                     break;
                 case (int)Shared.Tipos.Problemas:
@@ -355,6 +361,10 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["szParametro3"] = TPasswordMotorola.Text;
                 query["szParametro4"] = TCACUNOE.Text;
                 query["parametro1"] = DCACOrigen.SelectedValue;
+                Shared.CAC cac = new Shared.CAC();
+                cac.Direccion = TDireccion.Text.Length==0 ? null : TDireccion.Text;
+                cac.Telefono = TTelefono.Text.Length==0 ? null : TTelefono.Text;
+                query["jobject"] = cac.Direccion != null || cac.Telefono != null ? Shared.SerializeJSON(cac) : null;
             }
             if (PProblemasFabricante.Visible)
             {
@@ -461,7 +471,10 @@ public partial class administrador_Default : System.Web.UI.Page
                 TParametro2.Text = info.parametro2==null ? "" : info.parametro2.ToString();
                 break;
             case (int)Shared.Tipos.Ciudades:
-                TszReservado.Text= GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                TszReservado.Text= info.szReservado;
+                break;
+            case (int)Shared.Tipos.ParametrosCambioDeServicio:
+                TszReservado.Text = info.szReservado;
                 break;
             case (int)Shared.Tipos.Problemas:
                 Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
@@ -507,13 +520,16 @@ public partial class administrador_Default : System.Web.UI.Page
                 Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Regional", GResultado.SelectedIndex));
                 break;
             case (int)Shared.Tipos.Sucursales:
-                TszReservado.Text = GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                TszReservado.Text = info.szReservado;
                 CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CO")).Checked;
                 Conector.SelectInComboText(DCiudad, GResultado.GetGridCellText("Ciudad", GResultado.SelectedIndex));
                 TMotorola.Text = info.szParametro1;
                 TIdAmdocs.Text = info.szParametro2;
                 TPasswordMotorola.Text = info.szParametro3;
                 TCACUNOE.Text = info.szParametro4;
+                Shared.CAC cac = info.Desserialize<Shared.CAC>();
+                TDireccion.Text = cac==null ? "" : cac.Direccion;
+                TTelefono.Text = cac == null ? "" : cac.Telefono;
                 Utilidades.SelectInDropDown(DCACOrigen, info.parametro1);
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
@@ -527,7 +543,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Status", GResultado.SelectedIndex));
                 break;
             case (int)Shared.Tipos.SamsungStatus:
-                TszReservado.Text = GResultado.GetGridCellText("Código", GResultado.SelectedIndex);
+                TszReservado.Text = info.szReservado;
                 break;
         }
         ((ing)Master).SetModificacion(HId.Value);

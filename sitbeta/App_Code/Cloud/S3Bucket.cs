@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Web;
+using SDG.Componentes;
 using Amazon;
 using Amazon.S3;
 using Amazon.S3.Model;
@@ -44,30 +45,36 @@ public class S3Bucket
         List<S3Object> files = new List<S3Object>();
         if (DisableS3)
             return files;
-        ListObjectsRequest request = new ListObjectsRequest
+        try
         {
-            BucketName = S3Bucket.BucketName,
-            Prefix = prefixFile,
-        };
-        do
-        {
-            ListObjectsResponse response = S3Bucket.amazonS3Client.ListObjects(request);
-            // Process response.
-            foreach (S3Object entry in response.S3Objects)
+            ListObjectsRequest request = new ListObjectsRequest
             {
-                files.Add(entry);
-            }
-            // If response is truncated, set the marker to get the next 
-            // set of keys.
-            if (response.IsTruncated)
+                BucketName = S3Bucket.BucketName,
+                Prefix = prefixFile,
+            };
+            do
             {
-                request.Marker = response.NextMarker;
-            }
-            else
-            {
-                request = null;
-            }
-        } while (request != null);
+                ListObjectsResponse response = S3Bucket.amazonS3Client.ListObjects(request);
+                // Process response.
+                foreach (S3Object entry in response.S3Objects)
+                {
+                    files.Add(entry);
+                }
+                // If response is truncated, set the marker to get the next 
+                // set of keys.
+                if (response.IsTruncated)
+                {
+                    request.Marker = response.NextMarker;
+                }
+                else
+                {
+                    request = null;
+                }
+            } while (request != null);
+        } catch (Exception ex) {
+            Logs.Write("Error ListFilesObject {0}, {1}", prefixFile, ex.Message);
+            Logs.Write(ex.ToString());
+        }
         return files.OrderBy(x=>x.Key).ToList();
     }
 
@@ -76,30 +83,36 @@ public class S3Bucket
         List<string> files = new List<string>();
         if (DisableS3)
             return files;
-        ListObjectsRequest request = new ListObjectsRequest
+        try
         {
-            BucketName = S3Bucket.BucketName,
-            Prefix = prefixFile,
-        };
-        do
-        {
-            ListObjectsResponse response = S3Bucket.amazonS3Client.ListObjects(request);
-            // Process response.
-            foreach (S3Object entry in response.S3Objects)
+            ListObjectsRequest request = new ListObjectsRequest
             {
-                files.Add(entry.Key);
-            }
-            // If response is truncated, set the marker to get the next 
-            // set of keys.
-            if (response.IsTruncated)
+                BucketName = S3Bucket.BucketName,
+                Prefix = prefixFile,
+            };
+            do
             {
-                request.Marker = response.NextMarker;
-            }
-            else
-            {
-                request = null;
-            }
-        } while (request != null);
+                ListObjectsResponse response = S3Bucket.amazonS3Client.ListObjects(request);
+                // Process response.
+                foreach (S3Object entry in response.S3Objects)
+                {
+                    files.Add(entry.Key);
+                }
+                // If response is truncated, set the marker to get the next 
+                // set of keys.
+                if (response.IsTruncated)
+                {
+                    request.Marker = response.NextMarker;
+                }
+                else
+                {
+                    request = null;
+                }
+            } while (request != null);
+        } catch (Exception ex) {
+            Logs.Write("Error ListFiles {0}, {1}", prefixFile, ex.Message);
+            Logs.Write(ex.ToString());
+        }
         files.Sort();
         return files;
     }

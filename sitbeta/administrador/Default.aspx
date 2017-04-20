@@ -234,6 +234,14 @@
                   </td>
               </tr>
               <tr>
+                  <td>Direccion</td>
+                  <td><asp:TextBox runat="server" ID="TDireccion"></asp:TextBox></td>
+              </tr>
+              <tr>
+                  <td>Teléfono</td>
+                  <td><asp:TextBox runat="server" ID="TTelefono"></asp:TextBox></td>
+              </tr>
+              <tr>
                   <td colspan="2" class="GridHeader">UNOE</td>
               </tr>
               <tr>

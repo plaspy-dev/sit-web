@@ -21,6 +21,13 @@ input[type="text"],textarea
 {
     padding: 1px;
 }
+.ggenerate {
+    padding-left: 25px;
+}
+.btn-guia {
+    margin-bottom: 2px;
+    margin-left: 2px;
+}
 #<%= UDVObs.ClientID %>,#<%= UDCom.ClientID %>,#<%= UDMen.ClientID %> { display: inline; }
 </style>
 <%=
@@ -169,6 +176,16 @@ input[type="text"],textarea
             else if ($("#<%= DEntregadoPor.ClientID %>").val() == "<%= CUsuario.UsuarioDomicilio %>")
                 $("#<%= DEntregadoPor.ClientID %>").val("");
         });
+
+        $("#<%= HGE.ClientID %>").click(function () {
+            $("#<%= TGuiaEnvio.ClientID %>").val("<%= GuiaGenerate %>");
+            return false;
+        });
+
+        $("#<%= HGD.ClientID %>").click(function () {
+            $("#<%= TGuiaDevol.ClientID %>").val("<%= GuiaGenerate %>");
+            return false;
+        });
     });
 </script>
 </asp:Content>
@@ -234,6 +251,28 @@ input[type="text"],textarea
         </td>
         </asp:PlaceHolder>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PG" Visible="false">
+        <tr>
+            <td colspan="6">
+                <div class="panel panel-default">
+                  <div class="panel-heading">
+                      <i class="fa fa-truck"></i> Guías generadas
+                  </div>
+                  <div class="panel-body">
+                      <ul class="list-group">
+                          <asp:Repeater runat="server" ID="RG">
+                            <ItemTemplate>
+                                <li class="list-group-item">
+                                    <asp:HyperLink runat="server" ID="H" Text='<%# Eval("Guia") %>' NavigateUrl='<%# string.Format("~/Guia/{0}.pdf", Eval("Guia")) %>'></asp:HyperLink>
+                                </li>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </ul>
+                  </div>
+                </div>
+            </td>
+        </tr>
+    </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PD" Visible="false">
     <asp:PlaceHolder runat="server" ID="PEntregaAlUsuario">
     <tr>
@@ -496,9 +535,12 @@ input[type="text"],textarea
     <tr>
         <td class="tdl"><asp:HyperLink runat="server" ID="HDestino" Text="Destino"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="DDestino" ErrorMessage="Por favor seleccione un destino." ID="RDestino" 
 	            runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td>Enviado por<asp:RequiredFieldValidator ControlToValidate="DEnviadoPor" ErrorMessage="Por favor seleccione quien envía." ID="REnviadoPor" 
+        <td>Enviado por
+            <asp:RequiredFieldValidator ControlToValidate="DEnviadoPor" ErrorMessage="Por favor seleccione quien envía." ID="REnviadoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td><asp:HyperLink runat="server" ID="HGuiaE" Target="_blank" Text="No. Guía"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaEnvio" 
+        <td><asp:HyperLink runat="server" ID="HGuiaE" Target="_blank" Text="Guía"></asp:HyperLink>
+            <a runat="server" id="HGE" href="#" onclick="return false;" class="ggenerate">Generar</a>
+            <asp:RequiredFieldValidator ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaEnvio" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaEnvio" ControlToValidate="TGuiaEnvio" ErrorMessage="Por favor ingrese una guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
         <td>Fecha envío<asp:RequiredFieldValidator ControlToValidate="TEnvio" ErrorMessage="Por favor ingrese una fecha de envío." ID="REnvio" 
@@ -532,7 +574,8 @@ input[type="text"],textarea
                     </SelectParameters>
                 </asp:SqlDataSource>
                 </td>
-        <td><asp:TextBox runat="server" ID="TGuiaEnvio" CssClass="likenumero"></asp:TextBox></td>
+        <td class="nw"><asp:TextBox runat="server" ID="TGuiaEnvio" CssClass="likenumero"></asp:TextBox>
+            <asp:HyperLink runat="server" ID="DGE" Visible="false" NavigateUrl="~/Guia/" CssClass="btn btn-default btn-guia btn-xs" Text="Descargar"><i class="fa fa-download"></i></asp:HyperLink></td>
         <td><asp:TextBox runat="server" ID="TEnvio" CssClass="fecha"></asp:TextBox></td>
         <td><asp:TextBox runat="server" ID="TRegreso" CssClass="fechahora"></asp:TextBox></td>
         <td class="tdr"></td>
@@ -554,7 +597,7 @@ input[type="text"],textarea
             </asp:SqlDataSource>
         </td>
         <td class="tdb" width=1>Observaciones</td>
-        <td colspan="4" class="tdb"><asp:TextBox runat="server" ID="TInconsistencias" Width="99%"></asp:TextBox></td>
+        <td colspan="4" class="tdb tdr"><asp:TextBox runat="server" ID="TInconsistencias" Width="99%"></asp:TextBox></td>
     </tr>
     </asp:PlaceHolder>
     <tr>
@@ -569,7 +612,10 @@ input[type="text"],textarea
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td>Devuelto por<asp:RequiredFieldValidator ControlToValidate="DDevueltoPor" ErrorMessage="Por favor ingrese quien realiza la devolución." ID="RDevueltoPor" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
-        <td><asp:HyperLink runat="server" ID="HGuiaD" Target="_blank" Text="No. Guía"></asp:HyperLink><asp:RequiredFieldValidator ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaDevol" 
+        <td>
+            <asp:HyperLink runat="server" ID="HGuiaD" Target="_blank" Text="Guía"></asp:HyperLink>
+            <a runat="server" id="HGD" href="#" onclick="return false;" class="ggenerate">Generar</a>
+            <asp:RequiredFieldValidator ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese un número de guía." ID="RGuiaDevol" 
 	runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator><asp:RegularExpressionValidator ID="RFGuiaDevol" ControlToValidate="TGuiaDevol" ErrorMessage="Por favor ingrese una guía valida." 
 		    Display="Dynamic" SetFocusOnError="true" ValidationExpression="^$" runat="server" >*</asp:RegularExpressionValidator></td>
         <td>Fecha devolución<asp:RequiredFieldValidator ControlToValidate="TDevolucion" ErrorMessage="Por favor ingrese una fecha de devolución." ID="RDevolucion" 
@@ -587,7 +633,9 @@ input[type="text"],textarea
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
                     <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
                 </asp:DropDownList></td>
-        <td><asp:TextBox runat="server" ID="TGuiaDevol" CssClass="likenumero"></asp:TextBox></td>
+        <td class="nw"><asp:TextBox runat="server" ID="TGuiaDevol" CssClass="likenumero"></asp:TextBox>
+            <asp:HyperLink runat="server" ID="DGD" Visible="false" NavigateUrl="~/Guia/" CssClass="btn btn-default btn-guia btn-xs" Text="Descargar"><i class="fa fa-download"></i></asp:HyperLink>
+        </td>
         <td><asp:TextBox runat="server" ID="TDevolucion" CssClass="fecha"></asp:TextBox></td>
         <td class="tdr"></td>
     </tr>
@@ -616,6 +664,7 @@ input[type="text"],textarea
     </tr>
     <tr>
         <td colspan="2">
+            <asp:LinkButton runat="server" ID="LC" Visible="false" Text="Certificado" OnClick="LC_Click"></asp:LinkButton>
             <uc1:NuevaCorreccion runat="server" ID="UCNuevaCorreccion" Seccion="3" Visible="false" />
         </td>
         <td colspan="4" align="right">

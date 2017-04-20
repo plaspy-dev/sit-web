@@ -184,6 +184,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             descripcion["NModelo"] = "modelon.nombre";
             // descripcion += "observacionesUsuario";
             descripcion += "doa";
+            descripcion += "doa_obs";
 
             reader = conector.Query(parser.ParseQuery(descripcion.GetSelect("descripcion.id=" + Query.GetValor(TODS.Text), "LEFT JOIN shared ON (shared.id=descripcion.estado) LEFT JOIN shared AS estadof ON (estadof.id=SUBSTRING_INDEX(descripcion.PropiedadesEx,'?', 1)) LEFT JOIN shared AS modelon ON (modelon.id=descripcion.nuevo_modelo) "), TODS.Text));
             if (reader != null && reader.Read())
@@ -200,8 +201,11 @@ public partial class fabricante_ods : System.Web.UI.Page
                 // LComentariosUsuario.Text = reader["observacionesUsuario"].ToString();
                 
                 PDOA.Visible = reader["doa"] != DBNull.Value;
-                if (reader["doa"] != DBNull.Value) 
-                    LDOA.Text = reader["doa"].ToString()=="1" ? "Si" : "No";
+                if (reader["doa"] != DBNull.Value)
+                {
+                    LDOA.Text = reader["doa"].ToString() == "1" ? "Si" : "No";
+                    LDOAD.Text = reader["doa_obs"].ToString();
+                }
                 if (LEstadoFinal.Text.Length > 0 && LReparacion.Text.Length>0)
                     estadointermedio = LEstadoFinal.Text;
             }

@@ -105,7 +105,7 @@ public class SonyUtils
         }
         else if ((condiciondeingreso & 8) == 8 || (condiciondeingreso & 16) == 16)
         {
-            return "DOA";
+            return "WARRANTY-DOA";
         }
         else if ((condiciondeingreso & 32) == 32)
         {
@@ -134,8 +134,9 @@ public class SonyUtils
 
         if (EndPoint.StartsWith("https", StringComparison.OrdinalIgnoreCase))
         {
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3;
-            ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback(CheckValidationResult);
+            httpWebRequest.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback(CheckValidationResult);
+            /*ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3;
+            ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback(CheckValidationResult);*/
         }
         httpWebRequest.ContentType = "application/xml";
         httpWebRequest.Method = "POST";

@@ -51,6 +51,7 @@ public partial class administrador_marca : System.Web.UI.Page
                     TIMEI.Text = marca.Descripcion.Split('?')[0];
                     TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
                     TPropiedades.Text = marca.szReservado;
+                    TNombreCRC.Text = marca.szParametro1;
                     CFactura.Checked = marca.parametro1 == 1;
                     BEliminar.Visible = usuario.CanDelete();
                     if (!string.IsNullOrEmpty(marca.Extra))
@@ -81,6 +82,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["nombre"] = TNombre.Text;
             query["descripcion"] = TIMEI.Text + "?" + TEstadoFinal.Text;
             query["szReservado"] = TPropiedades.Text;
+            query["szParametro1"] = TNombreCRC.Text;
             query["parametro1"] = CFactura.Checked ? "1" : "";
             if (FPoliticas.HasFile && FPoliticas.FileContent.Length>0) {
                 string filename = TNombre.Text + Path.GetExtension(FPoliticas.FileName);
@@ -224,6 +226,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["szParametro2"] = TReferencia2.Text;
             query["szParametro3"] = TNumeroParte.Text;
             query["szParametro4"] = TIdUNOE.Text;
+            query["szParametro5"] = TReferenciaCRC.Text;
 
             if (string.IsNullOrEmpty(id))
             {
@@ -258,6 +261,7 @@ public partial class administrador_marca : System.Web.UI.Page
     {
         GModelos.SelectedIndex = -1;
         ViewState["modelo"] = null;
+        TReferenciaCRC.Text= 
         TReferencia2.Text= 
             TNumeroParte.Text=
         TModelo.Text = 
@@ -277,6 +281,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TModelo.Text = info.Nombre;
         TReferencia.Text = info.Descripcion;
         TReferencia2.Text = info.szParametro2;
+        TReferenciaCRC.Text = info.szParametro5;
         TNumeroParte.Text = info.szParametro3;
         DGrupo.SelectedValue = info.parametro2.HasValue ? info.parametro2.ToString() : "";
         TRPrestamo.Text = info.szParametro1;

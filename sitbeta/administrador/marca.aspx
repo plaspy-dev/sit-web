@@ -201,6 +201,10 @@
                                     <td><asp:TextBox runat="server" ID="TProbarPropiedades"></asp:TextBox></td>
                                 </tr>
                                 <tr>
+                                    <td>Nombre CRC</td>
+                                    <td><asp:TextBox runat="server" ID="TNombreCRC"></asp:TextBox></td>
+                                </tr>
+                                <tr>
                                     <td class="tdvt"><asp:HyperLink runat="server" ID="HPoliticas" Text="Políticas"></asp:HyperLink></td>
                                     <td>
                                         <asp:FileUpload runat="server" ID="FPoliticas" />
@@ -250,6 +254,10 @@
                                 <tr>
                                     <td>Referencia Fabricante</td>
                                     <td><asp:TextBox runat="server" ID="TReferencia2"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Referencia CRC</td>
+                                    <td><asp:TextBox runat="server" ID="TReferenciaCRC"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Numero parte</td>

@@ -344,6 +344,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
     public static string _SonyRepair(Conector conector, string ods)
     {
         string newIMEI = null;
+        string codigoreparacion = null;
+
         Query query = new Query("ods");
         MySqlDataReader reader;
 
@@ -364,6 +366,13 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
         process.ProcessedProduct.Faults = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaults();
         process.ProcessedProduct.Faults.Fault = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFault();
+
+        process.ProcessedProduct.ConfirmedSymptom = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductConfirmedSymptom();
+        ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductConfirmedSymptom Symptom = process.ProcessedProduct.ConfirmedSymptom;
+        process.ProcessedProduct.Faults.Fault.ProductFault = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault();
+        List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart> parts = new List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart>();
+        List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService> services = new List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService>();
+        ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault fault = process.ProcessedProduct.Faults.Fault.ProductFault;
 
         product.Category = "MOBILEPHONE";
         product.ProductClass = "HANDSET";
@@ -423,6 +432,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             process.ProcessDate = (DateTime)(reader[reader["reparacion"] == DBNull.Value ? "elaboracion" : "reparacion"]);
         }
 
+        string pendientes=null;
         Shared color = null;
         query = new Query("telefono");
 
@@ -439,14 +449,14 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             product.Code = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1;
         }
 
-        process.ProcessedProduct.ConfirmedSymptom = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductConfirmedSymptom();
-
         query = new Query("descripcion");
 
         query += "PropiedadesEx";
         query += "estado";
         query += "problema";
+        query += "parametroefinal";
         query += "nuevo_modelo";
+        query += "pendiente";
 
         reader = conector.Query(query.GetSelect("id=" + ods));
         if (reader != null && reader.Read())
@@ -483,8 +493,10 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             Shared estado = Shared.Get(reader["PropiedadesEx"]==DBNull.Value ? reader["estado"].ToString() : reader["PropiedadesEx"].ToString().Split('?')[0]);
             string[] estadosony = estado.szParametro3.Split(';');
             newIMEI = Shared.ExtractIMEI(reader["PropiedadesEx"].ToString());
-
-            process.ProcessStage = string.IsNullOrEmpty(newIMEI) ? "REPLACE" : "REPAIR";
+            if (estado.nReservado == (int)Shared.Tipos.EstadoIntermedio) {
+                pendientes= reader["pendiente"].ToString();
+            }
+            process.ProcessStage = string.IsNullOrEmpty(newIMEI) ? "REPAIR" : "REPLACE";
             /* Table 3 – ProcessOutcome
              * Value	Description	
                 APPROVE	Assessment was approved. 	
@@ -511,7 +523,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
              */
             process.ProcessOutcomeReason = estadosony.Length>1 ? estadosony[1] : "";
 
-            int problema = Convert.ToInt32(reader["problema"]);
+            /*int problema = Convert.ToInt32(reader["problema"]);
 
             foreach (Shared problem in Shared.Get(Shared.Tipos.Problemas))
             {
@@ -527,47 +539,71 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     // Symptom.ExistenceCode = "INTERMITTENT"; // OPTIONAL
                     break;
                 }
-            }
+            }*/
 
             if (!string.IsNullOrEmpty(newIMEI))
             {
-                /*
-                 * SHORTAGE_TOOLS
-                    SHORTAGE_PART 
-                    SHORTAGE_SWAP 
-                    CAPACITY 
-                    REPAIR_PROCESS 
-                    MANUFACT_REQ
-                    LIQUID_DAMAGE 
-                 */
-                process.ProcessedProduct.SwapReasonCode = "CAPACITY";
-                process.ProcessedProduct.ReplacementProduct = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProduct();
-                process.ProcessedProduct.ReplacementProduct.Product = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct();
-                ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct swap = process.ProcessedProduct.ReplacementProduct.Product;
-                swap.Category = "MOBILEPHONE";
-                swap.ProductClass = "HANDSET"; // search in UNOE database
-                swap.Manufacturer = "SOMC";
-                swap.Serialized = "YES";
-
                 Shared modelo = Shared.Get(reader["nuevo_modelo"].ToString());
 
-                swap.Code = modelo.szParametro2;
-                swap.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem();
-                swap.Item.ProductID = newIMEI;
-                /*  NEW
-                    REFURBISHED
-                    REPAIRED
-                    FAULTY
-                    NEWORREFURBISHED
-                 */
-                swap.ItemCondition = "NEWORREFURBISHED";
+                using (CConectorMS conectorms = new CConectorMS())
+                {
+                    RepuestoUNOE telefono= UnoE.GetSerialInfo(conectorms, newIMEI);
+                    if(telefono==null)
+                        throw new Exception("Nuevo IMEI no encontrado: " + newIMEI);
+                    if (telefono.Extension2 == "003") { // Board
+                        // Agregamos el repuesto
+                        process.ProcessStage = "REPAIR";
+                        process.ProcessOutcome = "REPAIR";
+
+                        codigoreparacion = "36";
+                        ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart();
+                        part.Part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPart();
+                        part.Part.Category = "MOBILEPHONE";
+                        part.Part.ProductClass = "MAINBOARD";
+                        part.Part.Manufacturer = "SOMC";
+                        part.Part.Serialized = "YES";
+                        part.Part.ItemCondition = "NEWORREFURBISHED";
+                        part.Part.Code = modelo.szParametro2;
+                        part.Part.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPartItem();
+                        part.Part.Item.ProductID = newIMEI;
+
+                        part.PartQty = 1;
+                        parts.Add(part);
+                    } else { // es un telefono
+                             /*
+                      * SHORTAGE_TOOLS
+                         SHORTAGE_PART 
+                         SHORTAGE_SWAP 
+                         CAPACITY 
+                         REPAIR_PROCESS 
+                         MANUFACT_REQ
+                         LIQUID_DAMAGE 
+                      */
+                        codigoreparacion = "11";
+                        Shared parametro = Shared.Get(reader["parametroefinal"].ToString());
+                        process.ProcessedProduct.SwapReasonCode = parametro.szReservado;
+                        process.ProcessedProduct.ReplacementProduct = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProduct();
+                        process.ProcessedProduct.ReplacementProduct.Product = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct();
+                        ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProduct swap = process.ProcessedProduct.ReplacementProduct.Product;
+                        swap.Category = "MOBILEPHONE";
+                        swap.ProductClass = telefono.Extension2=="001" ? "HANDSET" : "HANDSET"; // search in UNOE database
+                        swap.Manufacturer = "SOMC";
+                        swap.Serialized = "YES";
+
+                        swap.Code = modelo.szParametro2;
+                        swap.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem();
+                        swap.Item.ProductID = newIMEI;
+                        /*  NEW
+                            REFURBISHED
+                            REPAIRED
+                            FAULTY
+                            NEWORREFURBISHED
+                         */
+                        swap.ItemCondition = "NEWORREFURBISHED";
+                    }
+                }
             }
         }
-
-        process.ProcessedProduct.Faults.Fault.ProductFault = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault();
-        List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart> parts = new List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart>();
-        List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService> services = new List<ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService>();
-        ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultProductFault fault = process.ProcessedProduct.Faults.Fault.ProductFault;
 
         query = new Query("partes");
 
@@ -585,11 +621,14 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             {
                 Shared creparacion = Shared.Get(reader["creparacion"].ToString());
                 Repuesto repuesto = Repuesto.Get(reader["numeroparte"].ToString());
+                Shared sintoma = Shared.Get(reader["csintoma"].ToString());
 
-                ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService Service = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService();
-                Service.Code = creparacion.Nombre; // TODO: Request services codes
-                Service.Description = creparacion.Descripcion; // Free texto description
-                services.Add(Service);
+                if (string.IsNullOrEmpty(Symptom.Code) && !string.IsNullOrEmpty(sintoma.Nombre)) {
+                    Symptom.Category = sintoma.Nombre.Substring(0, 2);
+                    Symptom.Code = sintoma.Nombre;
+                    Symptom.Description = sintoma.Descripcion;
+                    Symptom.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+                }
 
                 // OrganizationExample21 does not implement product fault
                 if (string.IsNullOrEmpty(fault.Category) && !string.IsNullOrEmpty(creparacion.Extra))
@@ -611,15 +650,67 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);*/
                 }
 
+                if (!string.IsNullOrEmpty(creparacion.Nombre))
+                {
+                    if (creparacion.Nombre.StartsWith("OOW"))
+                    { // sobreescribimos el estado final
+                        process.ProcessOutcome = "NOT_REPAIRED";
+                        process.ProcessOutcomeReason = "OTHER"; // user abuse
+                        fault.ClaimType = "NON-WARRANTY";
+                        services.Clear(); // limpiamos la reparacion y el servicio
+                        parts.Clear();
+                        break;
+                    }
+                    ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService Service = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService();
+                    if ((creparacion.Nombre == "11" || creparacion.Nombre == "36") && !string.IsNullOrEmpty(codigoreparacion)) {
+                        creparacion= Shared.Get(Shared.Tipos.CodigosReparacion).Find(x=> x.parametro1!=null && x.parametro1.ToString()==SonyUtils.SonyId && x.Nombre==codigoreparacion) ?? creparacion;
+                    }
+                    Service.Code = creparacion.Nombre; // TODO: Request services codes
+                    Service.Description = creparacion.Descripcion; // Free texto description
+                    services.Add(Service);
+                }
+
+
                 if (!string.IsNullOrEmpty(repuesto.Id))
                 {
                     ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart();
                     part.Part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPart();
                     part.Part.Category = "MOBILEPHONE";
-                    part.Part.ProductClass = "PART";
+                    part.Part.ProductClass = "PARTS";
                     part.Part.Manufacturer = "SOMC";
                     part.Part.Serialized = "NO";
                     part.Part.ItemCondition = "NEW";
+                    part.Part.Code = repuesto.Codigo;
+
+                    part.PartQty = 1;
+                    parts.Add(part);
+                }
+            }
+        }
+
+
+        // esto es para telefonos pendientes
+        if (!string.IsNullOrEmpty(pendientes)) {
+
+            parts.Clear();
+
+            fault.Category = "OTHER"; // TODO: the ProductFault categories
+            fault.Code = "119"; // TODO: the ProductFault codes
+            fault.Description = "Equipo en proceso de reparación, pendiente asignación";
+            fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+
+            foreach (string nombreRepuesto in pendientes.Split(new char[] { ',', ';'}, StringSplitOptions.RemoveEmptyEntries)) {
+
+                Repuesto repuesto= Repuesto.GetNombre(nombreRepuesto);
+
+                if (!string.IsNullOrEmpty(repuesto.Nombre))
+                {
+                    ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart();
+                    part.Part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPart();
+                    part.Part.Category = "MOBILEPHONE";
+                    part.Part.ProductClass = "PARTS";
+                    part.Part.Manufacturer = "SOMC";
+                    part.Part.Serialized = "NO";
                     part.Part.Code = repuesto.Codigo;
 
                     part.PartQty = 1;

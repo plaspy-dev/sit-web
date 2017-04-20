@@ -77,8 +77,9 @@ public class HuaweiUtils
 
         if (EndPoint.StartsWith("https", StringComparison.OrdinalIgnoreCase))
         {
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3;
-            ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback(CheckValidationResult);
+            httpWebRequest.ServerCertificateValidationCallback= new RemoteCertificateValidationCallback(CheckValidationResult);
+            /*ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3;
+            ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback(CheckValidationResult);*/
 
         }
         httpWebRequest.ContentType = "text/xml; charset=utf-8";

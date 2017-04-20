@@ -163,8 +163,7 @@
             <tr>
                 <td class="nowrap tdl">Aplica DOA</td>
                 <td><asp:Label runat="server" ID="LDOA" Font-Bold="true"></asp:Label></td>
-                <td class="tdl"></td>
-                <td class="tdr"></td>
+                <td class="tdr" colspan="2"><asp:Label runat="server" ID="LDOAD"></asp:Label></td>
             </tr>
             </asp:PlaceHolder>
             <tr>

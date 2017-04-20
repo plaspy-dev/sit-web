@@ -30,7 +30,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     public static Random random = new Random();
     public static Regex regexSpaces = new Regex("(\\s)+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     public static Regex regexDuplicated = new Regex("(\\W)(\\W{2,})", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    public CConectorMS conectorms = new CConectorMS();
+    // public CConectorMS conectorms = new CConectorMS();
 
     [Serializable]
     public class EstadoI {
@@ -251,10 +251,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             else TUsuario.Attributes["iadm"] = "1";
 
             string separator = string.Format("{0:x4}", Shared.GetCountSeparator());
-#if DEBUG
-            separator = "05b8";
-            TUsuario.Attributes["iadm"] = "";
-#endif
             ViewState["___c"] = separator;
             JavaScriptUtil.RegisterScriptBlock(Page, "___c", string.Format("___c=0x{0};", separator));
 
@@ -281,6 +277,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query += "samsungTicket";
                         query += "sonyOrder";
                         query += "appleTicket";
+                        query += "huawei_status";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -299,6 +296,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["samsungTicket"] = reader["samsungTicket"].ToString();
                             if (reader["sonyOrder"] != DBNull.Value)
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
+                            ViewState["huawei_status"] = reader["huawei_status"] != DBNull.Value ? reader["huawei_status"].ToString() : "0";
+                            PH.Visible = usuario.CanUpdate() && (string)ViewState["huawei_status"] != "0";
+
                             TTicket.Text= reader["samsungTicket"].ToString();
                             if (TTicket.Text.Length == 0)
                                 TTicket.Text= reader["appleTicket"].ToString();
@@ -1641,7 +1641,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             solicitud["removido"] = "SYSDATE()";
 
-                            if (conector.QueryMod(solicitud.GetUpdate("ods={0} AND removido='0000-00-00 00:00:00' AND (generated IS NULL OR generated!={1})", Query.GetValor(id), Query.GetValor(key))) == -1)
+                            if (conector.QueryMod(solicitud.GetUpdate("ods={0} AND removido='0000-00-00 00:00:00' AND (`generated` IS NULL OR `generated`!={1})", Query.GetValor(id), Query.GetValor(key))) == -1)
                             {
                                 LMensaje.Text = conector.LastError;
                                 return;
@@ -1900,16 +1900,48 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
             {
-                // if (fechaReparacion.Length > 0) {// ya no depende de la fecha de reparación con solo tocar la reparacion entonces se envia una actualizacion
+                query = new Query("ods");
+                bool save = false;
+                int status = 0;
+                int.TryParse((string)ViewState["huawei_status"], out status);
+                if (string.IsNullOrEmpty(fechaReparacion)) { // es una revision
+                    if (status == 0) { // ejecute la accion
+                        save = true;
+                    }
+                } else {
+                    if (status < 2 || status % 2 == 1 || (PH.Visible && DAccion.SelectedValue == "0"))
+                    {
+                        if(status==0)
+                            status=1;
+                        save = true;
+                    } else if (PH.Visible && DAccion.SelectedValue == "1") {// nuevo
+                        status++;
+                        save = true;
+                    }
+                }
+                if (save) {// ya no depende de la fecha de reparación con solo tocar la reparacion entonces se envia una actualizacion
                     if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
                     {
-                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
+                        if (!ESB.InsertWebService(conector, id, status > 2 ? status.ToString() : null, ESB.NombreWebService.HuaweiUpdate))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
                         }
                     }
-                // }
+                }
+                if (save || DAccion.SelectedValue == "1") // nuevo
+                {
+                    if (DAccion.SelectedValue == "1" && status % 2 == 1 && string.IsNullOrEmpty(fechaReparacion)) // es impar, entonces lo volvemos par
+                        status++;
+                    else if (DAccion.SelectedValue == "0" && status%2==0) // mantenemos el mimso numero no lo aumentamos, si es par
+                        status--;
+                    query["huawei_status"] = ++status;
+                    if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
             }
 
             // Ya se ha entregado un telefono
@@ -2269,7 +2301,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     }
 
     protected int GetRepuestosDisponibles(object repuestoId) {
-        return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
+        using(CConectorMS conectorms= new CConectorMS())
+            return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }
 
     protected void GRepuestos_RowDataBound(object sender, GridViewRowEventArgs e) {
