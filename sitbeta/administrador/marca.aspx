@@ -553,9 +553,11 @@
                                 </tr>
                                 <tr>
                                     <td>Código de servicio</td>
-                                    <td class="nw"><asp:TextBox runat="server" ID="TCCodigo"></asp:TextBox>
-                                        <span style="position: absolute;">Código de falla Sony</span>
-                                    </td>
+                                    <td class="nw"><asp:TextBox runat="server" ID="TCCodigo"></asp:TextBox></td>
+                                </tr>
+                                <tr>
+                                    <td>Código de falla</td>
+                                    <td><asp:TextBox runat="server" ID="TCodigoFalla"></asp:TextBox></td>
                                 </tr>
                                 <tr>
                                     <td>Nivel</td>
@@ -636,6 +638,7 @@
                                     <asp:BoundField HeaderText="Descripción" DataField="descripcion" SortExpression="descripcion" ItemStyle-Wrap="false" ItemStyle-Width="100%" />
                                     <asp:BoundField HeaderText="Nivel de reparación" DataField="nivel" SortExpression="nivel" ItemStyle-Wrap="false" ItemStyle-HorizontalAlign="Right" />
                                     <asp:BoundField HeaderText="Código de servicio" DataField="extra" SortExpression="extra" ItemStyle-Wrap="false" />
+                                    <asp:BoundField HeaderText="Código de falla" DataField="szParametro3" SortExpression="szParametro3" ItemStyle-Wrap="false" />
                                     <asp:TemplateField HeaderText="Barra" SortExpression="parametro2">
                                         <ItemTemplate>
                                             <asp:CheckBox runat="server" ID="C" Checked='<%# Eval("parametro2")!=DBNull.Value %>' />
@@ -653,6 +656,7 @@
                                         ,CONCAT(shared.nombre, ' - ',SUBSTRING_INDEX(shared.descripcion, '?', 1)) AS completo
                                         ,shared.nombre
                                         ,shared.extra
+                                        ,shared.szParametro3
                                         ,estadof.nombre AS estadof
                                         ,shared.parametro2
                                         FROM shared 

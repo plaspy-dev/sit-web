@@ -184,7 +184,7 @@ public class JavaScriptUtil
                 }
                 }
             });";
-            return jsextend + "setTimeout(function() { $('"
+            return jsextend + "setTimeout(function() { var value= $('" + selector + "').val(); $('"
                 + selector
                 + "').inputmask('"
                 + selectorname
@@ -194,9 +194,10 @@ public class JavaScriptUtil
                 + @" })
                 .tooltip()
                 .focusout(function() {
-                    $('.ui-tooltip').hide();
-                    $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
-                }).focusout();
+                    $(this).attr('data-original-title',$(this).inputmask('getemptymask')).tooltip('hide');
+                    /*$('.ui-tooltip').hide();
+                    $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');*/
+                }).focusout().val(value);
                 }, 100);";
         }
     }
@@ -263,7 +264,9 @@ public class JavaScriptUtil
                     }
                 }
             });";
-            return jsextend+ "setTimeout(function() { $('#"
+            return jsextend+ "setTimeout(function() { var value=$('#"
+                + text.ClientID
+                + "').val(); $('#"
                 + text.ClientID
                 + "').inputmask('"
                 + text.ID
@@ -273,9 +276,10 @@ public class JavaScriptUtil
                 + @" })
                 .tooltip()
                 .focusout(function() {
-                    $('.ui-tooltip').hide();
-                    $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');
-                }).focusout();
+                    $(this).attr('data-original-title',$(this).inputmask('getemptymask')).tooltip('hide');
+                    /*$('.ui-tooltip').hide();
+                    $(this).tooltip('option', 'content',$(this).inputmask('getemptymask')).tooltip('close');*/
+                }).focusout().val(value);
                 }, 100);";
         }
     }

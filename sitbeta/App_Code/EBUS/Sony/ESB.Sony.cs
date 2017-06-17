@@ -123,7 +123,11 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 info.ReturnedProduct.PopDate = (DateTime)reader["compra"];
                 info.ReturnedProduct.PopAttached = "YES";
                 info.ReturnedProduct.PopSupplier = "Claro"; // Not Mandatory, POP Supplier is the Supplier/vendor of the proof of purchase.
-            } catch { }
+            } catch {
+                return null; // solo dentro de garantia
+            }
+            if (info.ReturnedProduct.PopDate == null)
+                return null; // solo dentro de garantia
         }
 
         query = new Query("empleados");
@@ -423,6 +427,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
         query = new Query("fechas");
 
+        query += "ingreso";
         query += "elaboracion";
         query += "reparacion";
 
@@ -430,6 +435,12 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         if (reader != null && reader.Read())
         {
             process.ProcessDate = (DateTime)(reader[reader["reparacion"] == DBNull.Value ? "elaboracion" : "reparacion"]);
+            if (process.ProcessDate.Hour == 0 && process.ProcessDate.Minute == 0) {
+                DateTime ingreso = (DateTime)reader["ingreso"];
+                process.ProcessDate= process.ProcessDate.Add(ingreso.TimeOfDay).AddMinutes(1);
+                if (process.ProcessDate > DateTime.Now)
+                    process.ProcessDate = DateTime.Now.AddSeconds(-5);
+            }
         }
 
         string pendientes=null;
@@ -631,9 +642,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 }
 
                 // OrganizationExample21 does not implement product fault
-                if (string.IsNullOrEmpty(fault.Category) && !string.IsNullOrEmpty(creparacion.Extra))
+                if (string.IsNullOrEmpty(fault.Category) && !string.IsNullOrEmpty(creparacion.szParametro3))
                 {
-                    Match match= SonyUtils.RegexFault.Match(creparacion.Extra);
+                    Match match= SonyUtils.RegexFault.Match(creparacion.szParametro3);
                     if (match.Success) {
                         fault.Category = match.Groups[1].Value; // TODO: the ProductFault categories
                         fault.Code = match.Groups[2].Value; // TODO: the ProductFault codes
@@ -665,13 +676,13 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     if ((creparacion.Nombre == "11" || creparacion.Nombre == "36") && !string.IsNullOrEmpty(codigoreparacion)) {
                         creparacion= Shared.Get(Shared.Tipos.CodigosReparacion).Find(x=> x.parametro1!=null && x.parametro1.ToString()==SonyUtils.SonyId && x.Nombre==codigoreparacion) ?? creparacion;
                     }
-                    Service.Code = creparacion.Nombre; // TODO: Request services codes
+                    Service.Code = creparacion.Extra; // TODO: Request services codes
                     Service.Description = creparacion.Descripcion; // Free texto description
                     services.Add(Service);
                 }
 
 
-                if (!string.IsNullOrEmpty(repuesto.Id))
+                if (!string.IsNullOrEmpty(repuesto.Id) && !repuesto.Nombre.StartsWith("E0"))
                 {
                     ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart();
                     part.Part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPart();
@@ -703,7 +714,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
                 Repuesto repuesto= Repuesto.GetNombre(nombreRepuesto);
 
-                if (!string.IsNullOrEmpty(repuesto.Nombre))
+                if (!string.IsNullOrEmpty(repuesto.Nombre) && !repuesto.Nombre.StartsWith("E0"))
                 {
                     ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPart();
                     part.Part = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPart();

@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Envío teléfonos al taller</title>
+<link rel="Stylesheet" type="text/css" href="../css/imprimir.css" />
+<script type="text/javascript" src="../js/jquery-1.11.1.min.js"></script>
+<style type="text/css">
+	.gr td,.ga td {
+		mso-number-format:\@;
+		page-break-inside: avoid;
+	    -webkit-region-break-inside: avoid;
+	}
+	@media print {
+		thead { display: table-header-group; }
+		tfoot { display: table-footer-group; }
+		tbody {display: table-row-group;}
+	}
+</style>
+</head>
+<body>
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr>
+<td align="center">
+<table style="border: 1px #AAA solid;border-radius: 5px; width:100%">
+<tr>
+<td align="left">
+<table cellpadding="0" cellspacing="0" style="width: 100%">
+	<thead>
+        <tr>
+          <td width="133" rowspan="2"><img src="../img/logo.gif" alt="logo" width="115" height="75" /></td>
+          <td align="center">FMT-SLR-001</td>
+          <td width="1" align="right" valign="bottom"><span class="nw">2017-02-01</span></td>
+        </tr>
+        <tr>
+          <td align="center"><span class="titulo">ENVÍO DE TELÉFONOS AL TALLER</span></td>
+          <td align="right" class="nw" valign="top">Versión 001</td>
+        </tr>
+        <tr>
+          <td colspan="3"><hr /></td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td colspan="3" align="center">$GTelefonos$</td>
+        </tr>
+        <tr>
+          <td colspan="3" align="center"><hr /></td>
+        </tr>
+        <tr>
+        	<td><b>NOTA:</b></td>
+            <td colspan="2">Se le debe informar al usuario en el momento de ingreso y entrega que el Centro de Servicio Tecnico no se hace responsable por la perdida de la información de ninguno de los equipos si esta llegase a suceder dentro del proceso de revisión y/o reparación.</td>
+        </tr>
+        <tr>
+          <td colspan="3" align="center"><hr /></td>
+        </tr>
+        <tr>
+        	<td>FECHA</td>
+            <td><b>$TFecha$</b></td>
+        </tr>
+        <tr>
+        	<td>GUIA No.</td>
+            <td><b>$HGuia$</b></td>
+        </tr>
+        <tr>
+        	<td>CIUDAD ORIGEN</td>
+            <td><b>$DCAC$</b></td>
+        </tr>
+        <tr>
+        	<td>NOMBRE DISTRIBUIDOR</td>
+            <td><b>$szNombreDistribuidor$</b></td>
+        </tr>
+        <tr>
+        	<td>TOTAL EQUIPOS</td>
+            <td><b>$szTotalEquipos$</b></td>
+        </tr>
+        <tr>
+        	<td class="nw">NOMBRE PERSONA QUE ENVÍA</td>
+            <td><b>$LUsuario$</b></td>
+        </tr>
+	</tbody>
+    <tfoot>
+        <tr>
+        	<td colspan="3">
+                <div id="bl">$LUsuario$</div>
+                <div id="br">$szFechaActual$</div>
+            </td>
+        </tr>
+    </tfoot>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>

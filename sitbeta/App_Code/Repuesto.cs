@@ -51,6 +51,30 @@ public class Repuesto
         return item;
     }
 
+    public static Repuesto GetLikeNombre(string nombre)
+    {
+        if (string.IsNullOrEmpty(nombre))
+            return new Repuesto();
+        Repuesto item = (Repuesto)Cache.Get("rlin_" + nombre);
+        if (item == null)
+        {
+            using (CConector conector = new CConector())
+            {
+                item = new Repuesto();
+
+                Query query = new Query("items");
+
+                query += "id";
+
+                MySqlDataReader reader = conector.Query(query.GetSelect("nombre LIKE '" + nombre + "%' AND szReservado!=-1"));
+                if (reader != null && reader.Read())
+                    item = Get(reader["id"].ToString());
+                Cache.Set("rlin_" + nombre, item);
+            }
+        }
+        return item;
+    }
+
     public static Repuesto GetUNOE(string id) {
 
         if (string.IsNullOrEmpty(id))

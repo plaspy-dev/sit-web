@@ -54,20 +54,15 @@ public class Guia
         try { return DateTime.Parse(date, cultureen); } catch { }
         return null;
     }
-    
-    public static bool UpdateGuia(Conector conector, InformacionGuiaMov info, object ciudad=null) {
 
-        if (info.IdEstAct == 0)
-        { // no existe
-            return false;
-        }
+    public static DateTime? SaveGuia(Conector conector, InformacionGuiaMov info) {
 
         InformacionMov movimiento = null;
         DateTime? fechaestado = ParseDate(info.FecEst);
         if (fechaestado == null)
-            return false;
+            return null;
 
-        try { movimiento = info.Mov.Last(); } catch { return false; }
+        try { movimiento = info.Mov.Last(); } catch { return null; }
 
         Query guia = new Query("guia");
 
@@ -78,12 +73,47 @@ public class Guia
         guia["resultado"] = JsonConvert.SerializeObject(info, SITVersion.JSONFormating);
 
         if (conector.QueryMod(guia.GetInsert(true)) == -1)
-            return false;
+            return null;
 
         Clean(info.NumGui);
 
         UpdateEstado(conector, Shared.Tipos.EstadoGuia, info.IdEstAct.ToString(), info.EstAct);
         UpdateEstado(conector, Shared.Tipos.ProcesoGuia, movimiento.IdProc.ToString(), movimiento.NomMov);
+
+        return fechaestado;
+    }
+
+    public static bool UpdateGuiaEnvio(Conector conector, InformacionGuiaMov info)
+    {
+        if (info.IdEstAct == 0)
+        { // no existe
+            return false;
+        }
+
+        DateTime? fechaestado = SaveGuia(conector, info);
+        if (fechaestado == null)
+            return false;
+
+        Query query = new Query("envio");
+
+        query["llegada"] = Query.GetMySQLDateFormat(fechaestado.Value, true);
+
+        if (conector.QueryMod(query.GetUpdate("guia=" + Query.GetValor(info.NumGui)), false, fechaestado) == -1)
+            return false;
+
+        return true;
+    }
+
+    public static bool UpdateGuia(Conector conector, InformacionGuiaMov info, object ciudad=null) {
+
+        if (info.IdEstAct == 0)
+        { // no existe
+            return false;
+        }
+
+        DateTime? fechaestado= SaveGuia(conector, info);
+        if (fechaestado == null)
+            return false;
 
         if (ciudad != null && ciudad == DBNull.Value) {// Es una regional
 

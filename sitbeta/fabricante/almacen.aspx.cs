@@ -6,13 +6,12 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using SDG.Componentes;
 using System.IO;
-// using System.IO.Compression;
+using System.IO.Compression;
 using System.Configuration;
 using Amazon;
 using Amazon.S3;
 using Amazon.S3.Transfer;
 using Amazon.S3.Model;
-using Ionic.Zip;
 
 public partial class fabricante_almacen : System.Web.UI.Page
 {
@@ -178,12 +177,13 @@ public partial class fabricante_almacen : System.Web.UI.Page
             HttpPostedFile file = Request.Files[i];
             string filename = FirstCharToUpper(Path.GetFileName(file.FileName));
             if (filename.ToLower().EndsWith(".zip")) {
-                using (ZipFile zip = ZipFile.Read(file.InputStream)) {
-                    foreach (var entry in zip) {
+                using(ZipArchive zip= new ZipArchive(file.InputStream, ZipArchiveMode.Read)) {
+                    foreach (var entry in zip.Entries) {
+                        using(Stream zipStream=entry.Open())
                         using (MemoryStream stream = new MemoryStream())
                         {
-                            entry.Extract(stream);
-                            UploadFile(marcas, stream, FirstCharToUpper(entry.FileName));
+                            zipStream.CopyTo(stream);
+                            UploadFile(marcas, stream, FirstCharToUpper(entry.Name));
                         }
                     }
                 }

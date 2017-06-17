@@ -143,6 +143,13 @@ public partial class administrador_Default : System.Web.UI.Page
                     comentarios.Visible =
                     CNecesita2.Visible = true;
                     break;
+                case (int)Shared.Tipos.InspeccionFisica:
+                    CNecesita.Visible = true;
+                    DataControlField pdv = GResultado.GetGridColumn("Necesita1");
+                    pdv.Visible = true;
+                    pdv.HeaderText= 
+                    CNecesita.Text = "PDV";
+                    break;
                 case (int)Shared.Tipos.EstadoInspeccionFisica:
                     PParametro2.Visible = true;
                     DataControlField codigo = GResultado.GetGridColumn("Fotos Requeridas");
@@ -159,6 +166,12 @@ public partial class administrador_Default : System.Web.UI.Page
                     PszReservado.Visible = true;
                     LszReservado.Text = "Código Samsung";
                     GResultado.GetGridColumn("Código").Visible = true;
+                    DataControlField transporteaereo = GResultado.GetGridColumn("Necesita1");
+
+                    transporteaereo.Visible =
+                    CNecesita.Visible = true;
+                    transporteaereo.HeaderText= 
+                    CNecesita.Text = "Transporte aéreo";
                     break;
                 case (int)Shared.Tipos.ParametrosCambioDeServicio:
                     PszReservado.Visible = true;
@@ -459,6 +472,9 @@ public partial class administrador_Default : System.Web.UI.Page
             TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
 
         switch (Convert.ToInt32(HTipo.Value)) {
+            case (int)Shared.Tipos.InspeccionFisica:
+                CNecesita.Checked = info.parametro1 == 1;
+                break;
             case (int)Shared.Tipos.ResultadoCalidad:
             case (int)Shared.Tipos.ResultadoReclamacion:
                 if (info.parametro1 != null)
@@ -472,6 +488,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 break;
             case (int)Shared.Tipos.Ciudades:
                 TszReservado.Text= info.szReservado;
+                CNecesita.Checked = info.parametro1 == 1;
                 break;
             case (int)Shared.Tipos.ParametrosCambioDeServicio:
                 TszReservado.Text = info.szReservado;

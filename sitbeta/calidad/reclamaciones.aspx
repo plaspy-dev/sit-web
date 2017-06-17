@@ -75,7 +75,7 @@
             AND (descripcion.estado IS NOT NULL OR descripcion.propiedadesEx IS NOT NULL)
             AND NOT EXISTS (SELECT 1 FROM movimiento WHERE movimiento.id=fechas.id AND movimiento.enviof IS NULL)
             ORDER BY ureclamacion,
-            IFNULL(fechas.reparacion,fechas.revision)
+            IFNULL(fechas.reparacion,fechas.elaboracion)
             LIMIT 50">
             <SelectParameters>
                 <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" /> 

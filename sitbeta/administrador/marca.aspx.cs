@@ -446,6 +446,7 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = descripcion;
             query["extra"] = TCCodigo.Text;
             query["szReservado"] = LMarcas.SelectedValue;
+            query["szParametro3"] = TCodigoFalla.Text;
             query["parametro1"] = LMarcas.SelectedValue;
             query["parametro2"] = CReparacionBarra.Checked ? "1" : "";
 
@@ -502,9 +503,10 @@ public partial class administrador_marca : System.Web.UI.Page
         GCodigos.SelectedIndex = -1;
         ViewState["codigo"] = null;
         CReparacionBarra.Checked = false;
-        TCodigo.Text = 
-        TCDescripcion.Text = 
-        TCCodigo.Text = 
+        TCodigo.Text =
+        TCDescripcion.Text =
+        TCCodigo.Text =
+        TCodigoFalla.Text = 
         TCNivel.Text = "";
         foreach (ListItem item in CRepuestos.Items)
             item.Selected = false;
@@ -521,6 +523,7 @@ public partial class administrador_marca : System.Web.UI.Page
         TCodigo.Text = info.Nombre;
         TCDescripcion.Text = info.Descripcion.Split('?')[0];
         TCCodigo.Text = info.Extra;
+        TCodigoFalla.Text = info.szParametro3;
         TCNivel.Text = "";
         CReparacionBarra.Checked = info.parametro2 != null;
         try { TCNivel.Text = info.Descripcion.Split('?')[1]; } catch { }

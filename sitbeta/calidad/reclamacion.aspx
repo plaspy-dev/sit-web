@@ -22,6 +22,10 @@
             <td class="nw"><asp:Label runat="server" Font-Bold="true" ID="LEstado"></asp:Label></td>
             <td colspan="2" class="nw"><asp:Label runat="server" ID="LEstadoF" Font-Bold="true"></asp:Label></td>
         </tr>
+        <tr>
+            <td>Observaciones</td>
+            <td colspan="3" style="max-width: 500px"><asp:Label runat="server" ID="LObs"></asp:Label></td>
+        </tr>
         <asp:PlaceHolder runat="server" ID="PH">
         <tr>
             <td colspan="5" class="tdHeader"><div>Reclamaciones</div></td>

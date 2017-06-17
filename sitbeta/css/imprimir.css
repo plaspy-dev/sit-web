@@ -63,3 +63,15 @@ body {
 .hide, .h {
     display: none;
 }
+.tdr {
+    border-right: 1px #AAA solid;
+}
+.tdl {
+    border-left: 1px #AAA solid;
+}
+.tdb {
+    border-bottom: 1px #AAA solid;
+}
+.tdt {
+    border-top: 1px #AAA solid;
+}

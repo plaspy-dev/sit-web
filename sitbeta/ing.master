@@ -225,7 +225,7 @@
           <asp:UpdatePanel ID="UpdatePanel1" runat="server" UpdateMode="Always" runat="server">
     <ContentTemplate>
     <div class="hidet" id="dalerta" title="Alerta">
-        <asp:label runat="server" Id="LAlerta" Text="Mensaje de prueba"></asp:label>
+        <asp:label runat="server" Id="LAlerta" Text=""></asp:label>
     </div>
     </ContentTemplate>
     </asp:UpdatePanel>
@@ -238,22 +238,9 @@
             </li>
         </ItemTemplate>
     </asp:Repeater>
+    <asp:UpdatePanel runat="server" ID="UM" UpdateMode="Always"><ContentTemplate></ContentTemplate></asp:UpdatePanel>
     </form>
     <script type="text/javascript">
-        prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_beginRequest(function(sender, args) {
-            if (g_OpenDialog) {
-                $(g_OpenDialog).dialog("close");
-                g_OpenDialog = null;
-            }
-            $("#loading").show();
-        });
-
-        prm.add_pageLoaded(function(sender, args) {
-
-            inicio();
-            $("#loading").hide();
-        });
         // reemplazamos la funcion de validacion de ASP
         function ValidatorOnChange(event) {
             if (!event) {

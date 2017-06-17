@@ -254,14 +254,14 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                             query = new Query("clienteods");
 
-                            query += "documento";
-                            query += "telefono";
-                            query += "direccion";
-                            query += "email";
-                            query += "nombre";
-                            query += "tipo";
+                            query["documento"] = "IF(fechas.ingreso+INTERVAL 1 YEAR>NOW(),documento, NULL)";
+                            query["telefono"] = "IF(fechas.ingreso+INTERVAL 1 YEAR>NOW(),telefono, NULL)";
+                            query["direccion"] = "IF(fechas.ingreso+INTERVAL 1 YEAR>NOW(),direccion, NULL)";
+                            query["email"] = "IF(fechas.ingreso+INTERVAL 1 YEAR>NOW(),email, NULL)";
+                            query += "clienteods.nombre";
+                            query += "clienteods.tipo";
 
-                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("clienteods.ods=" + Query.GetValor(TODS.Text), "LEFT JOIN fechas ON (fechas.id=clienteods.ods)"), TODS.Text));
                             if (reader != null && reader.Read())
                             {
                                 TDocumento.Text = reader["documento"].ToString();
@@ -973,7 +973,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         }
                     }
 
-                    if (!PageState.SaveODS(conector, ods, PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
+                    if (!PageState.SaveODS(conector, ods, usuario.Id, PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
                     {
                         LMensaje.Text = conector.LastError;
                         return;
@@ -1190,7 +1190,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
-                if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
+                if (!PageState.SaveODS(conector, (string)ViewState["ods"], usuario.Id, PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
                 {
                     LMensaje.Text = conector.LastError;
                     return;
@@ -1245,7 +1245,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     }
                 }
 
-                if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId)
+                if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId && TCompra.Text.Length>0 && ViewState["sonyOrder"]==null)
                 {
                     if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyCreateInitial))
                     {

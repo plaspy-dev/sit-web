@@ -116,6 +116,12 @@
                 </td>
             </tr>
             <tr>
+                <td class="tdl">Entregado a</td>
+                <td class="tdr"><asp:Label runat="server" Font-Bold="true" ID="LEntregadoA"></asp:Label></td>
+                <td></td>
+                <td class="tdr"></td>
+            </tr>
+            <tr>
                 <td colspan="2" class="tdHeader" width="50%" align="center"><div>Ingreso</div></td>
                 <td colspan="2" class="tdHeader" width="50%" align="center"><div>Teléfono</div></td>
             </tr>

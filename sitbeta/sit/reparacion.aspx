@@ -249,8 +249,8 @@
             }
         }).change();
 
-        $("#trDoa").toggle(estadoFinal);
-        $("#<%= RD.ClientID%>").enableValidator(estadoFinal);
+        /*$("#trDoa").toggle(estadoFinal);
+        $("#<%= RD.ClientID%>").enableValidator(estadoFinal);*/
 
         $("#<%= RDOA.ClientID %>_0,#<%= RDOA.ClientID %>_1").change(function() {
             var checked=$("#<%= RDOA.ClientID %>_1").is(":checked"); // no
@@ -462,7 +462,7 @@
                     ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                     SelectCommand="(SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre 
                                         FROM usuarios 
-                                        WHERE (@usuario=0 OR @usuario=id) AND grupo IN (3,4229) AND estado IS NULL
+                                        WHERE (@usuario=0 OR @usuario=id) AND grupo IN (2,3,4229,4231) AND estado IS NULL
                                     ) UNION (SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) FROM usuarios WHERE @usuario=0 AND id=16602) -- agregamos al fabricante
                                     ORDER BY nombre;">
                                     <SelectParameters>
@@ -723,7 +723,7 @@
                     <asp:SqlDataSource ID="SParametro" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=@nReservado AND szReservado IS NULL ORDER BY nombre)">
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=@nReservado AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre)">
                         <SelectParameters>
                             <asp:Parameter Name="nReservado" />
                         </SelectParameters>
@@ -758,7 +758,7 @@
                     <asp:SqlDataSource ID="SMotivo" runat="server" 
                         ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
                         ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
-                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=42 AND szReservado IS NULL ORDER BY nombre)">
+                        SelectCommand="(SELECT '' AS id,'(Ninguno)' AS nombre) UNION (SELECT CAST(id AS CHAR), nombre FROM shared WHERE nReservado=42 AND (szReservado IS NULL OR szReservado!=-1) ORDER BY nombre)">
                     </asp:SqlDataSource>
                 </ContentTemplate>
                 <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
@@ -932,12 +932,25 @@
                             </Triggers>
                         </asp:UpdatePanel>
                     </td>
-                    <td><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+                    <td><asp:TextBox runat="server" ID="TUsuario" TextMode="MultiLine" Rows="1" Width="100%" CssClass="autogrow"></asp:TextBox></td>
                 </tr>
                 <tr class="altrow">
                     <td valign="top">Centro de servicio</td>
-                    <td><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="98%" CssClass="autogrow"></asp:TextBox></td>
+                    <td><asp:TextBox runat="server" ID="TCentro" TextMode="MultiLine" Rows="1" Width="100%" CssClass="autogrow"></asp:TextBox></td>
                 </tr>
+                <asp:PlaceHolder runat="server" ID="PR" Visible="false">
+                <tr>
+                    <td>Reclamaciones</td>
+                    <td>
+                        <table width="100%">
+                            <tr>
+                                <td width="100%"><asp:TextBox runat="server" ID="TReclamacion" TextMode="MultiLine" Rows="1" Width="100%" CssClass="autogrow"></asp:TextBox></td>
+                                <td style="vertical-align: top;"><asp:Button runat="server" ID="BReclamacion" Text="Actualizar" CausesValidation="false" OnClick="BReclamacion_Click" /></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                </asp:PlaceHolder>
             </table>
         </td>
     </tr>

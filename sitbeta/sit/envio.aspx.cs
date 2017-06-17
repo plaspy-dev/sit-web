@@ -170,6 +170,15 @@ public partial class sit_envio : System.Web.UI.Page
                                 else LDisponible.Text = "Teléfono en reparación";
                             }
 
+                            query = new Query("clienteods");
+
+                            query += "documento";
+
+                            reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
+                            if (reader != null && reader.Read()) {
+                                ViewState["documento"] = reader["documento"].ToString();
+                            }
+
                             query = new Query("empleados");
 
                             query += "sucursal";
@@ -380,6 +389,8 @@ public partial class sit_envio : System.Web.UI.Page
                                     if (cacinfo != null && !string.IsNullOrEmpty(cacinfo.Direccion))
                                     {
                                         HGE.Visible = !TGuiaEnvio.ReadOnly && TGuiaEnvio.Enabled;
+                                        HGD.Visible = !TGuiaDevol.ReadOnly && TGuiaDevol.Enabled;
+                                    } else if (Cliente.GetCliente((string)ViewState["documento"]) != null) {
                                         HGD.Visible = !TGuiaDevol.ReadOnly && TGuiaDevol.Enabled;
                                     }
                                 }
@@ -702,7 +713,7 @@ public partial class sit_envio : System.Web.UI.Page
         Shared.FillDropDown(DObservaciones, Shared.Tipos.DomicilioObservaciones, DStatus.SelectedValue);
     }
 
-    public static bool GenerarGuia(CConector conector, TextBox tguia, Label message, List<string> GuiasGeneradas, string ods, string observaciones, string remitente, string destino) {
+    public static bool GenerarGuia(CConector conector, TextBox tguia, Label message, List<string> GuiasGeneradas, string ods, string observaciones, string remitente, string destino, bool cliente) {
 
         if (tguia.Text != GuiaGenerate || !tguia.Enabled || tguia.ReadOnly)
             return true;
@@ -724,7 +735,8 @@ public partial class sit_envio : System.Web.UI.Page
         }
         try
         {
-            string guia = GenerarServientrega.GenerateGuia(conector, Shared.Get(remitente), Shared.Get(destino), ods, observaciones);
+            string guia = cliente ? GenerarServientrega.GenerateGuia(conector, Shared.Get(remitente), Cliente.GetCliente(destino), ods, observaciones)
+                : GenerarServientrega.GenerateGuia(conector, Shared.Get(remitente), Shared.Get(destino), ods, observaciones);
             if (string.IsNullOrEmpty(guia)) {
                 message.Text = "No se pudo generar guía";
                 return false;
@@ -776,12 +788,17 @@ public partial class sit_envio : System.Web.UI.Page
             string id = ViewState["ods"].ToString();
 
             if(HGE.Visible)
-                if (!GenerarGuia(conector, TGuiaEnvio, LMensaje, GuiasGeneradas, id, id, cac.Id, DDestino.SelectedValue))
+                if (!GenerarGuia(conector, TGuiaEnvio, LMensaje, GuiasGeneradas, id, id, cac.Id, DDestino.SelectedValue, false))
                     return;
 
-            if(HGD.Visible)
-                if (!GenerarGuia(conector, TGuiaDevol, LMensaje, GuiasGeneradas, id, id, string.IsNullOrEmpty(cac.szReservado) ? cac.Id : DDestino.SelectedValue, DRetorno.SelectedValue))
+            if (HGD.Visible)
+            {
+                if (!GenerarGuia(conector, TGuiaDevol, LMensaje, GuiasGeneradas, id, id
+                    , string.IsNullOrEmpty(cac.szReservado) ? Shared.CAC_INTERNO : DDestino.SelectedValue
+                    , string.IsNullOrEmpty(cac.szReservado) ? (string)ViewState["documento"] : DRetorno.SelectedValue
+                    , string.IsNullOrEmpty(cac.szReservado)))
                     return;
+            }
 
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             conector.StartTransaction();
@@ -1026,7 +1043,7 @@ public partial class sit_envio : System.Web.UI.Page
                 return;
             }
 
-            if (!PageState.SaveODS(conector, id, PageState.TipoDigitacion.Envio, (byte[])ViewState["original"]))
+            if (!PageState.SaveODS(conector, id, usuario.Id, PageState.TipoDigitacion.Envio, (byte[])ViewState["original"]))
             {
                 LMensaje.Text = conector.LastError;
                 return;
@@ -1281,6 +1298,19 @@ public partial class sit_envio : System.Web.UI.Page
                     LModelo.Text = Shared.Get(reader["modelo"].ToString()).Nombre;
                 }
 
+                query = new Query("clienteods");
+
+                query += "documento";
+
+                reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODSM.Text)));
+                if (reader != null && reader.Read())
+                {
+                    if (string.IsNullOrEmpty((string)ViewState["documento"]))
+                        ViewState["documento"] = reader["documento"].ToString();
+                    else if ((string)ViewState["documento"] != reader["documento"].ToString())
+                        ViewState["documento"] = "-1";
+                }
+
                 EnableFields();
                 UpdateValidators();
             } else {
@@ -1296,6 +1326,8 @@ public partial class sit_envio : System.Web.UI.Page
                     if (cacinfo != null && !string.IsNullOrEmpty(cacinfo.Direccion))
                     {
                         HGE.Visible = !TGuiaEnvio.ReadOnly && TGuiaEnvio.Enabled;
+                        HGD.Visible = !TGuiaDevol.ReadOnly && TGuiaDevol.Enabled;
+                    } else if (Cliente.GetCliente((string)ViewState["documento"]) != null) {
                         HGD.Visible = !TGuiaDevol.ReadOnly && TGuiaDevol.Enabled;
                     }
                 }
@@ -1366,12 +1398,16 @@ public partial class sit_envio : System.Web.UI.Page
             List<string> GuiasGeneradas = new List<string>();
 
             if (HGE.Visible)
-                if (!GenerarGuia(conector, TGuiaEnvio, LMensaje, GuiasGeneradas, odss.Count > 0 ? odss[0].ODS : " ", odss.Count + " ODSs", cac.Id, DDestino.SelectedValue))
+                if (!GenerarGuia(conector, TGuiaEnvio, LMensaje, GuiasGeneradas, odss.Count > 0 ? odss[0].ODS : " ", odss.Count + " ODSs", cac.Id, DDestino.SelectedValue, false))
                     return;
 
             if (HGD.Visible)
-                if (!GenerarGuia(conector, TGuiaDevol, LMensaje, GuiasGeneradas, odss.Count > 0 ? odss[0].ODS : " ", odss.Count + " ODSs", string.IsNullOrEmpty(cac.szReservado) ? cac.Id : DDestino.SelectedValue, DRetorno.SelectedValue))
+            {
+                if (!GenerarGuia(conector, TGuiaDevol, LMensaje, GuiasGeneradas, odss.Count > 0 ? odss[0].ODS : " ", odss.Count + " ODSs"
+                    , string.IsNullOrEmpty(cac.szReservado) ? Shared.CAC_INTERNO : DDestino.SelectedValue
+                    , string.IsNullOrEmpty(cac.szReservado) ? (string)ViewState["documento"] : DRetorno.SelectedValue, string.IsNullOrEmpty(cac.szReservado)))
                     return;
+            }
 
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
             Query query = new Query("movimiento");

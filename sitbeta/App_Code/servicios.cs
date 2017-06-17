@@ -77,7 +77,7 @@ public class servicios : System.Web.Services.WebService
         List<JSon> lista = new List<JSon>();
         using (CConector conector = new CConector())
         {
-            string g = string.Format(" AND grupo IN ({0},{1}) ", (int)CUsuario.Grupos.Tecnicos, (int)CUsuario.Grupos.TecnicoCAV);
+            string g = string.Format(" AND grupo IN ({0},{1},{2},{3}) ", (int)CUsuario.Grupos.Tecnicos, (int)CUsuario.Grupos.TecnicoCAV, (int)CUsuario.Grupos.Digitadores, (int)CUsuario.Grupos.AsistenteOperativo);
             string query = "SELECT id,CONCAT(RIGHT(documento,4),' - ',nombre) AS nombre FROM usuarios WHERE estado IS NULL " + g;
             string[] split = q.Trim().Split(new Char[] { ' ', '\0' });
 

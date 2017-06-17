@@ -551,7 +551,7 @@ public class Shared
         string Iddepartamento = (string)Cache.Get("nc_" + ciudad);
         if (Iddepartamento == null)
         {
-            Iddepartamento = conector.QueryString("SELECT id FROM shared WHERE nReservado=1 AND nombre={0};", Query.GetValor(ciudad));
+            Iddepartamento = conector.QueryString("SELECT id FROM shared WHERE nReservado=1 AND nombre={0} AND (szReservado IS NULL OR szReservado!=-1);", Query.GetValor(ciudad));
             Cache.Set("nc_" + ciudad, Iddepartamento);
         }
         return Shared.Get(Iddepartamento);

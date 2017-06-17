@@ -194,13 +194,31 @@ public class PageState
         return null;
     }
 
-    public static bool SaveODS(CConector conector, string ods, TipoDigitacion tipo, byte[] original)
+    public static bool SaveODS(CConector conector, string ods, string idUser, TipoDigitacion tipo, byte[] original)
     {
-        if (original == null || string.IsNullOrEmpty(ods))
-            return true;
-        Query query = new Query("digitacion");
-        query.AddCampo("contenido", string.Format("COMPRESS({0})", Query.GetValor(UTF8Encoding.UTF8.GetString(Serializar.Decompress(original)))), false);
+        if (SITVersion.NewPrivileges)
+        {
+            if (string.IsNullOrEmpty(ods))
+                return true;
+            Query query = new Query("digitacion");
 
-        return conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(ods) + " AND tipo=" + ((int)tipo).ToString() + " ORDER BY fecha DESC LIMIT 1")) != -1;
+            query["ods"] = ods;
+            query["digitadori"] = idUser;
+            query["fecha"] = "NOW()";
+            query["tipo"] = (int)tipo;
+
+            if (original != null)
+                query.AddCampo("contenido", string.Format("COMPRESS({0})", Query.GetValor(UTF8Encoding.UTF8.GetString(Serializar.Decompress(original)))), false);
+
+            return conector.QueryMod(query.GetInsert()) != -1;
+            // return conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(ods) + " AND tipo=" + ((int)tipo).ToString() + " ORDER BY fecha DESC LIMIT 1")) != -1;
+        } else {
+            if (original == null || string.IsNullOrEmpty(ods))
+                return true;
+            Query query = new Query("digitacion");
+            query.AddCampo("contenido", string.Format("COMPRESS({0})", Query.GetValor(UTF8Encoding.UTF8.GetString(Serializar.Decompress(original)))), false);
+
+            return conector.QueryMod(query.GetUpdate("ods=" + Query.GetValor(ods) + " AND tipo=" + ((int)tipo).ToString() + " ORDER BY fecha DESC LIMIT 1")) != -1;
+        }
     }
 }

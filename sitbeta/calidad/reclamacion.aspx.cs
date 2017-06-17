@@ -65,6 +65,15 @@ public partial class calidad_reclamacion : System.Web.UI.Page
                     ViewState["reparacion"] = reader["reparacion"].ToString();
                 }
 
+                query = new Query("ods");
+
+                query += "observacionUsuario";
+                reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(TODS.Text)));
+                if (reader != null && reader.Read())
+                {
+                    LObs.Text = reader["observacionUsuario"].ToString();
+                }
+
                 query = new Query("descripcion");
 
                 query += "PropiedadesEx";

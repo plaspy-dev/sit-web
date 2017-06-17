@@ -23,6 +23,18 @@ public partial class ESB
         return Query.GetMySQLDateFormat(date, horas);
     }
 
+    public static string _GetDeviceCode(string value, int index, int index2) {
+
+        if (string.IsNullOrEmpty(value))
+            return null;
+        string[] values = value.Split(';');
+        if (values.Length > index)
+            return values[index];
+        if (values.Length > index2)
+            return values[index2];
+        return null;
+    }
+
     public static INPUTDATAINFO _HuaweiUpdate(Conector conector, string ods, string contenido) {
 
         int status = 0;
@@ -109,7 +121,9 @@ public partial class ESB
             info.PRODUCTMODEL = modelo.szParametro2;
             if (info.WARRANTYDETAIL == "AIW" && HuaweiUtils.ModelosAIW2.Contains(modelo.Nombre))
                 info.WARRANTYDETAIL = "AIW2";
-            info.ITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro3.Split(';')[0].Trim() : color.szParametro1.Split(';')[0].Trim();
+            info.ITEMCODE = _GetDeviceCode(color.szParametro1, 1, 0);
+            if (string.IsNullOrEmpty(info.ITEMCODE))
+                info.ITEMCODE = _GetDeviceCode(modelo.szParametro3, 2, 0);
         }
 
         DateTime ingreso= DateTime.MinValue;
@@ -192,7 +206,7 @@ public partial class ESB
             if (!string.IsNullOrEmpty(info.NEWPSID)) { // es un cambio de telefono
 
                 nuevoModelo = Shared.Get(reader["nuevo_modelo"].ToString());
-                info.BOARDITEMCODE = info.ITEMCODE;
+                info.BOARDITEMCODE = // info.ITEMCODE;
                 info.NEWITEMCODE = string.IsNullOrEmpty(color.szParametro1) ? nuevoModelo.szParametro3.Split(';')[0].Trim() : color.szParametro1.Split(';')[0].Trim();
             }
 
@@ -235,22 +249,23 @@ public partial class ESB
             {
                 Shared sintoma = Shared.Get(reader["csintoma"].ToString());
                 Shared reparacion = Shared.Get(reader["creparacion"].ToString());
+                Repuesto repuesto= Repuesto.Get(reader["numeroparte"].ToString());
                 switch (pos)
                 {
                     case 0:
                         info.FAULT1 = sintoma.szParametro3;
-                        info.SPARECODE1 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
+                        info.SPARECODE1 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
                         info.SPARENUM1 = string.IsNullOrEmpty(info.SPARECODE1) ? "" : "1";
                         info.REPAIRWAY = reparacion.Extra;
                         break;
                     case 1:
                         info.FAULT2 = sintoma.szParametro3;
-                        info.SPARECODE2 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
+                        info.SPARECODE2 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
                         info.SPARENUM2 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
                         break;
                     case 2:
                         info.FAULT3 = sintoma.szParametro3;
-                        info.SPARECODE3 = Repuesto.Get(reader["numeroparte"].ToString()).Codigo;
+                        info.SPARECODE3 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
                         info.SPARENUM3 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
                         break;
                     default:
@@ -274,8 +289,8 @@ public partial class ESB
                         if (codigos.Length > 1 && !string.IsNullOrEmpty(codigos[1]))
                         {
                             info.REPAIRWAY = reparacion.Extra;
-                            info.NEWITEMCODE =
-                            info.BOARDITEMCODE = codigos[1].Trim();
+                            info.BOARDITEMCODE =
+                            info.NEWITEMCODE = codigos[1].Trim();
                         }
                     }
                     else if (reparacion.Nombre == HuaweiUtils.CodigoCambioEquipo)
@@ -333,7 +348,8 @@ public partial class ESB
             List<Shared> codes = Shared.Get(Shared.Tipos.HuaweiBomCode);
             Shared code= codes.Find(x=>x.Nombre==info.NEWPSID);
             if (code != null) {
-                info.BOARDITEMCODE = code.Descripcion;
+                info.BOARDITEMCODE =
+                info.NEWITEMCODE = code.Descripcion;
             } else {
                 throw new Exception("NEWPSID no encontrado: " + info.NEWPSID);
             }

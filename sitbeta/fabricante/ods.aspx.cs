@@ -77,6 +77,7 @@ public partial class fabricante_ods : System.Web.UI.Page
             LTelefono.Text = "";
             LDireccion.Text = "";
             LFCompra.Text = "";
+            LEntregadoA.Text = "";
             // LComentariosUsuario.Text = "";
             LAccionReparacion.Text = "";
             LFallaT.Text = "";
@@ -106,6 +107,7 @@ public partial class fabricante_ods : System.Web.UI.Page
                 return;
             }
 
+            Shared cac = null;
             string marcaId = "";
 
             Query query = new Query("telefono");
@@ -162,14 +164,25 @@ public partial class fabricante_ods : System.Web.UI.Page
                 entrega = reader["entrega"].ToString();
                 LRevision.Text = revision = Query.GetFromMySQLDate(reader["elaboracion"]);
             }
-
-            reader = conector.Query(parser.ParseQuery("SELECT shared.nombre AS sucursal,shared.descripcion AS ciudad,shared.szReservado AS codigo,empleados.entregadopor FROM empleados LEFT JOIN shared ON (shared.id=empleados.sucursal) WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
+            
+            reader = conector.Query(parser.ParseQuery("SELECT empleados.sucursal,empleados.entregadopor FROM empleados WHERE empleados.id=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
-                LCAC.Text = reader["sucursal"].ToString();
-                LCiudad.Text = reader["ciudad"].ToString();
-                codigo = reader["codigo"].ToString();
+                cac= Shared.Get(reader["sucursal"].ToString());
+                LCAC.Text = cac.Nombre;
+                LCiudad.Text = cac.Descripcion;
+                codigo = cac.szReservado;
                 entregadopor = reader["entregadopor"].ToString();
+                if (!string.IsNullOrEmpty(entregadopor)) {
+                    string nombreusuario = CUsuario.GetNombre(entregadopor);
+                    switch (nombreusuario.ToLower()) {
+                        case "zona franca":
+                        case "domicilio":
+                        case "caducado":
+                            LEntregadoA.Text = nombreusuario;
+                            break;
+                    }
+                }
             }
 
             Query descripcion = new Query("descripcion");
@@ -311,13 +324,22 @@ public partial class fabricante_ods : System.Web.UI.Page
                 LLlegada.Text.Length != 0 || LRecepcion.Text.Length != 0 ||
                 LGuiaE.Text.Length != 0 || LGuiaD.Text.Length != 0;
 
-            reader = conector.Query(parser.ParseQuery("SELECT nombre,email,telefono,direccion FROM clienteods WHERE ods=" + Query.GetValor(TODS.Text), TODS.Text));
+            reader = conector.Query(parser.ParseQuery("SELECT nombre,email,telefono,direccion,tipo FROM clienteods WHERE ods=" + Query.GetValor(TODS.Text), TODS.Text));
             if (reader != null && reader.Read())
             {
                 LNombre.Text = reader["nombre"].ToString();
                 LEMail.Text = reader["email"].ToString();
                 LTelefono.Text = reader["telefono"].ToString();
                 LDireccion.Text = reader["direccion"].ToString();
+
+                if (LEntregadoA.Text.Length == 0)
+                {
+                    if ((string.IsNullOrEmpty(cac.szReservado) && LLlegada.Text.Length > 0)
+                        || (!string.IsNullOrEmpty(cac.szReservado)) && LEntrega.Text.Length > 0)
+                    {
+                        LEntregadoA.Text = reader["tipo"].ToString() == "21530" ? "Distribuidor" : "Cliente";
+                    }
+                }
             }
 
             if (usuario["archivo"] == "1")

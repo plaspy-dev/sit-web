@@ -13,6 +13,7 @@ using SDG.Componentes;
 public partial class ing : System.Web.UI.MasterPage
 {
     public event EventHandler _ImprimirClicked = null;
+    public int messageCount = 0;
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -35,6 +36,7 @@ public partial class ing : System.Web.UI.MasterPage
         if (Session["szMensaje"] != null)
         {
             LPagina.Text += " " + Session["szMensaje"].ToString();
+            ShowMessage(Session["szMensaje"].ToString());
             Session["szMensaje"] = null;
         }
         else
@@ -139,6 +141,10 @@ public partial class ing : System.Web.UI.MasterPage
                 return Utilidades.RestoreState(c.Controls, Crypt.DesencriptarDES(Request.QueryString["ss"], System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2")));
         } catch {}
         return false;
+    }
+
+    public void SetSaveFile(bool save) {
+        HGuardar.Visible = false;
     }
 
     public void SetPrintFile(string archivo, bool savestate) {
@@ -271,7 +277,12 @@ public partial class ing : System.Web.UI.MasterPage
         CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
         bool xml = false;
-        if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs")>0 && File.Exists(archivo.Replace(".html", ".xml"))) {
+        bool xlsx = false;
+        if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs") > 0 && File.Exists(archivo.Replace(".html", ".xlsx.xml")))
+        {
+            xlsx = true;
+            archivo = archivo.Replace(".html", ".xlsx.xml");
+        } else if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs")>0 && File.Exists(archivo.Replace(".html", ".xml"))) {
             xml = true;
             archivo = archivo.Replace(".html", ".xml");
         }
@@ -297,16 +308,23 @@ public partial class ing : System.Web.UI.MasterPage
 
         Response.Clear();
         
-        Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(Page.Title) + ".xls");
-        Response.ContentType = "application/vnd.ms-excel";
+        Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(Page.Title) + ".xls" + (xlsx ? "x" : ""));
+        Response.ContentType = xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/vnd.ms-excel";
         Response.ContentEncoding = Encoding.GetEncoding("utf-8");
 
-        if (xml)
-            RenderPage.RenderXML(Response, Page.Controls, evento.Contenido.ToString()); 
+        if (xlsx)
+            RenderPage.RenderXLSX(Response, Page.Controls, Server.MapPath("~/xlsx/"), evento.Contenido.ToString(), Page.Title, usuario.Nombre);
+        else if (xml)
+            RenderPage.RenderXML(Response, Page.Controls, evento.Contenido.ToString());
         else RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, false);
         // RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, true);
 
         /*Response.Write(evento.Contenido);
         Response.End();*/
+    }
+
+    public void ShowMessage(string message, SITVersion.MessageType type = SITVersion.MessageType.info)
+    {
+        ScriptManager.RegisterClientScriptBlock(UM, UM.GetType(), "toast" + messageCount++, string.Format("toastr.{0}({1});", type, Query.GetValor(message)), true);
     }
 }

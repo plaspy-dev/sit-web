@@ -12,8 +12,17 @@ using Newtonsoft.Json;
 /// </summary>
 public class SITVersion
 {
+    public enum MessageType
+    {
+        info,
+        success,
+        warning,
+        error
+    }
+
     public const string Number = "1.641";
     public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
+    public static bool NewPrivileges = ConfigurationManager.AppSettings["SIT:UseOldPrivileges"]!="1";
     public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };
     public static bool IsDebug {
         get {

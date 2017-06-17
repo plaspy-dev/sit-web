@@ -4,6 +4,26 @@ var funcionesInicio = new Array();
 var funcionesRegistradas = new Array();
 var g_OpenDialog = null;
 
+if (typeof (toastr) != "undefined") {
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": false,
+        "positionClass": "toast-top-center",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    }
+}
+
 var defaultDiacriticsRemovalap = [
     { 'base': 'A', 'letters': '\u0041\u24B6\uFF21\u00C0\u00C1\u00C2\u1EA6\u1EA4\u1EAA\u1EA8\u00C3\u0100\u0102\u1EB0\u1EAE\u1EB4\u1EB2\u0226\u01E0\u00C4\u01DE\u1EA2\u00C5\u01FA\u01CD\u0200\u0202\u1EA0\u1EAC\u1EB6\u1E00\u0104\u023A\u2C6F' },
     { 'base': 'AA', 'letters': '\uA732' },
@@ -123,7 +143,15 @@ function addDialog(szPanel, szDialog, showclosebutton, ancho, options) {
             autoOpen: true,
             width: ancho,
             closeOnEscape: showclosebutton,
-            open: function (event, ui) { if (!showclosebutton) $(".ui-dialog-titlebar-close").hide(); setTimeout("$('" + szDialog + " :input:first').focus();", 100); }
+            open: function (event, ui) {
+                if (!showclosebutton) {
+                    $(".ui-dialog-titlebar-close").hide();
+                } else {
+                    $('.ui-dialog-titlebar-close').addClass('ui-button ui-widget ui-state-default ui-corner-all ui-button-icon-only')
+                        .append('<span class="ui-button-icon-primary ui-icon ui-icon-closethick"></span><span class="ui-button-text">close</span>');
+                }
+                setTimeout("$('" + szDialog + " :input:first').focus();", 100);
+            }
         };
         if (options)
             opt = $.extend(opt, options);
@@ -225,6 +253,27 @@ function onIncompleteDateTimeFormat(valor) {
     + ":" + lpad(fecha.getMinutes(), 2);
 }
 
+$(function () {
+    $(window).on("shown.bs.modal", function (e) {
+        $(e.target).find(":input:not(.close):first").focus();
+    });
+
+    var prm = Sys.WebForms.PageRequestManager.getInstance();
+    prm.add_beginRequest(function (sender, args) {
+        if (g_OpenDialog) {
+            $(g_OpenDialog).dialog("close");
+            g_OpenDialog = null;
+        }
+        $("#loading").show();
+    });
+
+    prm.add_pageLoaded(function (sender, args) {
+
+        inicio();
+        $("#loading").hide();
+    });
+});
+
 function inicio() {
 
     // todos los campos hora
@@ -309,24 +358,24 @@ function inicio() {
             .removeAttr("onclick").click(obs);
         }
     });
-
-    for (var funcionInicio in funcionesInicio) {
-        funcionesInicio[funcionInicio]();
-    }
     
     // funcion propia de la pagina
     /*if (typeof iniciopagina == "function") {
     iniciopagina();
     }*/
 
+    for (var funcionInicio in funcionesInicio) {
+        funcionesInicio[funcionInicio]();
+    }
+
     // capturamos el enter
-    $('input,select,textarea').keydown(function(event) { //event==Keyevent
+    $('input,select,textarea').keydown(function (event) { //event==Keyevent
         if (event.which == 13 && $(this).attr("skey") !== "1") {
             var inputs = $(this).closest('form').find(':input:visible');
             if ($(this).attr('type') != 'button'
                 && $(this).attr('type') != 'submit'
                 && $(this).attr('type') != 'image') {
-                if (this.tagName.toLowerCase() == "textarea" && $(this).attr("e")=="1") {
+                if (this.tagName.toLowerCase() == "textarea" && $(this).attr("e") == "1") {
                     return true;
                 } else {
                     for (var i = inputs.index(this) + 1; i < inputs.length; i++) {
@@ -540,9 +589,10 @@ function onChangeMask(control, mascara, index) {
         var texto = $.inputmask.defaults.definitions[mascara.substring(index + 1, index + 2)].validator.replace("[", "").replace("]", "");
         texto= texto.replace("\u0410-\u044F", "")
             .replace("\u0401\u0451\u00C0-\u00FF\u00B5", "");
-        $(control).tooltip("option", "content"
+        $(control).attr("data-original-title", "Valores permitidos: " + texto).tooltip('show');
+        /*$(control).tooltip("option", "content"
                     , "Valores permitidos: " + texto)
-        .tooltip('open');
+        .tooltip('open');*/
     } catch (e) {}
 }
 
@@ -553,9 +603,10 @@ function onChangeMaskInput(control, pos, opts) {
         var texto = opts.regex[pos + 1].replace("[", "").replace("]", "");
         texto = texto.replace("\u0410-\u044F", "")
             .replace("\u0401\u0451\u00C0-\u00FF\u00B5", "");
-        $(control).tooltip("option", "content"
+        $(control).attr("data-original-title", "Valores permitidos: " + texto).tooltip('show');
+        /*$(control).tooltip("option", "content"
                     , "Valores permitidos: " + texto)
-        .tooltip('open');
+        .tooltip('open');*/
     } catch (e) { }
 }
 

@@ -49,7 +49,8 @@ namespace SIT.EBUS.Sony
         public Header(string type) {
             MessageTypeCode = type;
             Version = "5.11";
-            Mode = "T"; // T= test, L= Live enviroment
+            // Mode = "T"; // T= test, L= Live enviroment
+            Mode = SonyUtils.Environment;
             /*
              * ID of the party who initiates the message.	This should be an site ID defined by eBuilder and will be provided in the integration rollout process.
             */

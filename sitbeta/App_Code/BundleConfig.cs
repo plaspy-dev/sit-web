@@ -10,31 +10,33 @@ public class BundleConfig
     {
         // MasterPage
         bundles.Add(new ScriptBundle("~/js/i").Include(
-                    "~/js/jquery-1.11.1.min.js"
-                    , "~/js/jquery-ui-1.11.1.min.js"
-                    // , "~/js/bootstrap.min.js"
+                    "~/js/jquery-1.12.4.min.js"
+                    , "~/js/jquery-ui-1.12.1.min.js"
+                    , "~/js/bootstrap.min.js"
                     , "~/js/jquery.inputmask.bundle-3.3.4.js"
                     , "~/js/jquery-ui-timepicker-addon-1.4.5.js"
                     , "~/js/jquery.ui.datepicker-es.js"
                     , "~/js/jquery.autonumeric.js"
                     , "~/js/jquery.cookie.js"
+                    , "~/js/toastr.min.js"
                     , "~/js/main.js"
                     ));
 
         bundles.Add(new StyleBundle("~/css/i").Include(
             "~/css/bootstrap.min.css"
             , "~/css/font-awesome.min.css"
-            , "~/css/jquery-ui-1.11.1.css"
+            , "~/css/jquery-ui-1.12.1.css"
+            , "~/css/toastr.css"
             , SITVersion.GetFlavorURL("~/css/estilos.css")
             ));
 
         bundles.Add(new ScriptBundle("~/js/md").Include(
-                    "~/js/jquery-1.10.1.min.js"
+                    "~/js/jquery-1.12.4.min.js"
                     , "~/js/jquery-ui-1.10.3.min.js"
                     ));
 
         bundles.Add(new StyleBundle("~/css/md").Include(
-            "~/css/jquery-ui-1.11.1.css"
+            "~/css/jquery-ui-1.12.1.css"
             , SITVersion.GetFlavorURL("~/css/estilos.css")
             ));
         
@@ -49,7 +51,7 @@ public class BundleConfig
             ));
 
         bundles.Add(new ScriptBundle("~/js/ods").Include(
-                    "~/js/jquery-1.11.1.min.js"
+                    "~/js/jquery-1.12.4.min.js"
                     , "~/js/bootstrap.min.js"
                     , "~/js/jquery.blueimp-gallery.min.js"
                     , "~/js/bootstrap-image-gallery.min.js"

@@ -27,6 +27,7 @@ public class SonyUtils
     public static string SFTPUser = ConfigurationManager.AppSettings["Sony:SFTPUser"];
     public static string SFTPPassword = ConfigurationManager.AppSettings["Sony:SFTPPassword"];
     public static string SFTPPath = ConfigurationManager.AppSettings["Sony:SFTPPath"];
+    public static string Environment = ConfigurationManager.AppSettings["Sony:Environment"];
     public static Regex RegexFault = new Regex(@"([a-z]+)(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static bool CheckValidationResult(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors errors)

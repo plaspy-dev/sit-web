@@ -211,6 +211,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             TReparacion.ReadOnly = !usuario.CanUpdate();
             RReparacion.Visible = usuario.CanUpdate();
+            PR.Visible = usuario.CanAdmin() || usuario.GetPermisosRaiz("::ReparacionObservacionesReclamacion") != 0;
 
             if (usuario.CanUpdate()) {
                 CM.Visible = true;
@@ -278,6 +279,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query += "sonyOrder";
                         query += "appleTicket";
                         query += "huawei_status";
+                        query += "observacionesReclamacion";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -298,6 +300,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             ViewState["huawei_status"] = reader["huawei_status"] != DBNull.Value ? reader["huawei_status"].ToString() : "0";
                             PH.Visible = usuario.CanUpdate() && (string)ViewState["huawei_status"] != "0";
+                            TReclamacion.Text = reader["observacionesReclamacion"].ToString();
 
                             TTicket.Text= reader["samsungTicket"].ToString();
                             if (TTicket.Text.Length == 0)
@@ -769,7 +772,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 BAceptar.Enabled = usuario.CanUpdate() || (usuario.CanInsert() && TReparacion.Text.Length == 0);
                             if (!BAceptar.Enabled)
                             {
-                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, RFotos, UCNuevaCorreccion);
+                                Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, RFotos, UCNuevaCorreccion, TReclamacion, BReclamacion);
                             }
 
                             ViewState["original"] = Serializar.Compress(UTF8Encoding.UTF8.GetBytes(PageState.SaveState(Controls, "", LConsolidadasUsuario.ID, LConsolidadasCentro.ID)));
@@ -1115,7 +1118,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
         UpdateReparacion(reparacion);
 
-        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, RFotos, UCNuevaCorreccion); // volvemos a desactivar los campos porque enablefields activa algunos
+        Shared.DisableAllControls(Page.Master.FindControl("c").Controls, TODS, RFotos, UCNuevaCorreccion, TReclamacion, BReclamacion); // volvemos a desactivar los campos porque enablefields activa algunos
 
         string valores = "var repuestos=new Array();";
         if (GR.Rows.Count > 0)
@@ -1466,6 +1469,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             }
             query["observacionFinal"] = szCentro.ToUpper().Trim();
             query["observacionUsuario"] = szUsuario.ToUpper().Trim();
+            if(PR.Visible)
+                query["observacionesReclamacion"] = TReclamacion.Text.ToUpper().Trim();
 
             switch (modelo.parametro1.ToString())
             {
@@ -1476,7 +1481,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     query["appleTicket"] = TTicket.Text;
                     break;
             }
-            
 
             if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id)))==-1) {
                 LMensaje.Text = conector.LastError;
@@ -1898,9 +1902,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
-            if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
+            if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
             {
-                query = new Query("ods");
                 bool save = false;
                 int status = 0;
                 int.TryParse((string)ViewState["huawei_status"], out status);
@@ -1920,13 +1923,10 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     }
                 }
                 if (save) {// ya no depende de la fecha de reparación con solo tocar la reparacion entonces se envia una actualizacion
-                    if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
+                    if (!ESB.InsertWebService(conector, id, status > 2 ? status.ToString() : null, ESB.NombreWebService.HuaweiUpdate))
                     {
-                        if (!ESB.InsertWebService(conector, id, status > 2 ? status.ToString() : null, ESB.NombreWebService.HuaweiUpdate))
-                        {
-                            LMensaje.Text = conector.LastError;
-                            return;
-                        }
+                        LMensaje.Text = conector.LastError;
+                        return;
                     }
                 }
                 if (save || DAccion.SelectedValue == "1") // nuevo
@@ -1935,6 +1935,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         status++;
                     else if (DAccion.SelectedValue == "0" && status%2==0) // mantenemos el mimso numero no lo aumentamos, si es par
                         status--;
+                    query = new Query("ods");
                     query["huawei_status"] = ++status;
                     if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
                     {
@@ -1980,7 +1981,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     return;
             }
 
-            if (!PageState.SaveODS(conector, (string)ViewState["ods"], PageState.TipoDigitacion.Reparacion, (byte[])ViewState["original"]))
+            if (!PageState.SaveODS(conector, (string)ViewState["ods"], usuario.Id, PageState.TipoDigitacion.Reparacion, (byte[])ViewState["original"]))
             {
                 LMensaje.Text = conector.LastError;
                 return;
@@ -2430,5 +2431,34 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
         RepairPhoto.ReloadRepairPhotos(TODS.Text, RFotos, PP, LF);
         ScriptManager.RegisterClientScriptBlock(UF, UF.GetType(), "reloadphotos", "$('img.lazy').lazyload({event : 'loadphotos'}).trigger('loadphotos');", true);
+    }
+
+    protected void BReclamacion_Click(object sender, EventArgs e)
+    {
+        using (CConector conector = new CConector())
+        {
+            conector.StartTransaction();
+            Query query = new Query("ods");
+            string id = ViewState["ods"].ToString();
+            CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+
+            query["observacionesReclamacion"] = TReclamacion.Text.ToUpper().Trim();
+            if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            if (!PageState.SaveODS(conector, (string)ViewState["ods"], usuario.Id, PageState.TipoDigitacion.Reparacion, (byte[])ViewState["original"]))
+            {
+                LMensaje.Text = conector.LastError;
+                return;
+            }
+
+            conector.Commit();
+
+            ((ing)Master).SetParametros("?ods=" + id);
+            ((ing)Master).SetResultado("Orden de servicio " + id + " editada.");
+        }
     }
 }

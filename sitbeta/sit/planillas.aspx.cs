@@ -11,8 +11,6 @@ using System.Text.RegularExpressions;
 using System.Text;
 using System.Data;
 using System.IO.Compression;
-using ICSharpCode.SharpZipLib.GZip;
-using ICSharpCode.SharpZipLib.Tar;
 using Amazon.S3.Model;
 using Google.Apis.Storage.v1;
 using Google.Apis.Storage.v1.Data;
@@ -416,7 +414,7 @@ public partial class sit_planillas : System.Web.UI.Page
     }
 
 
-    protected void WriteGuia(Dictionary<string, string> PDFFiles, TarOutputStream tarOutputStream, Conector conector, string ods, string guia, bool envio) {
+    protected void WriteGuia(Dictionary<string, string> PDFFiles, ZipArchive zipArchive, Conector conector, string ods, string guia, bool envio) {
 
         if (!string.IsNullOrEmpty(guia))
         {
@@ -428,14 +426,11 @@ public partial class sit_planillas : System.Web.UI.Page
                 if (info != null && info.BytesImagen != null)
                 {
                     esGuia = true;
-                    TarEntry entry = TarEntry.CreateTarEntry(tarName);
-
-                    entry.Size = info.BytesImagen.Length;
-
-                    // Add the entry to the tar stream, before writing the data.
-                    tarOutputStream.PutNextEntry(entry);
-                    tarOutputStream.Write(info.BytesImagen, 0, info.BytesImagen.Length);
-                    tarOutputStream.CloseEntry();
+                    ZipArchiveEntry zipEntry = zipArchive.CreateEntry(tarName);
+                    using (Stream zipStream = zipEntry.Open()) {
+                        zipStream.Write(info.BytesImagen, 0, info.BytesImagen.Length);
+                        zipStream.Close();
+                    }
                     if (!Response.IsClientConnected)
                         return;
                     Response.Flush();
@@ -443,12 +438,12 @@ public partial class sit_planillas : System.Web.UI.Page
             }
             if (!esGuia)
             {
-                WritePDFGuia(PDFFiles, tarOutputStream, ods, guia, envio);
+                WritePDFGuia(PDFFiles, zipArchive, ods, guia, envio);
             }
         }
     }
 
-    public void WritePDFODS(TarOutputStream tarOutputStream, string ods) {
+    public void WritePDFODS(ZipArchive zipArchive, string ods) {
 
         try {
             string url = SITVersion.GetURLLocalhost() + ResolveUrl("~/ODS/Imprimir/") + ods + "?pdf=1&uId=" + Usuario.GetInstance().Id;
@@ -470,14 +465,10 @@ public partial class sit_planillas : System.Web.UI.Page
 
                 string tarName = PrefixFolder + "/" + ods + "/ODS.pdf";
 
-                TarEntry entry = TarEntry.CreateTarEntry(tarName);
-
-                entry.Size = bufferPDF.Length;
-
-                // Add the entry to the tar stream, before writing the data.
-                tarOutputStream.PutNextEntry(entry);
-                tarOutputStream.Write(bufferPDF, 0, bufferPDF.Length);
-                tarOutputStream.CloseEntry();
+                ZipArchiveEntry zipEntry = zipArchive.CreateEntry(tarName);
+                using (Stream zipStream = zipEntry.Open()) {
+                    zipStream.Write(bufferPDF, 0, bufferPDF.Length);
+                }
                 if (!Response.IsClientConnected)
                     return;
                 Response.Flush();
@@ -487,7 +478,7 @@ public partial class sit_planillas : System.Web.UI.Page
         }
     }
 
-    public void WritePDFGuia(Dictionary<string, string> PDFFiles, TarOutputStream tarOutputStream, string ods, string guia, bool envio) {
+    public void WritePDFGuia(Dictionary<string, string> PDFFiles, ZipArchive zipArchive, string ods, string guia, bool envio) {
 
         try {
             string url = SITVersion.GetURLLocalhost() + ResolveUrl("~/ODS/Imprimir/Guia/") + guia + "?pdf=1&uId=" + Usuario.GetInstance().Id + "&fm=" + SamsungUtils.IdMarcaSamsung;
@@ -518,14 +509,10 @@ public partial class sit_planillas : System.Web.UI.Page
             }
 
             string tarName = PrefixFolder + "/" + ods + "/" + guia + ".pdf";
-            TarEntry entry = TarEntry.CreateTarEntry(tarName);
-
-            entry.Size = BytesPDF.Length;
-
-            // Add the entry to the tar stream, before writing the data.
-            tarOutputStream.PutNextEntry(entry);
-            tarOutputStream.Write(BytesPDF, 0, BytesPDF.Length);
-            tarOutputStream.CloseEntry();
+            ZipArchiveEntry zipEntry = zipArchive.CreateEntry(tarName);
+            using (Stream zipStream = zipEntry.Open()) {
+                zipStream.Write(BytesPDF, 0, BytesPDF.Length);
+            }
             if (!Response.IsClientConnected)
                 return;
             Response.Flush();
@@ -564,9 +551,9 @@ public partial class sit_planillas : System.Web.UI.Page
         stopWatch.Restart();
 
         Response.Clear();
-        Response.ContentType = "application/x-compressed";
+        Response.ContentType = "application/zip";
         Response.AddHeader("Last-Modified", DateTime.Now.ToUniversalTime().ToString("r"));
-        Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlPathEncode("archivo.tgz"));
+        Response.AddHeader("Content-Disposition", "attachment; filename=" + HttpUtility.UrlPathEncode("archivo.zip"));
         Response.Flush();
 
         Query query = new Query("movimiento");
@@ -579,17 +566,15 @@ public partial class sit_planillas : System.Web.UI.Page
         try
         {
             using (CConector conector = new CConector())
-            using (GZipOutputStream gzoStream = new GZipOutputStream(Response.OutputStream))
-            using (TarOutputStream tarOutputStream = new TarOutputStream(gzoStream))
+            using (var outputStream = new PositionWrapperStream(Response.OutputStream))
+            using (var zipArchive = new ZipArchive(outputStream, ZipArchiveMode.Create))
             {
-                tarOutputStream.IsStreamOwner = false;
-
                 foreach (DataRow row in resultados.Table.Rows)
                 {
                     string ods = row[nOds].ToString();
 
                     // ODS
-                    WritePDFODS(tarOutputStream, ods);
+                    WritePDFODS(zipArchive, ods);
 
                     Logs.DefaultLogger.DebugFormat("WritePDFODS {0}ms {1}", stopWatch.ElapsedMilliseconds, ods);
                     stopWatch.Restart();
@@ -599,19 +584,47 @@ public partial class sit_planillas : System.Web.UI.Page
                     if (reader != null && reader.Read())
                     {
                         string guiaf = reader["guiaf"].ToString();
-                        WriteGuia(PDFFiles, tarOutputStream, conector, ods, reader["guia"].ToString(), true);
+                        WriteGuia(PDFFiles, zipArchive, conector, ods, reader["guia"].ToString(), true);
 
                         Logs.DefaultLogger.DebugFormat("Guia {0}ms", stopWatch.ElapsedMilliseconds);
                         stopWatch.Restart();
 
-                        WriteGuia(PDFFiles, tarOutputStream, conector, ods, guiaf, false);
+                        WriteGuia(PDFFiles, zipArchive, conector, ods, guiaf, false);
 
                         Logs.DefaultLogger.DebugFormat("Guiaf {0}ms", stopWatch.ElapsedMilliseconds);
                         stopWatch.Restart();
                     }
 
                     // Fotos
-                    List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
+                    List<string> archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosIngreso + "/" + ods);
+
+                    Logs.DefaultLogger.DebugFormat("GetPhotos Ingreso {0}ms", stopWatch.ElapsedMilliseconds);
+                    stopWatch.Restart();
+
+                    foreach (string filepath in archivos)
+                    {
+                        string filename = Path.GetFileName(filepath);
+                        string tarName = PrefixFolder + "/" + ods + "/ingreso/" + filename;
+
+                        // Create a tar entry named as appropriate. You can set the name to anything,
+                        // but avoid names starting with drive or UNC.
+
+                        ZipArchiveEntry zipEntry = zipArchive.CreateEntry(tarName);
+                        using (Stream zipStream = zipEntry.Open()) 
+                        using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaFotosIngreso + "/" + filename }))
+                        {
+                            response.ResponseStream.CopyTo(zipStream);
+                            if (!Response.IsClientConnected)
+                                return;
+                            Response.Flush();
+
+                            Logs.DefaultLogger.DebugFormat("WritePhoto Ingreso {0}ms", stopWatch.ElapsedMilliseconds);
+                            stopWatch.Restart();
+                        }
+                    }
+
+                    // Fotos
+                    archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + ods);
 
                     Logs.DefaultLogger.DebugFormat("GetPhotos {0}ms", stopWatch.ElapsedMilliseconds);
                     stopWatch.Restart();
@@ -619,22 +632,16 @@ public partial class sit_planillas : System.Web.UI.Page
                     foreach (string filepath in archivos)
                     {
                         string filename = Path.GetFileName(filepath);
-                        string tarName = PrefixFolder + "/" + ods + "/" + filename;
+                        string tarName = PrefixFolder + "/" + ods + "/reparacion/" + filename;
 
                         // Create a tar entry named as appropriate. You can set the name to anything,
                         // but avoid names starting with drive or UNC.
 
-                        TarEntry entry = TarEntry.CreateTarEntry(tarName);
+                        ZipArchiveEntry zipEntry = zipArchive.CreateEntry(tarName);
+                        using (Stream zipStream = zipEntry.Open())
                         using (GetObjectResponse response = S3Bucket.amazonS3Client.GetObject(new GetObjectRequest() { BucketName = S3Bucket.BucketName, Key = S3Bucket.CarpetaFotosReparacion + "/" + filename }))
                         {
-                            // Must set size, otherwise TarOutputStream will fail when output exceeds.
-                            entry.Size = response.ContentLength;
-
-                            // Add the entry to the tar stream, before writing the data.
-                            tarOutputStream.PutNextEntry(entry);
-                            response.ResponseStream.CopyTo(tarOutputStream);
-
-                            tarOutputStream.CloseEntry();
+                            response.ResponseStream.CopyTo(zipStream);
                             if (!Response.IsClientConnected)
                                 return;
                             Response.Flush();
@@ -662,21 +669,12 @@ public partial class sit_planillas : System.Web.UI.Page
                                 string filename = Path.GetFileName(obj.Name);
                                 string tarName = PrefixFolder + "/" + ods + "/" + filename;
 
-                                // Create a tar entry named as appropriate. You can set the name to anything,
-                                // but avoid names starting with drive or UNC.
-
-                                TarEntry entry = TarEntry.CreateTarEntry(tarName);
-
-                                // Must set size, otherwise TarOutputStream will fail when output exceeds.
-                                entry.Size = (long)obj.Size;
-
-                                // Add the entry to the tar stream, before writing the data.
-                                tarOutputStream.PutNextEntry(entry);
-
-                                MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
-                                downloader.ChunkSize = 256 * 1024; // 256 Kb
-                                downloader.Download(obj.MediaLink, tarOutputStream);
-                                tarOutputStream.CloseEntry();
+                                ZipArchiveEntry zipEntry = zipArchive.CreateEntry(tarName);
+                                using (Stream zipStream = zipEntry.Open()) {
+                                    MediaDownloader downloader = new MediaDownloader(GoogleBucket.storageService);
+                                    downloader.ChunkSize = 256 * 1024; // 256 Kb
+                                    downloader.Download(obj.MediaLink, zipStream);
+                                }
 
                                 if (!Response.IsClientConnected)
                                     return;
@@ -694,12 +692,15 @@ public partial class sit_planillas : System.Web.UI.Page
                 }
             }
         } catch (Exception ex) {
+            Logs.DefaultLogger.DebugFormat("Exception {0}", ex.Message);
+            throw ex;
         } finally {
             foreach (var file in PDFFiles) {
                 File.Delete(file.Value);
             }
             Logs.DefaultLogger.DebugFormat("DeletedTemporaryFiles {0}ms", stopWatch.ElapsedMilliseconds);
             stopWatch.Restart();
+            Response.End();
         }
     }
 
