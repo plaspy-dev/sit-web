@@ -20,9 +20,11 @@ public class SITVersion
         error
     }
 
-    public const string Number = "1.641";
+    public const string Number = "1.643";
     public static string SITFlavor = ConfigurationManager.AppSettings["SIT:Flavor"];
     public static bool NewPrivileges = ConfigurationManager.AppSettings["SIT:UseOldPrivileges"]!="1";
+    public static bool DisableUNOE = ConfigurationManager.AppSettings["SIT:DisableUNOE"] == "1";
+
     public static JsonSerializerSettings JSONFormating = new JsonSerializerSettings() { NullValueHandling = NullValueHandling.Ignore };
     public static bool IsDebug {
         get {

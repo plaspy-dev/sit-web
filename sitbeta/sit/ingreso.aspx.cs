@@ -30,7 +30,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         DWT.Start();
         if (!IsPostBack)
         {
-            if(S3Bucket.DisableS3)
+            if (S3Bucket.DisableS3)
                 PSubirImagenes.Visible = false;
             CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
@@ -685,7 +685,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         RF.Visible=
         DF.Visible= Shared.Get(Shared.Tipos.CodigoFalla).Where(x => x.parametro1 == modelo.parametro1).ToList().Count > 0;
 
-        PFactura.Visible = marca.parametro1 == 1;
+        PFactura.Visible = (marca.parametro1&1) == 1;
         if (!PFactura.Visible)
             TFactura.Text = TValor.Text = "";
         LMarca.Text = "Teléfono - " + marca.Nombre + " (" + modelo.Descripcion + ")";
@@ -1729,6 +1729,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         CUsuario usuario = (CUsuario)CUsuario.GetInstance();
         HArchivo.Visible = false;
         HCasoClaro.Visible = false;
+        LPrestamo.Text = "";
 
         Query query = new Query("consultor");
 
@@ -1750,6 +1751,7 @@ public partial class sit_ingreso : System.Web.UI.Page
         query += "servicio";
         query += "contrasena";
         query += "patron";
+        query += "prestamo";
 
         using (CConector conector = new CConector())
         {
@@ -1769,6 +1771,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                 Utilidades.SelectInDropDown(DTipo, reader["tipo"]);
                 TContrasena.Text = reader["contrasena"].ToString();
                 TPatron.Text = reader["patron"].ToString();
+                LPrestamo.Text= Shared.Get(reader["prestamo"].ToString()).Nombre;
 
                 if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + DCasoClaro.SelectedValue + ".jpg") != null)
                 // if (File.Exists(Path.Combine(ConfigurationManager.AppSettings["Path:Fotos"], "casos", DCasoClaro.SelectedValue + ".jpg")))

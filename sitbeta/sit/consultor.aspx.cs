@@ -30,6 +30,11 @@ public partial class sit_consultor : System.Web.UI.Page
 
             CUsuario usuario= (CUsuario)CUsuario.GetInstance();
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales);
+            Shared.FillDropDown(DTipo, Shared.Tipos.TipoCliente);
+            Shared.FillDropDown(DServicio, Shared.Tipos.TipoServicio);
+            Shared.FillDropDown(DSolicitud, Shared.Tipos.SolicitudReingreso);
+            Shared.FillDropDown(DPrestamo, Shared.Tipos.ConsultorPrestamo);
+
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());
             DCAC.Enabled = usuario.CanUpdate();
             BAceptar.Enabled = usuario.CanInsert();
@@ -58,6 +63,7 @@ public partial class sit_consultor : System.Web.UI.Page
                 query += "contrasena";
                 query += "patron";
                 query += "solicitud";
+                query += "prestamo";
 
                 using (CConector conector = new CConector())
                 {
@@ -89,6 +95,7 @@ public partial class sit_consultor : System.Web.UI.Page
                             HODS.NavigateUrl = "";
                         RReingreso.SelectedValue = reader["solicitud"].ToString() != "" ? "1" : "0";
                         Utilidades.SelectInDropDown(DSolicitud, reader["solicitud"]);
+                        Utilidades.SelectInDropDown(DPrestamo, reader["prestamo"]);
 
                         if(usuario.CanUpdate())
                             ((ing)Master).SetModificacion(id);
@@ -135,6 +142,7 @@ public partial class sit_consultor : System.Web.UI.Page
             query["servicio"] = DServicio.SelectedValue;
             query["contrasena"] = TContrasena.Text;
             query["patron"] = TPatron.Text;
+            query["prestamo"] = DPrestamo.Text;
             query["solicitud"] = RReingreso.SelectedValue=="1" ? DSolicitud.SelectedValue : null;
 
             if (string.IsNullOrEmpty(id))

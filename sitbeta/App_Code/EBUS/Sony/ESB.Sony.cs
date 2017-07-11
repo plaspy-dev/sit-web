@@ -15,7 +15,7 @@ public partial class ESB
         CR INITIAL will be used to the devices that have received to the 80 CAVs from the customers. When you are creating the CR INITIAL, please do not include the <cac:ProcessSite></cac:ProcessSite> section. 
 
      */
-    public static string _SonyCreate(Conector conector, string ods, string processLevel) {
+    public static string _SonyCreate(Conector conector, string ods, string processLevel, string consecutivo) {
 
         MySqlDataReader reader;
         CreateReturn createreturn = new CreateReturn();
@@ -70,7 +70,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         product.OwnershipCode = "2139"; // ???
 
         info.ClientOrderReference = ods;
-
+        if (!string.IsNullOrEmpty(consecutivo))
+            info.ClientOrderReference += "-" + consecutivo;
 
         Query query = new Query("ods");
         int condiciondeingreso = 0;
@@ -80,6 +81,10 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         if (reader != null && reader.Read())
         {
             condiciondeingreso= Convert.ToInt32(reader["datos"]);
+        }
+        else
+        {
+            throw new Exception("ODS " + ods + " eliminada");
         }
 
 
@@ -117,7 +122,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             product.Item.ProductID = Shared.ExtractIMEI(reader["esn"].ToString());
             Shared modelo = Shared.Get(reader["modelo"].ToString());
             Shared color = Shared.Get(reader["color"].ToString());
-            product.Code= string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1;
+            product.Code= string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1.Split(';')[0];
             try
             {
                 info.ReturnedProduct.PopDate = (DateTime)reader["compra"];
@@ -180,7 +185,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             contenido = nuevoEstado;
             CreateReturn info = SonyUtils.DesSerializeXML<CreateReturn>(nuevoEstado);
         } else {
-            contenido = _SonyCreate(conector, ods, processLevel);
+            if (nuevoEstado == "0")
+                nuevoEstado = "";
+            contenido = _SonyCreate(conector, ods, processLevel, nuevoEstado);
             if (string.IsNullOrEmpty(contenido)) 
                 return null;
             query["contenido"] = contenido;
@@ -238,7 +245,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         return response;
     }
 
-    public static string _SonyUpdate(Conector conector, string ods, string eventCode)
+    public static string _SonyUpdate(Conector conector, string ods, string eventCode, string consecutivo)
     {
 
         MySqlDataReader reader;
@@ -256,6 +263,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         EventBySourceEvent Event=updateEvent.EventBySource.Events[0];
 
         Event.ClientOrderReference = ods;
+        if (!string.IsNullOrEmpty(consecutivo))
+            Event.ClientOrderReference += "-" + consecutivo;
+
         Event.EventType = "ORDER";
         Event.EventCode = eventCode;
         Event.EventDate = DateTime.Now;
@@ -268,6 +278,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         if (reader != null && reader.Read())
         {
             Event.ProductID= Shared.ExtractIMEI(reader["esn"].ToString());
+        } else {
+            throw new Exception("ODS " + ods + " eliminada");
         }
 
         query = new Query("ods");
@@ -291,7 +303,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         }
         else
         {
-            contenido = _SonyUpdate(conector, ods, "RECEIVED");
+            if (nuevoEstado == "0")
+                nuevoEstado = "";
+            contenido = _SonyUpdate(conector, ods, "RECEIVED", nuevoEstado);
             if (string.IsNullOrEmpty(contenido))
                 return null;
             query["contenido"] = contenido;
@@ -345,7 +359,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         return response;
     }
 
-    public static string _SonyRepair(Conector conector, string ods)
+    public static string _SonyRepair(Conector conector, string ods, string consecutivo)
     {
         string newIMEI = null;
         string codigoreparacion = null;
@@ -410,10 +424,16 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         {
             process.OrderReference = reader["sonyOrder"].ToString();
             process.Remarks = reader["observacionFinal"].ToString();
+            if (process.Remarks.Length > 255)
+                process.Remarks = process.Remarks.Substring(0, 255);
             condiciondeingreso = Convert.ToInt32(reader["datos"]);
+        } else {
+            throw new Exception("ODS " + ods + " eliminada");
         }
 
         process.ClientOrderReference = ods;
+        if (!string.IsNullOrEmpty(consecutivo)) 
+            process.ClientOrderReference += "-" + consecutivo;
         
         /*query = new Query("clienteods");
 
@@ -457,7 +477,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             product.Item.ProductID = Shared.ExtractIMEI(reader["esn"].ToString());
             Shared modelo = Shared.Get(reader["modelo"].ToString());
             color = Shared.Get(reader["color"].ToString());
-            product.Code = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1;
+            product.Code = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1.Split(';')[0];
         }
 
         query = new Query("descripcion");
@@ -574,7 +594,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                         part.Part.Manufacturer = "SOMC";
                         part.Part.Serialized = "YES";
                         part.Part.ItemCondition = "NEWORREFURBISHED";
-                        part.Part.Code = modelo.szParametro2;
+                        part.Part.Code = string.IsNullOrEmpty(modelo.szParametro2) ? modelo.szParametro2 : modelo.szParametro2.Split(';')[0];
                         part.Part.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPartItem();
                         part.Part.Item.ProductID = newIMEI;
 
@@ -601,7 +621,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                         swap.Manufacturer = "SOMC";
                         swap.Serialized = "YES";
 
-                        swap.Code = modelo.szParametro2;
+                        swap.Code = string.IsNullOrEmpty(modelo.szParametro2) ? modelo.szParametro2 : modelo.szParametro2.Split(';')[0];
                         swap.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem();
                         swap.Item.ProductID = newIMEI;
                         /*  NEW
@@ -748,7 +768,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
         }
         else
         {
-            contenido = _SonyRepair(conector, ods);
+            if (nuevoEstado == "0")
+                nuevoEstado = "";
+            contenido = _SonyRepair(conector, ods, nuevoEstado);
             if (string.IsNullOrEmpty(contenido))
                 return null;
             query["contenido"] = contenido;

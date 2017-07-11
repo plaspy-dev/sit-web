@@ -185,6 +185,26 @@
                         <td class="tdr"><asp:FileUpload runat="server" ID="FArchivo" /></td>
                     </tr>
                     <tr>
+                        <td colspan="4" class="tdHeader sol">Prestamo</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="tdr tdl">
+                            Se informa que si la tarjeta SIM es utilizada en otro equipo no se le generará compensación, si no la utiliza CLARO le generará compensación al cliente
+                            <asp:RequiredFieldValidator ControlToValidate="DPrestamo" ErrorMessage="Por favor seleccione un tipo de prestamo." 
+	                                ID="RP" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                            <br />
+                            <asp:DropDownList runat="server" ID="DPrestamo" DataSourceID="SPrestamo" CssClass="amc" Width="100%" 
+                                DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                                <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                            </asp:DropDownList>
+                            <asp:SqlDataSource ID="SPrestamo" runat="server" 
+                                ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                                ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                                SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=64 AND szReservado IS NULL ORDER BY nombre">
+                            </asp:SqlDataSource>
+                        </td>
+                    </tr>
+                    <tr>
                         <td class="tdb tdr tdl" colspan="4" style="height: 2.9em"><asp:Label runat="server" ID="LMensaje" ForeColor="Red"></asp:Label> <asp:ValidationSummary runat="server" ID="V" />&nbsp;</td>
                     </tr>
                 </table>

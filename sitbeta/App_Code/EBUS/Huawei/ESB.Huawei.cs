@@ -237,6 +237,7 @@ public partial class ESB
         query += "partes.numeroparte";
         query += "partes.csintoma";
         query += "partes.creparacion";
+        query += "partes.codigo";
 
         reader = conector.Query(query.GetSelect("partes.ods=" + ods + " ORDER BY items.valor DESC,SUBSTRING_INDEX(creparacion.descripcion,'?',-1) DESC", 
             "LEFT JOIN shared AS creparacion ON (creparacion.id=partes.creparacion)"
@@ -257,16 +258,27 @@ public partial class ESB
                         info.SPARECODE1 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
                         info.SPARENUM1 = string.IsNullOrEmpty(info.SPARECODE1) ? "" : "1";
                         info.REPAIRWAY = reparacion.Extra;
+                        if (!string.IsNullOrEmpty(reader["codigo"].ToString()) && !string.IsNullOrEmpty(info.SPARECODE1) && info.SPARECODE1 != reader["codigo"].ToString()) {
+                            throw new Exception("Repuesto " + info.SPARECODE1 + " no coincide con " + reader["codigo"].ToString());
+                        }
                         break;
                     case 1:
                         info.FAULT2 = sintoma.szParametro3;
                         info.SPARECODE2 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
                         info.SPARENUM2 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
+                        if (!string.IsNullOrEmpty(reader["codigo"].ToString()) && !string.IsNullOrEmpty(info.SPARECODE2) && info.SPARECODE2 != reader["codigo"].ToString())
+                        {
+                            throw new Exception("Repuesto " + info.SPARECODE2 + " no coincide con " + reader["codigo"].ToString());
+                        }
                         break;
                     case 2:
                         info.FAULT3 = sintoma.szParametro3;
                         info.SPARECODE3 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
                         info.SPARENUM3 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
+                        if (!string.IsNullOrEmpty(reader["codigo"].ToString()) && !string.IsNullOrEmpty(info.SPARECODE3) && info.SPARECODE3 != reader["codigo"].ToString())
+                        {
+                            throw new Exception("Repuesto " + info.SPARECODE3 + " no coincide con " + reader["codigo"].ToString());
+                        }
                         break;
                     default:
                         if (!string.IsNullOrEmpty(info.FAULTOTHERS))

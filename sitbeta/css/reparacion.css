@@ -17,3 +17,18 @@
     padding-top: 10px;
     padding-left: 20px;
 }
+.lentregados {
+    word-break: break-word;
+}
+.td200ww {
+    max-width: 200px;
+    word-wrap: break-word;
+}
+.va {
+    vertical-align: top;
+}
+.ltotal {
+    float: right;
+    font-weight: bold;
+    padding-left: 5px;
+}

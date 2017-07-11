@@ -13,6 +13,7 @@ using SDG.Componentes;
 public partial class ing : System.Web.UI.MasterPage
 {
     public event EventHandler _ImprimirClicked = null;
+    public event EventHandler _ExcelClicked = null;
     public int messageCount = 0;
 
     protected void Page_Load(object sender, EventArgs e)
@@ -166,6 +167,11 @@ public partial class ing : System.Web.UI.MasterPage
         SetPrintFilePost(archivo, true);
     }
 
+    public void SaveFile(GridView grid) {
+        ViewState["savegrid"] = grid == null ? null : grid.ID;
+        LGuardar.Visible = grid != null && CUsuario.GetInstance().CanPrint();
+    }
+
     public void SetPrintFilePost(string archivo, bool clases)
     {
         ViewState["printfile"] = archivo;
@@ -267,60 +273,73 @@ public partial class ing : System.Web.UI.MasterPage
     {
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT*10;
         PrintEventArgs evento = new PrintEventArgs();
-        string archivo = (string)ViewState["printfile"];
-        if (string.IsNullOrEmpty(archivo))
-            return;
-        if (!archivo.StartsWith("~/"))
-            archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
-        else archivo = Server.MapPath(archivo);
-
         CUsuario usuario = (CUsuario)CUsuario.GetInstance();
 
-        bool xml = false;
-        bool xlsx = false;
-        if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs") > 0 && File.Exists(archivo.Replace(".html", ".xlsx.xml")))
+        if (!string.IsNullOrEmpty((string)ViewState["savegrid"]))
         {
-            xlsx = true;
-            archivo = archivo.Replace(".html", ".xlsx.xml");
-        } else if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs")>0 && File.Exists(archivo.Replace(".html", ".xml"))) {
-            xml = true;
-            archivo = archivo.Replace(".html", ".xml");
-        }
-
-        using (StreamReader reader = new StreamReader(archivo))
-        {
-            evento.Contenido = reader.ReadToEnd();
-            reader.Close();
-        }
-
-        if (_ImprimirClicked != null)
-        {
-            _ImprimirClicked(this, evento);
-            if (evento.Cancel)
+            if (_ExcelClicked != null)
+            {
+                _ExcelClicked(this, evento);
+            }
+            if(usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs") > 0)
+                GridUtils.ExportExcelXLSX(Response, (GridView)Utilidades.FindControlForId(Controls, ViewState["savegrid"].ToString()), Server.MapPath("~/xlsx/"), Page.Title, "Vida"); 
+            else GridUtils.ExportExcelXML(Response, (GridView)Utilidades.FindControlForId(Controls, ViewState["savegrid"].ToString()), Page.Title, "Vida");
+        } else {
+            string archivo = (string)ViewState["printfile"];
+            if (string.IsNullOrEmpty(archivo))
                 return;
+            if (!archivo.StartsWith("~/"))
+                archivo = Path.Combine(Path.GetDirectoryName(Server.MapPath(Page.AppRelativeVirtualPath)), archivo);
+            else archivo = Server.MapPath(archivo);
+
+            bool xml = false;
+            bool xlsx = false;
+            if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs") > 0 && File.Exists(archivo.Replace(".html", ".xlsx.xml")))
+            {
+                xlsx = true;
+                archivo = archivo.Replace(".html", ".xlsx.xml");
+            }
+            else if (usuario.GetPermisosRaiz("~/App_Code/Excel2013.cs") > 0 && File.Exists(archivo.Replace(".html", ".xml")))
+            {
+                xml = true;
+                archivo = archivo.Replace(".html", ".xml");
+            }
+
+            using (StreamReader reader = new StreamReader(archivo))
+            {
+                evento.Contenido = reader.ReadToEnd();
+                reader.Close();
+            }
+
+            if (_ImprimirClicked != null)
+            {
+                _ImprimirClicked(this, evento);
+                if (evento.Cancel)
+                    return;
+            }
+
+            evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/css/")))
+                .Replace("../js/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/js/")))
+                ;
+            evento.Contenido = evento.Contenido.Replace("../img/", Utilidades.GetURLFullPath(Page, "~/img/"));
+            // evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
+
+            Response.Clear();
+
+            Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(Page.Title) + ".xls" + (xlsx ? "x" : ""));
+            Response.ContentType = xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/vnd.ms-excel";
+            Response.ContentEncoding = Encoding.GetEncoding("utf-8");
+
+            if (xlsx)
+                RenderPage.RenderXLSX(Response, Page.Controls, Server.MapPath("~/xlsx/"), evento.Contenido.ToString(), Page.Title, usuario.Nombre);
+            else if (xml)
+                RenderPage.RenderXML(Response, Page.Controls, evento.Contenido.ToString());
+            else RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, false);
+            // RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, true);
+
+            /*Response.Write(evento.Contenido);
+            Response.End();*/
         }
-
-        evento.Contenido = evento.Contenido.Replace("../css/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/css/")))
-            .Replace("../js/", Utilidades.GetURLFullPath(Page, ResolveClientUrl("~/js/")))
-            ;
-        evento.Contenido = evento.Contenido.Replace("../img/", Utilidades.GetURLFullPath(Page, "~/img/"));
-        // evento.Contenido = Utilidades.ReplaceContenido(Page.Controls, evento.Contenido, ViewState["printfile_class"] == null);
-
-        Response.Clear();
-        
-        Response.AddHeader("Content-Disposition", "attachment;filename=" + HttpUtility.UrlPathEncode(Page.Title) + ".xls" + (xlsx ? "x" : ""));
-        Response.ContentType = xlsx ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/vnd.ms-excel";
-        Response.ContentEncoding = Encoding.GetEncoding("utf-8");
-
-        if (xlsx)
-            RenderPage.RenderXLSX(Response, Page.Controls, Server.MapPath("~/xlsx/"), evento.Contenido.ToString(), Page.Title, usuario.Nombre);
-        else if (xml)
-            RenderPage.RenderXML(Response, Page.Controls, evento.Contenido.ToString());
-        else RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, false);
-        // RenderPage.Render(Response, Page.Controls, evento.Contenido.ToString(), ViewState["printfile_class"] == null, true);
-
-        /*Response.Write(evento.Contenido);
-        Response.End();*/
     }
 
     public void ShowMessage(string message, SITVersion.MessageType type = SITVersion.MessageType.info)

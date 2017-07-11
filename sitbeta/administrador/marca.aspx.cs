@@ -52,7 +52,8 @@ public partial class administrador_marca : System.Web.UI.Page
                     TEstadoFinal.Text = marca.Descripcion.Split('?')[1];
                     TPropiedades.Text = marca.szReservado;
                     TNombreCRC.Text = marca.szParametro1;
-                    CFactura.Checked = marca.parametro1 == 1;
+                    CFactura.Checked = (marca.parametro1&1) == 1;
+                    CRepuesto.Checked = (marca.parametro1&2) == 2;
                     BEliminar.Visible = usuario.CanDelete();
                     if (!string.IsNullOrEmpty(marca.Extra))
                         HPoliticas.NavigateUrl = "~/ODS/ArchivoAWS/Politicas/" + marca.Extra;
@@ -83,7 +84,12 @@ public partial class administrador_marca : System.Web.UI.Page
             query["descripcion"] = TIMEI.Text + "?" + TEstadoFinal.Text;
             query["szReservado"] = TPropiedades.Text;
             query["szParametro1"] = TNombreCRC.Text;
-            query["parametro1"] = CFactura.Checked ? "1" : "";
+            int parametro1 = 0;
+            if (CFactura.Checked)
+                parametro1 += 1;
+            if (CRepuesto.Checked)
+                parametro1 += 2;
+            query["parametro1"] = parametro1;
             if (FPoliticas.HasFile && FPoliticas.FileContent.Length>0) {
                 string filename = TNombre.Text + Path.GetExtension(FPoliticas.FileName);
                 query["extra"] = filename;

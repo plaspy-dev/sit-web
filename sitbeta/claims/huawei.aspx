@@ -10,7 +10,8 @@
         <ul>
             <li>Los archivos deben tener en la primera línea los titulos de las columnas.</li>
             <li>Despues de una columna con el título en blanco el resto son omitidas.</li>
-            <li>Las unicas columnas obligatorias son IMEI,BOMCODE.</li>
+            <li>Las columnas obligatorias son IMEI,BOMCODE.</li>
+            <li>Columna opcional asignación</li>
             <li>El IMEI debe cumplir con los requisitos del <a href="http://es.wikipedia.org/wiki/Algoritmo_de_Luhn" target="_blank">algoritmo de Luhn</a>.</li>
             <li>El archivo debe estar codificado en UTF-7.</li>
             <li>El separador de comas es ';'.</li>

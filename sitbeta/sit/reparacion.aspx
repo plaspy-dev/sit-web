@@ -242,6 +242,7 @@
             $parent.find(".lv").text(currencyFormatted(valor));
             updatTotal();
             enableValidator($parent.find(".vreparacion")[0], $parent.find(".repuesto").val() != "" || ($(this).val() != "" && estadoFinal));
+            $parent.find(".vcodigo").enableValidator($parent.find(".repuesto").val() != "");
             for (var i in ob) {
                 if (ob[i].repuesto == $(this).val()) {
                     addObligatorio(ob[i].obligatorio, $parent.find(".sintoma").val(), $parent.find(".falla").val(), $parent.find(".reparacion").val());
@@ -415,6 +416,13 @@
                                     </asp:UpdatePanel>
                                 </ItemTemplate>
                             </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Código Repuesto" ItemStyle-CssClass="nw">
+                                <ItemTemplate>
+                                    <asp:TextBox runat="server" ID="TC"></asp:TextBox>
+                                    <asp:RequiredFieldValidator ControlToValidate="TC" ErrorMessage="Por favor ingrese el código del repuesto." ID="RC" CssClass="vcodigo" Enabled="false"
+	                                    runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:BoundField DataField="Valor" HeaderText="Valor" ItemStyle-HorizontalAlign="Right" ItemStyle-Width="100%" ItemStyle-CssClass="lv" DataFormatString="{0:C0}" />
                         </Columns>
                     </asp:GridView>
@@ -492,10 +500,10 @@
                     </asp:TemplateField>
                     <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="estado" HeaderText="Estado" SortExpression="estado" ItemStyle-Wrap="false" />
-                    <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-Wrap="false" />
+                    <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-CssClass="td200ww" />
                     <asp:BoundField DataField="digitador" HeaderText="Digitador" SortExpression="digitador" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="motivo" HeaderText="Motivo" SortExpression="motivo" ItemStyle-Wrap="false" />
-                    <asp:BoundField DataField="observaciones" HeaderText="Obseravaciones" SortExpression="observaciones" ItemStyle-Width="100%" />
+                    <asp:BoundField DataField="observaciones" HeaderText="Obseravaciones" SortExpression="observaciones" />
                 </Columns>
             </asp:GridView>
             <asp:SqlDataSource ID="SEI" runat="server" 
@@ -521,8 +529,8 @@
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PEstadoIAntiguo" Visible="false">
     <tr>
-        <td class="tdl"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
-        <td class="tdr" colspan="4"><asp:Literal runat="server" ID="LPropiedades"></asp:Literal></td>
+        <td class="tdl va"><asp:Label runat="server" ID="LEstadoI"></asp:Label></td>
+        <td class="tdr td200ww" colspan="4"><asp:Literal runat="server" ID="LPropiedades"></asp:Literal></td>
     </tr>
     <tr class="altrow">
         <td colspan="5" class="tdl tdr tdb"><asp:Label runat="server" ID="LDigitadoPor"></asp:Label></td>
@@ -552,8 +560,8 @@
     </tr>
     <asp:PlaceHolder runat="server" ID="PEntregados" Visible="false">
     <tr>
-        <td class="tdl">Repuestos entregados</td>
-        <td colspan="4" class="tdr"><asp:Label runat="server" ID="LEntregados"></asp:Label><asp:Button runat="server" ID="BDevolver" Text="Devolver" style="float:right;" CausesValidation="false" />
+        <td class="tdl va">Repuestos entregados</td>
+        <td colspan="4" class="tdr td200ww"><asp:Label runat="server" CssClass="lentregados" ID="LEntregados"></asp:Label><asp:Button runat="server" ID="BDevolver" Text="Devolver" style="float:right;" CausesValidation="false" />
 
                     <asp:Panel runat="server" ID="PDevolver" Visible="false">
                         <div id="dDevolucion" title="Devolución" class="hidet">
@@ -636,10 +644,10 @@
                 <ContentTemplate>
                     <table width="100%" cellpadding=1 cellspacing=1>
                         <tr>
-                            <td style="word-break: break-word">
+                            <td class="td200ww">
                                 <asp:TextBox runat="server" ID="TPropiedades" Width="99%" TextMode="MultiLine" Rows="1" CssClass="autogrow"></asp:TextBox>
+                                <asp:Label runat="server" ID="LTotalP" Visible="false" CssClass="ltotal"></asp:Label>
                                 <asp:Literal runat="server" ID="LRepuestos" Visible="false"></asp:Literal>
-                                <asp:Label runat="server" ID="LTotalP" Font-Bold="true" Visible="false" style="float:right"></asp:Label>
                             </td>
                             <td width=1><asp:Button runat="server" ID="BRepuestos" Text="..." CausesValidation="false" Visible="false" /></td>
                         </tr>
@@ -908,11 +916,11 @@
             <table width="100%">
                 <tr>
                     <td valign="top">Consolidadas usuario</td>
-                    <td><asp:Label runat="server" ID="LConsolidadasUsuario"></asp:Label></td>
+                    <td style="max-width:500px"><asp:Label runat="server" ID="LConsolidadasUsuario"></asp:Label></td>
                 </tr>
                 <tr class="altrow">
                     <td valign="top" width=1 class="nowrap">Consolidadas centro de servicio</td>
-                    <td><asp:Label runat="server" ID="LConsolidadasCentro"></asp:Label></td>
+                    <td style="max-width:500px"><asp:Label runat="server" ID="LConsolidadasCentro"></asp:Label></td>
                 </tr>
                 <tr>
                     <td valign="top">Usuario
@@ -968,7 +976,7 @@
         </td>
         <td style="vertical-align: top;">
             <asp:PlaceHolder runat="server" ID="PH" Visible="false">
-            SIT Web Acción <asp:DropDownList runat="server" ID="DAccion">
+            Integración Acción <asp:DropDownList runat="server" ID="DAccion">
                         <asp:ListItem Text="Actualizar" Value="0"></asp:ListItem>
                         <asp:ListItem Text="Nuevo" Value="1"></asp:ListItem>
                         <asp:ListItem Text="Ninguna" Value="2"></asp:ListItem>

@@ -12,6 +12,34 @@
                 uncheckAllText: "Ninguno",
                 selectedText: "# seleccionados"
             }).multiselectfilter({ label: "", placeholder: "Buscar", width: "40" });
+
+            $("#<%=TNombre.ClientID %>").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: "../webservices/servicios.asmx/GetParametros",
+                        data: "{ 'q': '" + request.term + "', 't':<%= HTipo.Value %> }",
+                    dataType: "json",
+                        type: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        dataFilter: function (data) { return data; },
+                        success: function (data) {
+                        response($.map(data.d, function (item) {
+                            return {
+                                value: item.value, label: item.item
+                                }
+                        }))
+                        },
+                        error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus);
+                    }
+                });
+                },
+                minLength: 3,
+                select: function (event, ui) {
+                    $.goURL("tipo=<%= HTipo.Value %>&id=" + ui.item.value);
+                return false;
+            }
+        });
         });
 
         var myApp = angular.module('SIT', []);
@@ -21,59 +49,59 @@
             $scope.init = function (jsonctrl) {
                 $scope.tags = [];
                 $scope.TJSON = $("#" + jsonctrl).val();
-                try {
-                    var elements = JSON.parse($scope.TJSON);
+            try {
+                var elements = JSON.parse($scope.TJSON);
                     for (var i in elements) {
-                        if (elements[i].t)
+                    if (elements[i].t)
                             $scope.TSolicitante = elements[i].n;
                         else $scope.tags.push({ key: elements[i].i, value: elements[i].n, repuesto: elements[i].r });
-                    }
-                } catch (e) { }
+                }
+            } catch (e) { }
                 $scope.onChangeKey();
-            }
+        }
 
             $scope.onDelete = function (row) {
-                if (confirm('¿Esta seguro de eliminar este elemento?')) {
-                    var index = $scope.tags.indexOf(row);
-                    if (index > -1)
+            if (confirm('¿Esta seguro de eliminar este elemento?')) {
+                var index = $scope.tags.indexOf(row);
+                if (index > -1)
                         $scope.tags.splice(index, 1);
                     $scope.onChangeKey();
-                }
             }
+        }
 
             $scope.onDown = function (index) {
-                var temp = $scope.tags[index];
+            var temp = $scope.tags[index];
                 $scope.tags[index] = $scope.tags[index + 1];
                 $scope.tags[index + 1] = temp;
                 $scope.onChangeKey();
-            }
+        }
 
             $scope.onUp = function (index) {
 
-                var temp = $scope.tags[index];
+            var temp = $scope.tags[index];
                 $scope.tags[index] = $scope.tags[index - 1];
                 $scope.tags[index - 1] = temp;
                 $scope.onChangeKey();
-            }
+        }
 
             $scope.onChangeKey = function () {
-                var elements = [];
-                var emptyRow = -1;
-                for (var i = 0; i < $scope.tags.length; i++) { // get empty
-                    if ($scope.tags[i].key && $scope.tags[i].value) {
-                        var info = { i: $scope.tags[i].key, n: $scope.tags[i].value };
-                        if ($scope.tags[i].repuesto)
+            var elements = [];
+            var emptyRow = -1;
+            for (var i = 0; i < $scope.tags.length; i++) { // get empty
+                if ($scope.tags[i].key && $scope.tags[i].value) {
+                    var info = { i: $scope.tags[i].key, n: $scope.tags[i].value };
+                if ($scope.tags[i].repuesto)
                             info.r = true;
-                        elements.push(info);
-                    } else {
-                        if (emptyRow == -1) {
-                            emptyRow = i;
-                        } else {
+                elements.push(info);
+            } else {
+                if (emptyRow == -1) {
+                    emptyRow = i;
+                } else {
                             $scope.tags.splice(i, 1);
-                            i--;
-                        }
-                    }
+                    i--;
                 }
+            }
+        }
                 if ($scope.TSolicitante)
                     elements.push({ n: $scope.TSolicitante, t: 1 });
                 if (emptyRow==-1)
@@ -157,7 +185,6 @@
                 </asp:DropDownList>
               </td>
             <td align="right">
-                <asp:HiddenField ID="HId" runat="server" />
               </td>
           </tr>
           <asp:PlaceHolder runat="server" ID="PszReservado" Visible="false">

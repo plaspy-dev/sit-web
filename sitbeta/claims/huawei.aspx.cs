@@ -29,6 +29,7 @@ public partial class claims_huawei : System.Web.UI.Page
 
         int bomcode = -1;
         int nimei = -1;
+        int nAsignacion = -1;
 
         StreamReader reader = new StreamReader(FImportar.FileContent, System.Text.Encoding.UTF7);
         if (reader.Peek() < 0)
@@ -47,6 +48,10 @@ public partial class claims_huawei : System.Web.UI.Page
                     break;
                 case "bomcode":
                     bomcode = i;
+                    break;
+                case "asignación":
+                case "asignacion":
+                    nAsignacion = i;
                     break;
             }
             campos.Add(textos[i]);
@@ -89,18 +94,24 @@ public partial class claims_huawei : System.Web.UI.Page
                 {
                     if (i == nimei)
                     {
-                        if (string.IsNullOrEmpty(textos[i])) {
+                        if (string.IsNullOrEmpty(textos[i]))
+                        {
                             LMensaje.Text = "La columna IMEI no puede estar en blanco, en la línea " + linea;
                             return;
                         }
-                        query["nombre"]= imei= textos[i];
-                    } else if(i==bomcode) {
+                        query["nombre"] = imei = textos[i];
+                    }
+                    else if (i == bomcode)
+                    {
                         if (string.IsNullOrEmpty(textos[i]))
                         {
                             LMensaje.Text = "La columna BOMCODE no puede estar en blanco, en la línea " + linea;
                             return;
                         }
                         query["descripcion"] = textos[i];
+                    }
+                    else if (i == nAsignacion) {
+                        query["szReservado"] = textos[i];
                     }
                 }
                 // validmos el imei

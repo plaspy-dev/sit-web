@@ -79,6 +79,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         public bool Eliminado { get; set; }
         public string NombreRepuesto { get; set; }
         public string DescripcionRepuesto { get; set; }
+        public string CodigoFabricante { get; set; }
 
         public Reparacion(int row)
         {
@@ -86,7 +87,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             GeneratedKey = random.Next();
         }
 
-        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla, decimal valor)
+        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla, decimal valor, string codigo)
         {
             Id = row;
             Autoriza = autoriza;
@@ -97,6 +98,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             IdFalla = falla;
             GeneratedKey = random.Next();
             Valor = valor;
+            CodigoFabricante = codigo;
             if (valor == 0)
                 Valor = Repuesto.Get(_IdRepuesto).Valor;
         }
@@ -377,9 +379,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 TAutorizacion.Text = Query.GetFromMySQLDate(reader["autorizacion"]);
                                 TReparacion.Text = Query.GetFromMySQLDate(reader["reparacion"], true);
 
-                                if (TRevision.Text.Length == 0 && TReparacion.Text.Length == 0) {
-                                    ViewState["first"] = 1;
-                                }
                                 DTVRevision.Enabled = RRevision.Enabled = TRevision.Enabled = usuario.CanUpdate() || TRevision.Text.Length == 0;
                                 DTVAutorizacion.Enabled = TAutorizacion.Enabled = usuario.CanUpdate() || TAutorizacion.Text.Length == 0;
 
@@ -399,6 +398,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             DWT.AddTime();
                             string imei=null;
+                            Shared modelo = null;
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("id=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null && reader.Read())
@@ -408,7 +408,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["colori"] = reader["color"].ToString();
                                 HModelo.Value = reader["modelo"].ToString();
 
-                                Shared modelo = Shared.Get(HModelo.Value);
+                                modelo = Shared.Get(HModelo.Value);
 
                                 LTicket.Visible=
                                 TTicket.Visible = 
@@ -467,6 +467,18 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                                 if(reader["solicitud"]!=DBNull.Value)
                                     UW.AddAlert(string.Format("<i class='fa fa-legal'></i> Por favor validar aplicabilidad de ley 1480 usuario solicita <b>{0}</b>.", Shared.Get(reader["solicitud"].ToString()).Nombre));
+
+                                if ((marca.parametro1 & 2) == 2)
+                                {
+                                    ViewState["rcodigor"]= 1;
+                                    GR.GetGridColumn("Código Repuesto").Visible = true;
+                                } else {
+                                    GR.GetGridColumn("Código Repuesto").Visible = false;
+                                }
+                                if (usuario.CanUpdate() && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId) {
+                                    PH.Visible = true;
+                                    DAccion.SelectedValue = "2"; // ninguna
+                                }
                             }
 
                             Shared.FillDropDown(DEstado, Shared.Tipos.EstadoFinal, SEstado.SelectParameters["fabricante"].DefaultValue, HModelo.Value, SEstado.SelectParameters["cingreso"].DefaultValue);
@@ -562,7 +574,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                                             , Query.GetFromMySQLDate(reader["fechaEstado"], true));
 
                                 string[] estado = reader["PropiedadesEx"].ToString().Split('?');
-                                if (estado.Length > 0 && estado[0].Length > 0)
+                                if (estado.Length > 0 && estado[0].Length > 0) // estado final
                                 {
                                     Utilidades.SelectInDropDown(DEstado, estado[0], Shared.Get(estado[0]).Nombre);
                                     DEstado_SelectedIndexChanged(sender, e);
@@ -574,13 +586,15 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                         ViewState["ImeiCambioServicio"] = Shared.ExtractIMEI(TPropiedades.Text);
                                         ViewState["unoe"] = reader["unoe"].ToString();
                                     }
-                                } else {
+                                } else { // es un estado intermedio
                                     Utilidades.SelectInDropDown(DEstado, reader["estado"], Shared.Get(reader["estado"].ToString()).Nombre);
                                     DEstado_SelectedIndexChanged(sender, e);
                                     TPropiedades.Text = reader["pendiente"].ToString();
                                     ViewState["estadoi"] = estadoi;
                                     estadoi.Estado = reader["estado"].ToString();
                                     estadoi.Parametros = reader["pendiente"].ToString();
+                                    if (PH.Visible && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId)
+                                        PH.Visible = false;
                                 }
 
                                 Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
@@ -593,6 +607,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                                 ViewState["estado"] = DEstado.SelectedValue;
                             }
+
                             if (ViewState["estadoi"] != null) // es un estado intermedio
                             {
                                 query = new Query("estado_ods");
@@ -640,6 +655,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query += "ubicacion";
                             query += "cfalla";
                             query += "precio";
+                            query += "codigo";
 
                             reader = conector.Query(tablas.ParseQuery(query.GetSelect("ods=" + Query.GetValor(TODS.Text)), TODS.Text));
                             if (reader != null)
@@ -663,6 +679,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                         , reader["numeroparte"].ToString()
                                         , reader["cfalla"].ToString()
                                         , Valor
+                                        , reader["codigo"].ToString()
                                     ));
                                 }
                             }
@@ -1032,6 +1049,12 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             RequiredFieldValidator RReparacion = (RequiredFieldValidator)Row.FindControl("RR");
             RReparacion.Enabled = dropRepuesto.SelectedValue != "" || (dropSintoma.SelectedValue != "" && estado.nReservado == (int)Shared.Tipos.EstadoFinal);
             ((RequiredFieldValidator)Row.FindControl("RF")).Visible = requireFalla;
+
+            TextBox tcodigo = (TextBox)Row.FindControl("TC");
+            tcodigo.Text = reparacion.CodigoFabricante;
+            RequiredFieldValidator requericodigo = (RequiredFieldValidator)Row.FindControl("RC");
+            requericodigo.Enabled = dropRepuesto.SelectedValue != "";
+            requericodigo.Visible = ViewState["rcodigor"]!=null;
         }
 
         LTotal.Text = string.Format("{0:C0}", lista.Where(x => !x.Eliminado && x.Autoriza).Sum(x => x.Valor));
@@ -1060,6 +1083,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             DropDownList dreparacion = (DropDownList)GR.Rows[i].FindControl("DR");
             DropDownList drepuesto = (DropDownList)GR.Rows[i].FindControl("DI");
             DropDownList dfalla = (DropDownList)GR.Rows[i].FindControl("DF");
+            TextBox textbox = (TextBox)GR.Rows[i].FindControl("TC");
             CheckBox caut = (CheckBox)GR.Rows[i].FindControl("CA");
 
             Reparacion info = reparacion.Where(x => x.Id.ToString() == GR.DataKeys[i].Values["Id"].ToString()).ToList().First();
@@ -1072,12 +1096,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     info.IdReparacion = dreparacion.SelectedValue;
                     info.IdRepuesto = drepuesto.SelectedValue;
                     info.IdFalla = dfalla.SelectedValue;
+                    info.CodigoFabricante = drepuesto.SelectedValue!="" ? textbox.Text : "";
                     info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 } else {
                     info.IdSintoma = Request.Form[dsintoma.UniqueID];
                     info.IdReparacion = Request.Form[dreparacion.UniqueID];
                     info.IdRepuesto = Request.Form[drepuesto.UniqueID];
                     info.IdFalla = Request.Form[dfalla.UniqueID];
+                    info.CodigoFabricante = Request.Form[textbox.UniqueID];
                     info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 }
             } else {
@@ -1087,6 +1113,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 if (string.IsNullOrEmpty(info.IdRepuesto))
                 {
                     info.IdRepuesto = Request.Form[drepuesto.UniqueID];
+                    info.CodigoFabricante= Request.Form[textbox.UniqueID];
                     info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 }
                 // info.IdRepuesto = drepuesto.SelectedValue;
@@ -1717,6 +1744,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 query["creparacion"] = lReparacion[i].IdReparacion;
                 query["numeroparte"] = lReparacion[i].IdRepuesto;
                 query["cfalla"] = lReparacion[i].IdFalla;
+                query["codigo"] = lReparacion[i].CodigoFabricante;
                 if (CUpdatePrices.Checked)
                     query["precio"] = "";
                 else query["precio"] = lReparacion[i].Valor;
@@ -1858,21 +1886,61 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }*/
 
-            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && ViewState["first"]!=null && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
+            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
             {
-                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyUpdateEvent))
-                {
-                    LMensaje.Text = conector.LastError;
-                    return;
+                int status = 0;
+                int.TryParse((string)ViewState["huawei_status"], out status);
+                if (ViewState["estado"] == null && DEstado.SelectedValue != "") {
+                    if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyUpdateEvent))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
                 }
-            }
 
-            if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"])) {
-                if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
-                {
-                    LMensaje.Text = conector.LastError;
-                    return;
+                if ((ViewState["estado"] == null && DEstado.SelectedValue!="") 
+                    || (Shared.Get((string)ViewState["estado"]).nReservado==(int)Shared.Tipos.EstadoIntermedio && estado.nReservado==(int)Shared.Tipos.EstadoFinal))
+                { // cambio de estado intermedio a estado final o tiene un nuevo estado intermedio
+                    if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                } else  if (PH.Visible) {
+                    if (DAccion.SelectedValue == "0")
+                    { // actualizar
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    } else if (DAccion.SelectedValue == "1") { // nuevo caso
+                        status++;
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyCreateInitial))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyUpdateEvent))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                        query = new Query("ods");
+                        query["huawei_status"] = status;
+                        if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
                 }
+
             }
 
             if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"]))
@@ -2301,7 +2369,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         LRepuestos.Text = GetRepuestosPendientes();
     }
 
-    protected int GetRepuestosDisponibles(object repuestoId) {
+    protected int? GetRepuestosDisponibles(object repuestoId) {
+        if (SITVersion.DisableUNOE)
+            return null;
         using(CConectorMS conectorms= new CConectorMS())
             return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }

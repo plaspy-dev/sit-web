@@ -166,9 +166,31 @@ public class servicios : System.Web.Services.WebService
     }
 
     [WebMethod]
-    public List<JSon> GetModelos(string q)
+    public List<JSon> GetParametros(string q, int t)
     {
         string[] palabras = q.Trim().Split(' ');
+        string pattern = "";
+        foreach (string palabra in palabras)
+        {
+
+            pattern += string.Format("(?=.*{0}.*)", palabra);
+        }
+
+        Regex rgx = new Regex(pattern, RegexOptions.IgnoreCase);
+        List<JSon> lista = new List<JSon>();
+        List<Shared> resultado = Shared.Get((Shared.Tipos)t).Where(x => (rgx.Match(x.Nombre).Success || rgx.Match(x.Descripcion).Success) && x.szReservado != "-2").OrderBy(x => x.Nombre).ToList();
+        foreach (Shared info in resultado)
+        {
+            lista.Add(new JSon(info.Id, info.Nombre + " - " + info.Descripcion));
+        }
+        return lista;
+    }
+
+    [WebMethod]
+    public List<JSon> GetModelos(string q)
+    {
+        return GetParametros(q, (int)Shared.Tipos.Modelos);
+        /*string[] palabras = q.Trim().Split(' ');
         string pattern= "";
         foreach (string palabra in palabras) { 
 
@@ -182,7 +204,7 @@ public class servicios : System.Web.Services.WebService
         {
             lista.Add(new JSon(info.Id, info.Nombre + " - " + info.Descripcion));
         }
-        return lista;
+        return lista;*/
     }
 }
 

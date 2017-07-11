@@ -1112,7 +1112,7 @@
                     <asp:PlaceHolder runat="server" ID="PPrestamo" Visible="false">
                         <table width="100%" class="tabla">
                             <tr>
-                                <td colspan="7" class="tdHeader"><div>Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label></div></td>
+                                <td colspan="7" class="tdHeader"><div>Prestamo <asp:Label runat="server" ID="LMarcaP"></asp:Label> <asp:Label runat="server" ID="LPrestamo" Font-Bold="false" CssClass="pull-right"></asp:Label></div></td>
                             </tr>
                             <tr>
                                 <td class="tdl tdb" style="width: 88px;">Motivo</td>
@@ -1179,7 +1179,7 @@
     </tr>
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="PTicketClaro">
-    <tr class="tdl tdr tdb">
+    <tr class="tdl tdr altrow">
         <td>Turno Claro<asp:RequiredFieldValidator ControlToValidate="TTicketClaro" ErrorMessage="Por favor ingrese un numero de turno." 
 	        ID="RTC" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator></td>
         <td><asp:TextBox runat="server" ID="TTicketClaro" CssClass="entero"></asp:TextBox></td>
@@ -1201,6 +1201,9 @@
                 ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
                 SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=57 AND szReservado IS NULL ORDER BY nombre">
             </asp:SqlDataSource></td>
+    </tr>
+    <tr class="tdl tdr tdb">
+        <td colspan="6" style="max-width: 200px; text-align: justify">Se informa que si la tarjeta SIM es utilizada en otro equipo no se le generará compensación, si no la utiliza CLARO le generará compensación al cliente</td>
     </tr>
     </asp:PlaceHolder>
     <asp:PlaceHolder runat="server" ID="POIngreso">

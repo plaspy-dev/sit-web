@@ -95,6 +95,7 @@ public partial class administrador_Default : System.Web.UI.Page
             Add("Motivo estado intemedio", (int)Shared.Tipos.MotivoEstadoIntemedio, parent);
             Add("Motivo extensión garantía", (int)Shared.Tipos.MotivoGarantia, parent);
             Add("Motivo no prestamo", (int)Shared.Tipos.MotivoNoPrestamo, parent);
+            Add("Motivo prestamo consultor", (int)Shared.Tipos.ConsultorPrestamo, parent);
             Add("Parámetros cambio de servicio", (int)Shared.Tipos.ParametrosCambioDeServicio, parent);
             Add("Parámetros facturados", (int)Shared.Tipos.ParametrosFacturados, parent);
             Add("Parámetros fuera de garantía", (int)Shared.Tipos.ParametrosFueraDeGarantia, parent);
@@ -116,7 +117,17 @@ public partial class administrador_Default : System.Web.UI.Page
             if (HTipo.Value.Length == 0)
                 Response.Redirect(Request.Url.AbsolutePath + "?tipo=1");
 
+            if (!string.IsNullOrEmpty(Request.QueryString["id"]))
+                SelectItem(Request.QueryString["id"]);
+
             switch(Convert.ToInt32(HTipo.Value)) {
+                case (int)Shared.Tipos.HuaweiBomCode:
+                    DataControlField asginacion = GResultado.GetGridColumn("Código");
+                    asginacion.HeaderText = "Asignación";
+                    asginacion.Visible = true;
+                    PszReservado.Visible = true;
+                    LszReservado.Text = "Asignación";
+                    break;
                 case (int)Shared.Tipos.ResultadoReclamacion:
                     DataControlField comentarios1 = GResultado.GetGridColumn("Necesita1");
                     comentarios1.Visible = true;
@@ -173,6 +184,7 @@ public partial class administrador_Default : System.Web.UI.Page
                     transporteaereo.HeaderText= 
                     CNecesita.Text = "Transporte aéreo";
                     break;
+                case (int)Shared.Tipos.ParametrosFacturados:
                 case (int)Shared.Tipos.ParametrosCambioDeServicio:
                     PszReservado.Visible = true;
                     LszReservado.Text = "Código Sony";
@@ -311,6 +323,8 @@ public partial class administrador_Default : System.Web.UI.Page
             }
         }
         ParseResultados = HTipo.Value == ((int)Shared.Tipos.ModeloCompatibles).ToString();
+        ((ing)Master).SaveFile(GResultado);
+        ((ing)Master)._ExcelClicked += ExcelClicked;
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -322,6 +336,7 @@ public partial class administrador_Default : System.Web.UI.Page
         {
             string szQuery;
             string mensaje;
+            string id = (string)ViewState["id"];
 
             if (DModelo.Visible)
                 TNombre.Text = DModelo.SelectedValue;
@@ -420,7 +435,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 }
                 query["parametro3"] = parametros==0 ? "" : parametros.ToString();
             }
-            if (HId.Value.Length == 0)
+            if (string.IsNullOrEmpty(id))
             {
                 if (Convert.ToInt32(HTipo.Value) == (int)Shared.Tipos.EstadoInspeccionFisica) {
                     query["parametro1"] = conector.QueryString("SELECT MAX(parametro1)+1 FROM shared WHERE nReservado=9");
@@ -432,18 +447,18 @@ public partial class administrador_Default : System.Web.UI.Page
             }
             else
             {
-                szQuery = query.GetUpdate("id='" + HId.Value + "'");
+                szQuery = query.GetUpdate("id='" + id + "'");
                 mensaje = TNombre.Text + " editado";
             }
             int res = conector.QueryMod(szQuery, true);
             if (res == -1)
                 return;
-            if (HId.Value.Length == 0)
-                HId.Value = res.ToString();
-            if (conector.InsertModificacionWeb(HId.Value) == -1)
+            if (string.IsNullOrEmpty(id))
+                id = res.ToString();
+            if (conector.InsertModificacionWeb(id) == -1)
                 return;
 
-            Shared.Remove(HId.Value);
+            Shared.Remove(id);
             Shared.Remove((Shared.Tipos)Enum.Parse(typeof(Shared.Tipos), HTipo.Value));
             switch (Convert.ToInt32(HTipo.Value)) {
                 case (int)Shared.Tipos.EstadoIntermedio:
@@ -463,15 +478,20 @@ public partial class administrador_Default : System.Web.UI.Page
         Response.Redirect(Request.Url.AbsolutePath + "?tipo=" + HTipo.Value);
     }
 
-    protected void GResultado_SelectedIndexChanged(object sender, EventArgs e)
-    {
-        HId.Value= GResultado.SelectedDataKey.Value.ToString();
-        TNombre.Text = HttpUtility.HtmlDecode(GResultado.SelectedRow.Cells[2].Text).Trim();
-        Shared info= Shared.Get(HId.Value);
-        if (GResultado.GetGridColumnIndex("Descripción") != -1)
-            TDescripcion.Text = GResultado.GetGridCellText("Descripción", GResultado.SelectedIndex);
+    protected void SelectItem(string id) {
 
-        switch (Convert.ToInt32(HTipo.Value)) {
+        Shared info = Shared.Get(id);
+        int tipo= Convert.ToInt32(HTipo.Value);
+        if (tipo != info.nReservado) // no son del mismo tipo
+            return;
+
+        ViewState["id"] = id;
+
+        TNombre.Text = info.Nombre;
+        TDescripcion.Text = info.Descripcion;
+
+        switch (tipo)
+        {
             case (int)Shared.Tipos.InspeccionFisica:
                 CNecesita.Checked = info.parametro1 == 1;
                 break;
@@ -484,43 +504,46 @@ public partial class administrador_Default : System.Web.UI.Page
                 }
                 break;
             case (int)Shared.Tipos.EstadoInspeccionFisica:
-                TParametro2.Text = info.parametro2==null ? "" : info.parametro2.ToString();
+                TParametro2.Text = info.parametro2 == null ? "" : info.parametro2.ToString();
                 break;
             case (int)Shared.Tipos.Ciudades:
-                TszReservado.Text= info.szReservado;
+                TszReservado.Text = info.szReservado;
                 CNecesita.Checked = info.parametro1 == 1;
                 break;
+            case (int)Shared.Tipos.ParametrosFacturados:
             case (int)Shared.Tipos.ParametrosCambioDeServicio:
                 TszReservado.Text = info.szReservado;
                 break;
             case (int)Shared.Tipos.Problemas:
-                Utilidades.SelectInDropDown(DProblemaMotorola, GResultado.GetGridCellText("Código Motorola", GResultado.SelectedIndex));
+                Utilidades.SelectInDropDown(DProblemaMotorola, info.Extra);
                 TCodigoHuawei.Text = info.szParametro1;
                 TCodigoSony.Text = info.szParametro2;
                 break;
             case (int)Shared.Tipos.MotivoDevolucionRepuestos:
-                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;
+                CNecesita.Checked = info.parametro1 == 1;
                 break;
             case (int)Shared.Tipos.EstadoIntermedio:
             case (int)Shared.Tipos.EstadoFinal:
-                Conector.SelectInComboText(DParametros, HttpUtility.HtmlDecode(GResultado.GetGridCell("Parámetro Adicional", GResultado.SelectedIndex).Text).Trim());
-                Conector.SelectInComboText(DAmdocs, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Amdocs", GResultado.SelectedIndex).Text).Trim());
+                Utilidades.SelectInDropDown(DParametros, info.Extra);
+                Utilidades.SelectInDropDown(DAmdocs, info.szParametro2);
                 TESony.Text = info.szParametro3;
-                if(PEstadoSamsung.Visible)
-                    Conector.SelectInComboText(DESamgung, HttpUtility.HtmlDecode(GResultado.GetGridCell("Estado Samsung", GResultado.SelectedIndex).Text).Trim());
+                if (PEstadoSamsung.Visible)
+                    Utilidades.SelectInDropDown(DESamgung, info.parametro2);
                 CNecesita.Checked = info.parametro1 != null && (info.parametro1.Value & 1) == 1;
                 CNecesita2.Checked = info.parametro1 != null && (info.parametro1.Value & 2) == 2;
-                CNecesita3.Checked = info.parametro1 != null && (info.parametro1.Value&4)==4;
-                if (PModelos.Visible) {
+                CNecesita3.Checked = info.parametro1 != null && (info.parametro1.Value & 4) == 4;
+                if (PModelos.Visible)
+                {
                     FillModelos();
-                    bool todos= string.IsNullOrEmpty(info.szReservado);
+                    bool todos = string.IsNullOrEmpty(info.szReservado);
                     if (info.szReservado == null)
                         info.szReservado = "";
                     string[] valores = info.szReservado.Split(',');
-                    foreach (ListItem item in LModelos.Items) 
+                    foreach (ListItem item in LModelos.Items)
                         item.Selected = todos || valores.Contains(item.Value);
                 }
-                if (PCIngreso.Visible) {
+                if (PCIngreso.Visible)
+                {
                     int datos = info.parametro3 ?? 0;
                     for (int i = 0; i < CCI.Items.Count; i++)
                     {
@@ -530,40 +553,47 @@ public partial class administrador_Default : System.Web.UI.Page
                 }
                 break;
             case (int)Shared.Tipos.CondicionIngreso:
-                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CR")).Checked;
-                CNecesita2.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CE")).Checked;
+                int condicioningreso = 0;
+                int.TryParse(info.szReservado, out condicioningreso);
+                CNecesita2.Checked = (condicioningreso&1)==1;
+                CNecesita.Checked = (condicioningreso & 2) == 2;
                 break;
             case (int)Shared.Tipos.Regionales:
-                Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Regional", GResultado.SelectedIndex));
+                Utilidades.SelectInDropDown(DCAC, info.parametro1);
                 break;
             case (int)Shared.Tipos.Sucursales:
                 TszReservado.Text = info.szReservado;
-                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CO")).Checked;
-                Conector.SelectInComboText(DCiudad, GResultado.GetGridCellText("Ciudad", GResultado.SelectedIndex));
+                CNecesita.Checked = info.Extra == "-1";
+                Conector.SelectInComboText(DCiudad, info.Descripcion);
                 TMotorola.Text = info.szParametro1;
                 TIdAmdocs.Text = info.szParametro2;
                 TPasswordMotorola.Text = info.szParametro3;
                 TCACUNOE.Text = info.szParametro4;
                 Shared.CAC cac = info.Desserialize<Shared.CAC>();
-                TDireccion.Text = cac==null ? "" : cac.Direccion;
+                TDireccion.Text = cac == null ? "" : cac.Direccion;
                 TTelefono.Text = cac == null ? "" : cac.Telefono;
                 Utilidades.SelectInDropDown(DCACOrigen, info.parametro1);
                 break;
             case (int)Shared.Tipos.ModeloCompatibles:
-                Conector.SelectInComboText(DModelo, GResultado.GetGridCellText("Nombre", GResultado.SelectedIndex));
-                Conector.SelectInComboText(DReemplazo, GResultado.GetGridCellText("Reemplazo", GResultado.SelectedIndex));
+                Conector.SelectInComboText(DModelo, info.Nombre);
+                Conector.SelectInComboText(DReemplazo, info.Descripcion);
                 break;
             case (int)Shared.Tipos.DomicilioStatus:
-                CNecesita.Checked = ((CheckBox)GResultado.SelectedRow.FindControl("CN1")).Checked;
+                CNecesita.Checked = info.parametro1 == 1;
                 break;
             case (int)Shared.Tipos.DomicilioObservaciones:
-                Conector.SelectInComboText(DCAC, GResultado.GetGridCellText("Status", GResultado.SelectedIndex));
+                Utilidades.SelectInDropDown(DCAC, info.parametro1);
                 break;
             case (int)Shared.Tipos.SamsungStatus:
                 TszReservado.Text = info.szReservado;
                 break;
         }
-        ((ing)Master).SetModificacion(HId.Value);
+        ((ing)Master).SetModificacion(id);
+    }
+
+    protected void GResultado_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        SelectItem(GResultado.SelectedDataKey.Value.ToString());
     }
 
     protected void GResultado_RowDataBound(object sender, GridViewRowEventArgs e)
@@ -589,5 +619,11 @@ public partial class administrador_Default : System.Web.UI.Page
 
         try { return Convert.ToInt32(value); } catch { }
         return 0;
+    }
+
+    public void ExcelClicked(object sender, EventArgs e)
+    {
+        GResultado.Columns[0].Visible =
+        GResultado.Columns[1].Visible = false;
     }
 }

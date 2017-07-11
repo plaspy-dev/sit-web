@@ -120,6 +120,8 @@ public partial class sit_planillas : System.Web.UI.Page
     public void ChangeValidators() {
 
         string[] parametros = DConsulta.SelectedValue.Split(',');
+        if (parametros.Length < 2)
+            return;
         // parametros[0] // id consulta
         Consulta.Columna.Enabled enabled= (Consulta.Columna.Enabled)Convert.ToInt32(parametros[1]);
         RInicio.Enabled = (enabled & Consulta.Columna.Enabled.CAMPO_FECHAINICIAL) == Consulta.Columna.Enabled.CAMPO_FECHAINICIAL;

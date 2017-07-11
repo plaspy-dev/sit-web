@@ -64,7 +64,7 @@ public partial class sit_pdv : System.Web.UI.Page
                 SCAC.SelectParameters["all"].DefaultValue = "1";
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales, "regionales", (usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO).ToString(), usuario["cac"]);
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());
-            Shared.FillCheckList(CP, Shared.Tipos.Problemas);
+            Shared.FillCheckList(CP, Shared.Tipos.Problemas, "id");
             Shared.FillCheckList(CI, Shared.Tipos.InspeccionFisica);
 
             TMin.MaxLength = Shared.GetMaxLength(Shared.GetConfiguracion("celular").szReservado);
@@ -106,7 +106,7 @@ public partial class sit_pdv : System.Web.UI.Page
                         HGuia.Text = reader["guia"].ToString();
                         LLlegada.Text = Query.GetFromMySQLDate(reader["llegada"]);
                         if (HGuia.Text.Length > 0)
-                            HGuia.NavigateUrl = "~/guia/" + reader["guia"].ToString();
+                            HGuia.NavigateUrl = "~/guia/" + reader["guia"].ToString() + ".pdf";
 
                         query = new Query("envio_telefono");
                         query += "modelo";
@@ -352,6 +352,7 @@ public partial class sit_pdv : System.Web.UI.Page
                         return;
                     }
                     HGuia.Text = guia;
+                    HGuia.NavigateUrl = "~/guia/" + guia + ".pdf";
                 }
                 catch (Exception ex)
                 {

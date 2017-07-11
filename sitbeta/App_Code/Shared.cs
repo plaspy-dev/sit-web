@@ -76,6 +76,7 @@ public class Shared
         PartesDireccion= 61,
         ParametrosFueraDeGarantia=62,
         HuaweiBomCode=63,
+        ConsultorPrestamo=64,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };
@@ -252,9 +253,16 @@ public class Shared
         return item;
     }
 
-    public static void FillCheckList(CheckBoxList lista, Tipos tipo)
+    public static void FillCheckList(CheckBoxList lista, Tipos tipo, params string[] param)
     {
         string key = "shq_" + tipo;
+        if (param != null)
+        {
+            foreach (string p in param)
+            {
+                key += "_" + p;
+            }
+        }
         
         List<Shared> shared = (List<Shared>)Cache.Get(key);
         if (shared == null)

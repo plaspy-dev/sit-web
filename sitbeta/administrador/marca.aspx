@@ -201,7 +201,7 @@
                                     <td><asp:TextBox runat="server" ID="TProbarPropiedades"></asp:TextBox></td>
                                 </tr>
                                 <tr>
-                                    <td>Nombre CRC</td>
+                                    <td class="nw">Nombre CRC</td>
                                     <td><asp:TextBox runat="server" ID="TNombreCRC"></asp:TextBox></td>
                                 </tr>
                                 <tr>
@@ -213,6 +213,10 @@
                                 <tr>
                                     <td></td>
                                     <td><asp:CheckBox runat="server" ID="CFactura" Text="Factura obligatoria" /></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td><asp:CheckBox runat="server" ID="CRepuesto" Text="Requiere código repuesto" /></td>
                                 </tr>
                                 <tr>
                                     <td colspan="2"><asp:ValidationSummary runat="server" ValidationGroup="marca" /></td>
