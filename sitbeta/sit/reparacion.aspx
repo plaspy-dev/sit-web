@@ -46,6 +46,7 @@
                     return;
                 if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") 
                     && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg")
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("pdf")
                     && !inputFoto.files[i].name.toLowerCase().endsWith("zip"))
                     return;
                 if (inputFoto.files[i].size > maxSizeFile)
@@ -255,8 +256,8 @@
 
         $("#<%= RDOA.ClientID %>_0,#<%= RDOA.ClientID %>_1").change(function() {
             var checked=$("#<%= RDOA.ClientID %>_1").is(":checked"); // no
-            $("#<%= RD2.ClientID %>").enableValidator(estadoFinal && checked);
-            $("#mdoa,#<%= TDOA.ClientID %>").toggle(estadoFinal && checked);
+            $("#<%= RD2.ClientID %>").enableValidator(checked);
+            $("#mdoa,#<%= TDOA.ClientID %>").toggle(checked);
         }).change();
     });
 </script>
@@ -500,10 +501,10 @@
                     </asp:TemplateField>
                     <asp:BoundField DataField="fecha" HeaderText="Fecha" SortExpression="fecha" ItemStyle-HorizontalAlign="Right" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="estado" HeaderText="Estado" SortExpression="estado" ItemStyle-Wrap="false" />
-                    <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-CssClass="td200ww" />
+                    <asp:BoundField DataField="parametro" HeaderText="Parametro" SortExpression="parametro" ItemStyle-CssClass="td200ww w50" />
                     <asp:BoundField DataField="digitador" HeaderText="Digitador" SortExpression="digitador" ItemStyle-Wrap="false" />
                     <asp:BoundField DataField="motivo" HeaderText="Motivo" SortExpression="motivo" ItemStyle-Wrap="false" />
-                    <asp:BoundField DataField="observaciones" HeaderText="Obseravaciones" SortExpression="observaciones" />
+                    <asp:BoundField DataField="observaciones" HeaderText="Obseravaciones" SortExpression="observaciones" ItemStyle-CssClass="w50" />
                 </Columns>
             </asp:GridView>
             <asp:SqlDataSource ID="SEI" runat="server" 

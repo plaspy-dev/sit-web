@@ -480,7 +480,7 @@ public class CUsuario : Usuario
                     }
 
                     CConector.SetCookie("usuario", usuario);
-                    Cache.Remove("iiu" + pUsuario.m_szLogin.ToLower());
+                    Cache.Remove("iiu" + pUsuario.Login.ToLower());
 
                     // obtenemos la fecha de ingreso
                     UsuarioEquipo.UpdateUsuario(pUsuario.GetID(), reader["nuevo_computador"].ToString()=="1");

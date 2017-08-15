@@ -46,7 +46,7 @@ public partial class ESB
                 Importar importar = new Importar();
                 // repuestos.Tipo.ToString();
                 PlainUNOE salida = new PlainUNOE(repuestos.Tipo, 1);
-                salida.Fecha = new DateTime(2017, 02, 22); // DateTime.Now;
+                salida.Fecha = DateTime.Now;
                 salida.CentroCostoBase = "002"; // cada CAC tiene un centro de operaciones
                 salida.Almacen = bodega.Id;
                 salida.Notas = ods;
@@ -106,6 +106,7 @@ public partial class ESB
                 string data = Serializar.SerializeXML(importar, false, false);
                 WSUNOEESoapClient client = new WSUNOEESoapClient();
                 short errordata = 0;
+                Logs.Write(data);
                 DataSet response = client.ImportarXML(data, ref errordata);
                 string documentName = "";
                 query["nResultado"] = errordata;

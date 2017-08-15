@@ -94,8 +94,10 @@ public class SonyUtils
     WARRANTY-DOA	Warranty claim raised for a DOA.
     EXTENDEDWARRANTY	Used when the product has an extended warranty.
     */
-    public static string GetClaimType(int condiciondeingreso) {
+    public static string GetClaimType(int condiciondeingreso, string ProcessOutcome) {
 
+        if (ProcessOutcome == "GENERATE_QUOTE")
+            return "NON-WARRANTY";
         if ((condiciondeingreso & 1) == 1)
         {
             return "NON-WARRANTY";

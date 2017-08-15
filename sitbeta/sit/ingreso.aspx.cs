@@ -182,6 +182,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "ticketClaro";
                         query += "observacionFinal";
                         query += "observacionUsuario";
+                        query += "huawei_status";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -226,6 +227,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                             if (reader["sonyOrder"] != DBNull.Value)
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             int datos = Convert.ToInt32(reader["datos"]);
+                            ViewState["claim_status"] = reader["huawei_status"].ToString();
 
                             for (int i = 0; i < CCI.Items.Count; i++) {
                                 int temp = Convert.ToInt32(CCI.Items[i].Value.Split('_')[2]);
@@ -453,6 +455,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                             query += "id";
                             query["nombre"] = "CONCAT('[', RIGHT(id, 2), '] - ', documento,' - ',IFNULL(nombres,''),' ',IFNULL(apellidos,''),'. (',creacion, ')')";
+                            query += "prestamo";
 
                             PCasoClaro.Visible = false;
                             reader = conector.Query(query.GetSelect("ods={0}", null, Query.GetValor(TODS.Text)));
@@ -464,6 +467,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 DCasoClaro.Items.Add(item);
                                 HCasoClaro.Visible = usuario.GetPermisosRaiz("~/sit/consultor.aspx") > 0;
                                 HCasoClaro.NavigateUrl += "/" + reader["id"].ToString();
+                                LPrestamo.Text = Shared.Get(reader["prestamo"].ToString()).Nombre;
 
                                 if (S3Bucket.GetMetaData(S3Bucket.CarpetaCasosClaro + "/" + DCasoClaro.SelectedValue + ".jpg") != null)
                                 {
@@ -1383,21 +1387,32 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 if (TEntrega.Text.Length > 0)
                 {
-                    if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && ViewState["estado"] == null && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
+                    if (string.IsNullOrEmpty((string)ViewState["claim_status"]))
                     {
-                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyUpdateEvent))
+                        if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
                         {
-                            LMensaje.Text = conector.LastError;
-                            return;
+                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyUpdateEvent))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
                         }
-                    }
 
-                    if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
-                    {
-                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
+                        if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
                         {
-                            LMensaje.Text = conector.LastError;
-                            return;
+                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+
+                            query = new Query("ods");
+                            query["huawei_status"] = 0;
+                            if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
                         }
                     }
 
@@ -1886,6 +1901,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                     return;*/
                 if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg")
                     && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".pdf")
                     && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
                     return;
             }

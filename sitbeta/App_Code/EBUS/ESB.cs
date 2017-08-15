@@ -61,6 +61,8 @@ public partial class ESB
         SonyRepair,
         [Description("Sony Stock")]
         SonyStock,
+        [Description("UNOE Requisicion GT")]
+        UNOERequisionGT
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -187,6 +189,9 @@ public partial class ESB
                         break;
                     case NombreWebService.SonyRepair:
                         query["resultado"] = SonyRepair(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.UNOERequisionGT:
+                        query["resultado"] = UNOERequisicionGT(conector, ods, contenido, query);
                         break;
                     default:
                         return null;

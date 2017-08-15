@@ -54,7 +54,7 @@
                     for (var i in elements) {
                     if (elements[i].t)
                             $scope.TSolicitante = elements[i].n;
-                        else $scope.tags.push({ key: elements[i].i, value: elements[i].n, repuesto: elements[i].r });
+                        else $scope.tags.push({ key: elements[i].i, value: elements[i].n, repuesto: elements[i].r, requisicion: elements[i].re });
                 }
             } catch (e) { }
                 $scope.onChangeKey();
@@ -91,7 +91,9 @@
                 if ($scope.tags[i].key && $scope.tags[i].value) {
                     var info = { i: $scope.tags[i].key, n: $scope.tags[i].value };
                 if ($scope.tags[i].repuesto)
-                            info.r = true;
+                    info.r = true;
+                if ($scope.tags[i].requisicion)
+                    info.re = true;
                 elements.push(info);
             } else {
                 if (emptyRow == -1) {
@@ -280,6 +282,7 @@
                                     <td></td>
                                     <td></td>
                                     <td></td>
+                                    <td></td>
                                     <td>Solicitante</td>
                                     <td><asp:TextBox runat="server" ng-model="TSolicitante" ng-change="onChangeKey()" ID="TSolicitante"></asp:TextBox></td>
                                 </tr>
@@ -287,6 +290,7 @@
                                     <th></th>
                                     <th></th>
                                     <th style="font-size: 8px; word-break: break-word; min-width: 28px;">Repuestos</th>
+                                    <th style="font-size: 8px; word-break: break-word; min-width: 28px;">Requisiciones</th>
                                     <th class="px">ID</th>
                                     <th style="width: 100%;">Nombre</th>
                                     <th></th>
@@ -295,6 +299,7 @@
                                     <td style="text-align: center"><a class="btn btn-default btn-xs" href="javascript:void(0)" ng-show="$index!=0 && tags[$index].value" ng-click="onUp($index)"><i class="fa fa-arrow-circle-up"></i></a></td>
                                     <td style="text-align: center"><a class="btn btn-default btn-xs" href="javascript:void(0)" ng-show="$index!=tags.length-1 && tags[$index+1].value" ng-click="onDown($index)"><i class="fa fa-arrow-circle-down"></i></a></td>
                                     <td style="text-align: center"><input type="checkbox" ng-change="onChangeKey()" ng-model="row.repuesto" /></td>
+                                    <td style="text-align: center"><input type="checkbox" ng-change="onChangeKey()" ng-model="row.requisicion" /></td>
                                     <td><input type="text" ng-change="onChangeKey()" ng-model="row.key" /></td>
                                     <td><input type="text" ng-change="onChangeKey()" ng-disabled="row.key.length==0" ng-model="row.value" /></td>
                                     <td style="text-align: center"><a class="btn btn-xs btn-danger" href="javascript:void(0)" dc="1" ng-show="row.key" ng-click="onDelete(row)"><i class="fa fa-trash-o"></i></a></td>

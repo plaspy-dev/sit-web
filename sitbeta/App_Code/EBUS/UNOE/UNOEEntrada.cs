@@ -54,7 +54,7 @@ public partial class ESB
                 SolicitudUNOE solicitudagregado = new SolicitudUNOE(null, SolicitudUNOE.TipoDocumento.EAI, new List<RepuestoUNOE>(), bodega);
 
                 PlainUNOE entrada = new PlainUNOE(SolicitudUNOE.TipoDocumento.EAI, 1);
-                entrada.Fecha = new DateTime(2017, 02, 23); // DateTime.Now;
+                entrada.Fecha = DateTime.Now;
                 entrada.CentroCostoBase = "002"; // cada CAC tiene un centro de operaciones
                 entrada.Almacen = bodega;
                 entrada.Notas = ods;
@@ -100,6 +100,7 @@ public partial class ESB
                 string data = Serializar.SerializeXML(importar, false, false);
                 WSUNOEESoapClient client = new WSUNOEESoapClient();
                 short errordata = 0;
+                Logs.Write(data);
                 DataSet response = client.ImportarXML(data, ref errordata);
                 string documentName = "";
                 query["nResultado"] = errordata;

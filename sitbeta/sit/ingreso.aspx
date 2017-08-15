@@ -110,6 +110,7 @@
                     return;*/
                 if (!inputFoto.files[i].name.toLowerCase().endsWith("jpg") 
                     && !inputFoto.files[i].name.toLowerCase().endsWith("jpeg")
+                    && !inputFoto.files[i].name.toLowerCase().endsWith("pdf")
                     && !inputFoto.files[i].name.toLowerCase().endsWith("zip"))
                     return;
                 if (inputFoto.files[i].size > maxSizeFile)

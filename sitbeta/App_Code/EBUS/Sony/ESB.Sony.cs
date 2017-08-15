@@ -163,7 +163,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 {
                     ReturnOrdersBySiteReturnOrderReturnedProductSymptom symptoms = new ReturnOrdersBySiteReturnOrderReturnedProductSymptom();
 
-                    symptoms.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+                    symptoms.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, null);
                     symptoms.Category = problem.szParametro2.Substring(0, 2);
                     symptoms.Code= problem.szParametro2;
                     symptoms.Description = problem.Nombre;
@@ -363,6 +363,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
     {
         string newIMEI = null;
         string codigoreparacion = null;
+        bool facturado = false;
 
         Query query = new Query("ods");
         MySqlDataReader reader;
@@ -572,8 +573,17 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 }
             }*/
 
-            if (!string.IsNullOrEmpty(newIMEI))
+            if (HuaweiUtils.EstadosFinalesFacturado.Contains(estado.Id))
             {
+                facturado = true;
+                process.Remarks = "Penalized";
+
+                process.ProcessStage = "REPAIR";
+                process.ProcessOutcome = "NOT_REPAIRED";
+                process.ProcessOutcomeReason = "OTHER";
+
+                codigoreparacion = "34";
+            } else if (!string.IsNullOrEmpty(newIMEI)) {
                 Shared modelo = Shared.Get(reader["nuevo_modelo"].ToString());
 
                 using (CConectorMS conectorms = new CConectorMS())
@@ -658,18 +668,18 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     Symptom.Category = sintoma.Nombre.Substring(0, 2);
                     Symptom.Code = sintoma.Nombre;
                     Symptom.Description = sintoma.Descripcion;
-                    Symptom.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+                    Symptom.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, process.ProcessOutcome);
                 }
 
                 // OrganizationExample21 does not implement product fault
                 if (string.IsNullOrEmpty(fault.Category) && !string.IsNullOrEmpty(creparacion.szParametro3))
                 {
-                    Match match= SonyUtils.RegexFault.Match(creparacion.szParametro3);
+                    Match match = SonyUtils.RegexFault.Match(creparacion.szParametro3);
                     if (match.Success) {
                         fault.Category = match.Groups[1].Value; // TODO: the ProductFault categories
                         fault.Code = match.Groups[2].Value; // TODO: the ProductFault codes
                         fault.Description = creparacion.Descripcion;
-                        fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+                        fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, process.ProcessOutcome);
                     }
                     /*fault.Category = "HW"; // TODO: the ProductFault categories
                     fault.Code = "11"; // TODO: the ProductFault codes
@@ -679,6 +689,14 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     fault.Code = "20"; // TODO: the ProductFault codes
                     fault.Description = "Descripcion";
                     fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);*/
+                }
+
+                if (facturado) {
+                    ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService Service = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService();
+                    Service.Code = codigoreparacion; // TODO: Request services codes
+                    Service.Description = "Penalized"; // Free texto description
+                    services.Add(Service);
+                    break;
                 }
 
                 if (!string.IsNullOrEmpty(creparacion.Nombre))
@@ -728,7 +746,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             fault.Category = "OTHER"; // TODO: the ProductFault categories
             fault.Code = "119"; // TODO: the ProductFault codes
             fault.Description = "Equipo en proceso de reparación, pendiente asignación";
-            fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso);
+            fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, process.ProcessOutcome);
 
             foreach (string nombreRepuesto in pendientes.Split(new char[] { ',', ';'}, StringSplitOptions.RemoveEmptyEntries)) {
 

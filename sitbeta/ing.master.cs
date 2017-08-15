@@ -23,12 +23,12 @@ public partial class ing : System.Web.UI.MasterPage
         usuario.CheckVersion(Page);
         if (usuario.EquipoRegistrado() && !UsuarioEquipo.IsIE8orLower(Request.UserAgent))
         {
-            if (usuario.GetForceURL().Length != 0)
+            if (!string.IsNullOrEmpty(usuario.ForceURL))
             {
-                CURLs url = new CURLs(usuario.GetForceURL().ToLower(), "", "");
+                CURLs url = new CURLs(usuario.ForceURL.ToLower(), "", "");
                 if (Request.Url.ToString().ToLower().IndexOf(HttpUtility.UrlDecode(url.FullURL).Replace(" ", "+")) == -1)
                 {// es la misma
-                    Response.Redirect(usuario.GetForceURL());
+                    Response.Redirect(usuario.ForceURL);
                     return;
                 }
             }

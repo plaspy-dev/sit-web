@@ -51,154 +51,6 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
     }
 
-    [Serializable]
-    public class Reparacion
-    {
-        protected string _IdRepuesto;
-
-        public int Id { get; set; }
-        public string IdTabla { get; set; }
-        public bool Autoriza { get; set; }
-        public string IdSintoma { get; set; }
-        public string IdReparacion { get; set; }
-        public string IdRepuesto {
-            get {
-                return _IdRepuesto;
-            }
-            set
-            {
-                Valor = 0;
-                if (_IdRepuesto != value && !string.IsNullOrEmpty(value)) // Actualizamos el precio solo cuando se cambia el repuesto
-                    Valor = Repuesto.Get(value).Valor;
-                _IdRepuesto = value;
-            }
-        }
-        public string IdFalla { get; set; }
-        public int GeneratedKey { get; set; }
-        public decimal Valor { get; protected set; }
-        public bool Eliminado { get; set; }
-        public string NombreRepuesto { get; set; }
-        public string DescripcionRepuesto { get; set; }
-        public string CodigoFabricante { get; set; }
-
-        public Reparacion(int row)
-        {
-            Id = row;
-            GeneratedKey = random.Next();
-        }
-
-        public Reparacion(int row, string idtabla, bool autoriza, string sintoma, string reparacion, string repuesto, string falla, decimal valor, string codigo)
-        {
-            Id = row;
-            Autoriza = autoriza;
-            IdTabla = idtabla;
-            IdSintoma = sintoma;
-            IdReparacion = reparacion;
-            _IdRepuesto = repuesto;
-            IdFalla = falla;
-            GeneratedKey = random.Next();
-            Valor = valor;
-            CodigoFabricante = codigo;
-            if (valor == 0)
-                Valor = Repuesto.Get(_IdRepuesto).Valor;
-        }
-
-        protected Reparacion(string repuesto, string precioRepuesto) {
-
-            NombreRepuesto = repuesto;
-            Repuesto info = Repuesto.GetNombre(NombreRepuesto);
-            _IdRepuesto = info.Id;
-            DescripcionRepuesto = info.Descripcion;
-            try { Valor = Convert.ToDecimal(precioRepuesto, CultureInfo.InvariantCulture); } catch { }
-            if (Valor == 0)
-                Valor = info.Valor;
-            if (string.IsNullOrEmpty(_IdRepuesto))
-                _IdRepuesto = NombreRepuesto;
-        }
-
-        protected Reparacion(string repuesto, decimal precioRepuesto)
-        {
-            NombreRepuesto = repuesto;
-            Repuesto info = Repuesto.GetNombre(NombreRepuesto);
-            _IdRepuesto = info.Id;
-            Valor = precioRepuesto;
-            DescripcionRepuesto = info.Descripcion;
-            if (string.IsNullOrEmpty(_IdRepuesto))
-                _IdRepuesto = NombreRepuesto;
-        }
-
-        protected Reparacion(string repuesto)
-        {
-            NombreRepuesto = repuesto;
-            Repuesto info = Repuesto.GetNombre(NombreRepuesto);
-            IdRepuesto = info.Id;
-            DescripcionRepuesto = info.Descripcion;
-            if (string.IsNullOrEmpty(_IdRepuesto))
-                _IdRepuesto = NombreRepuesto;
-        }
-
-        public void UpdateValue(List<Reparacion> pendientes, List<Reparacion> reparacion) {
-
-            Valor = GetValor(pendientes, reparacion, IdRepuesto);
-        }
-
-        public static Decimal GetValor(List<Reparacion> pendientes, List<Reparacion> reparacion, string IdRepuesto) {
-
-            if (string.IsNullOrEmpty(IdRepuesto))
-                return 0m;
-            Reparacion info = null;
-            if (pendientes != null)
-                info = pendientes.Find(x => x.IdRepuesto == IdRepuesto);
-            if (info == null && reparacion!=null)
-                info = reparacion.Find(x => x.IdRepuesto == IdRepuesto);
-            return info == null ? Repuesto.Get(IdRepuesto).Valor : info.Valor;
-        }
-
-        public static Decimal GetValorNombre(List<Reparacion> pendientes, List<Reparacion> reparacion, string nombrerepuesto)
-        {
-            return GetValor(pendientes, reparacion, Repuesto.GetNombre(nombrerepuesto).Id);
-        }
-
-        public static List<Reparacion> SetPrecios(string pendientes, string precios) {
-
-            string[] repuestos = pendientes.Split(',');
-            string[] preciorepuestos = precios.Split(',');
-            List<Reparacion> reparacion = new List<Reparacion>();
-            for (int i = 0; i < repuestos.Length; i++) {
-                try {
-                    reparacion.Add(new Reparacion(repuestos[i], preciorepuestos[i]));
-                } catch {
-                    reparacion.Add(new Reparacion(repuestos[i]));
-                }
-            }
-            return reparacion;
-        }
-
-        public static List<Reparacion> RebuildPrecios(List<Reparacion> pendientes, List<Reparacion> reparacion, string repuestospendientes) {
-
-            string[] repuestos = repuestospendientes.Split(',');
-            List<Reparacion> listado = new List<Reparacion>();
-            for (int i = 0; i < repuestos.Length; i++)
-            {
-                listado.Add(new Reparacion(repuestos[i], Reparacion.GetValorNombre(pendientes, reparacion, repuestos[i])));
-            }
-            return listado;
-        }
-
-        public static string GetPrecios(List<Reparacion> pendientes) {
-
-            if (pendientes == null)
-                return null;
-            string resultado = "";
-            foreach (Reparacion info in pendientes) {
-                if (!string.IsNullOrEmpty(resultado))
-                    resultado += ",";
-                resultado += info.Valor.ToString(CultureInfo.InvariantCulture);
-            }
-            return resultado;
-        }
-    };
-
     protected void Page_Load(object sender, EventArgs e)
     {
         DWT.Start();
@@ -244,6 +96,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             RTecnicoValido.Visible =
             DTecnico.Visible = !usuario.CanUpdate();
 
+#if DEBUG
+            RFoto.Visible=
+            EU.Visible=
+            CVU.Visible=false;
+#endif
             DTVAutorizacion.MaximunValue =
             DTVReparacion.MaximunValue =
             DTVRevision.MaximunValue = DateTime.Now;
@@ -301,6 +158,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             if (reader["sonyOrder"] != DBNull.Value)
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             ViewState["huawei_status"] = reader["huawei_status"] != DBNull.Value ? reader["huawei_status"].ToString() : "0";
+                            ViewState["claim_status"] = reader["huawei_status"].ToString();
                             PH.Visible = usuario.CanUpdate() && (string)ViewState["huawei_status"] != "0";
                             TReclamacion.Text = reader["observacionesReclamacion"].ToString();
 
@@ -475,7 +333,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 } else {
                                     GR.GetGridColumn("Código Repuesto").Visible = false;
                                 }
-                                if (usuario.CanUpdate() && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId) {
+                                if (usuario.CanUpdate() && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId && !string.IsNullOrEmpty((string)ViewState["claim_status"])) {
                                     PH.Visible = true;
                                     DAccion.SelectedValue = "2"; // ninguna
                                 }
@@ -593,8 +451,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     ViewState["estadoi"] = estadoi;
                                     estadoi.Estado = reader["estado"].ToString();
                                     estadoi.Parametros = reader["pendiente"].ToString();
-                                    if (PH.Visible && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId)
-                                        PH.Visible = false;
+                                    ViewState["pendiente"] = reader["pendiente"].ToString();
                                 }
 
                                 Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
@@ -779,6 +636,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 RRevision.Enabled = !usuario.CanUpdate();
 
                             RFoto.Visible = !usuario.CanUpdate();
+#if DEBUG
+                            RFoto.Visible=false;
+#endif 
                             if (S3Bucket.DisableS3)
                                 PSubirImagenes.Visible = false;
                             else PSubirImagenes.Visible = TReparacion.Text.Length == 0 || usuario.CanUpdate();
@@ -1107,17 +967,17 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 }
             } else {
-                if (string.IsNullOrEmpty(info.IdReparacion))
+                if (!info.ReparacionSaved)
                     info.IdReparacion = Request.Form[dreparacion.UniqueID];
                 // info.IdReparacion = dreparacion.SelectedValue;
-                if (string.IsNullOrEmpty(info.IdRepuesto))
+                if (!info.RepuestoSaved)
                 {
                     info.IdRepuesto = Request.Form[drepuesto.UniqueID];
                     info.CodigoFabricante= Request.Form[textbox.UniqueID];
                     info.UpdateValue((List<Reparacion>)ViewState["precioPendiente"], reparacion);
                 }
                 // info.IdRepuesto = drepuesto.SelectedValue;
-                if (string.IsNullOrEmpty(info.IdFalla))
+                if (!info.FallaSaved)
                     info.IdFalla = Request.Form[dfalla.UniqueID];
             }
         }
@@ -1263,6 +1123,40 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
         }
+    }
+
+    public bool UpdateRequisicionUnoE(CConector conector, string ods)
+    {
+        if (SITVersion.DisableUNOE)
+            return true;
+        List<string> oldRepuestos = ((string)ViewState["pendiente"] ?? "").Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        List<string> newRepuestos = TPropiedades.Text.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        
+        SolicitudUNOE solicitud = new SolicitudUNOE();
+        solicitud.AlmacenId = (string)ViewState["CurrentCAC"];
+        Shared cac = Shared.Get((string)ViewState["CurrentCAC"]);
+        if (string.IsNullOrEmpty(cac.szParametro4)) // solo los cacs que tienen configurado el almacen de sistema uno
+            return true;
+        solicitud.Repuestos = new List<RepuestoUNOE>();
+
+        foreach (string repuesto in newRepuestos) {
+            if (!oldRepuestos.Contains(repuesto)) {
+
+                Repuesto info= Repuesto.GetNombre(repuesto);
+                if(info!=null && !string.IsNullOrEmpty(info.Id) && !string.IsNullOrEmpty(info.IdUnoE))
+                    solicitud.Repuestos.Add(new RepuestoUNOE() { Id= info.Id, IdUNOE= info.IdUnoE });
+            }
+        }
+
+        if (solicitud.Repuestos.Count > 0)
+        {
+            if (!ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(solicitud, SITVersion.JSONFormating), ESB.NombreWebService.UNOERequisionGT))
+            {
+                LMensaje.Text = conector.LastError;
+                return false;
+            }
+        }
+        return true;
     }
 
     protected void BAceptar_Click(object sender, EventArgs e)
@@ -1615,6 +1509,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     query["pendiente"] = TPropiedades.Text;
                     query["precios"] = CUpdatePrices.Checked ? "" : Reparacion.GetPrecios((List<Reparacion>)ViewState["precioPendiente"]);
 
+                    if ((string)ViewState["pendiente"] != TPropiedades.Text) {
+                        if (!UpdateRequisicionUnoE(conector, id))
+                            return;
+                    }
+
                     if (GEI.Rows.Count==0 && Shared.Get(DEstado.SelectedValue).nReservado == (int)Shared.Tipos.EstadoIntermedio && ViewState["estado"].ToString() != DEstado.SelectedValue) // aqui guardamos el quien escribio el estado intermedio si antes estaba en blanco.
                     {
                         query["digitadorEstado"] = usuario.GetID();
@@ -1889,24 +1788,38 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
             if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
             {
                 int status = 0;
-                int.TryParse((string)ViewState["huawei_status"], out status);
-                if (ViewState["estado"] == null && DEstado.SelectedValue != "") {
-                    if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyUpdateEvent))
+                int.TryParse((string)ViewState["claim_status"], out status);
+                if (string.IsNullOrEmpty((string)ViewState["claim_status"]))
+                {
+                    if (string.IsNullOrEmpty((string)ViewState["estado"]) && DEstado.SelectedValue != "")
                     {
-                        LMensaje.Text = conector.LastError;
-                        return;
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyUpdateEvent))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
                     }
-                }
 
-                if ((ViewState["estado"] == null && DEstado.SelectedValue!="") 
-                    || (Shared.Get((string)ViewState["estado"]).nReservado==(int)Shared.Tipos.EstadoIntermedio && estado.nReservado==(int)Shared.Tipos.EstadoFinal))
-                { // cambio de estado intermedio a estado final o tiene un nuevo estado intermedio
-                    if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
-                    {
-                        LMensaje.Text = conector.LastError;
-                        return;
+                    if ((string.IsNullOrEmpty((string)ViewState["estado"]) && DEstado.SelectedValue != "")
+                        || (Shared.Get((string)ViewState["estado"]).nReservado == (int)Shared.Tipos.EstadoIntermedio && estado.nReservado == (int)Shared.Tipos.EstadoFinal))
+                    { // cambio de estado intermedio a estado final o tiene un nuevo estado intermedio
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                        if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
+                        {
+                            query = new Query("ods");
+                            query["huawei_status"] = status;
+                            if (conector.QueryMod(query.GetUpdate("numero=" + Query.GetValor(id))) == -1)
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                        }
                     }
-                } else  if (PH.Visible) {
+                } else if (PH.Visible) {
                     if (DAccion.SelectedValue == "0")
                     { // actualizar
                         if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
@@ -1914,7 +1827,9 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             LMensaje.Text = conector.LastError;
                             return;
                         }
-                    } else if (DAccion.SelectedValue == "1") { // nuevo caso
+                    }
+                    else if (DAccion.SelectedValue == "1")
+                    { // nuevo caso
                         status++;
                         if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyCreateInitial))
                         {
@@ -2013,30 +1928,35 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
-            // Ya se ha entregado un telefono
-            if (!string.IsNullOrEmpty((string)ViewState["unoe"]) && !string.IsNullOrEmpty(UNOEUtils.Usuario)) {
-                string antiguoIMEI = (string)ViewState["ImeiCambioServicio"];
-                if (!string.IsNullOrEmpty((antiguoIMEI)))
+            if (!SITVersion.DisableUNOE)
+            {
+                // Ya se ha entregado un telefono
+                if (!string.IsNullOrEmpty((string)ViewState["unoe"]) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
                 {
-                    if (antiguoIMEI != Shared.ExtractIMEI(TPropiedades.Text))
-                    { // cambio el IMEI es necesario hacer una devolucion
-                        ESB.InsertWebService(conector, id
-                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, antiguoIMEI) }), SITVersion.JSONFormating)
-                            , ESB.NombreWebService.UNOEEntrada);
+                    string antiguoIMEI = (string)ViewState["ImeiCambioServicio"];
+                    if (!string.IsNullOrEmpty((antiguoIMEI)))
+                    {
+                        if (antiguoIMEI != Shared.ExtractIMEI(TPropiedades.Text))
+                        { // cambio el IMEI es necesario hacer una devolucion
+                            ESB.InsertWebService(conector, id
+                                , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, antiguoIMEI) }), SITVersion.JSONFormating)
+                                , ESB.NombreWebService.UNOEEntrada);
+                        }
                     }
                 }
-            }
 
-            Shared cac = Shared.Get(usuario.GetCaCPrincipal());
-            if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
-            {
-                if (DEstado.SelectedValue == UNOEUtils.EstadoFinalCambioDeServicio && (string)ViewState["ImeiCambioServicio"]!= Shared.ExtractIMEI(TPropiedades.Text)) { // es un cambio de servicio
-                    Shared newmodel = Shared.Get(UCModelo.IdModelo);
-                    if (!string.IsNullOrEmpty(newmodel.szParametro4))
-                    {
-                        ESB.InsertWebService(conector, id
-                            , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoDocumento.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, Shared.ExtractIMEI(TPropiedades.Text), UCModelo.IdModelo) }), SITVersion.JSONFormating)
-                            , ESB.NombreWebService.UNOESalida);
+                Shared cac = Shared.Get(usuario.GetCaCPrincipal());
+                if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
+                {
+                    if (DEstado.SelectedValue == UNOEUtils.EstadoFinalCambioDeServicio && (string)ViewState["ImeiCambioServicio"] != Shared.ExtractIMEI(TPropiedades.Text))
+                    { // es un cambio de servicio
+                        Shared newmodel = Shared.Get(UCModelo.IdModelo);
+                        if (!string.IsNullOrEmpty(newmodel.szParametro4))
+                        {
+                            ESB.InsertWebService(conector, id
+                                , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), SolicitudUNOE.TipoDocumento.RG, new List<RepuestoUNOE>() { new RepuestoUNOE(null, null, Shared.ExtractIMEI(TPropiedades.Text), UCModelo.IdModelo) }), SITVersion.JSONFormating)
+                                , ESB.NombreWebService.UNOESalida);
+                        }
                     }
                 }
             }
@@ -2434,6 +2354,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     return;
                 if (!Request.Files[i].FileName.ToLower().EndsWith(".jpg") 
                     && !Request.Files[i].FileName.ToLower().EndsWith(".jpeg")
+                    && !Request.Files[i].FileName.ToLower().EndsWith(".pdf")
                     && !Request.Files[i].FileName.ToLower().EndsWith(".zip"))
                     return;
             }

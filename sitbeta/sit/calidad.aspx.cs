@@ -30,6 +30,7 @@ public partial class sit_calidad : System.Web.UI.Page
                 return;
 
             TODS.Text = Request.QueryString["ods"];
+            RFoto.Visible = false; // ahora las fotos no son obligatorias
 
             using (CConector conector = new CConector())
             {
@@ -45,7 +46,7 @@ public partial class sit_calidad : System.Web.UI.Page
                     Shared marca = Shared.Get(modelo.parametro1.ToString());
                     LTelefono.Text = marca.Nombre + " - " + modelo.Nombre;
 
-                    RFoto.Visible = !usuario.CanUpdate();
+                    // RFoto.Visible = !usuario.CanUpdate();
 
                     RFoto.ErrorMessage =
                     CVFoto.ErrorMessage = "Por favor seleccione por lo menos " + "1" + " imágenes con el número de la ODS y con formato JPG o ZIP (Max: 1MB).";
@@ -71,9 +72,9 @@ public partial class sit_calidad : System.Web.UI.Page
                     ViewState["samsungTicket"] = TSamsungTicket.Text = reader["samsungTicket"].ToString();
                     if (TSamsungTicket.Text.Length > 0)
                     {
-                        RFoto.Enabled = true;
+                        // RFoto.Enabled = true;
                         TSamsungTicket.ReadOnly = !usuario.CanUpdate();
-                    } else RFoto.Enabled = false;
+                    } // else RFoto.Enabled = false;
                 }
 
                 query = new Query("empleados");

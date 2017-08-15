@@ -137,6 +137,8 @@ public class BodegaUNOE : ItemUNOE
 
     [JsonProperty("r")]
     public bool Repuestos { get; set; }
+    [JsonProperty("re")]
+    public bool? Requisicion { get; set; }
     [JsonProperty("t")]
     public Tipo TipoBodega { get; set; }
 
