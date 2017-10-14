@@ -40,6 +40,8 @@ public class RepuestoUNOE
     public string Ubicacion { get; set; }
     [JsonProperty("co")]
     public decimal? Costo { get; set; }
+    [JsonProperty("n")]
+    public string Nombre { get; set; }
 
     public RepuestoUNOE() { }
     public RepuestoUNOE(string idsolicitud, string idunoe, string serial = null, string idSIT=null) : this()

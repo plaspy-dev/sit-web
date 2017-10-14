@@ -41,6 +41,7 @@ public class HuaweiUtils
      */
     public static List<string> EstadosFinalesGarantia = new List<string>() { "689", "690", "4940", "5422", "6884" };
     public static List<string> EstadosFinalesFacturado = new List<string>() { "4940", "6884" };
+    public static List<string> EstadosPendientes = new List<string>() { "17752", "23549" };
 
     public static Regex cleanXML = new Regex("(<\\?xml.*?>| xmlns:xs.=\\\".+\\\")", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     public static Regex cleanXMLReponse = new Regex("<SOAP-ENV:Body>(.*)<\\/SOAP-ENV:Body>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
@@ -59,6 +60,15 @@ public class HuaweiUtils
     private static bool CheckValidationResult(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors errors)
     {
         return true;
+    }
+
+    public static string AddRepairWay(string repairway, string repair)
+    {
+        if (string.IsNullOrEmpty(repairway))
+            return repair;
+        if (repairway.Contains(repair))
+            return repairway;
+        return repairway + "&" + repair;
     }
 
     public static string MakeRequest(INPUTDATAINFOUPLOAD request)

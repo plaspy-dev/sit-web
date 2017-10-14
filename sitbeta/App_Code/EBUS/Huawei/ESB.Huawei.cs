@@ -127,6 +127,7 @@ public partial class ESB
         }
 
         DateTime ingreso= DateTime.MinValue;
+        int totaldays = 0;
 
         query = new Query("fechas");
 
@@ -141,8 +142,10 @@ public partial class ESB
             info.ACCEPTDATE = FixHuaweiDate(ingreso, true);
             try
             {
+                DateTime reparacion = (DateTime)reader["reparacion"];
                 info.TAKEDATE =
-                info.FINISHDATE = FixHuaweiDate((DateTime)reader["reparacion"], true);
+                info.FINISHDATE = FixHuaweiDate(reparacion, true);
+                totaldays = (int)(reparacion - ingreso).TotalDays;
                 // La de entrega es la misma de reparacion.
                 // info.TAKEDATE = Query.GetMySQLDateFormat((DateTime)reader["salidafinal"], true);
             }
@@ -170,11 +173,16 @@ public partial class ESB
         query += "problema";
         query += "nuevo_modelo";
         query += "propiedadesEx";
+        query += "estado";
         query += "fisica";
         query += "serial";
 
         reader = conector.Query(query.GetSelect("id=" + ods));
         if (reader != null && reader.Read()) {
+
+            if (totaldays>9 && HuaweiUtils.EstadosPendientes.Contains(reader["estado"].ToString())) {
+                throw new Exception("Días de reparación " + totaldays + " estado " + Shared.Get(reader["estado"].ToString()).Nombre);
+            }
 
             string fisica = reader["fisica"].ToString();
 
@@ -202,7 +210,7 @@ public partial class ESB
                     info.REMARK = "Penalized";
                 }
             }
-
+            
             if (!string.IsNullOrEmpty(info.NEWPSID)) { // es un cambio de telefono
 
                 nuevoModelo = Shared.Get(reader["nuevo_modelo"].ToString());
@@ -251,34 +259,38 @@ public partial class ESB
                 Shared sintoma = Shared.Get(reader["csintoma"].ToString());
                 Shared reparacion = Shared.Get(reader["creparacion"].ToString());
                 Repuesto repuesto= Repuesto.Get(reader["numeroparte"].ToString());
+                string codigoRepuesto = reader["codigo"].ToString().ToUpper();
+                info.REPAIRWAY = HuaweiUtils.AddRepairWay(info.REPAIRWAY, reparacion.Extra);
+                if (string.IsNullOrEmpty(info.SPARENUM1))
+                {
+                    info.SPARECODE1 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") || repuesto.Nombre.StartsWith("H00") ? null : repuesto.Codigo;
+                    info.SPARENUM1 = string.IsNullOrEmpty(info.SPARECODE1) ? "" : "1";
+                }
+                else if (string.IsNullOrEmpty(info.SPARENUM2)) {
+                    info.SPARECODE2 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") || repuesto.Nombre.StartsWith("H00") ? null : repuesto.Codigo;
+                    info.SPARENUM2 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
+                } else if (string.IsNullOrEmpty(info.SPARENUM3)) {
+                    info.SPARECODE3 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") || repuesto.Nombre.StartsWith("H00") ? null : repuesto.Codigo;
+                    info.SPARENUM3 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
+                }
+
+                if (!string.IsNullOrEmpty(codigoRepuesto) && !string.IsNullOrEmpty(repuesto.Codigo)
+                    && !repuesto.Nombre.StartsWith("H9") && !repuesto.Nombre.StartsWith("H00")
+                    && repuesto.Codigo.ToUpper().Trim() != codigoRepuesto.ToUpper().Trim())
+                {
+                    throw new Exception("Repuesto " + repuesto.Codigo + " no coincide con " + codigoRepuesto);
+                }
+
                 switch (pos)
                 {
                     case 0:
                         info.FAULT1 = sintoma.szParametro3;
-                        info.SPARECODE1 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
-                        info.SPARENUM1 = string.IsNullOrEmpty(info.SPARECODE1) ? "" : "1";
-                        info.REPAIRWAY = reparacion.Extra;
-                        if (!string.IsNullOrEmpty(reader["codigo"].ToString()) && !string.IsNullOrEmpty(info.SPARECODE1) && info.SPARECODE1 != reader["codigo"].ToString()) {
-                            throw new Exception("Repuesto " + info.SPARECODE1 + " no coincide con " + reader["codigo"].ToString());
-                        }
                         break;
                     case 1:
                         info.FAULT2 = sintoma.szParametro3;
-                        info.SPARECODE2 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
-                        info.SPARENUM2 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
-                        if (!string.IsNullOrEmpty(reader["codigo"].ToString()) && !string.IsNullOrEmpty(info.SPARECODE2) && info.SPARECODE2 != reader["codigo"].ToString())
-                        {
-                            throw new Exception("Repuesto " + info.SPARECODE2 + " no coincide con " + reader["codigo"].ToString());
-                        }
                         break;
                     case 2:
                         info.FAULT3 = sintoma.szParametro3;
-                        info.SPARECODE3 = string.IsNullOrEmpty(repuesto.Nombre) || repuesto.Nombre.StartsWith("H9") ? null : repuesto.Codigo;
-                        info.SPARENUM3 = string.IsNullOrEmpty(info.SPARECODE2) ? "" : "1";
-                        if (!string.IsNullOrEmpty(reader["codigo"].ToString()) && !string.IsNullOrEmpty(info.SPARECODE3) && info.SPARECODE3 != reader["codigo"].ToString())
-                        {
-                            throw new Exception("Repuesto " + info.SPARECODE3 + " no coincide con " + reader["codigo"].ToString());
-                        }
                         break;
                     default:
                         if (!string.IsNullOrEmpty(info.FAULTOTHERS))
@@ -300,14 +312,14 @@ public partial class ESB
                         string[] codigos = nuevoModelo.szParametro3.Split(';');
                         if (codigos.Length > 1 && !string.IsNullOrEmpty(codigos[1]))
                         {
-                            info.REPAIRWAY = reparacion.Extra;
+                            // info.REPAIRWAY = reparacion.Extra;
                             info.BOARDITEMCODE =
                             info.NEWITEMCODE = codigos[1].Trim();
                         }
                     }
                     else if (reparacion.Nombre == HuaweiUtils.CodigoCambioEquipo)
                     {
-                        info.REPAIRWAY = reparacion.Extra;
+                        // info.REPAIRWAY = reparacion.Extra;
                     }
                 }
                 pos++;

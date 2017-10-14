@@ -159,6 +159,7 @@ public partial class almacen_ods : System.Web.UI.Page
 
                 string id = GRepuestos.DataKeys[i].Values["id"].ToString();
                 string repuestoId = GRepuestos.DataKeys[i].Values["repuesto"].ToString();
+                // string key = GRepuestos.DataKeys[i].Values["r"].ToString();
 
                 CheckBox check = (CheckBox)GRepuestos.Rows[i].FindControl("C");
                 CheckBox checkLegalizacion = (CheckBox)GRepuestos.Rows[i].FindControl("L");
@@ -169,6 +170,10 @@ public partial class almacen_ods : System.Web.UI.Page
                 Repuesto repuesto= Repuesto.Get(repuestoId);
 
                 entregadopor.Add(GRepuestos.DataKeys[i].Values["entregadopor"].ToString());
+
+                /*query["genkey"]= key;
+                if (!string.IsNullOrEmpty(conector.QueryString("SELECT 1 FROM solicitud_items WHERE id={0} AND genkey={1}", Query.GetValor(id), Query.GetValor(key)))) // ya existe
+                    continue;*/
 
                 if (check.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString()))
                 {
@@ -190,7 +195,7 @@ public partial class almacen_ods : System.Web.UI.Page
 
                     Shared cac = Shared.Get(CUsuario.GetIdCACPrincipalUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
 
-                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE)) {
+                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE) && !string.IsNullOrEmpty((string)GRepuestos.DataKeys[i].Values["unoe"])) {
                         if (!entradas.ContainsKey(cac.Id))
                             entradas[cac.Id] = new List<RepuestoUNOE>();
                         entradas[cac.Id].Add(new RepuestoUNOE(id, repuesto.IdUnoE));
@@ -240,6 +245,7 @@ public partial class almacen_ods : System.Web.UI.Page
                     query["removido"] = "0000-00-00 00:00:00";
                     query["fecha"] = "SYSDATE()";
                     query["solicitante"] = GRepuestos.DataKeys[i].Values["solicitante"];
+                    // query["genkey"] = key;
 
                     if (conector.QueryMod(query.GetInsert()) == -1) {
                         LMensaje.Text = conector.LastError;
@@ -248,15 +254,19 @@ public partial class almacen_ods : System.Web.UI.Page
                 }
             }
 
-            if(salidas.Count>0 && !string.IsNullOrEmpty(UNOEUtils.Usuario))
-                ESB.InsertWebService(conector, ods
-                    , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"]=="RG" ? SolicitudUNOE.TipoDocumento.RG : SolicitudUNOE.TipoDocumento.RV, salidas), SITVersion.JSONFormating)
-                    , ESB.NombreWebService.UNOESalida);
-
-            if (entradas.Count > 0 && !string.IsNullOrEmpty(UNOEUtils.Usuario))
+            if (!SITVersion.DisableUNOE)
             {
-                foreach (var entrada in entradas) {
-                    ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(entrada.Key, entrada.Value), SITVersion.JSONFormating), ESB.NombreWebService.UNOEEntrada);
+                if (salidas.Count > 0 && !string.IsNullOrEmpty(UNOEUtils.Usuario))
+                    ESB.InsertWebService(conector, ods
+                        , JsonConvert.SerializeObject(new SolicitudUNOE(usuario.GetCaCPrincipal(), (string)ViewState["TipoSalida"] == "RG" ? SolicitudUNOE.TipoDocumento.RG : SolicitudUNOE.TipoDocumento.RV, salidas), SITVersion.JSONFormating)
+                        , ESB.NombreWebService.UNOESalida);
+
+                if (entradas.Count > 0 && !string.IsNullOrEmpty(UNOEUtils.Usuario))
+                {
+                    foreach (var entrada in entradas)
+                    {
+                        ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(entrada.Key, entrada.Value), SITVersion.JSONFormating), ESB.NombreWebService.UNOEEntrada);
+                    }
                 }
             }
 

@@ -1,5 +1,16 @@
 # Third-party notices / Avisos de terceros
 
+| Path / Ruta | Author / Autor | Source / Origen | Notice / Aviso | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `demo/core-inputs/Bin/AWSSDK.Core.dll` | Amazon Web Services | Archived AWS SDK for .NET | Original embedded notice / Aviso original incorporado | `e552172ab65d8130a6beafd2bdcd4f89117c171f8dade499e77a6fafd36a2825` |
+| `demo/core-inputs/Bin/AWSSDK.S3.dll` | Amazon Web Services | Archived AWS SDK for .NET | Original embedded notice / Aviso original incorporado | `d6b76545c555472eb0783c11b5f0454c05e4e8af24333315187a7c55a737b817` |
+| `demo/core-inputs/Bin/BeITMemcached.dll` | BeIT | Archived BeIT Memcached client | Original embedded notice / Aviso original incorporado | `423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c` |
+| `demo/core-inputs/Bin/FileHelpers.dll` | FileHelpers contributors | Archived FileHelpers | Original embedded notice / Aviso original incorporado | `163afc9e38ce75071c914d0b57a8be9945bb64451194c8204001b17927645c93` |
+| `demo/core-inputs/Bin/Newtonsoft.Json.dll` | James Newton-King | Archived Json.NET | Original embedded notice / Aviso original incorporado | `4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61` |
+| `demo/core-inputs/Bin/amdocs.dll` | Original assembly publisher | Archived Archived case connector assembly | Original embedded notice / Aviso original incorporado | `125755c019c5d4a1e30f38ed34be69989df1173c5f7c8a87d1103ab9169c285b` |
+| `demo/core-inputs/Bin/itextsharp.dll` | iText developers | Archived iTextSharp | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
+| `demo/core-inputs/Bin/itextsharp.xmlworker.dll` | iText developers | Archived iTextSharp XML Worker | Original embedded notice / Aviso original incorporado | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
+
 ## Web libraries / Bibliotecas web
 
 | Component / Componente | Author / Autor | Original notice / Aviso original | Source / Origen | File / Archivo | SHA-256 |

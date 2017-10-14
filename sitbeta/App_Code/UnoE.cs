@@ -41,6 +41,18 @@ f150_id='{1}';", itemId, almacen);
         return costo<1 ? 1 : costo;
     }
 
+    public static string GetUnidad(ConectorMS conector, string itemId) {
+
+        // string query = string.Format("SELECT f120_id_unidad_inventario,f120_id_unidad_orden FROM t120_mc_items WHERE f120_id={0};", Query.GetValor(itemId));
+        string query = string.Format("SELECT f120_id_unidad_inventario FROM t120_mc_items WHERE f120_id={0};", Query.GetValor(itemId));
+        string unidad = (string)HttpRuntime.Cache["unoeci_" + itemId];
+        if (unidad == null) {
+            unidad= conector.QueryString(query);
+            HttpRuntime.Cache.Insert("unoeci_" + itemId, unidad, null, DateTime.Now.AddHours(1), System.Web.Caching.Cache.NoSlidingExpiration);
+        }
+        return unidad;
+    }
+
     public static RepuestoUNOE GetSerialInfo(ConectorMS conector, string serial) {
 
         SqlDataReader reader =  conector.Query(string.Format(@"select TOP 1 

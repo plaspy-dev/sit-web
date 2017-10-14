@@ -180,8 +180,10 @@ namespace SIT.UNOE.Planos
         public string Desconocido1; // en las salidas es 160201002 y en las entradas es 160103002, realmente es 60201002 y 60103002, donde concepto, motivo
         [FieldFixedLength(6)]
         public string CentroDeOperacion;
-        [FieldFixedLength(28)]
-        protected string pad2 = "                        UND ";
+        [FieldFixedLength(24)]
+        protected string pad2 = "                        ";
+        [FieldFixedLength(4)]
+        public string UnidadMedida= "UND ";
         [FieldFixedLength(15)]
         [FieldAlign(AlignMode.Right, '0')]
         public int Cantidad;
@@ -193,7 +195,7 @@ namespace SIT.UNOE.Planos
         [FieldFixedLength(2300)]
         protected string pad4 = ".0000                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ";
         [FieldFixedLength(4)]
-        protected string UnidadDeMedida = "UND ";
+        public string UnidadDeMedida = "UND ";
         [FieldFixedLength(10)]
         public string UbicacionItem;
         [FieldFixedLength(15)]
@@ -209,10 +211,8 @@ namespace SIT.UNOE.Planos
         public string Extension1 = "001";
         [FieldFixedLength(20)]
         public string Extension2 = "";
-        [FieldFixedLength(4)]
-        public string UnidadMovimiento;
-        [FieldFixedLength(16)]
-        protected string pad6;
+        [FieldFixedLength(20)]
+        public string UnidadNegocioMovimiento;
         public PlainUNOEItems() { }
         public PlainUNOEItems(SolicitudUNOE.TipoDocumento type, int number, int itemrow, bool serial)
         {

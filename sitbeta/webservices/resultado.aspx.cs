@@ -46,7 +46,7 @@ public partial class webservices_resultado : System.Web.UI.Page
                         LProximo.Text = reader["nextTry"].ToString();
                         LIntentos.Text = reader["intentos"].ToString();
 
-                        switch (servicio) { 
+                        /*switch (servicio) { 
                             case ESB.NombreWebService.MotorolaUpdateCase:
                                 RepairData.Value = reader["contenido"].ToString().Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&apos;");
                                 if (LResultado.Text.ToLower().IndexOf("success") == -1 && LResultado.Text.Length>0)
@@ -58,7 +58,7 @@ public partial class webservices_resultado : System.Web.UI.Page
                                 PMotorolaUpdate.Visible = true;
 #endif
                                 break;
-                        }
+                        }*/
 
                         return;
                     }

@@ -45,7 +45,7 @@ public partial class ESB
             repuestosAIngresar.Add(repuestoingresado);
         }
 
-        using (CConectorMS conectorms = new CConectorMS())
+        using (CConectorMS conectorms = new CConectorMS(true))
         {
             foreach (string bodega in repuestosAIngresar.GroupBy(x => x.Bodega).Select(x => x.Key))
             {
@@ -55,7 +55,7 @@ public partial class ESB
 
                 PlainUNOE entrada = new PlainUNOE(SolicitudUNOE.TipoDocumento.EAI, 1);
                 entrada.Fecha = DateTime.Now;
-                entrada.CentroCostoBase = "002"; // cada CAC tiene un centro de operaciones
+                entrada.CentroCostoBase = bodega.Substring(bodega.Length - 3); // cada CAC tiene un centro de operaciones
                 entrada.Almacen = bodega;
                 entrada.Notas = ods;
 
@@ -74,11 +74,16 @@ public partial class ESB
                     entradaitems.Extension1 = repuesto.Extension1;
                     entradaitems.Extension2 = repuesto.Extension2;
                     entradaitems.CostoPromedio = (int)repuesto.Costo;
+                    entradaitems.LoteEntrada=
                     entradaitems.Lote = repuesto.Lote;
-                    entradaitems.UnidadMovimiento = "4050";
+                    entradaitems.UnidadNegocioMovimiento = "4050";
                     entradaitems.UbicacionItem =
                     entradaitems.Ubicacion = repuesto.Ubicacion;
                     entradaitems.Almacen = bodega;
+                    entradaitems.UnidadMedida =
+                    entradaitems.UnidadDeMedida =
+                    entradaitems.UnidadMedida =
+                    entradaitems.UnidadDeMedida = UnoE.GetUnidad(conectorms, repuesto.IdUNOE);
 
                     importar.Datos.Add(Importar.CleanString(PlainUNOEItems.Engine.WriteString(new PlainUNOEItems[] { entradaitems })));
 

@@ -1,0 +1,218 @@
+{
+  "base-site-tree": "717612640e6e229c0fd0e4d569df87ba4dac23e9",
+  "library-source-edition": "cb6a0026b9afc964207a2ebf2a934e9f03066beb",
+  "excluded": [
+    "App_Code/EBUS/ESB.Amdocs.cs",
+    "App_Code/EBUS/ESB.cs",
+    "App_Code/EBUS/Huawei/ESB.Huawei.cs",
+    "App_Code/EBUS/Huawei/HuaweiCheck.cs",
+    "App_Code/EBUS/Huawei/HuaweiUtils.cs",
+    "App_Code/EBUS/Sony/CreateReturn.cs",
+    "App_Code/EBUS/Sony/ESB.Sony.cs",
+    "App_Code/EBUS/Sony/ProcessReturn.cs",
+    "App_Code/EBUS/Sony/ProcessReturnResponse.cs",
+    "App_Code/EBUS/Sony/ReturnResponse.cs",
+    "App_Code/EBUS/Sony/SonyUtils.cs",
+    "App_Code/EBUS/Sony/SynchronizeStocks.cs",
+    "App_Code/EBUS/Sony/SynchronizeStocksResponse.cs",
+    "App_Code/EBUS/Sony/UpdateEvent.cs",
+    "App_Code/EBUS/Sony/UpdateEventResponse.cs",
+    "App_Code/EBUS/Sony/Utils.cs",
+    "App_Code/EBUS/UNOE.GT/MyDataSet.cs",
+    "App_Code/EBUS/UNOE.pangea/UNOEEntrada.cs",
+    "App_Code/EBUS/UNOE.pangea/UNOERequisicion.cs",
+    "App_Code/EBUS/UNOE.pangea/UNOESalida.cs",
+    "App_Code/EBUS/UNOE.pangea/UNOPedidos.cs",
+    "App_Code/EBUS/UNOE/Planos/Classes.cs",
+    "App_Code/EBUS/UNOE/UNOEEntrada.cs",
+    "App_Code/EBUS/UNOE/UNOERequisicion.cs",
+    "App_Code/EBUS/UNOE/UNOESalida.cs",
+    "App_Code/EBUS/UNOE/UNOEUtils.cs",
+    "App_Code/EBUS/UNOE/UNOPedidos.cs",
+    "App_Code/EBUS/motorola/ArchivoPlano.cs",
+    "App_Code/EBUS/motorola/ESB.Motorola.cs",
+    "App_Code/EBUS/motorola/ESB.MotorolaCreate.cs",
+    "App_Code/EBUS/motorola/ESB.MotorolaPartsHold.cs",
+    "App_Code/EBUS/motorola/ESB.MotorolaShip.cs",
+    "App_Code/EBUS/motorola/MotorolaUtil.cs",
+    "App_Code/EBUS/motorola/RepairMotorola.cs",
+    "App_Code/EBUS/samsung/ESB.Samsung.cs",
+    "App_Code/EBUS/samsung/Response.cs",
+    "App_Code/EBUS/samsung/SamsungUtils.cs",
+    "App_Code/EBUS/samsung/saGSPNdev.cs",
+    "App_Code/UnoE.cs",
+    "almacen/Inventario.aspx",
+    "almacen/Inventario.aspx.cs",
+    "almacen/ods.aspx",
+    "almacen/ods.aspx.cs",
+    "amdocs/casos.aspx",
+    "amdocs/casos.aspx.cs",
+    "fabricante/ods.aspx",
+    "fabricante/ods.aspx.cs",
+    "motorola/ingreso.aspx",
+    "motorola/ingreso.aspx.cs",
+    "ods/Default.aspx",
+    "ods/Default.aspx.cs",
+    "sit/calidad.aspx",
+    "sit/calidad.aspx.cs",
+    "sit/envio.aspx",
+    "sit/envio.aspx.cs",
+    "sit/ingreso.aspx",
+    "sit/ingreso.aspx.cs",
+    "sit/pdv.aspx",
+    "sit/pdv.aspx.cs",
+    "sit/planillas.aspx",
+    "sit/planillas.aspx.cs",
+    "sit/reparacion.aspx",
+    "sit/reparacion.aspx.cs",
+    "webservices/resultado.aspx",
+    "webservices/resultado.aspx.cs"
+  ],
+  "inputs": [
+    {
+      "path": "App_Code/ExternalOrderModels.cs",
+      "sha256": "81ac06bdad98d4a54fe877ee249637ab8e83201e8d072cb02f9156e406839070"
+    },
+    {
+      "path": "App_Code/ExternalOrderPartModels.cs",
+      "sha256": "4de1229e9f2a1d56261f8a8753fc9004b51000a393f16693ef0c8d8f7bd6eba7"
+    },
+    {
+      "path": "App_Code/ExternalServiceLabels.cs",
+      "sha256": "c5c2d67179427d2b2cf5db50cb4701e69c16c62441ee89093499a69c054387ee"
+    },
+    {
+      "path": "App_Code/ProxyGenerated/Service2.cs",
+      "sha256": "5448dc160a8cffa5e2ab6e0303eb77b0bcb7d7d94e66977c9d79e421a379e45a"
+    },
+    {
+      "path": "App_Code/ProxyGenerated/Service3.cs",
+      "sha256": "a2e09e7ef13e8a5474f0fe009ba3685db9284ff04814bf9dd1c42b289dd8307e"
+    },
+    {
+      "path": "App_Code/ProxyGenerated/Service4.cs",
+      "sha256": "a5907f29091483ce8d1c7175326bd5368b986c7169582e73ba21b2a9e2036c05"
+    },
+    {
+      "path": "App_Code/ProxyGenerated/Service5.cs",
+      "sha256": "979c8f46e77232cefb4bcd039ab31329598d994b070e730f0edbfdd24fd7db22"
+    },
+    {
+      "path": "App_Code/Version.cs",
+      "sha256": "071c50f4565b30a800e37c6837c123696f3d07732a7cd721df154d4e1a5a7921"
+    },
+    {
+      "path": "App_WebReferences/CommonExceptions/CommonExceptions.discomap",
+      "sha256": "f5ea02d9dfb703eef387dcd11b732e37550fce3f91cbebad6e05701311148a4b"
+    },
+    {
+      "path": "App_WebReferences/CommonExceptions/CommonExceptions.xsd",
+      "sha256": "41590c75493966eb09c7584a5614079b6229cb8c095619faa56a14cd40f3a0d7"
+    },
+    {
+      "path": "Bin/AWSSDK.Core.dll",
+      "sha256": "e552172ab65d8130a6beafd2bdcd4f89117c171f8dade499e77a6fafd36a2825"
+    },
+    {
+      "path": "Bin/AWSSDK.S3.dll",
+      "sha256": "d6b76545c555472eb0783c11b5f0454c05e4e8af24333315187a7c55a737b817"
+    },
+    {
+      "path": "Bin/BeITMemcached.dll",
+      "sha256": "423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c"
+    },
+    {
+      "path": "Bin/FileHelpers.dll",
+      "sha256": "163afc9e38ce75071c914d0b57a8be9945bb64451194c8204001b17927645c93"
+    },
+    {
+      "path": "Bin/Newtonsoft.Json.dll",
+      "sha256": "4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61"
+    },
+    {
+      "path": "Bin/amdocs.dll",
+      "sha256": "125755c019c5d4a1e30f38ed34be69989df1173c5f7c8a87d1103ab9169c285b"
+    },
+    {
+      "path": "Bin/itextsharp.dll",
+      "sha256": "128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3"
+    },
+    {
+      "path": "Bin/itextsharp.xmlworker.dll",
+      "sha256": "3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650"
+    },
+    {
+      "path": "Global.asax",
+      "sha256": "47dad9785e9c6a23a5f61012829272e42eaa7f42fffce79486c5c4c3f6bdbc00"
+    },
+    {
+      "path": "Web.config",
+      "sha256": "a22292b196f0b46e1a41dc251b06141f22fbcae6554245efc00f8b2f53a5807c"
+    },
+    {
+      "path": "callcenter/agenda.ashx",
+      "sha256": "45675793dfd4dce1a7a60e78df610573df2e3cf7f47316b49946aa3a9df72f2b"
+    },
+    {
+      "path": "chat/chat.ascx",
+      "sha256": "ee0b179aaabfab77e3d6740e158cd30e793ba45950b3532ce08808c9ce2b54cf"
+    },
+    {
+      "path": "chat/chat.ascx.cs",
+      "sha256": "050186603aba7da1c04509f1afbfdb0d7ec7f08c25e54a95002978502a9e2e2a"
+    },
+    {
+      "path": "chat/chat.asmx",
+      "sha256": "e8f90949941112f16f6d41596c699460eaafeba7b766a7f6e343a5c822eb72cd"
+    },
+    {
+      "path": "chat/usuarios.aspx",
+      "sha256": "07c9d36c1e8afe79f7744165df7595d63e81dd7493a91ab6aabb8f6070af9111"
+    },
+    {
+      "path": "chat/usuarios.aspx.cs",
+      "sha256": "471e871c571f61098b65261e8e24b73f24c17da2354aa5970fa7c5a4f50c20d5"
+    },
+    {
+      "path": "imprimir/barcode.ashx",
+      "sha256": "0a7713d2347a64d9dfc2541145cd6b1ba1922b375145248f12afef945e97c4e0"
+    },
+    {
+      "path": "sit/archivo.ashx",
+      "sha256": "da5a3daef074f97269164cf337d7d76a691b9ee7ca0861558b7d54f7e6787057"
+    },
+    {
+      "path": "sit/correcciones.ascx",
+      "sha256": "e8da33e35bab636510766bca2c2dd939c4a11c8cb833b8a06deed35346f0202c"
+    },
+    {
+      "path": "sit/correcciones.ascx.cs",
+      "sha256": "653081989b9f6e25f004c4596f04fe4cad348d68f67db12db3feab9bc877910c"
+    }
+  ],
+  "public-groups": [
+    "html-1.4.6",
+    "ssh-2014.4.6-beta2",
+    "google-1.9.2",
+    "webforms-optimization"
+  ],
+  "library-packages": [
+    {
+      "name": "log4net",
+      "version": "2.0.5",
+      "sha256": "e2f3d5a6fb258a03b463fe7aad8c790cf0f692d5402e4efd8272da9535e49db5",
+      "member": "lib/net45-full/log4net.dll"
+    },
+    {
+      "name": "microsoft.netframework.referenceassemblies.net45",
+      "version": "1.0.3",
+      "sha256": "23a9f94ea3e2cb88cd8341af75b811c6fb5cb82516fc696e95ed4620279128e3"
+    },
+    {
+      "name": "mysql.data",
+      "version": "6.9.9",
+      "sha256": "89845c0295ebd122eeaa60a0bcccfbd7de3b3dd3a7f3d5aad2bbeaadf29508bf",
+      "member": "lib/net45/MySql.Data.dll"
+    }
+  ]
+}

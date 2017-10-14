@@ -32,6 +32,7 @@ public partial class sit_planillas : System.Web.UI.Page
 #if DEBUG
         LMensaje.Visible=true;
 #endif
+        // SDG.Componentes.Crypt.DesencriptarDES("V6f43WS8t0dEMxf2JfJ/H2jjP095dJlANugb/lNrAH5GvspPFPIIKPQZmvO36ySVHTU6bMZ98z/I7Xb2BNYabWaIeGzJ9CyadfmiH/KEANxDWU5Ddo9kQ9sQNk32JOKjrL42w50i1CjKVuusc1Ymh9efyWlpIlcxvmsBlYXxm6qDxri0UdvYwwtEAYg3/OKrMjWZ4EO/nMQ=", System.Environment.GetEnvironmentVariable("SIT_WEB_SESSION_KEY_2"))
         Server.ScriptTimeout = Configuracion.CONSULTA_TIMEOUT;
         ((ing)Master)._ImprimirClicked += new EventHandler(OnImprimir);
         CUsuario usuario = (CUsuario)Usuario.GetInstance();
@@ -143,8 +144,25 @@ public partial class sit_planillas : System.Web.UI.Page
         bool ods=false;
         ChangeValidators();
         Validate();
+
         if (!IsValid)
             return;
+
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+
+        if (!usuario.CanAdmin())
+        {
+            try
+            {
+                DateTime desde = Convert.ToDateTime(TInicio.Text);
+                DateTime hasta = Convert.ToDateTime(TFin.Text);
+                if ((hasta - desde).TotalDays > 30)
+                {
+                    LMensaje.Text = "Por favor seleccione un rango de fechas menor a 30 días";
+                    return;
+                }
+            } catch { }
+        }
 
         if (!RDigitador.Enabled)
             Utilidades.SelectInDropDown(DDigitador, Usuario.GetInstance().GetID(), Usuario.GetInstance().GetNombre());

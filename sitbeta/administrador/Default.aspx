@@ -219,6 +219,14 @@
             <td>Estado Sony</td>
             <td><asp:TextBox runat="server" ID="TESony"></asp:TextBox></td>
           </tr>
+              <tr>
+                  <td>Estado SIT Web</td>
+                  <td><asp:TextBox runat="server" ID="TEMotorola"></asp:TextBox></td>
+              </tr>
+              <tr>
+                  <td>Transaction Code SIT Web</td>
+                  <td><asp:TextBox runat="server" ID="TTransactionCode"></asp:TextBox></td>
+              </tr>
           </asp:PlaceHolder>
             <asp:PlaceHolder runat="server" ID="PEstadoSamsung" Visible="false">
                 <tr>
@@ -313,9 +321,7 @@
             <tr>
                 <td class="nowrap">Código SIT Web</td>
                 <td>
-                    <asp:DropDownList runat="server" ID="DProblemaMotorola" CssClass="amc" AppendDataBoundItems="true" DataTextField="Descripcion" DataValueField="Nombre">
-                        <asp:ListItem Value="" Text="(Ninguno)"></asp:ListItem>
-                    </asp:DropDownList>
+                    <asp:TextBox runat="server" ID="TProblemaMotorola"></asp:TextBox>                    
                 </td>
             </tr>
             <tr>

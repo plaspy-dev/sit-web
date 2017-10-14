@@ -114,7 +114,6 @@
             <asp:BoundField HeaderText="Tipo" DataField="tipo" SortExpression="tipo" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Teléfono" DataField="telefono" SortExpression="telefono" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="MIN" DataField="min" SortExpression="min" ItemStyle-Wrap="false" />
-            <asp:BoundField HeaderText="Dirección" DataField="direccion" SortExpression="direccion" ItemStyle-Wrap="false" />
             <asp:BoundField HeaderText="Servicio" DataField="servicio" SortExpression="servicio" ItemStyle-Wrap="false" />
         </Columns>
     </asp:GridView>

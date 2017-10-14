@@ -1803,7 +1803,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                     if ((string.IsNullOrEmpty((string)ViewState["estado"]) && DEstado.SelectedValue != "")
                         || (Shared.Get((string)ViewState["estado"]).nReservado == (int)Shared.Tipos.EstadoIntermedio && estado.nReservado == (int)Shared.Tipos.EstadoFinal))
                     { // cambio de estado intermedio a estado final o tiene un nuevo estado intermedio
-                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair, true))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -1822,7 +1822,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 } else if (PH.Visible) {
                     if (DAccion.SelectedValue == "0")
                     { // actualizar
-                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair, true))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -1841,7 +1841,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             LMensaje.Text = conector.LastError;
                             return;
                         }
-                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair))
+                        if (!ESB.InsertWebService(conector, id, status.ToString(), ESB.NombreWebService.SonyRepair, true))
                         {
                             LMensaje.Text = conector.LastError;
                             return;
@@ -1858,7 +1858,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
             }
 
-            if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"]))
+            /*if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"]))
             {
                 if (fechaReparacion.Length > 0) // actualizamos motorola
                 {
@@ -1883,7 +1883,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         return;
                     }
                 }
-            }
+            }*/
 
             if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
             {
@@ -2290,8 +2290,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     }
 
     protected int? GetRepuestosDisponibles(object repuestoId) {
-        if (SITVersion.DisableUNOE)
-            return null;
+        /*if (SITVersion.DisableUNOE)
+            return null;*/
         using(CConectorMS conectorms= new CConectorMS())
             return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }

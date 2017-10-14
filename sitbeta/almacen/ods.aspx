@@ -63,7 +63,7 @@
         <tr>
             <td colspan="5">
                 <asp:GridView ID="GRepuestos" runat="server" CssClass="GridView" AutoGenerateColumns="False" DataSourceID="SRepuestos" 
-                    EmptyDataText="No se encontraron repuestos" DataKeyNames="id,repuesto,entrega,removido,motivodevolucion,entregadopor,solicitante,legalizado,solicitud_devolucion" OnRowCreated="GRepuestos_RowCreated"
+                    EmptyDataText="No se encontraron repuestos" DataKeyNames="id,repuesto,entrega,removido,motivodevolucion,entregadopor,solicitante,legalizado,solicitud_devolucion,unoe,r" OnRowCreated="GRepuestos_RowCreated"
                     OnRowDeleting="GRepuestos_RowDeleting">
                     <PagerStyle CssClass="GridPager"></PagerStyle>
                     <SelectedRowStyle CssClass="GridSelRow"></SelectedRowStyle>
@@ -130,7 +130,9 @@
                         ,solicitud_items.solicitante
                         ,solicitud_items.solicitud_devolucion
                         ,solicitud_items.id
+                        ,solicitud_items.unoe
                         ,IF(@cacuser=0 OR @cacuser=entregadou.descripcion, 1, 0) AS enabled
+                        ,FLOOR((RAND() * 2147483647)) r
                         FROM solicitud_items 
                         LEFT JOIN items ON (items.id=solicitud_items.repuesto)
                         LEFT JOIN usuarios AS tecnico ON (tecnico.id=solicitud_items.solicitante)
@@ -153,7 +155,7 @@
             </tr>
             <tr>
                 <td colspan="4" style="text-align:right">
-                    <asp:Button runat="server" ID="BAceptar" Text="Aceptar" OnClick="BAceptar_Click" />&nbsp;
+                    <asp:Button runat="server" ID="BAceptar" OnClientClick="return true;" Text="Aceptar" OnClick="BAceptar_Click" />&nbsp;
                     <asp:Button runat="server" ID="BCancelar" Text="Cancelar" OnClick="BCancelar_Click" CausesValidation="false" />
                 </td>
             </tr>

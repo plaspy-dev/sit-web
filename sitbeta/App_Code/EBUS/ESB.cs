@@ -25,44 +25,44 @@ public partial class ESB
         AmdocsUpdateCase=1,
         [Description("Amdocs AddNotes")]
         AmdocsAddNotesToCase=2,
-        [Description("Motorola Create")]
-        MotorolaCreate,
+        /*[Description("Motorola Create")]
+        MotorolaCreate=3,
         [Description("Motorola Update")]
-        MotorolaUpdateCase,
+        MotorolaUpdateCase =4,*/
         [Description("Samsung Create")]
-        SamsungCreate,
+        SamsungCreate =5,
         [Description("Samsung Update")]
-        SamsungUpdate,
-        [Description("Motorola Ship")]
-        MotorolaShip,
+        SamsungUpdate =6,
+        /*[Description("Motorola Ship")]
+        MotorolaShip =7,
         [Description("Motorola Ship WS")]
-        MotorolaShipWS,
+        MotorolaShipWS =8,
         [Description("Motorola Parts Hold")]
-        MotorolaPartsHold,
+        MotorolaPartsHold =9,
         [Description("Motorola Update Test")]
-        MotorolaUpdateCaseTest,
+        MotorolaUpdateCaseTest =10,*/
         [Description("UNOE Entrada")]
-        UNOEEntrada,
+        UNOEEntrada = 11,
         [Description("UNOE Salida")]
-        UNOESalida,
+        UNOESalida = 12,
         [Description("UNOE Requisición")]
-        UNOERequisicion,
+        UNOERequisicion = 13,
         [Description("UNOE Pedidos")]
-        UNOEPedidos,
+        UNOEPedidos = 14,
         [Description("Huawei Update")]
-        HuaweiUpdate,
+        HuaweiUpdate = 15,
         [Description("Huawei Check")]
-        HuaweiCheck,
+        HuaweiCheck = 16,
         [Description("Sony Create Initial")]
-        SonyCreateInitial,
+        SonyCreateInitial = 17,
         [Description("Sony Update Event")]
-        SonyUpdateEvent,
+        SonyUpdateEvent = 18,
         [Description("Sony Repair")]
-        SonyRepair,
+        SonyRepair = 19,
         [Description("Sony Stock")]
-        SonyStock,
+        SonyStock = 20,
         [Description("UNOE Requisicion GT")]
-        UNOERequisionGT
+        UNOERequisionGT = 21
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -105,6 +105,8 @@ public partial class ESB
             query = new Query("webservices_bus");
             query["recepcion"] = "SYSDATE()";
             query["transmision"] = "SYSDATE()";
+            query["intentos"] = null; // borramos los proximos reitentos
+            query["nextTry"] = null;
 
             string ods= reader["ods"].ToString();
             string contenido = reader["contenido"].ToString();
@@ -142,19 +144,19 @@ public partial class ESB
                         archivos.Url = ConfigurationManager.AppSettings["Digitalizacion.SIT"];
                         query["resultado"] = archivos.getODS(ods);
                         break;
-                    case NombreWebService.MotorolaUpdateCase:
+                    /*case NombreWebService.MotorolaUpdateCase:
                         query["resultado"] = MotorolaUpdateCase(conector, ods, query, contenido, MotorolaUtil.MotorolaRepairURL);
                         break;
                     case NombreWebService.MotorolaUpdateCaseTest:
                         query["resultado"] = MotorolaUpdateCase(conector, ods, query, contenido, MotorolaUtil.MotorolaRepairURLTest);
-                        break;
+                        break;*/
                     case NombreWebService.SamsungCreate:
                         query["resultado"] = SamsungProcess(conector, ods, null, query, false);
                         break;
                     case NombreWebService.SamsungUpdate:
                         query["resultado"] = SamsungProcess(conector, ods, contenido, query, true);
                         break;
-                    case NombreWebService.MotorolaShip:
+                    /*case NombreWebService.MotorolaShip:
                         query["resultado"] = MotorolaShipCase(conector, ods, query, contenido);
                         break;
                     case NombreWebService.MotorolaCreate:
@@ -165,7 +167,7 @@ public partial class ESB
                         break;
                     case NombreWebService.MotorolaPartsHold:
                         query["resultado"] = MotorolaPartsHold(conector, ods, query, contenido);
-                        break;
+                        break;*/
                     case NombreWebService.UNOEEntrada:
                         query["resultado"] = UNOEEntrada(conector, ods, contenido, query);
                         break;
@@ -188,7 +190,7 @@ public partial class ESB
                         query["resultado"] = SonyUpdate(conector, ods, contenido, query);
                         break;
                     case NombreWebService.SonyRepair:
-                        query["resultado"] = SonyRepair(conector, ods, contenido, query);
+                        query["resultado"] = SonyRepair(conector, ods, contenido, query, false);
                         break;
                     case NombreWebService.UNOERequisionGT:
                         query["resultado"] = UNOERequisicionGT(conector, ods, contenido, query);
@@ -200,11 +202,13 @@ public partial class ESB
                 resultado = ex.ToString();
                 query["resultado"] = resultado;
                 query["nResultado"] = "-1";
+                Logs.Write("{0} {1}", id, resultado);
             } catch (Exception ex) {
                 resultado = ex.GetType().Name + ": " + ex.ToString();
                 query["error"] = resultado;
                 query.AddCampo("intentos", "intentos+1", false);
-                query.AddCampo("nextTry", "SYSDATE()+INTERVAL POW(2, intentos) SECOND", false);
+                query.AddCampo("nextTry", "NOW()+INTERVAL POW(2, intentos) SECOND", false);
+                Logs.Write("{0} {1}", id, resultado);
             }
 
             if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(id))) == -1)
@@ -214,7 +218,7 @@ public partial class ESB
         return resultado;
     }
 
-    public static bool InsertWebService(Conector conector, string ods, string contenido, NombreWebService webService) {
+    public static bool InsertWebService(Conector conector, string ods, string contenido, NombreWebService webService, bool bcontenido=false) {
 
         Query query = new Query("webservices_bus");
 
@@ -222,6 +226,11 @@ public partial class ESB
         query["contenido"] = contenido;
         query["tipo"] = ((int)webService).ToString();
         query["creacion"]="SYSDATE()";
+        if (bcontenido) {
+            if (webService == NombreWebService.SonyRepair) {
+                SonyRepair(conector, ods, contenido, query, true);
+            }
+        }
 
         return conector.QueryMod(query.GetInsert()) != -1;
     }

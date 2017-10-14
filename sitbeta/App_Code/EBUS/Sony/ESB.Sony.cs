@@ -123,6 +123,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             Shared modelo = Shared.Get(reader["modelo"].ToString());
             Shared color = Shared.Get(reader["color"].ToString());
             product.Code= string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1.Split(';')[0];
+            if (!string.IsNullOrEmpty(product.Code))
+                product.Code = product.Code.Trim();
             try
             {
                 info.ReturnedProduct.PopDate = (DateTime)reader["compra"];
@@ -165,7 +167,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
                     symptoms.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, null);
                     symptoms.Category = problem.szParametro2.Substring(0, 2);
-                    symptoms.Code= problem.szParametro2;
+                    symptoms.Code= problem.szParametro2.Trim();
                     symptoms.Description = problem.Nombre;
 
                     list.Add(symptoms);
@@ -479,6 +481,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             Shared modelo = Shared.Get(reader["modelo"].ToString());
             color = Shared.Get(reader["color"].ToString());
             product.Code = string.IsNullOrEmpty(color.szParametro1) ? modelo.szParametro2 : color.szParametro1.Split(';')[0];
+            if (!string.IsNullOrEmpty(product.Code))
+                product.Code = product.Code.Trim();
         }
 
         query = new Query("descripcion");
@@ -607,6 +611,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                         part.Part.Code = string.IsNullOrEmpty(modelo.szParametro2) ? modelo.szParametro2 : modelo.szParametro2.Split(';')[0];
                         part.Part.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultAssociatedPartPartItem();
                         part.Part.Item.ProductID = newIMEI;
+                        if (!string.IsNullOrEmpty(part.Part.Code))
+                            part.Part.Code = part.Part.Code.Trim();
 
                         part.PartQty = 1;
                         parts.Add(part);
@@ -632,6 +638,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                         swap.Serialized = "YES";
 
                         swap.Code = string.IsNullOrEmpty(modelo.szParametro2) ? modelo.szParametro2 : modelo.szParametro2.Split(';')[0];
+                        if (!string.IsNullOrEmpty(swap.Code))
+                            swap.Code = swap.Code.Trim();
                         swap.Item = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductReplacementProductProductItem();
                         swap.Item.ProductID = newIMEI;
                         /*  NEW
@@ -666,7 +674,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
                 if (string.IsNullOrEmpty(Symptom.Code) && !string.IsNullOrEmpty(sintoma.Nombre)) {
                     Symptom.Category = sintoma.Nombre.Substring(0, 2);
-                    Symptom.Code = sintoma.Nombre;
+                    Symptom.Code = sintoma.Nombre.Trim();
                     Symptom.Description = sintoma.Descripcion;
                     Symptom.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, process.ProcessOutcome);
                 }
@@ -677,7 +685,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     Match match = SonyUtils.RegexFault.Match(creparacion.szParametro3);
                     if (match.Success) {
                         fault.Category = match.Groups[1].Value; // TODO: the ProductFault categories
-                        fault.Code = match.Groups[2].Value; // TODO: the ProductFault codes
+                        fault.Code = match.Groups[2].Value.Trim(); // TODO: the ProductFault codes
                         fault.Description = creparacion.Descripcion;
                         fault.ClaimType = SonyUtils.GetClaimType(condiciondeingreso, process.ProcessOutcome);
                     }
@@ -694,6 +702,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                 if (facturado) {
                     ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService Service = new ProcessOrdersBySiteProcessOrdersProcessOrderProcessedProductFaultsFaultService();
                     Service.Code = codigoreparacion; // TODO: Request services codes
+                    if (!string.IsNullOrEmpty(Service.Code))
+                        Service.Code = Service.Code.Trim();
                     Service.Description = "Penalized"; // Free texto description
                     services.Add(Service);
                     break;
@@ -715,6 +725,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                         creparacion= Shared.Get(Shared.Tipos.CodigosReparacion).Find(x=> x.parametro1!=null && x.parametro1.ToString()==SonyUtils.SonyId && x.Nombre==codigoreparacion) ?? creparacion;
                     }
                     Service.Code = creparacion.Extra; // TODO: Request services codes
+                    if (!string.IsNullOrEmpty(Service.Code))
+                        Service.Code = Service.Code.Trim();
                     Service.Description = creparacion.Descripcion; // Free texto description
                     services.Add(Service);
                 }
@@ -729,7 +741,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     part.Part.Manufacturer = "SOMC";
                     part.Part.Serialized = "NO";
                     part.Part.ItemCondition = "NEW";
-                    part.Part.Code = repuesto.Codigo;
+                    part.Part.Code = repuesto.Codigo.Trim();
 
                     part.PartQty = 1;
                     parts.Add(part);
@@ -750,6 +762,9 @@ RECYCLINGCENTER	Recycling center / recycling partner.
 
             foreach (string nombreRepuesto in pendientes.Split(new char[] { ',', ';'}, StringSplitOptions.RemoveEmptyEntries)) {
 
+                if (nombreRepuesto.StartsWith("E9"))
+                    continue;
+
                 Repuesto repuesto= Repuesto.GetNombre(nombreRepuesto);
 
                 if (!string.IsNullOrEmpty(repuesto.Nombre) && !repuesto.Nombre.StartsWith("E0"))
@@ -760,12 +775,15 @@ RECYCLINGCENTER	Recycling center / recycling partner.
                     part.Part.ProductClass = "PARTS";
                     part.Part.Manufacturer = "SOMC";
                     part.Part.Serialized = "NO";
-                    part.Part.Code = repuesto.Codigo;
+                    part.Part.Code = repuesto.Codigo.Trim();
 
                     part.PartQty = 1;
                     parts.Add(part);
                 }
             }
+
+            if(parts.Count==0) // es un cambio pendiente
+                process.ProcessOutcome = "WAIT_FOR_SWAP";
         }
         
         process.ProcessedProduct.Faults.Fault.AssociatedParts = parts.Count==0 ? null : parts.ToArray();
@@ -776,7 +794,7 @@ RECYCLINGCENTER	Recycling center / recycling partner.
     }
 
 
-    public static string SonyRepair(Conector conector, string ods, string nuevoEstado, Query query)
+    public static string SonyRepair(Conector conector, string ods, string nuevoEstado, Query query, bool onlyrequest)
     {
         string contenido = "";
         if (!string.IsNullOrEmpty(nuevoEstado) && nuevoEstado.StartsWith("<"))
@@ -792,6 +810,8 @@ RECYCLINGCENTER	Recycling center / recycling partner.
             if (string.IsNullOrEmpty(contenido))
                 return null;
             query["contenido"] = contenido;
+            if (onlyrequest)
+                return contenido;
         }
 
         string response = SonyUtils.MakeRequest(contenido, SonyUtils.Operations.processreturn);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Configuration;
+using System.Data.SqlClient;
 using SDG.Componentes;
 using Newtonsoft.Json;
 using SIT.UNOE.Planos;
@@ -13,6 +14,8 @@ public partial class ESB
 {
     public static string UNOESalida(Conector conector, string ods, string contenido, Query query)
     {
+        // Obtener la unidad de medida del item
+        // select top 10 f120_id_unidad_inventario,f120_id_unidad_orden from t120_mc_items  where f120_id=28921;
         SolicitudUNOE repuestos = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
         // Tenemos que verificar las existencias, y tambie
         Shared CAC = Shared.Get(repuestos.AlmacenId);
@@ -34,7 +37,7 @@ public partial class ESB
             }
         }
 
-        using (CConectorMS conectorms = new CConectorMS()) {
+        using (CConectorMS conectorms = new CConectorMS(true)) {
 
             foreach (BodegaUNOE bodega in bodegas.Where(x => x.TipoBodega == BodegaUNOE.Tipo.Bodega && x.Repuestos != serial))
             {
@@ -47,7 +50,7 @@ public partial class ESB
                 // repuestos.Tipo.ToString();
                 PlainUNOE salida = new PlainUNOE(repuestos.Tipo, 1);
                 salida.Fecha = DateTime.Now;
-                salida.CentroCostoBase = "002"; // cada CAC tiene un centro de operaciones
+                salida.CentroCostoBase = bodega.Id.Substring(bodega.Id.Length-3); // cada CAC tiene un centro de operaciones
                 salida.Almacen = bodega.Id;
                 salida.Notas = ods;
 
@@ -71,10 +74,13 @@ public partial class ESB
                     salidaitems.Item = Convert.ToInt32(repuestoausar.IdUNOE);
                     salidaitems.Extension1 = repuestoausar.Extension1;
                     salidaitems.Extension2 = repuestoausar.Extension2;
+                    salidaitems.UnidadMedida=
+                    salidaitems.UnidadDeMedida = UnoE.GetUnidad(conectorms, repuestoausar.IdUNOE);
                     salidaitems.LoteEntrada= 
                     salidaitems.Lote = repuestoausar.Lote;
                     repuestoausar.Costo = salidaitems.CostoPromedio = UnoE.GetCostoPromedio(conectorms, bodega.Id, salidaitems.Item); // 2500
-                    salidaitems.UnidadMovimiento = "4050";
+                    // El costo no se usa puede ir en blanco y UNOE lo calcula automaticamente
+                    salidaitems.UnidadNegocioMovimiento = "4050";
                     salidaitems.UbicacionItem =
                     salidaitems.Ubicacion = repuestoausar.Ubicacion;
                     salidaitems.Almacen = salida.Almacen;
@@ -111,9 +117,29 @@ public partial class ESB
                 string documentName = "";
                 query["nResultado"] = errordata;
                 if(errordata==0) {
-                    documentName = conectorms.QueryString(string.Format("SELECT f350_id_co +'-'+ RTRIM(f350_id_tipo_docto) + '-' + CAST(f350_consec_docto as varchar(20)) FROM t350_co_docto_contable WHERE f350_id_tipo_docto={0} AND f350_referencia={1}"
+
+                    SqlDataReader readerms= 
+                    conectorms.Query(string.Format(@"SELECT
+f350_id_co +'-'+ RTRIM(f350_id_tipo_docto) + '-' + CAST(f350_consec_docto as varchar(20)) d,
+f470_costo_prom_uni c,
+f120_id i
+FROM t350_co_docto_contable 
+LEFT JOIN t470_cm_movto_invent ON (t470_cm_movto_invent.f470_rowid_docto=t350_co_docto_contable.f350_rowid)
+LEFT JOIN t121_mc_items_extensiones ON (t121_mc_items_extensiones.f121_rowid=t470_cm_movto_invent.f470_rowid_item_ext)
+LEFT JOIN t120_mc_items ON (t120_mc_items.f120_rowid=t121_mc_items_extensiones.f121_rowid_item)
+WHERE f350_id_tipo_docto={0} AND f350_referencia={1};"
+    , Query.GetValor(salida.TipoDocumento)
+    , Query.GetValor(salida.DocumentoAlterno.ToString()))
+);
+                    if (readerms != null) {
+                        while (readerms.Read()) {
+                            documentName = readerms["d"].ToString();
+                            try { solicitudagregado.Repuestos.Where(x => x.IdUNOE == readerms["i"].ToString()).ToList().ForEach(x => x.Costo = Convert.ToDecimal(readerms["c"])); } catch { }
+                        }
+                    }
+                    /*documentName = conectorms.QueryString(string.Format("SELECT f350_id_co +'-'+ RTRIM(f350_id_tipo_docto) + '-' + CAST(f350_consec_docto as varchar(20)) FROM t350_co_docto_contable WHERE f350_id_tipo_docto={0} AND f350_referencia={1}"
                         , Query.GetValor(salida.TipoDocumento)
-                        , Query.GetValor(salida.DocumentoAlterno.ToString())));
+                        , Query.GetValor(salida.DocumentoAlterno.ToString())));*/
                     if (!string.IsNullOrEmpty(documentNumbers))
                         documentNumbers += ",";
                     documentNumbers += documentName;
@@ -159,7 +185,8 @@ public partial class ESB
             foreach (var repuesto in repuestos.Repuestos.ToList())
             {
                 query["nResultado"] = "-2";
-                return JsonConvert.SerializeObject(repuesto, SITVersion.JSONFormating);
+                repuesto.Nombre = Repuesto.GetUNOE(repuesto.IdUNOE).Nombre;
+                documentNumbers+= "," + JsonConvert.SerializeObject(repuesto, SITVersion.JSONFormating);
             }
             return documentNumbers;
         }

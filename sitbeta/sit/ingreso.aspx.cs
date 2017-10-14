@@ -346,7 +346,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                                 if (HMotorola.NavigateUrl.Length!=0)
                                     HMotorola.NavigateUrl += "?ods=" + TODS.Text;
-                                HMotorola.Visible= usuario.CanAdmin() && Shared.Get(UCModelo.IdModelo).parametro1.ToString()==MotorolaUtil.IdMarcaMotorola;
+                                // HMotorola.Visible= usuario.CanAdmin() && Shared.Get(UCModelo.IdModelo).parametro1.ToString()==MotorolaUtil.IdMarcaMotorola;
                             }
                             DWT.AddTime();
 
@@ -1240,14 +1240,14 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 Shared modelo = Shared.Get(UCModelo.IdModelo);
 
-                if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS) && modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola) {
+                /*if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS) && modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola) {
 
                     if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.MotorolaCreate))
                     {
                         LMensaje.Text = conector.LastError;
                         return;
                     }
-                }
+                }*/
 
                 if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == SonyUtils.SonyId && TCompra.Text.Length>0 && ViewState["sonyOrder"]==null)
                 {
@@ -1400,7 +1400,7 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                         if (!string.IsNullOrEmpty(SonyUtils.EndPoint) && !string.IsNullOrEmpty((string)ViewState["sonyOrder"]))
                         {
-                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair))
+                            if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.SonyRepair, true))
                             {
                                 LMensaje.Text = conector.LastError;
                                 return;
@@ -1475,9 +1475,9 @@ public partial class sit_ingreso : System.Web.UI.Page
                 if (cac.szReservado.Length != 0 || PReparacion.Visible)
                     url += "&cac=1";
 
-                Shared modelo= Shared.Get(UCModelo.IdModelo);
+                /*Shared modelo= Shared.Get(UCModelo.IdModelo);
                 if (modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola)
-                    url += "&m=1";
+                    url += "&m=1";*/
 
                 if (PReparacion.Visible)
                     url += "&e=1";

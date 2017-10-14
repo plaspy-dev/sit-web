@@ -952,7 +952,7 @@ public partial class sit_envio : System.Web.UI.Page
                 }
             }*/
 
-            if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
+            /*if (!string.IsNullOrEmpty((string)ViewState["motorolaWorkOrder"])) // actualizamos motorola
             {
                 if (!string.IsNullOrEmpty(cac.szReservado)) // es un cac
                 {
@@ -1013,7 +1013,7 @@ public partial class sit_envio : System.Web.UI.Page
                         }
                     }
                 }
-            }
+            }*/
 
             /*if (!string.IsNullOrEmpty((string)ViewState["samsungTicket"]))
             {
@@ -1505,7 +1505,7 @@ public partial class sit_envio : System.Web.UI.Page
                 }
 
                 // agregamos los estados de motorola
-                if(!string.IsNullOrEmpty(odss[i].MotorolaWorkOrder)) {
+                /*if(!string.IsNullOrEmpty(odss[i].MotorolaWorkOrder)) {
                     if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaSFTPServer)) {
                         foreach (ArchivoPlano.EstadoArchivosPlanos estado in estadosMotorola) {
 
@@ -1528,7 +1528,7 @@ public partial class sit_envio : System.Web.UI.Page
                             }
                         }
                     }
-                }
+                }*/
                 /*if (!string.IsNullOrEmpty(odss[i].samsungTicket) && !string.IsNullOrEmpty(SamsungState)) {
                     if (!ESB.InsertWebService(conector, odss[i].ODS, SamsungState, ESB.NombreWebService.SamsungUpdate)) {
                         LMensaje.Text = conector.LastError;

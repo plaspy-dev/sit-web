@@ -196,8 +196,6 @@ public partial class administrador_Default : System.Web.UI.Page
                     GResultado.GetGridColumn("Código Huawei").Visible = true;
                     GResultado.GetGridColumn("Estado Amdocs").Visible = true;
                     GResultado.GetGridColumn("Estado Amdocs").HeaderText = "Código Sony";
-                    DProblemaMotorola.DataSource = Shared.Get(Shared.Tipos.MotorolaCodigoProblema);
-                    DProblemaMotorola.DataBind();
                     break;
                 case (int)Shared.Tipos.DiasFestivos:
                     GResultado.GetGridColumn("Nombre").HeaderText =
@@ -396,7 +394,7 @@ public partial class administrador_Default : System.Web.UI.Page
             }
             if (PProblemasFabricante.Visible)
             {
-                query["extra"] = DProblemaMotorola.SelectedValue;
+                query["extra"] = TProblemaMotorola.Text;
                 query["szParametro1"] = TCodigoHuawei.Text;
                 query["szParametro2"] = TCodigoSony.Text;
             }
@@ -406,6 +404,8 @@ public partial class administrador_Default : System.Web.UI.Page
             {
                 query["szParametro2"] = DAmdocs.SelectedValue;
                 query["szParametro3"] = TESony.Text;
+                query["szParametro4"] = TEMotorola.Text;
+                query["szParametro5"] = TTransactionCode.Text;
             }
             if (PEstadoSamsung.Visible)
                 query["parametro2"] = DESamgung.SelectedValue;
@@ -515,7 +515,7 @@ public partial class administrador_Default : System.Web.UI.Page
                 TszReservado.Text = info.szReservado;
                 break;
             case (int)Shared.Tipos.Problemas:
-                Utilidades.SelectInDropDown(DProblemaMotorola, info.Extra);
+                TProblemaMotorola.Text = info.Extra;
                 TCodigoHuawei.Text = info.szParametro1;
                 TCodigoSony.Text = info.szParametro2;
                 break;
@@ -527,6 +527,8 @@ public partial class administrador_Default : System.Web.UI.Page
                 Utilidades.SelectInDropDown(DParametros, info.Extra);
                 Utilidades.SelectInDropDown(DAmdocs, info.szParametro2);
                 TESony.Text = info.szParametro3;
+                TEMotorola.Text = info.szParametro4;
+                TTransactionCode.Text = info.szParametro5;
                 if (PEstadoSamsung.Visible)
                     Utilidades.SelectInDropDown(DESamgung, info.parametro2);
                 CNecesita.Checked = info.parametro1 != null && (info.parametro1.Value & 1) == 1;

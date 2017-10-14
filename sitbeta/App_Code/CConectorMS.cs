@@ -7,7 +7,7 @@ using SDG.Componentes;
 
 public class CConectorMS : ConectorMS
 {
-    public CConectorMS() : base(ConfigurationManager.ConnectionStrings["UNOEConnectionString"].ConnectionString)
+    public CConectorMS(bool test=false) : base(ConfigurationManager.ConnectionStrings[test ? "UNOETestConnectionString" : "UNOEConnectionString"].ConnectionString)
     {
     }
 }
