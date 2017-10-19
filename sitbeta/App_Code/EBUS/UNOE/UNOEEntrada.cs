@@ -13,14 +13,14 @@ public partial class ESB
 {
     public static string UNOEEntrada(Conector conector, string ods, string contenido, Query query)
     {
-        SolicitudUNOE repuestos = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
+        SolicitudUNOE solicitudentrada = JsonConvert.DeserializeObject<SolicitudUNOE>(contenido);
         Dictionary<string, List<SolicitudUNOE>> solicitudes = new Dictionary<string, List<SolicitudUNOE>>();
         List<RepuestoUNOE> repuestosAIngresar = new List<RepuestoUNOE>();
         string documentNumbers = "";
         string errorMessage = "";
         bool serial = false;
 
-        foreach (var solicitud in repuestos.Repuestos) {
+        foreach (var solicitud in solicitudentrada.Repuestos) {
 
             List<SolicitudUNOE> lista = null;
             if (string.IsNullOrEmpty(solicitud.IdDocumento))
@@ -39,9 +39,25 @@ public partial class ESB
                 solicitudes[solicitud.IdDocumento] = lista;
             }
 
-            SolicitudUNOE ultimasolicitud= lista.Where(x => x.Repuestos.Exists(y=> serial ? y.Serial==solicitud.Serial : y.IdUNOE==solicitud.IdUNOE)).Last();
+            SolicitudUNOE ultimasolicitud= lista.Where(x => x.Entrada==null && x.Repuestos.Exists(y=> serial ? y.Serial==solicitud.Serial : y.IdUNOE==solicitud.IdUNOE)).Last();
             RepuestoUNOE repuestoingresado= ultimasolicitud.Repuestos.Find(x => serial ? x.Serial == solicitud.Serial : x.IdUNOE == solicitud.IdUNOE);
             repuestoingresado.Bodega = ultimasolicitud.Bodega;
+
+            Shared bodegadevolucionunoe= Shared.Get(Shared.Tipos.BodegaDevolucionUNOE).Find(x => x.Nombre == ultimasolicitud.Bodega);
+
+            switch (solicitudentrada.Entrada) {
+                case SolicitudUNOE.TipoEntrada.Legalizacion:
+                    if (bodegadevolucionunoe == null || string.IsNullOrEmpty(bodegadevolucionunoe.Extra))
+                        throw new Exception("No se encontro el almacén de legalización de " + repuestoingresado.Bodega);
+                    repuestoingresado.Bodega = bodegadevolucionunoe.Extra;
+                    repuestoingresado.Costo = 1;
+                    break;
+                case SolicitudUNOE.TipoEntrada.NoConforme:
+                    if (bodegadevolucionunoe == null || string.IsNullOrEmpty(bodegadevolucionunoe.szReservado))
+                        throw new Exception("No se encontro el almacén de no conformes de " + repuestoingresado.Bodega);
+                    repuestoingresado.Bodega = bodegadevolucionunoe.szReservado;
+                    break;
+            }
             repuestosAIngresar.Add(repuestoingresado);
         }
 
@@ -119,6 +135,7 @@ public partial class ESB
                     documentNumbers += documentName;
 
                     solicitudagregado.Documento = documentName;
+                    solicitudagregado.Entrada = solicitudentrada.Entrada;
                     Query querys = new Query(serial ? "descripcion" : "solicitud_items");
 
                     foreach (var repuestosusados in solicitudagregado.Repuestos.GroupBy(x => x.IdDocumento).Select(x => x.Key))

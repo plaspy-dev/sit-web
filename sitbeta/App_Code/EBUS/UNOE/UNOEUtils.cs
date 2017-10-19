@@ -62,7 +62,14 @@ public class SolicitudUNOE
         RV,
         SAI, // Salida
         EAI // Entradas
-    }
+    };
+
+    public enum TipoEntrada
+    {
+        Ninguna = 0,
+        Legalizacion = 1,
+        NoConforme = 2
+    };
 
     [JsonProperty("a")]
     public string AlmacenId { get; set; }
@@ -74,6 +81,8 @@ public class SolicitudUNOE
     public string Documento { get; set; }
     [JsonProperty("r")]
     public List<RepuestoUNOE> Repuestos { get; set; }
+    [JsonProperty("te")]
+    public TipoEntrada? Entrada { get; set; }
 
     public SolicitudUNOE(string idAlmacen, TipoDocumento tipo, List<RepuestoUNOE> repuestosUNOE, string BodegaUNO=null)
     {
@@ -85,6 +94,11 @@ public class SolicitudUNOE
 
     public SolicitudUNOE(string idAlmacen, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EAI, repuestosUNOE)
     {
+    }
+
+    public SolicitudUNOE(string idAlmacen, TipoEntrada entrada, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EAI, repuestosUNOE)
+    {
+        Entrada= entrada;
     }
 
     public SolicitudUNOE() { }
@@ -143,6 +157,10 @@ public class BodegaUNOE : ItemUNOE
     public bool? Requisicion { get; set; }
     [JsonProperty("t")]
     public Tipo TipoBodega { get; set; }
+    [JsonProperty("l")]
+    public string Legalizacion { get; set; }
+    [JsonProperty("nc")]
+    public string NoConforme { get; set; }
 
     public BodegaUNOE() { }
 }

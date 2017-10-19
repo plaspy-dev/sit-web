@@ -195,6 +195,12 @@
             <td><asp:TextBox runat="server" ID="TszReservado"></asp:TextBox></td>
           </tr>
           </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" ID="PExtra" Visible="false">
+                <tr>
+                    <td><asp:Label runat="server" ID="LExtra"></asp:Label></td>
+                    <td><asp:TextBox runat="server" ID="TExtra"></asp:TextBox></td>
+                </tr>
+            </asp:PlaceHolder>
           <asp:PlaceHolder runat="server" ID="PParametroAdicional" Visible="false">
           <tr>
             <td>Parámetro adicional</td>
@@ -293,6 +299,7 @@
                                     <td></td>
                                     <td>Solicitante</td>
                                     <td><asp:TextBox runat="server" ng-model="TSolicitante" ng-change="onChangeKey()" ID="TSolicitante"></asp:TextBox></td>
+                                    <td></td>
                                 </tr>
                                 <tr>
                                     <th></th>
@@ -300,7 +307,7 @@
                                     <th style="font-size: 8px; word-break: break-word; min-width: 28px;">Repuestos</th>
                                     <th style="font-size: 8px; word-break: break-word; min-width: 28px;">Requisiciones</th>
                                     <th class="px">ID</th>
-                                    <th style="width: 100%;">Nombre</th>
+                                    <th class="w100">Nombre</th>
                                     <th></th>
                                 </tr>
                                 <tr ng-repeat="row in tags">

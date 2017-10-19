@@ -591,3 +591,6 @@ div#content.navbar-visible {
   line-height: 1.33;
   border-radius: 35px;
 }
+.w100 {
+    width: 100%;
+}

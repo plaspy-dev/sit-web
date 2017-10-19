@@ -21,6 +21,7 @@ public partial class almacen_ods : System.Web.UI.Page
 
             BAceptar.Enabled = usuario.CanInsert();
             GRepuestos.Columns[3].Visible = usuario.CanDelete();
+            TODS.Focus();
 
             if (string.IsNullOrEmpty(Request.QueryString["ods"]))
                 return;
@@ -140,6 +141,17 @@ public partial class almacen_ods : System.Web.UI.Page
         Response.Redirect(Request.Url.AbsolutePath + "?ods=" + TODS.Text);
     }
 
+    protected static void AddEntrada(Dictionary<string, List<RepuestoUNOE>> entradas, Shared cacentragadopor, string unoetransaccion, string solicitudid, string idRepuestoUNOE, SolicitudUNOE.TipoEntrada entrada) {
+
+        if (!string.IsNullOrEmpty(cacentragadopor.szParametro4) && !string.IsNullOrEmpty(idRepuestoUNOE) && !string.IsNullOrEmpty(unoetransaccion))
+        {
+            string key = string.Format("{0}_{1}", cacentragadopor.Id, (int)entrada);
+            if (!entradas.ContainsKey(key))
+                entradas[key] = new List<RepuestoUNOE>();
+            entradas[key].Add(new RepuestoUNOE(solicitudid, idRepuestoUNOE));
+        }
+    }
+
     protected void BAceptar_Click(object sender, EventArgs e)
     {
         if (!IsValid)
@@ -152,6 +164,7 @@ public partial class almacen_ods : System.Web.UI.Page
             List<string> entregadopor = new List<string>();
             List<RepuestoUNOE> salidas = new List<RepuestoUNOE>();
             Dictionary<string, List<RepuestoUNOE>> entradas = new Dictionary<string, List<RepuestoUNOE>>();
+            Shared cacusuario = Shared.Get(usuario.GetCaCPrincipal());
 
             for (int i = 0; i < GRepuestos.Rows.Count; i++)
             {
@@ -170,12 +183,13 @@ public partial class almacen_ods : System.Web.UI.Page
                 Repuesto repuesto= Repuesto.Get(repuestoId);
 
                 entregadopor.Add(GRepuestos.DataKeys[i].Values["entregadopor"].ToString());
-
+                Shared cacentragadopor = Shared.Get(CUsuario.GetIdCACPrincipalUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
+                string unoetransaccion = (string)GRepuestos.DataKeys[i].Values["unoe"].ToString();
                 /*query["genkey"]= key;
                 if (!string.IsNullOrEmpty(conector.QueryString("SELECT 1 FROM solicitud_items WHERE id={0} AND genkey={1}", Query.GetValor(id), Query.GetValor(key)))) // ya existe
                     continue;*/
 
-                if (check.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString()))
+                if (check.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString())) // fue entregado
                 {
                     query["entregadopor"] = usuario.Id;
                     query["almacen"] = usuario.GetCaCPrincipal();
@@ -183,25 +197,18 @@ public partial class almacen_ods : System.Web.UI.Page
                     update = true;
 
                     // verificamos que el CAC tenga almacenes en UNOE
-                    Shared cac = Shared.Get(usuario.GetCaCPrincipal());
-                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
+                    if (!string.IsNullOrEmpty(cacusuario.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
                         salidas.Add(new RepuestoUNOE(id, repuesto.IdUnoE));
 
-                } else if (!check.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString())) {
+                } else if (!check.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["entrega"].ToString())) { // fue devuelto
                     query["entregadopor"] = "";
                     query["entrega"] = "";
                     query["almacen"] = "";
                     update = true;
 
-                    Shared cac = Shared.Get(CUsuario.GetIdCACPrincipalUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
-
-                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE) && !string.IsNullOrEmpty((string)GRepuestos.DataKeys[i].Values["unoe"])) {
-                        if (!entradas.ContainsKey(cac.Id))
-                            entradas[cac.Id] = new List<RepuestoUNOE>();
-                        entradas[cac.Id].Add(new RepuestoUNOE(id, repuesto.IdUnoE));
-                    }
+                    AddEntrada(entradas, cacentragadopor, unoetransaccion, id, repuesto.IdUnoE, SolicitudUNOE.TipoEntrada.Ninguna);
                 }
-                if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString()) {
+                if (drop.SelectedValue != GRepuestos.DataKeys[i].Values["motivodevolucion"].ToString()) { // fue devuelto
                     query["motivodevolucion"] = drop.SelectedValue;
                     query["devuelto"] = string.IsNullOrEmpty(drop.SelectedValue) ? "" : "SYSDATE()";
                     query["removido"] = "SYSDATE()";
@@ -209,20 +216,15 @@ public partial class almacen_ods : System.Web.UI.Page
                     copy= motivo.parametro1 == 1;
                     update = true;
 
-                    Shared cac = Shared.Get(CUsuario.GetIdCACPrincipalUsuario(GRepuestos.DataKeys[i].Values["entregadopor"].ToString()));
-                    if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
+                    if (!string.IsNullOrEmpty(cacentragadopor.szParametro4) && !string.IsNullOrEmpty(repuesto.IdUnoE))
                     {
-                        string cacID = cac.Id;
-                        if (motivo.parametro1 == 1) 
-                            cacID = "0";
-                        if (!entradas.ContainsKey(cacID))
-                            entradas[cacID] = new List<RepuestoUNOE>();
-                        entradas[cacID].Add(new RepuestoUNOE(id, repuesto.IdUnoE));
+                        AddEntrada(entradas, cacentragadopor, unoetransaccion, id, repuesto.IdUnoE, motivo.parametro1 == 1 ? SolicitudUNOE.TipoEntrada.NoConforme : SolicitudUNOE.TipoEntrada.Ninguna);
                     }
                 }
                 if (checkLegalizacion.Checked && string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["legalizado"].ToString())) {
                     query["legalizado"] = "SYSDATE()";
                     update = true;
+                    AddEntrada(entradas, string.IsNullOrEmpty(cacentragadopor.Id) ? cacusuario : cacentragadopor, "1", id, repuesto.IdUnoE, SolicitudUNOE.TipoEntrada.Legalizacion); // siempre se intenta hacer la legalizacion
                 } else if (!checkLegalizacion.Checked && !string.IsNullOrEmpty(GRepuestos.DataKeys[i].Values["legalizado"].ToString())) {
                     query["legalizado"] = "";
                     update = true;
@@ -265,7 +267,10 @@ public partial class almacen_ods : System.Web.UI.Page
                 {
                     foreach (var entrada in entradas)
                     {
-                        ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(entrada.Key, entrada.Value), SITVersion.JSONFormating), ESB.NombreWebService.UNOEEntrada);
+                        string[] key = entrada.Key.Split('_');
+                        string almacenid = key[0];
+                        SolicitudUNOE.TipoEntrada tipoentrada = (SolicitudUNOE.TipoEntrada)Convert.ToInt32(key[1]);
+                        ESB.InsertWebService(conector, ods, JsonConvert.SerializeObject(new SolicitudUNOE(almacenid, tipoentrada,entrada.Value), SITVersion.JSONFormating), ESB.NombreWebService.UNOEEntrada);
                     }
                 }
             }

@@ -68,6 +68,7 @@ public partial class administrador_Default : System.Web.UI.Page
             
             TreeNode parent = Add("SIT");
 
+            Add("Almacén devolucion UNOE", (int)Shared.Tipos.BodegaDevolucionUNOE, parent);
             Add("Ciudades", (int)Shared.Tipos.Ciudades, parent);
             Add("Código problema Motorola", (int)Shared.Tipos.MotorolaCodigoProblema, parent);
             Add("Condición Ingreso", (int)Shared.Tipos.CondicionIngreso, parent);
@@ -318,6 +319,18 @@ public partial class administrador_Default : System.Web.UI.Page
                     PszReservado.Visible = true;
                     GResultado.GetGridColumn("Código").Visible = true;
                     break;
+                case (int)Shared.Tipos.BodegaDevolucionUNOE:
+                    PExtra.Visible = true;
+                    PszReservado.Visible = true;
+                    LExtra.Text = "Legalización";
+                    LszReservado.Text = "No conforme";
+                    var column= GResultado.GetGridColumn("Código Motorola");
+                    column.Visible = true;
+                    column.HeaderText = "Legalización";
+                    column = GResultado.GetGridColumn("Código");
+                    column.Visible = true;
+                    column.HeaderText = "No conforme";
+                    break;
             }
         }
         ParseResultados = HTipo.Value == ((int)Shared.Tipos.ModeloCompatibles).ToString();
@@ -378,6 +391,8 @@ public partial class administrador_Default : System.Web.UI.Page
                 query["parametro1"] = DCAC.SelectedValue;
             if(PszReservado.Visible)
                 query["szReservado"]=TszReservado.Text;
+            if (PExtra.Visible)
+                query["extra"] = TExtra.Text;
             if (DCiudad.Visible)
                 query["descripcion"] = DCiudad.SelectedItem.Text;
             if (PCAV.Visible)
@@ -588,6 +603,10 @@ public partial class administrador_Default : System.Web.UI.Page
                 break;
             case (int)Shared.Tipos.SamsungStatus:
                 TszReservado.Text = info.szReservado;
+                break;
+            case (int)Shared.Tipos.BodegaDevolucionUNOE:
+                TszReservado.Text = info.szReservado;
+                TExtra.Text = info.Extra;
                 break;
         }
         ((ing)Master).SetModificacion(id);

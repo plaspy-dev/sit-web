@@ -77,6 +77,7 @@ public class Shared
         ParametrosFueraDeGarantia=62,
         HuaweiBomCode=63,
         ConsultorPrestamo=64,
+        BodegaDevolucionUNOE=65,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

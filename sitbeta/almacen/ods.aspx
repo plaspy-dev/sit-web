@@ -26,7 +26,8 @@
         $(function () {
             $("#<%= TODS.ClientID %>").keydown(function (event) {
                 if (event.which == 13) {
-                    $("#<%= BBuscar.ClientID %>").click();
+                    // $("#<%= BBuscar.ClientID %>").click();
+                    eval($("#<%= BBuscar.ClientID %>").attr("href"));
                     event.preventDefault();
                 }
             });
@@ -130,7 +131,7 @@
                         ,solicitud_items.solicitante
                         ,solicitud_items.solicitud_devolucion
                         ,solicitud_items.id
-                        ,solicitud_items.unoe
+                        ,IF(solicitud_items.unoe IS NULL, NULL, 1) unoe
                         ,IF(@cacuser=0 OR @cacuser=entregadou.descripcion, 1, 0) AS enabled
                         ,FLOOR((RAND() * 2147483647)) r
                         FROM solicitud_items 
