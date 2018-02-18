@@ -66,6 +66,7 @@ public partial class administrador_usuario : System.Web.UI.Page
                     query += "estados";
                     query += "marcas";
                     query += "version";
+                    query += "laboratorio";
 
                     MySqlDataReader reader = conector.Query(query.GetSelect("id=" + Query.GetValor(Request.QueryString["uid"])));
                     if (reader != null && reader.Read())
@@ -78,6 +79,7 @@ public partial class administrador_usuario : System.Web.UI.Page
                         if (!Utilidades.SelectInDropDown(DGrupos, reader["grupo"])) 
                             Response.Redirect("~/administrador/usuario.aspx");
                         Utilidades.SelectInDropDown(DCAC, reader["descripcion"].ToString().Split(',')[0]);
+                        Utilidades.SelectInDropDown(DLaboratorio, reader["laboratorio"]);
                         TNombres.Text = reader["nombre"].ToString();
                         TUsuario.Text = reader["login"].ToString();
                         TExpira.Text = Query.GetFromMySQLDate(reader["vigencia"]);
@@ -215,6 +217,7 @@ public partial class administrador_usuario : System.Web.UI.Page
             query["nombre"] = TNombres.Text;
             query["login"] = TUsuario.Text;
             query["grupo"] = DGrupos.SelectedValue;
+            query["laboratorio"] = DLaboratorio.SelectedValue;
             query["documento"] = TDocumento.Text;
             query["expira"] = CExpira.Checked ? TDiasExpiracion.Text : "";
             query["archivo"] = CArchivo.Checked ? "1" : "";

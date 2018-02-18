@@ -50,11 +50,25 @@ public partial class almacen_Inventario : System.Web.UI.Page
         ViewState["cac"]= DCAC.SelectedValue;
         if (DCAC.SelectedValue == "0")
             return "'0'";
-        Shared cac= Shared.Get(DCAC.SelectedValue);
 
-        List<BodegaUNOE> bodegas = JsonConvert.DeserializeObject<List<BodegaUNOE>>(cac.szParametro4);
+
+        List<BodegaUNOE> bodegas = new List<BodegaUNOE>();
+        if (DCAC.SelectedValue == "-1")
+        {
+            foreach (Shared info in Shared.Get(Shared.Tipos.BodegasTelefonosZonaFranca))
+            {
+                bodegas.Add(new BodegaUNOE() { Id = info.Extra, Nombre = info.Nombre });
+            }
+        }
+        else
+        {
+            Shared cac = Shared.Get(DCAC.SelectedValue);
+            bodegas = JsonConvert.DeserializeObject<List<BodegaUNOE>>(cac.szParametro4);
+        }
+
+
         if (bodegas == null || bodegas.Count == 0)
-            return "'" + cac.Id + "'";
+            return "'-1'";
         if (DBodega.SelectedValue == "")
             return string.Join(",", bodegas.Select(n => "'" + n.Id + "'").ToList());
         else return "'" + DBodega.SelectedValue + "'";
@@ -111,12 +125,20 @@ public partial class almacen_Inventario : System.Web.UI.Page
         DBodega.Items.Clear();
         DBodega.Items.Add(new ListItem("(Todas)", ""));
 
-        Shared cac = Shared.Get(DCAC.SelectedValue);
+        List<BodegaUNOE> bodegas = new List<BodegaUNOE>();
+        if (DCAC.SelectedValue == "-1") {
 
-        if (string.IsNullOrEmpty(cac.szParametro4))
-            return;
+            foreach (Shared info in Shared.Get(Shared.Tipos.BodegasTelefonosZonaFranca)) {
+                bodegas.Add(new BodegaUNOE() { Id = info.Extra, Nombre= info.Nombre });
+            }
+        } else {
+            Shared cac = Shared.Get(DCAC.SelectedValue);
 
-        List<BodegaUNOE> bodegas = JsonConvert.DeserializeObject<List<BodegaUNOE>>(cac.szParametro4);
+            if (string.IsNullOrEmpty(cac.szParametro4))
+                return;
+
+            bodegas = JsonConvert.DeserializeObject<List<BodegaUNOE>>(cac.szParametro4);
+        }
         if (bodegas == null || bodegas.Count == 0)
             return;
 

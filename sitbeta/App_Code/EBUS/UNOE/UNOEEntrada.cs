@@ -44,18 +44,26 @@ public partial class ESB
             repuestoingresado.Bodega = ultimasolicitud.Bodega;
 
             Shared bodegadevolucionunoe= Shared.Get(Shared.Tipos.BodegaDevolucionUNOE).Find(x => x.Nombre == ultimasolicitud.Bodega);
+            repuestoingresado.TipoDocumento = SolicitudUNOE.TipoDocumento.EA;
 
             switch (solicitudentrada.Entrada) {
                 case SolicitudUNOE.TipoEntrada.Legalizacion:
                     if (bodegadevolucionunoe == null || string.IsNullOrEmpty(bodegadevolucionunoe.Extra))
                         throw new Exception("No se encontro el almacén de legalización de " + repuestoingresado.Bodega);
+                    repuestoingresado.BodegaOriginal = repuestoingresado.Bodega;
                     repuestoingresado.Bodega = bodegadevolucionunoe.Extra;
                     repuestoingresado.Costo = 1;
+                    // repuestoingresado.TipoDocumento = SolicitudUNOE.TipoDocumento.EA;
                     break;
                 case SolicitudUNOE.TipoEntrada.NoConforme:
                     if (bodegadevolucionunoe == null || string.IsNullOrEmpty(bodegadevolucionunoe.szReservado))
                         throw new Exception("No se encontro el almacén de no conformes de " + repuestoingresado.Bodega);
+                    repuestoingresado.BodegaOriginal = repuestoingresado.Bodega;
                     repuestoingresado.Bodega = bodegadevolucionunoe.szReservado;
+                    // repuestoingresado.TipoDocumento = SolicitudUNOE.TipoDocumento.PNC;
+                    break;
+                default:
+                    // repuestoingresado.TipoDocumento = SolicitudUNOE.TipoDocumento.EAI;
                     break;
             }
             repuestosAIngresar.Add(repuestoingresado);
@@ -63,25 +71,29 @@ public partial class ESB
 
         using (CConectorMS conectorms = new CConectorMS(true))
         {
-            foreach (string bodega in repuestosAIngresar.GroupBy(x => x.Bodega).Select(x => x.Key))
+            foreach (string compuestabodega in repuestosAIngresar.GroupBy(x => x.Bodega + ";" + x.BodegaOriginal).Select(x => x.Key))
             {
                 Importar importar = new Importar();
 
-                SolicitudUNOE solicitudagregado = new SolicitudUNOE(null, SolicitudUNOE.TipoDocumento.EAI, new List<RepuestoUNOE>(), bodega);
+                string bodega = compuestabodega.Split(';')[0];
+                string bodegaOriginal= compuestabodega.Split(';')[1];
 
-                PlainUNOE entrada = new PlainUNOE(SolicitudUNOE.TipoDocumento.EAI, 1);
+                SolicitudUNOE solicitudagregado = new SolicitudUNOE(null, repuestosAIngresar[0].TipoDocumento, new List<RepuestoUNOE>(), bodega);
+
+                DocumentosV2 entrada = new DocumentosV2(repuestosAIngresar[0].TipoDocumento, 1);
                 entrada.Fecha = DateTime.Now;
-                entrada.CentroCostoBase = bodega.Substring(bodega.Length - 3); // cada CAC tiene un centro de operaciones
-                entrada.Almacen = bodega;
+                if(string.IsNullOrEmpty(bodegaOriginal))
+                    entrada.CentroCostoBase = bodega.Substring(bodega.Length - 3); // cada CAC tiene un centro de operaciones
+                else entrada.CentroCostoBase = bodegaOriginal.Substring(bodegaOriginal.Length - 3); // cada CAC tiene un centro de operaciones
+                entrada.AlmacenEntrada = bodega;
                 entrada.Notas = ods;
 
-                importar.Datos.Add(Importar.CleanString(PlainUNOE.Engine.WriteString(new PlainUNOE[] { entrada })));
-
                 int pos = 0;
+                importar.Datos.Add(Importar.CleanString(DocumentosV2.Engine.WriteString(new DocumentosV2[] { entrada })));
 
                 foreach (var repuesto in repuestosAIngresar)
                 {
-                    PlainUNOEItems entradaitems = new PlainUNOEItems(SolicitudUNOE.TipoDocumento.EAI, entrada.DocumentNumber, pos++, serial);
+                    MovimientosV5 entradaitems = new MovimientosV5(repuesto.TipoDocumento, entrada.DocumentNumber, pos++, serial);
 
                     entradaitems.CentroOperaciones = entrada.CentroCostoBase; // "002";// el mismo centro de costo anterior
                     entradaitems.CentroDeOperacion = "100103"; // C.Costo..., siempre va en 100103
@@ -101,15 +113,15 @@ public partial class ESB
                     entradaitems.UnidadMedida =
                     entradaitems.UnidadDeMedida = UnoE.GetUnidad(conectorms, repuesto.IdUNOE);
 
-                    importar.Datos.Add(Importar.CleanString(PlainUNOEItems.Engine.WriteString(new PlainUNOEItems[] { entradaitems })));
+                    importar.Datos.Add(Importar.CleanString(MovimientosV5.Engine.WriteString(new MovimientosV5[] { entradaitems })));
 
                     if (!string.IsNullOrEmpty(repuesto.Serial))
                     {
-                        PlainUNOESerial seriales = null;
-                        seriales = new PlainUNOESerial(SolicitudUNOE.TipoDocumento.EAI, entrada.DocumentNumber, pos - 1);
-                        seriales.CentroOperaciones = entradaitems.CentroOperaciones;
+                        MovimientoSeriales seriales = null;
+                        seriales = new MovimientoSeriales(repuesto.TipoDocumento, entrada.DocumentNumber, pos - 1);
+                        seriales.CentroOperacion = entradaitems.CentroOperaciones;
                         seriales.Serial = repuesto.Serial;
-                        importar.Datos.Add(Importar.CleanString(PlainUNOESerial.Engine.WriteString(new PlainUNOESerial[] { seriales })));
+                        importar.Datos.Add(Importar.CleanString(MovimientoSeriales.Engine.WriteString(new MovimientoSeriales[] { seriales })));
                         pos++;
                     }
 

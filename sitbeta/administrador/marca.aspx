@@ -558,6 +558,7 @@
                                 <tr>
                                     <td>Código de servicio</td>
                                     <td class="nw"><asp:TextBox runat="server" ID="TCCodigo"></asp:TextBox></td>
+                                    <td>failure_code Alcatel</td>
                                 </tr>
                                 <tr>
                                     <td>Código de falla</td>

@@ -114,6 +114,20 @@
             </asp:SqlDataSource></td>
         </tr>
         <tr>
+            <td class="nw">Almacén Zona Franca</td>
+            <td>
+                <asp:DropDownList ID="DLaboratorio" runat="server" DataSourceID="SLaboratorio" CssClass="anchomaxcombo" 
+                    DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                    <asp:ListItem Text="(Ninguno)" Value=""></asp:ListItem>
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SLaboratorio" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=66 AND szReservado IS NULL ORDER BY nombre">
+                </asp:SqlDataSource>
+            </td>
+        </tr>
+        <tr>
             <td>CACs Adicionales</td>
             <td><asp:ListBox ID="LCACs" runat="server" DataSourceID="SCAC" CssClass="amc" SelectionMode="Multiple" Height="20px"
                 DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true"></asp:ListBox></td>

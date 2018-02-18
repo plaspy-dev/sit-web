@@ -177,13 +177,23 @@ input[type="text"],textarea
                 $("#<%= DEntregadoPor.ClientID %>").val("");
         });
 
+        var generateGuiaField = "";
+
+        $("#deok").click(function () {
+            $('#dEmpaque').dialog('close');
+            $(generateGuiaField).val("<%= GuiaGenerate %>");
+            return false;
+        });
+
         $("#<%= HGE.ClientID %>").click(function () {
-            $("#<%= TGuiaEnvio.ClientID %>").val("<%= GuiaGenerate %>");
+            generateGuiaField = "#<%= TGuiaEnvio.ClientID %>";
+            addDialog("form", "#dEmpaque", true);
             return false;
         });
 
         $("#<%= HGD.ClientID %>").click(function () {
-            $("#<%= TGuiaDevol.ClientID %>").val("<%= GuiaGenerate %>");
+            generateGuiaField = "#<%= TGuiaDevol.ClientID %>";
+            addDialog("form", "#dEmpaque", true);
             return false;
         });
     });
@@ -675,4 +685,30 @@ input[type="text"],textarea
     </asp:PlaceHolder>    
 </table>
 <uc1:correcciones runat="server" ID="UCCorreccion" Visible="false" />
+<div id="dEmpaque" title="Unidad de empaque" class="hidet">
+    <table>
+        <tr>
+            <td>Unidad</td>
+            <td>
+                <asp:DropDownList ID="DUnidad" runat="server" DataSourceID="SUnidad" CssClass="anchomaxcombo" 
+                    DataTextField="nombre" DataValueField="id">
+                </asp:DropDownList>
+                <asp:SqlDataSource ID="SUnidad" runat="server" 
+                    ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                    ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                    SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=67 AND (szReservado IS NULL OR szReservado!='-1') ORDER BY nombre">
+                </asp:SqlDataSource>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">&nbsp;</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="r">
+                <button onclick="return false;" id="deok">Aceptar</button>
+                <button onclick="$('#dEmpaque').dialog('close');return false;">Cancelar</button>
+            </td>
+        </tr>
+    </table>
+</div>
 </asp:Content>

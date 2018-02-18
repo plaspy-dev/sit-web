@@ -15,8 +15,13 @@ public partial class webservices_resultado : System.Web.UI.Page
         if (!IsPostBack) {
             if (!string.IsNullOrEmpty(Utilidades.QueryString(this, "id"))) {
 
+                CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+
+                PReenviar.Visible = usuario.CanAdmin();
+
                 Query query = new Query("webservices_bus");
 
+                query += "id";
                 query += "ods";
                 query += "contenido";
                 query += "tipo";
@@ -32,6 +37,8 @@ public partial class webservices_resultado : System.Web.UI.Page
                 using (CConector conector= new CConector()) {
                     MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Utilidades.QueryString(this,"id")));
                     if (reader != null && reader.Read()) {
+
+                        ViewState["id"] = reader["id"].ToString();
 
                         LODS.Text = reader["ods"].ToString();
                         LContenido.Text = HttpUtility.HtmlEncode(reader["contenido"].ToString()).Replace("\n", "<br/>");
@@ -67,5 +74,17 @@ public partial class webservices_resultado : System.Web.UI.Page
             }
             throw new HttpException(404, "Page not found");
         }
+    }
+
+    protected void BReenviar_Click(object sender, EventArgs e)
+    {
+        string id = ViewState["id"] as string;
+        using (CConector conector = new CConector()) {
+            if (conector.QueryMod("UPDATE webservices_bus SET " + (CBorrar.Checked ? "contenido= NULL," : "") + "transmision= NULL, recepcion= NULL, nResultado=NULL,resultado= NULL, error= NULL, sended= NULL WHERE id=" + Query.GetValor(id)) == -1) {
+                LMessage.Text= conector.LastError;
+                return;
+            }
+        }
+        Response.Redirect(Request.Url.ToString());
     }
 }

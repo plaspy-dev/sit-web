@@ -46,6 +46,15 @@
             <td>Error</td>
             <td colspan="3"><div class="wbreak"><asp:Label Font-Bold="true" runat="server" ID="LError"></asp:Label></div></td>
         </tr>
+        <asp:PlaceHolder runat="server" ID="PReenviar" Visible="false">
+        <tr>
+            <td colspan="4" class="r">
+                <asp:Label runat="server" ID="LMessage" ForeColor="Red" CssClass="pull-left"></asp:Label>
+                <asp:CheckBox runat="server" ID="CBorrar" Text="Borrar contenido" />
+                <asp:Button runat="server" ID="BReenviar" Text="Reenviar" OnClick="BReenviar_Click" />
+            </td>
+        </tr>
+        </asp:PlaceHolder>
     </table>
     <asp:PlaceHolder runat="server" ID="PMotorolaUpdate" Visible="false">
         <script type="text/javascript">

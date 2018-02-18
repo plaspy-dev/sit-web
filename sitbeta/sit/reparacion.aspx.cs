@@ -20,6 +20,7 @@ using Amazon.S3.Transfer;
 using SDG.EBUS.Motorola;
 using Newtonsoft.Json;
 using SDG.EBUS.Samsung;
+using Alcatel;
 
 public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 {
@@ -139,6 +140,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query += "appleTicket";
                         query += "huawei_status";
                         query += "observacionesReclamacion";
+                        query += "AlcatelCaseNumber";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -159,6 +161,14 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             ViewState["huawei_status"] = reader["huawei_status"] != DBNull.Value ? reader["huawei_status"].ToString() : "0";
                             ViewState["claim_status"] = reader["huawei_status"].ToString();
+                            if (reader["AlcatelCaseNumber"] != DBNull.Value)
+                            {
+                                PAlcatel.Visible = reader["AlcatelCaseNumber"].ToString().StartsWith(AlcatelUtils.AdvanceExchangePrefix);
+#if DEBUG
+                                PAlcatel.Visible=true;
+#endif
+                                ViewState["AlcatelCaseNumber"] = reader["AlcatelCaseNumber"].ToString();
+                            }
                             PH.Visible = usuario.CanUpdate() && (string)ViewState["huawei_status"] != "0";
                             TReclamacion.Text = reader["observacionesReclamacion"].ToString();
 
@@ -400,6 +410,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             query["unoe"]= "IF(unoe IS NULL, NULL, 1)";
                             query += "verificaciono";
                             query += "verificacionm";
+                            query += "observacionesUsuario";
+                            query += "alcatel_failure";
 
                             DWT.AddTime();
 
@@ -418,9 +430,13 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                         RDOA.Enabled = usuario.CanUpdate();
                                     }
                                 }
+                                if(reader["observacionesUsuario"]!=DBNull.Value)
+                                    UW.AddAlert("<i class='fa fa-comment-o'></i> " + HttpUtility.HtmlEncode(reader["observacionesUsuario"].ToString()));
 
                                 UCVerificacion.VerificacionesObligatorias = reader["verificacionm"].ToString();
                                 UCVerificacion.VerificacionesOpcionales = reader["verificaciono"].ToString();
+                                DCF.DataBind();
+                                Utilidades.SelectInDropDown(DCF, reader["alcatel_failure"]);
 
                                 ViewState["precioPendiente"] = Reparacion.SetPrecios(reader["pendiente"].ToString(), reader["precios"].ToString());
 
@@ -431,9 +447,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                                             , CUsuario.GetNombre(reader["digitadorEstado"].ToString())
                                                             , Query.GetFromMySQLDate(reader["fechaEstado"], true));
 
+                                bool estadofinal = false;
                                 string[] estado = reader["PropiedadesEx"].ToString().Split('?');
                                 if (estado.Length > 0 && estado[0].Length > 0) // estado final
                                 {
+                                    estadofinal = true;
                                     Utilidades.SelectInDropDown(DEstado, estado[0], Shared.Get(estado[0]).Nombre);
                                     DEstado_SelectedIndexChanged(sender, e);
                                     if (estado.Length > 1)
@@ -452,6 +470,11 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                     estadoi.Estado = reader["estado"].ToString();
                                     estadoi.Parametros = reader["pendiente"].ToString();
                                     ViewState["pendiente"] = reader["pendiente"].ToString();
+                                }
+
+                                if (!estadofinal && usuario.CanInsert() && !usuario.CanUpdate())
+                                {
+                                    UCV.Comments = reader["observacionesUsuario"].ToString();
                                 }
 
                                 Utilidades.SelectInDropDown(DParametro, reader["parametroefinal"], Shared.Get(reader["parametroefinal"].ToString()).Nombre);
@@ -498,7 +521,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
 
                             reader = conector.Query(query.GetSelect("ods=" + Query.GetValor(TODS.Text)));
                             if (reader != null && reader.Read()) {
-                                ViewState["idAmdocs"] = reader["id"].ToString();
+                                // Amdocs disabled
+                                // ViewState["idAmdocs"] = reader["id"].ToString();
                             }
                             DWT.AddTime();
 
@@ -638,7 +662,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                             RFoto.Visible = !usuario.CanUpdate();
 #if DEBUG
                             RFoto.Visible=false;
-#endif 
+#endif
                             if (S3Bucket.DisableS3)
                                 PSubirImagenes.Visible = false;
                             else PSubirImagenes.Visible = TReparacion.Text.Length == 0 || usuario.CanUpdate();
@@ -1504,6 +1528,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                         query["precios"] = "";
                     query["verificacionm"]= UCVerificacion.VerificacionesObligatorias;
                     query["verificaciono"] = UCVerificacion.VerificacionesOpcionales;
+                    query["alcatel_failure"] = DCF.SelectedValue;
                 } else {
                     query["estado"] = DEstado.SelectedValue;
                     query["pendiente"] = TPropiedades.Text;
@@ -1928,10 +1953,47 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                 }
             }
 
+            if (!string.IsNullOrEmpty(ViewState["AlcatelCaseNumber"] as string)) {
+                string caseId = ViewState["AlcatelCaseNumber"] as string;
+                if (caseId.StartsWith(AlcatelUtils.AdvanceExchangePrefix))
+                {
+                    if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
+                    {
+                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.AlcatelConfirmationReceivedDeviceCustomer))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                } else if (estado.Id == Alcatel.AlcatelUtils.Presupuesto) {
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.AlcatelNotifyInvalidWarranty))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
+                else
+                {
+                    if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.AlcatelInRepairProcess))
+                    {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                    if (estado.nReservado == (int)Shared.Tipos.EstadoFinal)
+                    {
+                        if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.AlcatelRepairComplete))
+                        {
+                            LMensaje.Text = conector.LastError;
+                            return;
+                        }
+                    }
+                }
+            }
+
             if (!SITVersion.DisableUNOE)
             {
                 // Ya se ha entregado un telefono
-                if (!string.IsNullOrEmpty((string)ViewState["unoe"]) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
+                /*if (!string.IsNullOrEmpty((string)ViewState["unoe"]) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
                 {
                     string antiguoIMEI = (string)ViewState["ImeiCambioServicio"];
                     if (!string.IsNullOrEmpty((antiguoIMEI)))
@@ -1943,7 +2005,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
                                 , ESB.NombreWebService.UNOEEntrada);
                         }
                     }
-                }
+                }*/
 
                 Shared cac = Shared.Get(usuario.GetCaCPrincipal());
                 if (!string.IsNullOrEmpty(cac.szParametro4) && !string.IsNullOrEmpty(UNOEUtils.Usuario))
@@ -2086,6 +2148,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         // es un estado intermedio.
         RRevision.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoIntermedio;
         RFoto.Enabled = false;
+
+        DCF.Visible =
         CVU.Enabled=
         RU.Enabled=
         EU.Enabled = estado.nReservado == (int)Shared.Tipos.EstadoFinal;
@@ -2131,7 +2195,7 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
         }
 
         Shared modelo = Shared.Get(HModelo.Value);
-        LVerifacion.Visible= 
+        LVerifacion.Visible=
         UCVerificacion.InternalVisible = estado.nReservado == (int)Shared.Tipos.EstadoFinal && (estado.parametro1&2)==2;
         if (modelo.Descripcion.ToLower().Contains("modem ") || modelo.Descripcion.ToLower().Contains("planta "))
             LVerifacion.Visible = UCVerificacion.InternalVisible = false; // No lo activamos para plantas o nombre
@@ -2292,6 +2356,8 @@ public partial class sit_reparacion : CompressedPage//*/ System.Web.UI.Page
     protected int? GetRepuestosDisponibles(object repuestoId) {
         /*if (SITVersion.DisableUNOE)
             return null;*/
+        if (SITVersion.IsDebug)
+            return null;
         using(CConectorMS conectorms= new CConectorMS())
             return UnoE.GetCantidad(conectorms, (string)ViewState["CurrentCAC"], repuestoId.ToString());
     }

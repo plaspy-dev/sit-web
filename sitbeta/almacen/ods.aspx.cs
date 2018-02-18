@@ -106,6 +106,11 @@ public partial class almacen_ods : System.Web.UI.Page
                     if(estado!=null && !string.IsNullOrEmpty(estado.Id))
                         LEstado.Text = estado.Nombre;
                 }
+
+                if (conector.QueryString("SELECT 1 FROM estado_ods WHERE estado_ods.ods={0} AND estado_ods.estado=4296", Query.GetValor(TODS.Text)) == "1") { // alguna vez ha sido un presupuesto
+                    tipoSalida = "RV";
+                }
+
                 ViewState["TipoSalida"] = tipoSalida;
                 PD.Visible = true;
 
@@ -127,6 +132,7 @@ public partial class almacen_ods : System.Web.UI.Page
                 ((ing)Master).SetParametros("?ods=" + TODS.Text);
                 ((ing)Master).SetModificacion(TODS.Text);
                 ViewState["ods"] = TODS.Text;
+                TCheck.Focus();
             }
         }
     }

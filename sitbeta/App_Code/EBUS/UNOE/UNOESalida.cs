@@ -48,13 +48,13 @@ public partial class ESB
 
                 Importar importar = new Importar();
                 // repuestos.Tipo.ToString();
-                PlainUNOE salida = new PlainUNOE(repuestos.Tipo, 1);
+                DocumentosV2 salida = new DocumentosV2(repuestos.Tipo, 1);
                 salida.Fecha = DateTime.Now;
                 salida.CentroCostoBase = bodega.Id.Substring(bodega.Id.Length-3); // cada CAC tiene un centro de operaciones
-                salida.Almacen = bodega.Id;
+                salida.AlmacenEntrada = bodega.Id;
                 salida.Notas = ods;
 
-                importar.Datos.Add(Importar.CleanString(PlainUNOE.Engine.WriteString(new PlainUNOE[] { salida })));
+                importar.Datos.Add(Importar.CleanString(DocumentosV2.Engine.WriteString(new DocumentosV2[] { salida })));
 
                 int pos = 0;
 
@@ -65,7 +65,7 @@ public partial class ESB
                         continue;
                     RepuestoUNOE repuestoausar = lista.First();
 
-                    PlainUNOEItems salidaitems = new PlainUNOEItems(repuestos.Tipo, salida.DocumentNumber, pos++, serial);
+                    MovimientosV5 salidaitems = new MovimientosV5(repuestos.Tipo, salida.DocumentNumber, pos++, serial);
                     repuestoausar.Cantidad = 1;
 
                     salidaitems.CentroOperaciones = salida.CentroCostoBase; // "002";// el mismo centro de costo anterior
@@ -83,17 +83,17 @@ public partial class ESB
                     salidaitems.UnidadNegocioMovimiento = "4050";
                     salidaitems.UbicacionItem =
                     salidaitems.Ubicacion = repuestoausar.Ubicacion;
-                    salidaitems.Almacen = salida.Almacen;
+                    salidaitems.Almacen = salida.AlmacenEntrada;
 
-                    importar.Datos.Add(Importar.CleanString(PlainUNOEItems.Engine.WriteString(new PlainUNOEItems[] { salidaitems })));
+                    importar.Datos.Add(Importar.CleanString(MovimientosV5.Engine.WriteString(new MovimientosV5[] { salidaitems })));
 
                     if (!string.IsNullOrEmpty(repuesto.Serial))
                     {
-                        PlainUNOESerial seriales = null;
-                        seriales = new PlainUNOESerial(repuestos.Tipo, salida.DocumentNumber, pos - 1);
-                        seriales.CentroOperaciones = salidaitems.CentroOperaciones;
+                        MovimientoSeriales seriales = null;
+                        seriales = new MovimientoSeriales(repuestos.Tipo, salida.DocumentNumber, pos - 1);
+                        seriales.CentroOperacion = salidaitems.CentroOperaciones;
                         seriales.Serial = repuesto.Serial;
-                        importar.Datos.Add(Importar.CleanString(PlainUNOESerial.Engine.WriteString(new PlainUNOESerial[] { seriales })));
+                        importar.Datos.Add(Importar.CleanString(MovimientoSeriales.Engine.WriteString(new MovimientoSeriales[] { seriales })));
                         pos++;
                         repuestoausar.IdDocumento = ods;
                     } else {

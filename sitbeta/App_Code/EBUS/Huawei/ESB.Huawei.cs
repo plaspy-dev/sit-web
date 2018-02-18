@@ -121,9 +121,12 @@ public partial class ESB
             info.PRODUCTMODEL = modelo.szParametro2;
             if (info.WARRANTYDETAIL == "AIW" && HuaweiUtils.ModelosAIW2.Contains(modelo.Nombre))
                 info.WARRANTYDETAIL = "AIW2";
-            info.ITEMCODE = _GetDeviceCode(color.szParametro1, 1, 0);
-            if (string.IsNullOrEmpty(info.ITEMCODE))
+            // info.BOARDITEMCODE = 
+                info.ITEMCODE = _GetDeviceCode(color.szParametro1, 1, 0);
+            if (string.IsNullOrEmpty(info.ITEMCODE)) {
+                // info.BOARDITEMCODE = 
                 info.ITEMCODE = _GetDeviceCode(modelo.szParametro3, 2, 0);
+            }
         }
 
         DateTime ingreso= DateTime.MinValue;
@@ -393,12 +396,13 @@ public partial class ESB
 
         if (!string.IsNullOrEmpty(HuaweiUtils.OverrideItemCode))
         {
+            // info.BOARDITEMCODE= 
             info.ITEMCODE = HuaweiUtils.OverrideItemCode;
             if (!string.IsNullOrEmpty(info.NEWITEMCODE))
                 info.NEWITEMCODE = info.ITEMCODE;
         }
-        if (!string.IsNullOrEmpty(HuaweiUtils.OverrideMainBoard) && !string.IsNullOrEmpty(info.BOARDITEMCODE))
-            info.NEWITEMCODE= info.BOARDITEMCODE = HuaweiUtils.OverrideMainBoard;
+        /*if (!string.IsNullOrEmpty(HuaweiUtils.OverrideMainBoard) && !string.IsNullOrEmpty(info.BOARDITEMCODE))
+            info.NEWITEMCODE= info.BOARDITEMCODE = HuaweiUtils.OverrideMainBoard;*/
         return inputdatainfo;
     }
 

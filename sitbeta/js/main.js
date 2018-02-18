@@ -833,3 +833,9 @@ $.expr[":"].Contains = $.expr.createPseudo(function (arg) {
         return $(elem).text().toUpperCase().indexOf(arg.toUpperCase()) >= 0;
     };
 });
+
+$.expr[":"].Equals = $.expr.createPseudo(function (arg) {
+    return function (elem) {
+        return $(elem).text().toUpperCase()==arg.toUpperCase();
+    };
+});

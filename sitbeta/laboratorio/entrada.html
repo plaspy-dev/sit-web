@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>$Documento$</title>
+    <link rel="Stylesheet" type="text/css" href="../css/imprimir.css" />
+    <script type="text/javascript" src="../js/jquery-1.11.1.min.js"></script>
+    <script type="text/javascript" src="../js/imprimir.js"></script>
+    <style type="text/css">
+        @media print {
+            thead {
+                display: table-header-group;
+            }
+
+            tfoot {
+                display: table-footer-group;
+            }
+
+            tbody {
+                display: table-row-group;
+            }
+        }
+		.dfirma {
+			width: 40%;
+			display: inline-block;
+			text-align: center;
+			margin-top: 50px;
+			margin-right: 5%;
+			margin-left: 5%;
+		}
+    </style>
+</head>
+<body>
+    <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+            <td align="center">
+                <table style="border: 1px #AAA solid;border-radius: 5px; width:100%">
+                    <tr>
+                        <td align="left">
+                            <table cellpadding="0" cellspacing="0" style="width: 100%">
+                                <thead>
+                                    <tr>
+                                        <td width="133" rowspan="3"><img src="../img/logo.gif" alt="logo" width="115" height="75" /></td>
+                                        <td align="center"><span class="titulo">$TipoDocumento$</span></td>
+                                        <td width="1" align="right"><b class="titulo"></b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" align="right"><hr /></td>
+                                    </tr>
+                                    <tr>
+                                        <td valign="top" align="center"><span class="titulo">$Documento$</span></td>
+                                        <td align="right" valign="top">
+                                            <ul class="ulli">
+                                            <li><b>$Almacen$</b></li>
+                                                <li><b>$Date$</b></li>
+                                                <li><b>$Destino$</b></li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3"><hr /></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3" align="center">$GResumen$</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" align="center">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" align="center">$GLista$</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" align="center"><hr /></td>
+                                    </tr>
+                                    <tr>
+                                    	<td class="px">Observaciones</td>
+                                        <td colspan="2">$Observaciones$</td>
+                                    </tr>
+                                    <tr>
+                                    	<td colspan="3">
+                                        <div class="dfirma">
+                                        <hr />
+                                        $Usuario$<br />
+                                        </div>	                                  		<div class="dfirma" style="float: right">
+                                        <hr />
+                                        Recibido
+                                        </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                </tfoot>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

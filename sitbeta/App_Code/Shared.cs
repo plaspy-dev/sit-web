@@ -78,6 +78,9 @@ public class Shared
         HuaweiBomCode=63,
         ConsultorPrestamo=64,
         BodegaDevolucionUNOE=65,
+        BodegasTelefonosZonaFranca = 66,
+        TamanoServientrega=67,
+        AlcatelCodigoFalla=68,
         ResultadoContacto = 10001,
         DomicilioMensajero = 10002,
     };

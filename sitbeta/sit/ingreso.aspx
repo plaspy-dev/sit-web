@@ -342,7 +342,7 @@
     <table class="tabla">
 <asp:PlaceHolder runat="server" ID="PAmdocs" Visible="false">
     <tr>
-        <td>Caso SIT Web</td>
+        <td>Caso</td>
         <td colspan="3">
             <asp:UpdatePanel ID="UCA" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>

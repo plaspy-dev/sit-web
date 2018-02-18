@@ -61,8 +61,13 @@ public partial class sit_pdv : System.Web.UI.Page
 
             SCAC.SelectCommand = SCAC.SelectCommand.Replace("@cacs", usuario["cac"]);
             if (usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO)
+            {
                 SCAC.SelectParameters["all"].DefaultValue = "1";
+                SUsers.SelectParameters["all"].DefaultValue = "1";
+            }
             Shared.FillDropDown(DCAC, Shared.Tipos.Sucursales, "regionales", (usuario.CanUpdate() || usuario.GetCaCPrincipal() == Shared.CAC_ABIERTO).ToString(), usuario["cac"]);
+            SUsers.SelectParameters["currentUser"].DefaultValue = usuario.Id;
+
             Utilidades.SelectInDropDown(DCAC, usuario.GetCaCPrincipal());
             Shared.FillCheckList(CP, Shared.Tipos.Problemas, "id");
             Shared.FillCheckList(CI, Shared.Tipos.InspeccionFisica);
@@ -85,6 +90,7 @@ public partial class sit_pdv : System.Web.UI.Page
                     query += "pdv";
                     query += "guia";
                     query += "llegada";
+                    query += "user";
 
                     MySqlDataReader reader = conector.Query(query.GetSelect("id={0}", null, Query.GetValor(id)));
                     if (reader != null && reader.Read())
@@ -103,6 +109,10 @@ public partial class sit_pdv : System.Web.UI.Page
                         }
                         TFecha.Text = Query.GetFromMySQLDate(reader["fecha"]);
                         Utilidades.SelectInDropDown(DCAC, reader["pdv"]);
+                        DUsuario.DataBind();
+                        DUsuario.SelectedValue = usuario.Id;
+                        PUser.Visible = DUsuario.Items.Count > 1;
+                        Utilidades.SelectInDropDown(DUsuario, reader["user"]);
                         HGuia.Text = reader["guia"].ToString();
                         LLlegada.Text = Query.GetFromMySQLDate(reader["llegada"]);
                         if (HGuia.Text.Length > 0)
@@ -167,15 +177,15 @@ public partial class sit_pdv : System.Web.UI.Page
             ScriptManager.RegisterClientScriptBlock(UGEI, UGEI.GetType(), "usgec", "$('#" + PGE.ClientID + "').modal('hide');", true);
     }
 
-    protected void DCAC_SelectedIndexChanged(object sender, EventArgs e)
-    {
+    protected void UpdateEnvio() {
+
         using (CConector conector = new CConector())
         {
             Query query = new Query("envio");
 
             query += "id";
 
-            MySqlDataReader reader = conector.Query(query.GetSelect("fecha={0} AND pdv={1}", null, Query.GetValor(Query.GetMySQLDateFormat(TFecha.Text)), Query.GetValor(DCAC.SelectedValue)));
+            MySqlDataReader reader = conector.Query(query.GetSelect("fecha={0} AND pdv={1} AND (user={2} OR user IS NULL)", null, Query.GetValor(Query.GetMySQLDateFormat(TFecha.Text)), Query.GetValor(DCAC.SelectedValue), Query.GetValor(DUsuario.SelectedValue)));
             if (reader != null && reader.Read())
             {
                 Response.Redirect(Request.Url.AbsolutePath + "?i=" + reader["id"]);
@@ -183,9 +193,23 @@ public partial class sit_pdv : System.Web.UI.Page
         }
     }
 
+    protected void DCAC_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        CUsuario usuario = (CUsuario)CUsuario.GetInstance();
+        DUsuario.DataBind();
+        DUsuario.SelectedValue = usuario.Id;
+        PUser.Visible = DUsuario.Items.Count > 1;
+        UpdateEnvio();
+    }
+
+    protected void DUsuario_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        UpdateEnvio();
+    }
+
     protected void TFecha_TextChanged(object sender, EventArgs e)
     {
-        DCAC_SelectedIndexChanged(sender, e);
+        UpdateEnvio();
     }
 
     protected void BAgregar_Click(object sender, EventArgs e)
@@ -345,7 +369,7 @@ public partial class sit_pdv : System.Web.UI.Page
                 try
                 {
                     string texto = GTelefonos.Rows.Count + " Teléfonos";
-                    string guia = GenerarServientrega.GenerateGuia(conector, Shared.Get(DCAC.SelectedValue), Shared.Get(Shared.CAC_INTERNO), texto, texto, usuario.Nombre);
+                    string guia = GenerarServientrega.GenerateGuia(conector, Shared.Get(DCAC.SelectedValue), Shared.Get(Shared.CAC_INTERNO), texto, texto, Shared.Get(Shared.Tipos.TamanoServientrega)[0], DUsuario.SelectedItem.Text);
                     if (string.IsNullOrEmpty(guia))
                     {
                         LMensaje.Text = "No se pudo generar guía";
@@ -366,7 +390,8 @@ public partial class sit_pdv : System.Web.UI.Page
             query["fecha"] = Query.GetMySQLDateFormat(TFecha.Text);
             query["pdv"] = DCAC.SelectedValue;
             query["guia"] = HGuia.Text;
-
+            query["user"] = DUsuario.SelectedValue;
+                
             if (string.IsNullOrEmpty(id))
             {
                 int res = conector.QueryMod(query.GetInsert(), true);
@@ -434,4 +459,5 @@ public partial class sit_pdv : System.Web.UI.Page
         GTelefonos.Columns[1].Visible = false;
         Utilidades.GetGridColumn(GTelefonos, "Falla Reportada").Visible = true;
     }
+
 }

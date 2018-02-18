@@ -54,7 +54,7 @@ namespace SIT.EBUS.Sony
 
         private string updateTypeField;
 
-        private LocationsByWarehouseProductsByLocation productsByLocationField;
+        private LocationsByWarehouseProductsByLocation[] productsByLocationField;
 
         /// <remarks/>
         public LocationsByWarehouseWarehouseSite WarehouseSite
@@ -84,7 +84,8 @@ namespace SIT.EBUS.Sony
         }
 
         /// <remarks/>
-        public LocationsByWarehouseProductsByLocation ProductsByLocation
+        [System.Xml.Serialization.XmlElementAttribute("ProductsByLocation")]
+        public LocationsByWarehouseProductsByLocation[] ProductsByLocation
         {
             get
             {

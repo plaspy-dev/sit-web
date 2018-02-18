@@ -48,6 +48,15 @@ public partial class ods_Default : System.Web.UI.Page
 
         using (CConector conector = new CConector())
         {
+            BDocumento.Visible = true;
+            PValidate.Visible = true;
+            PFotos.Visible = false;
+
+            PValidate2.Visible = true;
+            PFotos2.Visible = false;
+
+            TDocumento.Text = "";
+
             PN.Visible = false;
             RDatos.DataBind();
 
@@ -64,7 +73,7 @@ public partial class ods_Default : System.Web.UI.Page
             MySqlDataReader reader = conector.Query(query.GetSelect("numero=" + Query.GetValor(ods)));
             if (reader != null && reader.Read())
             {
-
+                ViewState["ods"] = ods;
                 datos.Add(new MiscelaneosEx("Orden de servicio", ods, 1));
                 datos.Add(new MiscelaneosEx("Observaciones", reader["observacionUsuario"].ToString(), 13));
                 datos.Add(new MiscelaneosEx("Condición de ingreso", reader["datos"].ToString(), 5));
@@ -88,13 +97,16 @@ public partial class ods_Default : System.Web.UI.Page
                     marcaId = telefono.parametro1.ToString();
 
                     datos.Add(new MiscelaneosEx("Teléfono", marca.Nombre + " - " + telefono.Nombre, 2));
-                    datos.Add(new MiscelaneosEx("IMEI", Shared.ExtractIMEI(reader["esn"].ToString()), 3));
+                    string imei = Shared.ExtractIMEI(reader["esn"].ToString());
+                    ViewState["imei"] = imei;
+                    imei= "********"+ imei.Substring(imei.Length-4,4);
+                    datos.Add(new MiscelaneosEx("IMEI", imei, 3));
                     if (!string.IsNullOrEmpty(marca.Extra)) {
                         HPoliticas.NavigateUrl = "~/ODS/ArchivoAWS/Politicas/" + marca.Extra;
-                        HPoliticas.Visible = true;
+                        PPo.Visible = true;
                     } else {
                         HPoliticas.NavigateUrl = "";
-                        HPoliticas.Visible = false;
+                        PPo.Visible = false;
                     }
                 }
 
@@ -378,9 +390,23 @@ public partial class ods_Default : System.Web.UI.Page
                     string szFile = Path.GetFileName(file);
                     fotos.Add(new Miscelaneos(szFile, ResolveClientUrl(string.Format("~/ODS/ArchivoAWS/Ingreso/{0}/{1}", Crypt.GetMD5(Crypt.EncriptarDES(szFile, S3Bucket.KeyPublicDES)), szFile))));
                 }
+                bool panelfotosvisible = false;
                 RF.DataSource = fotos;
                 RF.DataBind();
-                PP.Visible= fotos.Count > 0;
+                PRFI.Visible = panelfotosvisible= fotos.Count > 0;
+
+                fotos = new List<Miscelaneos>();
+                archivos = S3Bucket.ListFiles(S3Bucket.CarpetaFotosReparacion + "/" + TODS.Text);
+                foreach (string file in archivos)
+                {
+                    string szFile = Path.GetFileName(file);
+                    fotos.Add(new Miscelaneos(szFile, ResolveClientUrl(string.Format("~/ODS/ArchivoAWS/Reparacion/{0}/{1}", Crypt.GetMD5(Crypt.EncriptarDES(szFile, S3Bucket.KeyPublicDES)), szFile))));
+                }
+                RF2.DataSource = fotos;
+                RF2.DataBind();
+                PRFR.Visible = fotos.Count > 0;
+                panelfotosvisible = panelfotosvisible || fotos.Count > 0;
+                PP.Visible = panelfotosvisible;
 
                 return;
             }
@@ -555,5 +581,35 @@ public partial class ods_Default : System.Web.UI.Page
         LL.Visible = false;
         BL.Visible = false;
         RF.Visible = true;
+
+        LL2.Visible = false;
+        BL2.Visible = false;
+        RF2.Visible = true;
+    }
+
+    protected void BDocumento_Click(object sender, EventArgs e)
+    {
+        using (CConector conector = new CConector())
+        {
+            Query query = new Query("clienteods");
+
+            query += "documento";
+
+            string documento= conector.QueryString(query.GetSelect("ods={0}", null, Query.GetValor(ViewState["ods"])));
+            if (documento == TDocumento.Text) { // ok
+
+                ScriptManager.RegisterClientScriptBlock(UVD, typeof(string), "ovf", "setIMEI(" + Query.GetValor(ViewState["imei"]) + ");", true);
+                BDocumento.Visible = false;
+                PValidate.Visible = false;
+                PFotos.Visible = true;
+
+                PValidate2.Visible = false;
+                PFotos2.Visible = true;
+                return;
+            }
+        }
+        System.Threading.Thread.Sleep(3000);
+        ScriptManager.RegisterClientScriptBlock(UVD, typeof(string), "ovf", "setIMEI();alert('El numero de documento " + TDocumento.Text + " no coincide con la ODS');", true);
+        TDocumento.Text = "";
     }
 }

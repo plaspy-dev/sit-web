@@ -31,6 +31,42 @@
                     event.preventDefault();
                 }
             });
+            var $grid=$("#<%= GRepuestos.ClientID %>");
+            var $tcheck = $("#<%= TCheck.ClientID %>");
+            <% if(!CUsuario.GetInstance().CanAdmin()) { %>
+            $grid.find("input:checkbox:enabled").click(function () { return false; });
+            <% } %>
+
+            $tcheck.keydown(function (event) {
+                    if (event.which == 13) {
+                    $("#bCheck").click();
+                    event.preventDefault();
+                }
+            });
+            
+            $("#bCheck").click(function () {
+                var value = $tcheck.val();
+                if (value) {
+                    var $td = $grid.find("td:Equals(" + value + ")");
+                    if ($td.length == 0) {
+                        alert("No se encontro el repuesto " + value);
+                        $tcheck.val("");
+                    } else {
+                        $tcheck.val("");
+                        var $entregado = $td.parent().find(".ce :input:enabled:not(:checked)");
+                        if ($entregado.length==0) {
+                            var $legalizado = $td.parent().find(".cl :input:enabled");
+                            $legalizado.prop("checked", !$legalizado.prop("checked"));
+                        } else {
+                            $entregado.prop("checked", !$entregado.prop("checked"));
+                        }
+                    }
+                }
+                setTimeout(function () {
+                    $tcheck.focus();
+                }, 100);
+                return false;
+            });
         });
     </script>
 </asp:Content>
@@ -46,6 +82,12 @@
             <td></td>
         </tr>
         <asp:PlaceHolder runat="server" ID="PD" Visible="false">
+        <tr>
+            <td>Repuesto</td>
+            <td class="nw"><asp:TextBox runat="server" CssClass="likenumero" ID="TCheck" ClientIDMode="Static"></asp:TextBox>
+                <a href="#" id="bCheck" class="btn btn-default btn-xs"><i class="fa fa-check"></i></a>
+            </td>
+        </tr>
         <tr>
             <td>Teléfono</td>
             <td class="nw"><asp:Label runat="server" ID="LTelefono" Font-Bold="true"></asp:Label></td>
@@ -63,7 +105,7 @@
         </tr>
         <tr>
             <td colspan="5">
-                <asp:GridView ID="GRepuestos" runat="server" CssClass="GridView" AutoGenerateColumns="False" DataSourceID="SRepuestos" 
+                <asp:GridView ID="GRepuestos" runat="server" CssClass="GridView" AutoGenerateColumns="False" DataSourceID="SRepuestos"
                     EmptyDataText="No se encontraron repuestos" DataKeyNames="id,repuesto,entrega,removido,motivodevolucion,entregadopor,solicitante,legalizado,solicitud_devolucion,unoe,r" OnRowCreated="GRepuestos_RowCreated"
                     OnRowDeleting="GRepuestos_RowDeleting">
                     <PagerStyle CssClass="GridPager"></PagerStyle>
@@ -73,6 +115,7 @@
                             <HeaderTemplate><div class="minwidth" title="Entregado">Entregado</div></HeaderTemplate>
                             <ItemTemplate>
                                 <asp:CheckBox runat="server" ID="C" 
+                                    CssClass="ce"
                                     Checked='<%# Eval("entrega")!=DBNull.Value %>' 
                                     Enabled='<%# ((Eval("entrega")==DBNull.Value && ViewState["estadof"]== null) || (CUsuario.GetInstance().CanUpdate() && Eval("enabled").ToString()=="1") || CUsuario.GetInstance().CanAdmin()) && Eval("removido").ToString()=="0000-00-00 00:00:00" %>' />
                             </ItemTemplate>
@@ -81,6 +124,7 @@
                             <HeaderTemplate><div class="minwidth" title="Legalizado">Legalizado</div></HeaderTemplate>
                             <ItemTemplate>
                                 <asp:CheckBox runat="server" ID="L" 
+                                    CssClass="cl"
                                     Checked='<%# Eval("legalizado")!=DBNull.Value %>'
                                     Enabled='<%# CUsuario.GetInstance().CanAdmin() || (CUsuario.GetInstance().CanUpdate() && Eval("enabled").ToString()=="1") || (Eval("legalizado")==DBNull.Value && Eval("enabled").ToString()=="1") %>' />
                             </ItemTemplate>

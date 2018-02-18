@@ -75,3 +75,12 @@ body {
 .tdt {
     border-top: 1px #AAA solid;
 }
+.r {
+    text-align: right;
+}
+.w100 {
+    width: 100%;
+}
+.px {
+    width: 1px;
+}

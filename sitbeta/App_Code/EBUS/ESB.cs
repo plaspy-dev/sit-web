@@ -62,7 +62,21 @@ public partial class ESB
         [Description("Sony Stock")]
         SonyStock = 20,
         [Description("UNOE Requisicion GT")]
-        UNOERequisionGT = 21
+        UNOERequisionGT = 21,
+        [Description("Alcatel Confirmation")]
+        AlcatelConfirmation= 22,
+        [Description("Alcatel In Repair Process")]
+        AlcatelInRepairProcess = 23,
+        [Description("Alcatel Repair Complete")]
+        AlcatelRepairComplete = 24,
+        [Description("Alcatel Notify Invalid Warranty")]
+        AlcatelNotifyInvalidWarranty = 25,
+        [Description("Alcatel Device Send To Customer")]
+        AlcatelDeviceSendToCustomer = 26,
+        [Description("Alcatel Confirmation OOW")]
+        AlcatelConfirmationOOW = 27,
+        [Description("Alcatel Received device of the customer")]
+        AlcatelConfirmationReceivedDeviceCustomer = 28
     }
 
     public static string GetNombreServicio(NombreWebService valor)
@@ -194,6 +208,27 @@ public partial class ESB
                         break;
                     case NombreWebService.UNOERequisionGT:
                         query["resultado"] = UNOERequisicionGT(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.AlcatelConfirmation:
+                        query["resultado"] = AlcatelConfirmation(conector, ods, contenido, query, Alcatel.Confirmations.Origins.NEW_CASES);
+                        break;
+                    case NombreWebService.AlcatelInRepairProcess:
+                        query["resultado"] = AlcatelInRepairProcess(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.AlcatelRepairComplete:
+                        query["resultado"] = AlcatelRepairComplete(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.AlcatelNotifyInvalidWarranty:
+                        query["resultado"] = AcaltelNotifyInvalidWarranty(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.AlcatelDeviceSendToCustomer:
+                        query["resultado"] = AlcatelDeviceSendCustomer(conector, ods, contenido, query);
+                        break;
+                    case NombreWebService.AlcatelConfirmationOOW:
+                        query["resultado"] = AlcatelConfirmation(conector, ods, contenido, query, Alcatel.Confirmations.Origins.OOW_CASE);
+                        break;
+                    case NombreWebService.AlcatelConfirmationReceivedDeviceCustomer:
+                        query["resultado"] = AlcatelConfirmationReceivedDeviceCustomer(conector, ods, contenido, query);
                         break;
                     default:
                         return null;

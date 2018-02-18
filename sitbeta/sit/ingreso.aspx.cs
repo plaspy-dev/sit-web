@@ -20,6 +20,8 @@ using Google.Apis.Storage.v1;
 using Google.Apis.Storage.v1.Data;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
+using Newtonsoft.Json;
+using Alcatel;
 
 public partial class sit_ingreso : System.Web.UI.Page
 {
@@ -50,6 +52,9 @@ public partial class sit_ingreso : System.Web.UI.Page
 
             PTicketClaro.Visible = usuario.CanUpdate() || usuario.GetGrupo()==(int)CUsuario.Grupos.BarraClaro;
 
+#if DEBUG
+            CVFoto.Visible=false;
+#endif
             // Observaciones reparacion
             CVU.Visible=
             EU.Visible =
@@ -183,6 +188,7 @@ public partial class sit_ingreso : System.Web.UI.Page
                         query += "observacionFinal";
                         query += "observacionUsuario";
                         query += "huawei_status";
+                        query += "AlcatelCaseNumber";
 
                         MySqlDataReader reader = conector.Query(tablas.ParseQuery(query.GetSelect("numero=" + Query.GetValor(Request.QueryString["ods"])), Request.QueryString["ods"]));
                         if (reader != null && reader.Read())
@@ -228,6 +234,8 @@ public partial class sit_ingreso : System.Web.UI.Page
                                 ViewState["sonyOrder"] = reader["sonyOrder"].ToString();
                             int datos = Convert.ToInt32(reader["datos"]);
                             ViewState["claim_status"] = reader["huawei_status"].ToString();
+                            if(reader["AlcatelCaseNumber"]!=DBNull.Value)
+                                ViewState["AlcatelCaseNumber"] = reader["AlcatelCaseNumber"].ToString();
 
                             for (int i = 0; i < CCI.Items.Count; i++) {
                                 int temp = Convert.ToInt32(CCI.Items[i].Value.Split('_')[2]);
@@ -900,6 +908,23 @@ public partial class sit_ingreso : System.Web.UI.Page
                 return;
             }
 
+            Shared modelo = Shared.Get(UCModelo.IdModelo);
+
+            if (ViewState["alcatelcaseimei"] != null) 
+            {
+                if(modelo.parametro1 != null && modelo.parametro1.ToString() != Alcatel.AlcatelUtils.AlcatelBrandId) {
+                    LMensaje.Text = "Este tipo de casos solo pueden ser usados por la marca Alcatel";
+                    return;
+                }
+#if DEBUG
+#else
+                /*if ((string)ViewState["alcatelcaseimei"] != Shared.ExtractIMEI(TImei.Text)) {
+                    LMensaje.Text = string.Format("Este caso solo puede ser creado con el IMEI {0}", (string)ViewState["alcatelcaseimei"]);
+                    return;
+                }*/
+#endif
+            }
+
             conector.StartTransaction();
 
             string id= (string)ViewState["ods"];
@@ -1193,6 +1218,16 @@ public partial class sit_ingreso : System.Web.UI.Page
                         return;
                     }
                 }
+                if (TComentarios.Text.Length > 0 && TComentarios.Text.Length<255) {
+                    query = new Query("observaciones");
+                    query["observaciones"] = TComentarios.Text.Trim().ToUpper();
+                    query["count"] = TComentarios.Text.Trim().ToUpper().Length;
+
+                    if (conector.QueryMod(query.GetInsert(true)) == -1) {
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+                }
 
                 if (!PageState.SaveODS(conector, (string)ViewState["ods"], usuario.Id, PageState.TipoDigitacion.Ingreso, (byte[])ViewState["original"]))
                 {
@@ -1225,20 +1260,55 @@ public partial class sit_ingreso : System.Web.UI.Page
                     Utilidades.SelectInDropDown(DAmdocsCase, idAmdocs, idAmdocs + "-" + TNombre.Text);
                 }
 
+                // Amdocs disabled
                 if (DAmdocsCase.SelectedValue != "")
                 {
-                    if (string.IsNullOrEmpty((string)ViewState["amdocsID"]) || ViewState["amdocsID"].ToString() != DAmdocsCase.SelectedValue) // el caso en amdocs cuando no tenia el ID de amdocs
+                    query = new Query("amdocs_case");
+
+                    query["ods"] = id;
+
+                    if (conector.QueryMod(query.GetUpdate("id=" + Query.GetValor(DAmdocsCase.SelectedValue))) == -1)
                     {
-                        // verficamos que tenga el mismo min del caso de amdocs.
-                        if (!ESB.UpdateCaseAmdocs(conector, DAmdocsCase.SelectedValue, id, AmdocsStatus.Estado.Analisis))
+                        LMensaje.Text = conector.LastError;
+                        return;
+                    }
+
+                    if (!string.IsNullOrEmpty(Alcatel.AlcatelUtils.EndPoint) && modelo.parametro1 != null && modelo.parametro1.ToString() == Alcatel.AlcatelUtils.AlcatelBrandId /*&& ViewState["alcatelcaseimei"] !=null && ViewState["AlcatelCaseNumber"]==null*/)
+                    {
+                        string caseId= DAmdocsCase.SelectedValue;
+                        if (caseId.StartsWith(AlcatelUtils.AdvanceExchangePrefix))
                         {
-                            LMensaje.Text = conector.LastError;
-                            return;
+                            Query qods = new Query("ods");
+                            qods["AlcatelCaseNumber"] = caseId;
+
+                            if (conector.QueryMod(qods.GetUpdate("numero={0}", Query.GetValor(id))) == -1)
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                        } else {
+                            // verficamos que tenga el mismo min del caso de amdocs.
+                            if (!ESB.InsertWebService(conector, id, DAmdocsCase.SelectedValue, ESB.NombreWebService.AlcatelConfirmation))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
+                        }
+                    }
+
+                    if (false)
+                    {
+                        if (string.IsNullOrEmpty((string)ViewState["amdocsID"]) || ViewState["amdocsID"].ToString() != DAmdocsCase.SelectedValue) // el caso en amdocs cuando no tenia el ID de amdocs
+                        {
+                            // verficamos que tenga el mismo min del caso de amdocs.
+                            if (!ESB.UpdateCaseAmdocs(conector, DAmdocsCase.SelectedValue, id, AmdocsStatus.Estado.Analisis))
+                            {
+                                LMensaje.Text = conector.LastError;
+                                return;
+                            }
                         }
                     }
                 }
-
-                Shared modelo = Shared.Get(UCModelo.IdModelo);
 
                 /*if (!string.IsNullOrEmpty(MotorolaUtil.MotorolaEndPointWS) && modelo.parametro1 != null && modelo.parametro1.ToString() == MotorolaUtil.IdMarcaMotorola) {
 
@@ -1418,7 +1488,6 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                     if (!string.IsNullOrEmpty(HuaweiUtils.EndPoint))
                     {
-                        Shared modelo = Shared.Get(UCModelo.IdModelo);
                         if (modelo.parametro1 != null && modelo.parametro1.ToString() == HuaweiUtils.IdMarca)
                         {
                             if (!ESB.InsertWebService(conector, id, null, ESB.NombreWebService.HuaweiUpdate))
@@ -1811,9 +1880,11 @@ public partial class sit_ingreso : System.Web.UI.Page
         query += "telefono";
         query += "notas";
         query += "flexible_attributes";
+        query += "linea_producto";
 #if DEBUG
         query += "additional_attributes";
 #endif
+        ViewState.Remove("alcatelcase");
 
         using (CConector conector = new CConector()) { 
 
@@ -1822,10 +1893,23 @@ public partial class sit_ingreso : System.Web.UI.Page
 
                 TNombre.Text = reader["nombre"].ToString() + " " + reader["apellido"].ToString();
                 TTelefono.Text = reader["telefono"].ToString();
-                // TEmail.Text = reader["email"].ToString();
                 TComentarios.Text = reader["notas"].ToString();
 
-                List<FlexibleAttributeVO> FlexibleAttributes= Serializar.DesSerializeXML<List<FlexibleAttributeVO>>(reader["flexible_attributes"].ToString(), true);
+                switch (reader["linea_producto"].ToString()) {
+                    case "ALCATEL":
+                        Alcatel.Item item = JsonConvert.DeserializeObject<Alcatel.Item>(reader["flexible_attributes"].ToString());
+                        List<Shared> modelos= Shared.Get(Shared.Tipos.Modelos).Where(x => x.parametro1 == Convert.ToInt32(Alcatel.AlcatelUtils.AlcatelBrandId)).ToList();
+                        Shared modelo = modelos.Find(x => x.Nombre == item.device_model);
+                        if (modelo != null) 
+                            UCModelo.IdModelo = modelo.Id;
+                        TEmail.Text = item.customer_email;
+                        TDireccion.Text = string.Join(",", item.customer_address.street_lines);
+                        TDocumento.Text = "44444444";
+                        TCompra.Text = Query.GetFromMySQLDate(Query.GetFromMySQLDate(item.purchase_date));
+                        ViewState["alcatelcaseimei"] = item.device_imei;
+                        break;
+                    default:
+                        List<FlexibleAttributeVO> FlexibleAttributes = Serializar.DesSerializeXML<List<FlexibleAttributeVO>>(reader["flexible_attributes"].ToString(), true);
 #if DEBUG
                 List<AdditionalAttributeVO> AdditionalAttributes = Serializar.DesSerializeXML<List<AdditionalAttributeVO>>(reader["additional_attributes"].ToString(), true);
                 LMensaje.Text = "<b>FlexibleAttributeVO</b>";
@@ -1835,21 +1919,23 @@ public partial class sit_ingreso : System.Web.UI.Page
                 foreach (AdditionalAttributeVO info in AdditionalAttributes)
                     LMensaje.Text += "<br/>" + info.AttrName + ": " + info.AttriValue;
 #endif
-                FlexibleAttributeVO flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_MSISDN");
-                if (flexible != null) 
-                    TMin.Text = flexible.FlexAttriValue;
-                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_IdentifierNumber");
-                if (flexible != null)
-                    TDocumento.Text = flexible.FlexAttriValue;
-                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "address");
-                if (flexible != null)
-                    TDireccion.Text = flexible.FlexAttriValue;
-                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_EmailAddress" || x.FlexAttrName == "ServTec_Email");
-                if (flexible != null)
-                    TEmail.Text = flexible.FlexAttriValue;
-                flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_TelContacto");
-                if (flexible != null)
-                    TTelefono.Text = flexible.FlexAttriValue;
+                        FlexibleAttributeVO flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_MSISDN");
+                        if (flexible != null)
+                            TMin.Text = flexible.FlexAttriValue;
+                        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_IdentifierNumber");
+                        if (flexible != null)
+                            TDocumento.Text = flexible.FlexAttriValue;
+                        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "address");
+                        if (flexible != null)
+                            TDireccion.Text = flexible.FlexAttriValue;
+                        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "Repair_EmailAddress" || x.FlexAttrName == "ServTec_Email");
+                        if (flexible != null)
+                            TEmail.Text = flexible.FlexAttriValue;
+                        flexible = FlexibleAttributes.Find(x => x.FlexAttrName == "ServTec_TelContacto");
+                        if (flexible != null)
+                            TTelefono.Text = flexible.FlexAttriValue;
+                        break;
+                }
             }
         }
     }

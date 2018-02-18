@@ -7,6 +7,7 @@
 <%@ Register Src="~/sit/correccion/mensaje.ascx" TagPrefix="uc1" TagName="Correccion" %>
 <%@ Register Src="~/sit/correccion/nueva.ascx" TagPrefix="uc1" TagName="NuevaCorreccion" %>
 <%@ Register Src="~/sit/reparacionh/verificacion.ascx" TagPrefix="uc1" TagName="Verificacion" %>
+<%@ Register Src="~/sit/reparacionh/CommentsVerify.ascx" TagPrefix="uc1" TagName="CommentsVerify" %>
 <%@ Register Src="~/sit/ctrl/warnings.ascx" TagPrefix="uc1" TagName="Warnings" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
@@ -208,6 +209,7 @@
         $("#parametro").toggle($("#<%= DParametro.ClientID %>").length == 1);
         $(".nmodelo").toggle($("#<%= UCModelo.ClientID %>_TModelo").length == 1);
         $("#parametroEstadoI").toggle($("#<%= DMotivo.ClientID %>").length == 1);
+        $("#tdalcatel").toggle($("#<%= DCF.ClientID %>").length==1);
         $("#<%= BRepuestos.ClientID %>").click(function() {
             addDialog("#<%= PRepuestos.ClientID %>", "#dRepuestos", true);
             $("#<%= BCancelarR.ClientID %>").click(function() {
@@ -266,6 +268,7 @@
     <uc1:Alerta runat="server" ID="UCAlerta" Visible="false" />
     <uc1:Warnings runat="server" ID="UW" />
     <uc1:Correccion runat="server" ID="UCorreccionTop" Visible="false"></uc1:Correccion>
+    <uc1:CommentsVerify runat="server" ID="UCV" />
     <Debug:WatchTime runat="server" ID="DWT" />
     <asp:TextBox runat="server" ID="TCU" CssClass="hide"></asp:TextBox>
     <table class="tabla">
@@ -551,6 +554,7 @@
                     Display="Dynamic" SetFocusOnError="true">*</asp:CustomValidator>
                 <asp:RequiredFieldValidator ControlToValidate="DMotivo" ErrorMessage="Por favor seleccione un motivo." ID="RMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
                 <asp:RequiredFieldValidator ControlToValidate="TObsEstadoI" ErrorMessage="Por favor ingrese unas observaciones." ID="RObsMotivo" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
+                <asp:RequiredFieldValidator ControlToValidate="DCF" ErrorMessage="Por favor seleccione un código de falla de Alcatel." ID="R1" runat="server" Display="Dynamic" SetFocusOnError="true">*</asp:RequiredFieldValidator>
             </ContentTemplate>
             <Triggers>
                 <asp:AsyncPostBackTrigger ControlID="DEstado" />
@@ -757,6 +761,29 @@
         </td>
         <td class="tdr"></td>
     </tr>
+    <asp:PlaceHolder runat="server" ID="PAlcatel" Visible="false">
+    <tr class="hidet" id="tdalcatel">
+        <td class="tdl">Alcatel Código de falla</td>
+        <td>
+            <asp:UpdatePanel runat="server" ID="UPAF" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:DropDownList ID="DCF" ClientIDMode="Static" runat="server" DataSourceID="SCF" CssClass="anchomaxcombo" 
+                        DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true">
+                        <asp:ListItem Text="(Seleccione)" Value=""></asp:ListItem>
+                        <asp:ListItem Text="(Ninguno)" Value="0"></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SCF" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id, nombre FROM shared WHERE nReservado=68 AND szReservado IS NULL ORDER BY nombre">
+                    </asp:SqlDataSource>
+                </ContentTemplate>
+                <Triggers><asp:AsyncPostBackTrigger ControlID="DEstado" /></Triggers>
+            </asp:UpdatePanel>
+        </td>
+        <td colspan="4" class="tdr"></td>
+    </tr>
+    </asp:PlaceHolder>
     <tr class="hidet altrow" id="parametroEstadoI">
         <td class="tdl"">
             <asp:UpdatePanel runat="server" ID="UPEI" UpdateMode="Conditional">

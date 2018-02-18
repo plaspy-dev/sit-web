@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Configuration;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Web;
 using Newtonsoft.Json;
+using FileHelpers;
 
 public class UNOEUtils
 {
@@ -42,6 +44,10 @@ public class RepuestoUNOE
     public decimal? Costo { get; set; }
     [JsonProperty("n")]
     public string Nombre { get; set; }
+    [JsonProperty("bo")]
+    public string BodegaOriginal { get; set; }
+    [JsonIgnore]
+    public SolicitudUNOE.TipoDocumento TipoDocumento { get; set; }
 
     public RepuestoUNOE() { }
     public RepuestoUNOE(string idsolicitud, string idunoe, string serial = null, string idSIT=null) : this()
@@ -53,15 +59,46 @@ public class RepuestoUNOE
     }
 }
 
+public class DecimalConverter : ConverterBase
+{
+    private int mDecimals = 2;
+    private string format = "0.00";
+    public DecimalConverter() { }
+    public DecimalConverter(int decimals) {
+        mDecimals = decimals;
+        if (decimals != 2) {
+            format = "0.";
+            for (int i = 0; i < decimals; i++)
+                format += "0";
+        }
+    }
+    public override object StringToField(string from)
+    {
+        return Convert.ToDecimal(from, CultureInfo.InvariantCulture);
+    }
+
+    public override string FieldToString(object from)
+    {
+        decimal d = (decimal)from;
+        return d.ToString(format, CultureInfo.InvariantCulture);
+    }
+}
+
 [Serializable]
 public class SolicitudUNOE
 {
+    public static DateTime MinDate = new DateTime(2017, 03, 01);
+
     public enum TipoDocumento
     {
         RG,
         RV,
         SAI, // Salida
-        EAI // Entradas
+        EAI, // Entradas
+        RCL, // Movimiento de seriales
+        TR, // Traslados
+        // PNC, // producto no conforme
+        EA, // Legalizacion
     };
 
     public enum TipoEntrada
@@ -92,11 +129,11 @@ public class SolicitudUNOE
         Bodega = BodegaUNO;
     }
 
-    public SolicitudUNOE(string idAlmacen, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EAI, repuestosUNOE)
+    public SolicitudUNOE(string idAlmacen, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EA, repuestosUNOE)
     {
     }
 
-    public SolicitudUNOE(string idAlmacen, TipoEntrada entrada, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EAI, repuestosUNOE)
+    public SolicitudUNOE(string idAlmacen, TipoEntrada entrada, List<RepuestoUNOE> repuestosUNOE) : this(idAlmacen, TipoDocumento.EA, repuestosUNOE)
     {
         Entrada= entrada;
     }

@@ -69,11 +69,14 @@ public partial class administrador_Default : System.Web.UI.Page
             TreeNode parent = Add("SIT");
 
             Add("Almacén devolucion UNOE", (int)Shared.Tipos.BodegaDevolucionUNOE, parent);
+            Add("Almacén teléfonos Zona Franca", (int)Shared.Tipos.BodegasTelefonosZonaFranca, parent);
             Add("Ciudades", (int)Shared.Tipos.Ciudades, parent);
             Add("Código problema Motorola", (int)Shared.Tipos.MotorolaCodigoProblema, parent);
+            Add("Código de falla Alcatel", (int)Shared.Tipos.AlcatelCodigoFalla, parent);
             Add("Condición Ingreso", (int)Shared.Tipos.CondicionIngreso, parent);
             Add("Diagnóstico fuera de garantía", (int)Shared.Tipos.DiagnosticoFueraGarantia, parent);
             Add("Días no hábiles", (int)Shared.Tipos.DiasFestivos, parent);
+            Add("Dimensiones Servientrega", (int)Shared.Tipos.TamanoServientrega, parent);
             Add("Dirección", (int)Shared.Tipos.PartesDireccion, parent);
             Add("Domicilio Observaciones", (int)Shared.Tipos.DomicilioObservaciones, parent);
             Add("Domicilio Status", (int)Shared.Tipos.DomicilioStatus, parent);
@@ -330,6 +333,33 @@ public partial class administrador_Default : System.Web.UI.Page
                     column = GResultado.GetGridColumn("Código");
                     column.Visible = true;
                     column.HeaderText = "No conforme";
+                    break;
+                case (int)Shared.Tipos.BodegasTelefonosZonaFranca:
+                    PExtra.Visible = true;
+                    LExtra.Text = "Bodega UNOE";
+                    var column1 = GResultado.GetGridColumn("Código Motorola");
+                    column1.Visible = true;
+                    column1.HeaderText = "Bodega UNOE";
+                    break;
+                case (int)Shared.Tipos.GrupoTelefono:
+                    PExtra.Visible = true;
+                    LExtra.Text = "Id grupo UNOE";
+                    var column2 = GResultado.GetGridColumn("Código Motorola");
+                    column2.Visible = true;
+                    column2.HeaderText = "Id grupo UNOE";
+                    break;
+                case (int)Shared.Tipos.TamanoServientrega:
+                    PExtra.Visible = true;
+                    LExtra.Text = "Tamaño (LargoxAnchoxAlto)";
+                    var column3 = GResultado.GetGridColumn("Código Motorola");
+                    column3.Visible = true;
+                    column3.HeaderText = "Tamaño";
+
+                    PszReservado.Visible = true;
+                    LszReservado.Text = "Peso (Kg)";
+                    column3 = GResultado.GetGridColumn("Código");
+                    column3.Visible = true;
+                    column3.HeaderText = "Peso";
                     break;
             }
         }
@@ -607,6 +637,13 @@ public partial class administrador_Default : System.Web.UI.Page
             case (int)Shared.Tipos.BodegaDevolucionUNOE:
                 TszReservado.Text = info.szReservado;
                 TExtra.Text = info.Extra;
+                break;
+            case (int)Shared.Tipos.GrupoTelefono:
+                TExtra.Text = info.Extra;
+                break;
+            case (int)Shared.Tipos.TamanoServientrega:
+                TExtra.Text = info.Extra;
+                TszReservado.Text = info.szReservado;
                 break;
         }
         ((ing)Master).SetModificacion(id);

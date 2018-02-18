@@ -35,3 +35,14 @@
 .w50 {
     width: 50%;
 }
+.table-radio > tbody > tr > td > input[type=radio] {
+    float: left;
+}
+.table-radio > tbody > tr > td > label {
+    margin-left: 20px;
+    display: block;
+    margin-bottom: 1px;
+}
+.table-radio {
+    margin-bottom: 1px;
+}

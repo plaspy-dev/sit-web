@@ -99,6 +99,7 @@ public class CUsuario : Usuario
     public DateTime? CuentaExpira { get; set; }
     public DateTime? ContrasenaExpira { get; set; }
     public string Version { get; set; }
+    public string Almacen { get; set; }
 
     public int CuentaExpiraEn {
         get {
@@ -390,7 +391,7 @@ public class CUsuario : Usuario
 
         using (CConector conector = new CConector())
         {
-            MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas,version,login FROM usuarios WHERE id=" + Query.GetValor(idUser));
+            MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas,version,login,laboratorio FROM usuarios WHERE id=" + Query.GetValor(idUser));
             if (reader != null && reader.Read()) {
 
                 string id = reader["id"].ToString();
@@ -402,6 +403,7 @@ public class CUsuario : Usuario
                 pUsuario["archivo"] = reader["archivo"].ToString();
                 pUsuario["marcas"] = reader["marcas"].ToString();
                 pUsuario.Version = reader["version"].ToString();
+                pUsuario.Almacen = reader["laboratorio"].ToString();
 
                 try { pUsuario.CuentaExpira = (DateTime)reader["vigencia"]; } catch { }
                 try { if (reader["expira"].ToString() != "0") pUsuario.ContrasenaExpira = ((DateTime)reader["ucambio"]).AddDays(Convert.ToInt32(reader["expira"])); } catch { }
@@ -452,7 +454,7 @@ public class CUsuario : Usuario
         {
             using (CConector conector = new CConector())
             {
-                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas,version FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
+                MySqlDataReader reader = conector.Query("SELECT id,nombre,grupo,estado,descripcion,ucambio,expira,nuevo_computador,vigencia,archivo,estados,marcas,version,laboratorio FROM usuarios WHERE login=" + Query.GetValor(usuario) + " AND (contrasena=" + Query.GetValor(passwd) + " OR contrasena=PASSWORD(" + Query.GetValor(passwd) + ")) AND estado IS NULL");
                 if (reader != null && reader.Read())
                 {
                     string id = reader["id"].ToString();
@@ -464,6 +466,7 @@ public class CUsuario : Usuario
                     pUsuario["archivo"] = reader["archivo"].ToString();
                     pUsuario["marcas"] = reader["marcas"].ToString();
                     pUsuario.Version = reader["version"].ToString();
+                    pUsuario.Almacen = reader["laboratorio"].ToString();
 
                     try { 
                         pUsuario.CuentaExpira= (DateTime)reader["vigencia"];

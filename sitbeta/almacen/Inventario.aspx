@@ -25,6 +25,7 @@
             <td><asp:DropDownList ID="DCAC" runat="server" DataSourceID="SCAC" CssClass="amc"
                     DataTextField="nombre" DataValueField="id" AppendDataBoundItems="true" AutoPostBack="true" OnSelectedIndexChanged="DCAC_SelectedIndexChanged">
                     <asp:ListItem Text="(Todos)" Value="0"></asp:ListItem>
+                    <asp:ListItem Text="(Laboratorio)" Value="-1"></asp:ListItem>
                 </asp:DropDownList>
                 <asp:SqlDataSource ID="SCAC" runat="server" 
                     ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 

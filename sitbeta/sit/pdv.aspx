@@ -54,6 +54,30 @@
                         </asp:SqlDataSource>
                 </td>
             </tr>
+            <asp:PlaceHolder runat="server" ID="PUser" Visible="false">
+            <tr>
+                <td>Usuario</td>
+                <td><asp:DropDownList runat="server" ID="DUsuario" DataSourceID="SUsers" CssClass="amc"
+                    DataTextField="nombre" DataValueField="id" AutoPostBack="True" 
+                        onselectedindexchanged="DUsuario_SelectedIndexChanged">
+                    </asp:DropDownList>
+                    <asp:SqlDataSource ID="SUsers" runat="server" 
+                        ConnectionString="<%$ ConnectionStrings:MySQLConnectionString %>" 
+                        ProviderName="<%$ ConnectionStrings:MySQLConnectionString.ProviderName %>" 
+                        SelectCommand="SELECT id, nombre FROM usuarios
+                        WHERE (@currentUser=id OR (@all!=0 AND FIND_IN_SET(@cac,descripcion)!=0)) AND estado IS NULL
+                        ORDER BY nombre">
+                        <SelectParameters>
+                            <asp:Parameter Name="all" DefaultValue="0" />
+                            <asp:Parameter Name="currentUser" DefaultValue="0" />
+                            <asp:ControlParameter ControlID="DCAC" Name="cac" PropertyName="SelectedValue" />
+                        </SelectParameters>
+                    </asp:SqlDataSource>
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+            </asp:PlaceHolder>
             <tr>
                 <td>Guía</td>
                 <td><asp:HyperLink runat="server" ID="HGuia" NavigateUrl="~/Guia/"></asp:HyperLink></td>
