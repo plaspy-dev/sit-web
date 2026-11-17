@@ -1,0 +1,16 @@
+{
+  "equipo": {
+    "id": "DEMO-E01",
+    "tipo": "Equipo de prueba"
+  },
+  "solicitud": {
+    "id": "DEMO-S01",
+    "descripcion": "El equipo se apaga antes de terminar la tarea de prueba"
+  },
+  "recorrido": [
+    "Recibido",
+    "En revisión",
+    "Listo para devolver",
+    "Devuelto"
+  ]
+}
