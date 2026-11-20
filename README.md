@@ -53,6 +53,18 @@ python demo/run-webforms.py --serve
 
 The test ran on 20 November 2026 with Windows 11 build 26300, PowerShell 7.6.9, .NET SDK 11.0.100, IIS Express 10.0.26013.1000 and ASP.NET Compilation Tool 4.8.10001.0.
 
+#### Restore pinned public dependencies
+
+Use the [assembly manifest](demo/historical-assemblies.tsv) to select the package group that matches the references of your archived edition. From the current checkout, run the example below against the `Bin` directory of a separate edition. The script retrieves only the selected members from official NuGet packages, checks each SHA-256 and stops if a different assembly already exists.
+
+```powershell
+python demo/restore-packages.py <separate-edition>/Bin html-1.4.6 ssh-2014.4.6-beta2 google-1.9.2
+```
+
+The Google Storage group `google-1.9.1` uses Storage 1.9.0.330 and its three 1.9.1 libraries. The group `google-1.9.2` uses Storage 1.9.2.370 and the matching 1.9.2 libraries. Restore one Google group per edition. The identified HTML parser is HtmlAgilityPack 1.4.6, and the matching .NET 4 SSH assembly is SSH.NET 2014.4.6-beta2.
+
+The restore verifies these public binaries. A complete build of later editions still requires the original `Digitalizacion` contract or assembly and the matching `WSGenerarPlanoSoapClient` and `UnoeGT` definitions where referenced. The order search demo above uses the independently verified older edition.
+
 ### Usage
 
 Use a fictional operator and look up a fictional device in the order records. The verified trial covers submitting the sign-in form and validating the account in disposable MySQL.
@@ -135,6 +147,18 @@ python demo/run-webforms.py --serve
 ```
 
 La prueba se ejecutó el 20 de noviembre de 2026 con Windows 11, compilación 26300, PowerShell 7.6.9, SDK de .NET 11.0.100, IIS Express 10.0.26013.1000 y ASP.NET Compilation Tool 4.8.10001.0.
+
+#### Restaurar dependencias públicas con versión fija
+
+Usa el [manifiesto de ensamblados](demo/historical-assemblies.tsv) para elegir el grupo que coincida con las referencias de tu edición archivada. Desde esta copia, ejecuta el ejemplo sobre el directorio `Bin` de una edición separada. El programa descarga los miembros seleccionados de los paquetes oficiales de NuGet, verifica cada SHA-256 y se detiene si ya existe un ensamblado distinto.
+
+```powershell
+python demo/restore-packages.py <separate-edition>/Bin html-1.4.6 ssh-2014.4.6-beta2 google-1.9.2
+```
+
+El grupo `google-1.9.1` usa Storage 1.9.0.330 y sus tres bibliotecas 1.9.1. El grupo `google-1.9.2` usa Storage 1.9.2.370 y las bibliotecas 1.9.2 correspondientes. Restaura un solo grupo de Google por edición. El analizador HTML identificado es HtmlAgilityPack 1.4.6 y el ensamblado SSH para .NET 4 cotejado es SSH.NET 2014.4.6-beta2.
+
+La restauración verifica estos binarios públicos. Compilar por completo las ediciones posteriores aún requiere el contrato o ensamblado original `Digitalizacion` y las definiciones correspondientes de `WSGenerarPlanoSoapClient` y `UnoeGT` donde estén referenciadas. La demo de búsqueda de órdenes usa la edición anterior que se verificó por separado.
 
 ### Uso
 

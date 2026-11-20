@@ -1,0 +1,15 @@
+group	package	version	member	sha256
+google-1.9.1	google.apis	1.9.1	lib/net40/Google.Apis.PlatformServices.dll	f5f58d988f561b73b7745f8d73a53ca0c39faf0a710d0ee7a9430d6495cd20ee
+google-1.9.1	google.apis	1.9.1	lib/net40/Google.Apis.dll	86f92ddc89b7c5c788afa4a4e8b99f4f9dcc97c31381ad7f70b2ac1a3754b21b
+google-1.9.1	google.apis.auth	1.9.1	lib/net40/Google.Apis.Auth.PlatformServices.dll	887077f02078851bf42c948fff11e636d7445e83878fbf88f611b77186b21181
+google-1.9.1	google.apis.auth	1.9.1	lib/net40/Google.Apis.Auth.dll	043c542c85a9de63d5cc0d11c87172e678a568f9ef6713b8e9555634389afeed
+google-1.9.1	google.apis.core	1.9.1	lib/portable-net40%2Bsl50%2Bwin%2Bwpa81%2Bwp80/Google.Apis.Core.dll	7f7cb73febff1a3a0d7c10146e96a3e7dd8f794adcb07129e9eadb9a0a61a21b
+google-1.9.1	google.apis.storage.v1	1.9.0.330	lib/portable-net40%2Bsl50%2Bwin%2Bwpa81%2Bwp80/Google.Apis.Storage.v1.dll	cd54f32809bc27cacaca945ba911888208e76499d9128b9db175b4f1ee5df4af
+google-1.9.2	google.apis	1.9.2	lib/net40/Google.Apis.PlatformServices.dll	9a65ee1d226d54346baf66972ca95a03853c0eac1a64914b545b9794472d2519
+google-1.9.2	google.apis	1.9.2	lib/net40/Google.Apis.dll	023fc527991e13fff4111c89e12c558a396d34b80e3c814513447e52d1276a80
+google-1.9.2	google.apis.auth	1.9.2	lib/net40/Google.Apis.Auth.PlatformServices.dll	3d6671dd0a84490c4b72e556f8a8a25d962b4582f90e3cbbb2b5089826db3997
+google-1.9.2	google.apis.auth	1.9.2	lib/net40/Google.Apis.Auth.dll	4faf9bdd928d281621991435cc77040b9cbfafb978f0a6d64dd3a13a18c51bba
+google-1.9.2	google.apis.core	1.9.2	lib/portable-net40%2Bsl50%2Bwin%2Bwpa81%2Bwp80/Google.Apis.Core.dll	fb160116c67441b63d8a540f16193f94331dcee67920cc35b8552ad245be484d
+google-1.9.2	google.apis.storage.v1	1.9.2.370	lib/portable-net40%2Bsl50%2Bwin%2Bwpa81%2Bwp80/Google.Apis.Storage.v1.dll	203b441b57df92bac1b163cb522488b2d300c4bab634fe9ef3813ea33df29ec6
+html-1.4.6	htmlagilitypack	1.4.6	lib/Net45/HtmlAgilityPack.dll	48d0ae38add888e4a98e3f655b6276a56a682311f99d35e6b67fc372ab5d1de3
+ssh-2014.4.6-beta2	ssh.net	2014.4.6-beta2	lib/net40/Renci.SshNet.dll	433e4381b304b66281a02c5ab015e026aea7058e94527e407801354fec4bc2ec
