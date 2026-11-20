@@ -11,56 +11,57 @@ Legacy ASP.NET site for workshop staff to follow equipment repairs and service o
 
 ### Overview
 
-SIT Web is the browser application for a technical support team. A service order is the record that follows a piece of equipment from a request for help through the work done on it. This archived edition contains the web pages and source used at that point in the project.
+SIT Web gives workshop staff one place to look up the record that follows each device from intake through diagnosis, repair and return.
 
 ### Features
 
-- Sign in as an operator before using pages that require an account.
-- Look up existing records from the searches screen.
-- Use service-order pages to access records of equipment received for diagnosis or repair.
-- Open the warehouse and replacement-parts pages to review the records used by service staff.
-- Use the administration pages to review settings and the access assigned to operators.
-- Review the delivery and dispatch pages used to follow an equipment handoff.
+- Open a service order and review its recorded status.
+- Look up the equipment, the reported fault and the workshop’s actions.
+- Use reports and printouts to review service activity.
 
 ### Requirements
 
-The archived files do not identify the original .NET Framework or IIS revision.
+Use Windows with .NET Framework 4.8, IIS Express and PowerShell 7 to build the archived Web Forms edition in the example. Its build script rebuilds the shared library and invokes the ASP.NET compiler. Use a disposable test database and fictional records.
 
-### Build and run
+### Getting started
 
-The Web Forms sources are in `sitbeta`. To diagnose missing inputs, use the ASP.NET compiler from .NET Framework on a disposable copy of that directory. The historical toolchain release is unknown. The first diagnostic is expected until the archived references are present.
+The latest solution is `sitbeta.sln`. Its later service integrations still need matching archived service definitions. Use the verified Web Forms edition below for the local trial.
+
+The test used the archived edition dated 2013-02-18. Export that commit into a separate local checkout and use a new output folder.
 
 ```powershell
-aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+git switch --detach e8ff16f51e30
+$output = Join-Path $env:TEMP ('webforms-demo-' + [guid]::NewGuid().ToString('N'))
+pwsh -NoProfile -File demo/Build.ps1 -Output $output
 ```
 
 ### Usage
 
-Review the retained pages and their code-behind in `sitbeta`. A runnable demo needs matching inputs and a fictional MySQL instance.
+Use a fictional operator and look up a fictional device in the order records. The verified trial covers submitting the sign-in form and validating the account in disposable MySQL.
 
 ### Verification
 
-The local documentation identifies the archived Web Forms entry point. Verification of the full application is pending for this cut.
+The archived example was compiled from its own source and used only local services. The coverage is the sign-in and its database activity. Other screens and external service integrations require separate tests.
 
 ### Project structure
 
-The retained site is in `sitbeta/`.
+`sitbeta/` contains the latest Web Forms pages and server-side handlers. `demo/` describes a fictional service-order scenario.
 
 ### History
 
-This snapshot records the changes retained for 2026-11-20.
+This repository combines the archived web editions and keeps their recorded Git dates. The main history includes the separate archived editions.
 
 ### Contributing
 
-Include the Git revision, the page involved and the steps to reproduce the behavior with fictional records.
+Keep local settings and fictional test data in a disposable copy. Report the exact edition and steps that reproduce the change.
 
 ### Support
 
-Report build or usage problems through the repository issues. Attach the compiler name and the first relevant diagnostic.
+Use the repository’s issues to report a reproducible build problem or a missing resource.
 
 ### License
 
-Original project code uses the [MIT license](LICENSE). Third-party files retain their notices.
+The application’s own code is available under the [MIT license](LICENSE). Included third-party files retain their original notices.
 
 ## Español
 
@@ -69,61 +70,56 @@ Sitio ASP.NET histórico para seguir reparaciones de equipos y órdenes de servi
 > [!WARNING]
 > Estado: legado
 
-### Descripción
+### Descripción general
 
-SIT Web es la aplicación que usa un equipo de soporte técnico desde el navegador. Una orden de servicio es el registro que acompaña un equipo desde que se solicita ayuda hasta que se completa el trabajo. Esta edición conserva las pantallas web y el código de esa etapa del proyecto.
+SIT Web reúne la ficha que acompaña a cada equipo desde su recepción hasta el diagnóstico, la reparación y la devolución.
 
 ### Funciones
 
-- Ingresa con una cuenta de operador antes de abrir las pantallas protegidas.
-- Busca registros existentes desde la pantalla de consultas.
-- Accede a las órdenes de servicio que registran equipos recibidos para diagnóstico o reparación.
-- Abre las pantallas de almacén y repuestos para consultar los registros que usa el personal de servicio.
-- Usa las pantallas de administración para revisar la configuración y los accesos de los operadores.
-- Consulta las pantallas de entrega y despacho que permiten seguir el traslado de un equipo.
+- Abre una orden de servicio y consulta su estado.
+- Consulta el equipo, la falla reportada y las acciones del taller.
+- Consulta la actividad de servicio en informes y documentos imprimibles.
 
 ### Requisitos
 
-Los archivos conservados no identifican las revisiones originales de .NET Framework ni de IIS.
+Usa Windows con .NET Framework 4.8, IIS Express y PowerShell 7 para compilar la edición Web Forms del ejemplo. El script recompila la biblioteca compartida y ejecuta el compilador de ASP.NET. Usa una base desechable y registros ficticios.
 
-### Compilar y ejecutar
+### Cómo empezar
 
-Las fuentes de Web Forms están en `sitbeta`. Para identificar referencias ausentes, ejecuta el compilador de ASP.NET de .NET Framework en una copia desechable de esa carpeta. Se desconoce la revisión original de las herramientas. El compilador informa qué referencias siguen pendientes.
+La solución más reciente es `sitbeta.sln`. Sus integraciones posteriores aún requieren las definiciones de servicio de la época. Usa la edición Web Forms verificada de abajo para la prueba local.
+
+La prueba usó la edición archivada del 2013-02-18. Abre ese commit en una copia local aparte y usa una carpeta nueva para la compilación.
 
 ```powershell
-aspnet_compiler -v /sit -p "<site-copy>" -f "<output-directory>"
+git switch --detach e8ff16f51e30
+$output = Join-Path $env:TEMP ('webforms-demo-' + [guid]::NewGuid().ToString('N'))
+pwsh -NoProfile -File demo/Build.ps1 -Output $output
 ```
 
 ### Uso
 
-Revisa las pantallas y su código en `sitbeta`. Para ejecutar una demo hacen falta los insumos correspondientes y una instancia ficticia de MySQL.
+Usa un operador ficticio y busca un equipo ficticio en las órdenes. La prueba verificada cubre el envío del formulario de ingreso y la validación de la cuenta en MySQL desechable.
 
 ### Verificación
 
-La documentación identifica el punto de entrada archivado de Web Forms. La verificación de la aplicación completa sigue pendiente para este corte.
+El ejemplo archivado compiló a partir de su propio código y usó solo servicios locales. La prueba cubre el ingreso y su actividad en la base de datos. Las demás pantallas e integraciones requieren pruebas aparte.
 
 ### Estructura del proyecto
 
-El sitio conservado está en `sitbeta/`.
+`sitbeta/` contiene las páginas Web Forms más recientes y el código del servidor. `demo/` describe un recorrido de orden de servicio con datos ficticios.
 
 ### Historia
 
-Este corte conserva los cambios registrados el 2026-11-20.
+Este repositorio reúne las ediciones web archivadas y conserva las fechas registradas en Git. El historial principal conserva las demás ediciones archivadas como antecesoras.
 
 ### Contribuir
 
-Incluye el corte de Git, la página afectada y los pasos para reproducir el comportamiento con registros ficticios.
+Mantén la configuración local y los datos ficticios en una copia desechable. Indica la edición exacta y los pasos para reproducir el cambio.
 
 ### Soporte
 
-Reporta los problemas de compilación o de uso en los issues del repositorio. Incluye el nombre del compilador y el primer diagnóstico pertinente.
+Usa los issues del repositorio para reportar un problema de compilación reproducible o un recurso que falte.
 
 ### Licencia
 
-El código propio usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos.
-
-## Login setup / Configuración de ingreso
-
-Set `SIT_WEB_SESSION_KEY_2` in the IIS process before signing in. Use an independent session key for each installation.
-
-Define `SIT_WEB_SESSION_KEY_2` en el proceso de IIS antes de iniciar sesión. Usa una clave propia para cada instalación.
+El código propio de la aplicación usa la [licencia MIT](LICENSE). Los archivos de terceros conservan sus avisos originales.
