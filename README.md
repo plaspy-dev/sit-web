@@ -35,6 +35,24 @@ $output = Join-Path $env:TEMP ('webforms-demo-' + [guid]::NewGuid().ToString('N'
 pwsh -NoProfile -File demo/Build.ps1 -Output $output
 ```
 
+#### Run the verified example
+
+With Python 3 and Docker, run the versioned example from this checkout. It exports the 18 February 2013 edition into a disposable directory, compiles it and starts IIS Express and MySQL on separate loopback ports. The check signs in to the protected order search and verifies the MySQL record.
+
+```powershell
+docker pull mysql@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb
+python demo/run-webforms.py
+```
+
+To open the demo in a local browser after the check, generate a new password for the fictional operator and use `--serve`. The script shows the URL and the username `alicia_demo`. Press Ctrl+C to retire the demo.
+
+```powershell
+$env:SIT_DEMO_PASSWORD = ([guid]::NewGuid().ToString('N')).Substring(0,16)
+python demo/run-webforms.py --serve
+```
+
+The test ran on 20 November 2026 with Windows 11 build 26300, PowerShell 7.6.9, .NET SDK 11.0.100, IIS Express 10.0.26013.1000 and ASP.NET Compilation Tool 4.8.10001.0.
+
 ### Usage
 
 Use a fictional operator and look up a fictional device in the order records. The verified trial covers submitting the sign-in form and validating the account in disposable MySQL.
@@ -99,6 +117,24 @@ git switch --detach e8ff16f51e30
 $output = Join-Path $env:TEMP ('webforms-demo-' + [guid]::NewGuid().ToString('N'))
 pwsh -NoProfile -File demo/Build.ps1 -Output $output
 ```
+
+#### Ejecutar el ejemplo verificado
+
+Con Python 3 y Docker, ejecuta el ejemplo versionado desde esta copia. Exporta la edición del 18 de febrero de 2013 a un directorio desechable, la compila y arranca IIS Express y MySQL en puertos locales separados. La prueba entra al formulario protegido y verifica el registro en MySQL.
+
+```powershell
+docker pull mysql@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb
+python demo/run-webforms.py
+```
+
+Para abrir la demo en un navegador local después de la prueba, genera una contraseña para el operador ficticio y usa `--serve`. El programa muestra la URL y la cuenta `alicia_demo`. Pulsa Ctrl+C para retirar la demo.
+
+```powershell
+$env:SIT_DEMO_PASSWORD = ([guid]::NewGuid().ToString('N')).Substring(0,16)
+python demo/run-webforms.py --serve
+```
+
+La prueba se ejecutó el 20 de noviembre de 2026 con Windows 11, compilación 26300, PowerShell 7.6.9, SDK de .NET 11.0.100, IIS Express 10.0.26013.1000 y ASP.NET Compilation Tool 4.8.10001.0.
 
 ### Uso
 
