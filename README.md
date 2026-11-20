@@ -41,7 +41,11 @@ Use a fictional operator and look up a fictional device in the order records. Th
 
 ### Verification
 
-The archived example was compiled from its own source and used only local services. The coverage is the sign-in and its database activity. Other screens and external service integrations require separate tests.
+The 18 February 2013 edition compiled from its own source. A fictional operator signed in with disposable MySQL and reached the protected order search. The form accepts a service order number. The trial covers opening the form. Submitting an order search and running external integrations require separate tests. Some archived artwork and styles are absent from this edition.
+
+![SIT Web opens the order search after a fictional operator signs in](docs/media/ingreso-y-busqueda.gif)
+
+[SIT Web order search after local sign-in](docs/media/busqueda-de-orden.png)
 
 ### Project structure
 
@@ -102,7 +106,11 @@ Usa un operador ficticio y busca un equipo ficticio en las órdenes. La prueba v
 
 ### Verificación
 
-El ejemplo archivado compiló a partir de su propio código y usó solo servicios locales. La prueba cubre el ingreso y su actividad en la base de datos. Las demás pantallas e integraciones requieren pruebas aparte.
+La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un operador ficticio ingresó con MySQL desechable y llegó al formulario protegido de búsqueda. El formulario recibe el número de una orden de servicio. La prueba cubre su apertura. Ejecutar la búsqueda y las integraciones externas requiere pruebas aparte. Esta edición conserva parte de las imágenes y los estilos de la época.
+
+![SIT Web abre la búsqueda de órdenes tras el ingreso de un operador ficticio](docs/media/ingreso-y-busqueda.gif)
+
+[Búsqueda de órdenes de SIT Web después del ingreso local](docs/media/busqueda-de-orden.png)
 
 ### Estructura del proyecto
 
