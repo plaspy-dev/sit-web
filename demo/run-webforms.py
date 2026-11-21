@@ -1,4 +1,4 @@
-"""Compile the verified archived edition and test its local, fictional operator."""
+"""Compile the requested SIT Web edition and test its local, fictional operator."""
 
 from argparse import ArgumentParser
 from contextlib import contextmanager
@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 from secrets import token_hex
+import sys
 import socket
 import subprocess
 from tempfile import TemporaryDirectory
@@ -55,7 +56,7 @@ def docker(*args, data=None, env=None):
 
 
 @contextmanager
-def mysql(password):
+def mysql(password, core=False):
     env = {**os.environ, 'MYSQL_ROOT_PASSWORD': token_hex(18)}
     identity = docker('run', '--rm', '-d', '--pull', 'never',
                       '--name', 'prueba-sit-web-' + token_hex(4) + '-mysql',
@@ -90,6 +91,29 @@ INSERT INTO permisoscc VALUES (0,'Inicio.aspx',1);
 CREATE USER 'sit_demo'@'%' IDENTIFIED BY '{password}';
 GRANT SELECT, UPDATE ON {DATABASE}.* TO 'sit_demo'@'%';
 '''
+        if core:
+            table += f'''
+ALTER TABLE usuarios ADD COLUMN usuario VARCHAR(150), ADD COLUMN ucambio DATETIME,
+    ADD COLUMN expira DATETIME NULL, ADD COLUMN nuevo_computador INT DEFAULT 0,
+    ADD COLUMN vigencia DATE DEFAULT NULL, ADD COLUMN archivo VARCHAR(160) DEFAULT '',
+    ADD COLUMN estados VARCHAR(150) DEFAULT '', ADD COLUMN marcas VARCHAR(150) DEFAULT '',
+    ADD COLUMN version VARCHAR(40) DEFAULT '', ADD COLUMN laboratorio INT DEFAULT 0;
+UPDATE usuarios SET usuario=login, contrasena=PASSWORD('{password}'),
+    ucambio=NOW(), vigencia=DATE_ADD(CURRENT_DATE, INTERVAL 1 YEAR);
+UPDATE usuariosweb SET contrasena=PASSWORD('{password}');
+CREATE TABLE usuariosh (usuario INT, dia INT, entrada TIME, salida TIME);
+CREATE TABLE usuario_equipo (usuario BIGINT, autid VARCHAR(256), useragent VARCHAR(500),
+    fecha DATETIME, ip VARCHAR(48), PRIMARY KEY (usuario, autid));
+CREATE TABLE solicitud_items (id BIGINT PRIMARY KEY, ods VARCHAR(16), repuesto VARCHAR(80),
+    solicitud_devolucion BIGINT, entregadopor BIGINT, entrega DATETIME, devuelto DATETIME);
+CREATE TABLE clienteods (ods VARCHAR(16), documento VARCHAR(30), nombre VARCHAR(150));
+CREATE TABLE fechas (id VARCHAR(16), ingreso DATETIME);
+CREATE TABLE shared (id BIGINT PRIMARY KEY, nombre VARCHAR(150), nReservado INT, szReservado VARCHAR(80));
+INSERT INTO clienteods VALUES ('781043','97000005','Andrea Ejemplo');
+INSERT INTO fechas VALUES ('781043','2018-06-12 10:30:00');
+INSERT INTO permisoscc VALUES (0,'sit/busquedas.aspx',1);
+GRANT INSERT, DELETE ON {DATABASE}.usuario_equipo TO 'sit_demo'@'%';
+'''
         query(table)
         binding = docker('port', identity, '3306/tcp').decode().strip()
         assigned = re.fullmatch(r'127\.0\.0\.1:(\d+)', binding)
@@ -101,12 +125,16 @@ GRANT SELECT, UPDATE ON {DATABASE}.* TO 'sit_demo'@'%';
 
 
 @contextmanager
-def web(site, root, db_port, password):
+def web(site, root, db_port, password, core=False):
     config = ET.parse(site / 'Web.config')
     settings = config.find('appSettings')
     if settings is None:
         settings = ET.SubElement(config.getroot(), 'appSettings')
-    for key, value in (('Usuario', 'CUsuario'), ('filelogs', str(root / 'sit.log'))):
+    alias = '/sit' if core else '/inventarios'
+    values = [('Usuario', 'CUsuario'), ('filelogs', str(root / 'sit.log'))]
+    if core:
+        values.append(('app', alias.lstrip('/')))
+    for key, value in values:
         for old in settings.findall('add'):
             if old.get('key') == key:
                 settings.remove(old)
@@ -119,6 +147,20 @@ def web(site, root, db_port, password):
     ET.SubElement(connections, 'add', name='MySQLConnectionString',
                   providerName='MySql.Data.MySqlClient',
                   connectionString=f'Server=127.0.0.1;Port={db_port};Database={DATABASE};Uid=sit_demo;Pwd={password};')
+    if core:
+        providers = config.find('system.data')
+        if providers is None:
+            providers = ET.SubElement(config.getroot(), 'system.data')
+        factories = ET.SubElement(providers, 'DbProviderFactories')
+        ET.SubElement(factories, 'remove', invariant='MySql.Data.MySqlClient')
+        ET.SubElement(factories, 'add', invariant='MySql.Data.MySqlClient', name='MySQL Data Provider',
+                      description='MySQL Connector/NET', type='MySql.Data.MySqlClient.MySqlClientFactory, MySql.Data, '
+                      'Version=6.9.9.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d')
+    assembly_namespace = '{urn:schemas-microsoft-com:asm.v1}'
+    for binding in config.findall('./runtime/' + assembly_namespace + 'assemblyBinding'):
+        for child in binding.iter():
+            child.tag = child.tag.removeprefix(assembly_namespace)
+        binding.set('xmlns', assembly_namespace[1:-1])
     config.write(site / 'Web.config', encoding='utf-8', xml_declaration=True)
     port = local_port()
     host = ET.parse(IIS / 'config/templates/PersonalWebServer/applicationhost.config')
@@ -126,7 +168,6 @@ def web(site, root, db_port, password):
     for item in sites.findall('site'):
         sites.remove(item)
     app = ET.SubElement(sites, 'site', name='SitWebDemo', id='1')
-    alias = '/inventarios'
     for path in ('/', alias):
         scope = ET.SubElement(app, 'application', path=path, applicationPool='Clr4IntegratedAppPool')
         ET.SubElement(scope, 'virtualDirectory', path='/', physicalPath=str(site))
@@ -149,10 +190,11 @@ def web(site, root, db_port, password):
 
 
 class LoginForm(HTMLParser):
-    def __init__(self):
+    def __init__(self, submit=None):
         super().__init__()
         self.forms = []
         self.current = None
+        self.submit = submit
 
     def handle_starttag(self, tag, attributes):
         fields = dict(attributes)
@@ -160,6 +202,12 @@ class LoginForm(HTMLParser):
             self.current = (fields.get('action', ''), {})
             self.forms.append(self.current)
         elif tag == 'input' and self.current and 'name' in fields:
+            field_type = fields.get('type', 'text').casefold()
+            if self.submit is not None:
+                if field_type in ('submit', 'button', 'image', 'reset') and not fields['name'].casefold().endswith(self.submit):
+                    return
+                if field_type in ('checkbox', 'radio') and 'checked' not in fields:
+                    return
             self.current[1][fields['name']] = fields.get('value', '')
 
     def handle_endtag(self, tag):
@@ -167,7 +215,24 @@ class LoginForm(HTMLParser):
             self.current = None
 
 
-def login(address, process, password, query):
+def search_document(client, address):
+    origin = urlsplit(address).netloc
+    with client.open(address + '/sit/busquedas.aspx', timeout=30) as response:
+        search = LoginForm(submit='bdocumento')
+        search.feed(response.read().decode('utf-8', errors='replace'))
+        action, fields = next(form for form in search.forms
+                              if any(field.casefold().endswith('tdocumento') for field in form[1]))
+        target = urljoin(response.url, action)
+    if urlsplit(target).netloc != origin or not target.startswith('http://'):
+        raise RuntimeError('The search form points outside the local test.')
+    fields[next(field for field in fields if field.casefold().endswith('tdocumento'))] = '97000005'
+    with client.open(target, data=urlencode(fields).encode(), timeout=35) as response:
+        result = response.read().decode('utf-8', errors='replace')
+        if response.status != 200 or 'Andrea Ejemplo' not in result or '781043' not in result:
+            raise RuntimeError('The search did not return the fictional service order.')
+
+
+def login(address, process, password, query, core=False):
     origin = urlsplit(address).netloc
 
     class LoopbackOnly(HTTPRedirectHandler):
@@ -203,6 +268,19 @@ def login(address, process, password, query):
         content = response.read().decode('utf-8', errors='replace')
         page_passed = response.status == 200 and 'Alicia Ejemplo' in content and 'Buscar' in content
     names = {cookie.name.casefold() for cookie in cookies if cookie.value}
+    if core:
+        with client.open(address + '/Inicio.aspx', timeout=30) as response:
+            protected = LoginForm()
+            protected.feed(response.read().decode('utf-8', errors='replace'))
+            shows_login = any(name.lower().endswith('m_econtrasena') for _, items in protected.forms for name in items)
+            page_passed = response.status == 200 and urlsplit(response.url).path.endswith('/Inicio.aspx') and not shows_login
+        receipt = query('SELECT COUNT(*) FROM usuario_equipo WHERE usuario=501;').strip()
+        if not page_passed or 'usuario' not in names or receipt != b'1':
+            raise RuntimeError('The late edition did not confirm the fictional session and device.')
+        search_document(client, address)
+        print('The late SIT Web edition reached its protected home page and registered the fictional device.', flush=True)
+        print('The document search returned the fictional service order 781043.', flush=True)
+        return
     receipt = query('SELECT COUNT(*) FROM usuariosweb WHERE id=501 AND ingreso IS NOT NULL;').strip()
     if not page_passed or not {'usitf','pusitf'} <= names or receipt != b'1':
         raise RuntimeError('The fictional session or its MySQL record was not verified.')
@@ -212,6 +290,8 @@ def login(address, process, password, query):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--serve', action='store_true', help='keep the verified example running until Ctrl+C')
+    parser.add_argument('--core', action='store_true', help='verify the recoverable late edition at /sit')
+    parser.add_argument('--msbuild', default='MSBuild.exe', help='MSBuild.exe from Visual Studio Developer PowerShell')
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[1])
     options = parser.parse_args()
     password = os.environ.get('SIT_DEMO_PASSWORD', '') if options.serve else token_hex(8)
@@ -219,14 +299,21 @@ def main():
         parser.error('For --serve, set SIT_DEMO_PASSWORD to 16 hexadecimal characters for the fictional user.')
     with TemporaryDirectory(prefix='sit-web-local-') as directory:
         root = Path(directory)
-        archive = root / 'edition.zip'
-        subprocess.run(['git', '-C', options.repo, 'archive', '--format=zip', '-o', archive, verified_edition(options.repo)], check=True)
-        with ZipFile(archive) as contents:
-            contents.extractall(root / 'edition')
-        subprocess.run(['pwsh', '-NoProfile', '-File', 'demo/Build.ps1', '-Output', root / 'application'],
-                       cwd=root / 'edition', check=True)
-        with mysql(password) as (port, query), web(root / 'application/site', root, port, password) as (url, service):
-            login(url, service, password, query)
+        if options.core:
+            site = root / 'application'
+            subprocess.run([sys.executable, 'demo/build-core.py', '--output', site, '--msbuild', options.msbuild],
+                           cwd=options.repo, check=True)
+        else:
+            archive = root / 'edition.zip'
+            subprocess.run(['git', '-C', options.repo, 'archive', '--format=zip', '-o', archive, verified_edition(options.repo)], check=True)
+            with ZipFile(archive) as contents:
+                contents.extractall(root / 'edition')
+            subprocess.run(['pwsh', '-NoProfile', '-File', 'demo/Build.ps1', '-Output', root / 'application'],
+                           cwd=root / 'edition', check=True)
+            site = root / 'application' / 'site'
+        with (mysql(password, options.core) as (port, query),
+              web(site, root, port, password, options.core) as (url, service)):
+            login(url, service, password, query, options.core)
             if options.serve:
                 print(f'{url}/Default.aspx · {ACCOUNT} · Ctrl+C to stop.', flush=True)
                 try:

@@ -81,6 +81,15 @@ Use a fictional operator and look up a fictional device in the order records. Th
 
 ### Verification
 
+Run the late Web Forms walkthrough with Windows IIS Express and Docker. The script starts a disposable MySQL server on loopback, signs in as a fictional operator, checks the device registration, and searches by fictional document number `97000005`. The result shows service order `781043` for Andrea Ejemplo.
+
+```powershell
+python demo/run-webforms.py --core
+```
+
+![Document search returning fictional service order 781043, the intake date and Andrea Ejemplo](docs/media/busqueda-documento.png)
+
+
 The 18 February 2013 edition compiled from its own source. A fictional operator signed in with disposable MySQL and reached the protected order search. The form accepts a service order number. The trial covers opening the form. Submitting an order search and running external integrations require separate tests. Some archived artwork and styles are absent from this edition.
 
 ![SIT Web opens the order search after a fictional operator signs in](docs/media/ingreso-y-busqueda.gif)
@@ -190,6 +199,15 @@ La compilación cubre el formulario de ingreso y la página de inicio protegida.
 Usa un operador ficticio y busca un equipo ficticio en las órdenes. La prueba verificada cubre el envío del formulario de ingreso y la validación de la cuenta en MySQL desechable.
 
 ### Verificación
+
+Ejecuta el recorrido de la edición Web Forms posterior con IIS Express de Windows y Docker. El programa inicia un MySQL desechable en la interfaz local, ingresa con un operador ficticio, comprueba el registro del equipo y busca por el documento ficticio `97000005`. El resultado muestra la orden de servicio `781043` de Andrea Ejemplo.
+
+```powershell
+python demo/run-webforms.py --core
+```
+
+![Búsqueda por documento con la orden de servicio ficticia 781043, la fecha de ingreso y Andrea Ejemplo](docs/media/busqueda-documento.png)
+
 
 La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un operador ficticio ingresó con MySQL desechable y llegó al formulario protegido de búsqueda. El formulario recibe el número de una orden de servicio. La prueba cubre su apertura. Ejecutar la búsqueda y las integraciones externas requiere pruebas aparte. Esta edición conserva parte de las imágenes y los estilos de la época.
 
