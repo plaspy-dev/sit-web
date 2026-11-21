@@ -81,6 +81,8 @@ Use a fictional operator and look up a fictional device in the order records. Th
 
 ### Verification
 
+On 21 November 2026, the late-edition walkthrough passed on Windows 11 Pro build 26300 with MSBuild 18.11.1.51303, the ASP.NET compiler 4.8.10001.0, IIS Express 10.0.26013.1000, Python 3.12.4 and Docker 29.9.2. The fictional user reached the protected home page and the search returned one order from MySQL 5.7.44.
+
 Run the late Web Forms walkthrough with Windows IIS Express and Docker. The script starts a disposable MySQL server on loopback, signs in as a fictional operator, checks the device registration, and searches by fictional document number `97000005`. The result shows service order `781043` for Andrea Ejemplo.
 
 ```powershell
@@ -98,10 +100,13 @@ The 18 February 2013 edition compiled from its own source. A fictional operator 
 
 ### Project structure
 
-- Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
-- Local test recipes and project documentation · `docs/`.
+- Service-order site, beta, contact-center or mobile pages · `sitbeta/`.
+- Local test recipes and project documentation · `demo/`.
 
 - `THIRD-PARTY-LICENSES/` contains the original iTextSharp 5.4.4 AGPL license text.
+
+- `docs/` contains the browser captures used in this guide. The media files show the verified fictional searches.
+- `vendor/` contains the recovered `SDG.Componentes` sources. `vendor/componentes-web/componentes.csproj` builds the library used by the late-edition recipe.
 
 `sitbeta/` contains the latest Web Forms pages and server-side handlers. `demo/` describes a fictional service-order scenario.
 
@@ -200,6 +205,8 @@ Usa un operador ficticio y busca un equipo ficticio en las órdenes. La prueba v
 
 ### Verificación
 
+El 21 de noviembre de 2026, la edición posterior pasó el recorrido en Windows 11 Pro compilación 26300 con MSBuild 18.11.1.51303, el compilador ASP.NET 4.8.10001.0, IIS Express 10.0.26013.1000, Python 3.12.4 y Docker 29.9.2. El usuario ficticio abrió la página protegida y la búsqueda devolvió una orden desde MySQL 5.7.44.
+
 Ejecuta el recorrido de la edición Web Forms posterior con IIS Express de Windows y Docker. El programa inicia un MySQL desechable en la interfaz local, ingresa con un operador ficticio, comprueba el registro del equipo y busca por el documento ficticio `97000005`. El resultado muestra la orden de servicio `781043` de Andrea Ejemplo.
 
 ```powershell
@@ -217,10 +224,13 @@ La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un
 
 ### Estructura del proyecto
 
-- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
-- Recetas de prueba local y documentación del proyecto · `docs/`.
+- Páginas de órdenes, beta, centro de contacto o sitio móvil · `sitbeta/`.
+- Recetas de prueba local y documentación del proyecto · `demo/`.
 
 - `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp 5.4.4.
+
+- `docs/` contiene las capturas del navegador que acompaña esta guía. Los archivos muestran las búsquedas ficticias verificadas.
+- `vendor/` reúne las fuentes recuperadas de `SDG.Componentes`. `vendor/componentes-web/componentes.csproj` compila la biblioteca para la receta de la edición posterior.
 
 `sitbeta/` contiene las páginas Web Forms más recientes y el código del servidor. `demo/` describe un recorrido de orden de servicio con datos ficticios.
 
