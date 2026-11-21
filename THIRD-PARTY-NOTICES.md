@@ -1,5 +1,22 @@
 # Third-party notices / Avisos de terceros
 
+## Archived binary dependencies / Dependencias binarias archivadas
+
+The original binaries retain their embedded notices. The NuGet downloads and their fingerprints are recorded in `demo/historical-assemblies.tsv`.
+
+Los binarios originales conservan sus avisos incorporados. Las descargas de NuGet y sus huellas están registradas en `demo/historical-assemblies.tsv`.
+
+| Relative path / Ruta relativa | Author / Autor | Component / Componente | Origin / Origen | Notice / Aviso | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| `demo/core-inputs/Bin/AWSSDK.Core.dll` | Amazon Web Services | AWS SDK for .NET | Matched archived dependency / Dependencia cotejada del respaldo | Embedded archive notice / Aviso incorporado del respaldo | `e552172ab65d8130a6beafd2bdcd4f89117c171f8dade499e77a6fafd36a2825` |
+| `demo/core-inputs/Bin/AWSSDK.S3.dll` | Amazon Web Services | AWS SDK for .NET | Matched archived dependency / Dependencia cotejada del respaldo | Embedded archive notice / Aviso incorporado del respaldo | `d6b76545c555472eb0783c11b5f0454c05e4e8af24333315187a7c55a737b817` |
+| `demo/core-inputs/Bin/BeITMemcached.dll` | BeIT | BeIT Memcached client | Matched archived dependency / Dependencia cotejada del respaldo | Embedded archive notice / Aviso incorporado del respaldo | `423c2ac4c9d4946a350f987c674076adf88946b4e0d25b2e403b8469af54b46c` |
+| `demo/core-inputs/Bin/FileHelpers.dll` | FileHelpers contributors | FileHelpers | Matched archived dependency / Dependencia cotejada del respaldo | Embedded archive notice / Aviso incorporado del respaldo | `163afc9e38ce75071c914d0b57a8be9945bb64451194c8204001b17927645c93` |
+| `demo/core-inputs/Bin/Newtonsoft.Json.dll` | James Newton-King | Json.NET | Matched archived dependency / Dependencia cotejada del respaldo | Embedded archive notice / Aviso incorporado del respaldo | `4786b4c1ab6597c4aa548a46b18ea9f4ba18039e7c18735afa8ac56f8b05cf61` |
+| `demo/core-inputs/Bin/amdocs.dll` | Original assembly publisher | Archived case connector assembly | Archived application connector, verified SHA-256 in [the build manifest](demo/core-layout.json) / Conector recuperado con SHA-256 verificado en [el manifiesto de compilación](demo/core-layout.json) | Embedded archive notice / Aviso incorporado del respaldo | `125755c019c5d4a1e30f38ed34be69989df1173c5f7c8a87d1103ab9169c285b` |
+| `demo/core-inputs/Bin/itextsharp.dll` | iText developers | iTextSharp | Matched archived dependency / Dependencia cotejada del respaldo | [AGPL](THIRD-PARTY-LICENSES/iTextSharp-5.4.4-AGPL.txt) | `128edec9e2ab1cb4cf7e803fa08d3e84a40e3db94d4738be430b3817206279d3` |
+| `demo/core-inputs/Bin/itextsharp.xmlworker.dll` | iText developers | iTextSharp XML Worker | Matched archived dependency / Dependencia cotejada del respaldo | Embedded archive notice / Aviso incorporado del respaldo | `3d159973ddd68c52932bcc34e537899cc9d1f2089b3d28e465951620e217f650` |
+
 ## Web libraries / Bibliotecas web
 
 | Component / Componente | Author / Autor | Original notice / Aviso original | Source / Origen | File / Archivo | SHA-256 |

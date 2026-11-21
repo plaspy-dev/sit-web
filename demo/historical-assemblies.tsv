@@ -13,3 +13,7 @@ google-1.9.2	google.apis.core	1.9.2	lib/portable-net40%2Bsl50%2Bwin%2Bwpa81%2Bwp
 google-1.9.2	google.apis.storage.v1	1.9.2.370	lib/portable-net40%2Bsl50%2Bwin%2Bwpa81%2Bwp80/Google.Apis.Storage.v1.dll	203b441b57df92bac1b163cb522488b2d300c4bab634fe9ef3813ea33df29ec6
 html-1.4.6	htmlagilitypack	1.4.6	lib/Net45/HtmlAgilityPack.dll	48d0ae38add888e4a98e3f655b6276a56a682311f99d35e6b67fc372ab5d1de3
 ssh-2014.4.6-beta2	ssh.net	2014.4.6-beta2	lib/net40/Renci.SshNet.dll	433e4381b304b66281a02c5ab015e026aea7058e94527e407801354fec4bc2ec
+webforms-optimization	microsoft.aspnet.web.optimization	1.1.3	lib/net40/System.Web.Optimization.dll	321b29486a5c3195574552ad05dba2199572db3a3ba3952bd1ee768cc3f8cedd
+webforms-optimization	webgrease	1.5.2	lib/WebGrease.dll	bbe6b3b04a07561f362ffbcb7b20dce1fa30090394e3f7fd32541fcb80ffd29d
+webforms-optimization	antlr	3.4.1.9004	lib/Antlr3.Runtime.dll	8c073bb62edf517b5476c68197c4742ca921bfaad423e18c3031d70336a0ec29
+webforms-optimization	microsoft.web.infrastructure	1.0.0	lib/net40/Microsoft.Web.Infrastructure.dll	fe18f4259c947c1fd6d74f1827370e72d7ad09aefb4b720af227333583e0169f

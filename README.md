@@ -65,6 +65,16 @@ The Google Storage group `google-1.9.1` uses Storage 1.9.0.330 and its three 1.9
 
 The restore verifies these public binaries. A complete build of later editions still requires the original `Digitalizacion` contract or assembly and the matching `WSGenerarPlanoSoapClient` and `UnoeGT` definitions where referenced. The order search demo above uses the independently verified older edition.
 
+#### Build the recoverable late edition
+
+Use Windows with .NET Framework 4.8, Visual Studio MSBuild, Git and Python 3. In Developer PowerShell, run the following command from this repository. The build restores pinned public packages from NuGet and compiles the recovered `SDG.Componentes` sources. It puts the precompiled site in a new directory for an IIS application at `/sit`.
+
+```powershell
+python demo/build-core.py --output "$env:TEMP/sit-core"
+```
+
+The build covers the sign-in form and protected home page. The recorded local trial signed in a fictional operator and registered the operator's test device in disposable MySQL. The source tree retains the external integration pages. The build leaves those pages out of its temporary copy because the original inventory, service-update and dispatch connectors could not be recovered in full. The recipe uses a sample `Web.config` with no service credentials. Run the earlier verified example above for the order-search walkthrough.
+
 ### Usage
 
 Use a fictional operator and look up a fictional device in the order records. The verified trial covers submitting the sign-in form and validating the account in disposable MySQL.
@@ -78,6 +88,11 @@ The 18 February 2013 edition compiled from its own source. A fictional operator 
 [SIT Web order search after local sign-in](docs/media/busqueda-de-orden.png)
 
 ### Project structure
+
+- Assemblies, recovered reusable dependencies and third-party notices · `vendor/`.
+- Local test recipes and project documentation · `docs/`.
+
+- `THIRD-PARTY-LICENSES/` contains the original iTextSharp 5.4.4 AGPL license text.
 
 `sitbeta/` contains the latest Web Forms pages and server-side handlers. `demo/` describes a fictional service-order scenario.
 
@@ -160,6 +175,16 @@ El grupo `google-1.9.1` usa Storage 1.9.0.330 y sus tres bibliotecas 1.9.1. El g
 
 La restauración verifica estos binarios públicos. Compilar por completo las ediciones posteriores aún requiere el contrato o ensamblado original `Digitalizacion` y las definiciones correspondientes de `WSGenerarPlanoSoapClient` y `UnoeGT` donde estén referenciadas. La demo de búsqueda de órdenes usa la edición anterior que se verificó por separado.
 
+#### Compilar la edición posterior recuperable
+
+Usa Windows con .NET Framework 4.8, MSBuild de Visual Studio, Git y Python 3. Ejecuta el siguiente comando desde este repositorio en Developer PowerShell. La compilación restaura paquetes públicos con versiones fijas desde NuGet y compila las fuentes recuperadas de `SDG.Componentes`. Deja el sitio precompilado en una carpeta nueva para una aplicación de IIS en `/sit`.
+
+```powershell
+python demo/build-core.py --output "$env:TEMP/sit-core"
+```
+
+La compilación cubre el formulario de ingreso y la página de inicio protegida. La prueba local inició sesión con un operador ficticio y registró su equipo de prueba en MySQL desechable. El árbol de fuentes conserva las páginas de integración externa. La compilación las aparta en su copia temporal porque los conectores originales de inventario, actualizaciones de servicio y despacho se recuperaron de forma incompleta. La receta usa un `Web.config` de ejemplo sin credenciales de servicio. Ejecuta el ejemplo anterior para recorrer la búsqueda de órdenes.
+
 ### Uso
 
 Usa un operador ficticio y busca un equipo ficticio en las órdenes. La prueba verificada cubre el envío del formulario de ingreso y la validación de la cuenta en MySQL desechable.
@@ -173,6 +198,11 @@ La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un
 [Búsqueda de órdenes de SIT Web después del ingreso local](docs/media/busqueda-de-orden.png)
 
 ### Estructura del proyecto
+
+- Ensamblados, dependencias reutilizables recuperadas y avisos de terceros · `vendor/`.
+- Recetas de prueba local y documentación del proyecto · `docs/`.
+
+- `THIRD-PARTY-LICENSES/` contiene el texto original de la licencia AGPL de iTextSharp 5.4.4.
 
 `sitbeta/` contiene las páginas Web Forms más recientes y el código del servidor. `demo/` describe un recorrido de orden de servicio con datos ficticios.
 
