@@ -63,9 +63,11 @@ python demo/restore-packages.py <separate-edition>/Bin html-1.4.6 ssh-2014.4.6-b
 
 The Google Storage group `google-1.9.1` uses Storage 1.9.0.330 and its three 1.9.1 libraries. The group `google-1.9.2` uses Storage 1.9.2.370 and the matching 1.9.2 libraries. Restore one Google group per edition. The identified HTML parser is HtmlAgilityPack 1.4.6, and the matching .NET 4 SSH assembly is SSH.NET 2014.4.6-beta2.
 
-The restore verifies these public binaries. A complete build of later editions still requires the original `Digitalizacion` contract or assembly and the matching `WSGenerarPlanoSoapClient` and `UnoeGT` definitions where referenced. The order search demo above uses the independently verified older edition.
+The restore verifies these public binaries. A complete build of later editions still requires the original `Digitalizacion` contract or assembly and the matching `WSGenerarPlanoSoapClient` and `UnoeGT` definitions where referenced. The regular demo uses the verified February 2013 edition from the complete repository history.
 
 #### Build the recoverable late edition
+
+The regular launcher signs in the fictional operator, opens the protected search page and checks the sign-in record in MySQL. Run `python demo/run-webforms.py --core` to open the later edition, register the fictional equipment and check the returned service order.
 
 Use Windows with .NET Framework 4.8, Visual Studio MSBuild, Git and Python 3. In Developer PowerShell, run the following command from this repository. The build restores pinned public packages from NuGet and compiles the recovered `SDG.Componentes` sources. It puts the precompiled site in a new directory for an IIS application at `/sit`.
 
@@ -73,11 +75,11 @@ Use Windows with .NET Framework 4.8, Visual Studio MSBuild, Git and Python 3. In
 python demo/build-core.py --output "$env:TEMP/sit-core"
 ```
 
-The build covers the sign-in form and protected home page. The recorded local trial signed in a fictional operator and registered the operator's test device in disposable MySQL. The source tree retains the external integration pages. The build leaves those pages out of its temporary copy because the original inventory, service-update and dispatch connectors could not be recovered in full. The recipe uses a sample `Web.config` with no service credentials. Run the earlier verified example above for the order-search walkthrough.
+The build covers the sign-in form and protected home page. The recorded local trial signed in a fictional operator and registered the operator's test device in disposable MySQL. The source tree retains the external integration pages. The build leaves those pages out of its temporary copy because the original inventory, service-update and dispatch connectors could not be recovered in full. The recipe uses a sample `Web.config` with no service credentials. Run the `--core` example to check the result of the fictional service-order search.
 
 ### Usage
 
-Use a fictional operator and look up a fictional device in the order records. The verified trial covers submitting the sign-in form and validating the account in disposable MySQL.
+Sign in as the fictional operator. The regular demo reaches the protected search page. The `--core` demo checks the device record and the service order returned for the fictional document.
 
 ### Verification
 
@@ -94,9 +96,9 @@ python demo/run-webforms.py --core
 
 The 18 February 2013 edition compiled from its own source. A fictional operator signed in with disposable MySQL and reached the protected order search. The form accepts a service order number. The trial covers opening the form. Submitting an order search and running external integrations require separate tests. Some archived artwork and styles are absent from this edition.
 
-![SIT Web opens the order search after a fictional operator signs in](docs/media/ingreso-y-busqueda.gif)
+![SIT Web shows the sign-in and protected home page for a fictional operator](docs/media/ingreso-y-busqueda.gif)
 
-[SIT Web order search after local sign-in](docs/media/busqueda-de-orden.png)
+![SIT Web order search after local sign-in](docs/media/busqueda-de-orden.png)
 
 ### Project structure
 
@@ -111,6 +113,8 @@ The 18 February 2013 edition compiled from its own source. A fictional operator 
 `sitbeta/` contains the latest Web Forms pages and server-side handlers. `demo/` describes a fictional service-order scenario.
 
 ### History
+
+See the [archived editions](docs/archived-editions.md#english) for dated sources that still require original components.
 
 This repository combines the archived web editions and keeps their recorded Git dates. The main history includes the separate archived editions.
 
@@ -187,9 +191,11 @@ python demo/restore-packages.py <separate-edition>/Bin html-1.4.6 ssh-2014.4.6-b
 
 El grupo `google-1.9.1` usa Storage 1.9.0.330 y sus tres bibliotecas 1.9.1. El grupo `google-1.9.2` usa Storage 1.9.2.370 y las bibliotecas 1.9.2 correspondientes. Restaura un solo grupo de Google por edición. El analizador HTML identificado es HtmlAgilityPack 1.4.6 y el ensamblado SSH para .NET 4 cotejado es SSH.NET 2014.4.6-beta2.
 
-La restauración verifica estos binarios públicos. Compilar por completo las ediciones posteriores aún requiere el contrato o ensamblado original `Digitalizacion` y las definiciones correspondientes de `WSGenerarPlanoSoapClient` y `UnoeGT` donde estén referenciadas. La demo de búsqueda de órdenes usa la edición anterior que se verificó por separado.
+La restauración verifica estos binarios públicos. Compilar por completo las ediciones posteriores aún requiere el contrato o ensamblado original `Digitalizacion` y las definiciones correspondientes de `WSGenerarPlanoSoapClient` y `UnoeGT` donde estén referenciadas. La demostración ordinaria usa la edición verificada de febrero de 2013 del historial completo.
 
 #### Compilar la edición posterior recuperable
+
+El lanzador ordinario ingresa al operador ficticio, abre la página protegida de búsqueda y comprueba el registro de ingreso en MySQL. Ejecuta `python demo/run-webforms.py --core` para abrir la edición posterior, registrar el equipo ficticio y comprobar el resultado de la búsqueda de la orden de servicio.
 
 Usa Windows con .NET Framework 4.8, MSBuild de Visual Studio, Git y Python 3. Ejecuta el siguiente comando desde este repositorio en Developer PowerShell. La compilación restaura paquetes públicos con versiones fijas desde NuGet y compila las fuentes recuperadas de `SDG.Componentes`. Deja el sitio precompilado en una carpeta nueva para una aplicación de IIS en `/sit`.
 
@@ -197,11 +203,11 @@ Usa Windows con .NET Framework 4.8, MSBuild de Visual Studio, Git y Python 3. Ej
 python demo/build-core.py --output "$env:TEMP/sit-core"
 ```
 
-La compilación cubre el formulario de ingreso y la página de inicio protegida. La prueba local inició sesión con un operador ficticio y registró su equipo de prueba en MySQL desechable. El árbol de fuentes conserva las páginas de integración externa. La compilación las aparta en su copia temporal porque los conectores originales de inventario, actualizaciones de servicio y despacho se recuperaron de forma incompleta. La receta usa un `Web.config` de ejemplo sin credenciales de servicio. Ejecuta el ejemplo anterior para recorrer la búsqueda de órdenes.
+La compilación cubre el formulario de ingreso y la página de inicio protegida. La prueba local inició sesión con un operador ficticio y registró su equipo de prueba en MySQL desechable. El árbol de fuentes conserva las páginas de integración externa. La compilación las aparta en su copia temporal porque los conectores originales de inventario, actualizaciones de servicio y despacho se recuperaron de forma incompleta. La receta usa un `Web.config` de ejemplo sin credenciales de servicio. Ejecuta el ejemplo con `--core` para comprobar el resultado de la búsqueda de la orden ficticia.
 
 ### Uso
 
-Usa un operador ficticio y busca un equipo ficticio en las órdenes. La prueba verificada cubre el envío del formulario de ingreso y la validación de la cuenta en MySQL desechable.
+Inicia sesión como operador ficticio. La demostración ordinaria abre la página protegida de búsqueda. La demostración con `--core` comprueba el registro del equipo y la orden de servicio devuelta por el documento ficticio.
 
 ### Verificación
 
@@ -216,11 +222,11 @@ python demo/run-webforms.py --core
 ![Búsqueda por documento con la orden de servicio ficticia 781043, la fecha de ingreso y Andrea Ejemplo](docs/media/busqueda-documento.png)
 
 
-La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un operador ficticio ingresó con MySQL desechable y llegó al formulario protegido de búsqueda. El formulario recibe el número de una orden de servicio. La prueba cubre su apertura. Ejecutar la búsqueda y las integraciones externas requiere pruebas aparte. Esta edición conserva parte de las imágenes y los estilos de la época.
+La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un operador ficticio ingresó con MySQL desechable y llegó al formulario protegido de búsqueda. El formulario recibe el número de una orden de servicio. La prueba cubre su apertura. Ejecutar la búsqueda y las integraciones externas requiere pruebas aparte. Faltan parte de las imágenes y los estilos de la época en esta edición.
 
-![SIT Web abre la búsqueda de órdenes tras el ingreso de un operador ficticio](docs/media/ingreso-y-busqueda.gif)
+![SIT Web muestra el ingreso y la portada protegida de un operador ficticio](docs/media/ingreso-y-busqueda.gif)
 
-[Búsqueda de órdenes de SIT Web después del ingreso local](docs/media/busqueda-de-orden.png)
+![Búsqueda de órdenes de SIT Web después del ingreso local](docs/media/busqueda-de-orden.png)
 
 ### Estructura del proyecto
 
@@ -235,6 +241,8 @@ La edición del 18 de febrero de 2013 compiló a partir de su propio código. Un
 `sitbeta/` contiene las páginas Web Forms más recientes y el código del servidor. `demo/` describe un recorrido de orden de servicio con datos ficticios.
 
 ### Historia
+
+Consulta las [ediciones de archivo](docs/archived-editions.md#español) para identificar las fuentes fechadas que requieren componentes originales.
 
 Este repositorio reúne las ediciones web archivadas y conserva las fechas registradas en Git. El historial principal conserva las demás ediciones archivadas como antecesoras.
 
